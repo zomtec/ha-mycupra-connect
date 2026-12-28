@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_SUPPLEMENTARY_AUTHPROXY,
     CONF_SUPPLEMENTARY_AUTHPROXY_COOKIES,
 )
@@ -40,7 +40,7 @@ class _FakeConnector:
 
 class TestSupplementaryCookieExport:
     def _client(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
         c = VWEUClient.__new__(VWEUClient)
         c._website_proxy = None
@@ -75,7 +75,7 @@ class TestSupplementaryCookieExport:
 
 class TestSupplementaryCookiePersist:
     def _coord(self, *, entry_data, exported):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         c = VagConnectCoordinator.__new__(VagConnectCoordinator)
         c.entry = MagicMock()
@@ -136,7 +136,7 @@ class TestSupplementaryCookiePersist:
         c.hass.config_entries.async_update_entry.assert_not_called()
 
     def test_does_not_touch_the_sole_mode_key(self) -> None:
-        from custom_components.vag_connect.const import CONF_WEBSITE_COOKIES
+        from custom_components.mycupra_connect.const import CONF_WEBSITE_COOKIES
 
         c = self._coord(
             entry_data={

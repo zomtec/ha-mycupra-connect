@@ -33,12 +33,12 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad._util import (
+from custom_components.mycupra_connect.cariad._util import (
     host_in_domains,
     is_https_on_domains,
 )
-from custom_components.vag_connect.cariad.auth._eu_data_act import EUDataActConnector
-from custom_components.vag_connect.cariad.exceptions import MarketingConsentError
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import EUDataActConnector
+from custom_components.mycupra_connect.cariad.exceptions import MarketingConsentError
 
 _PORTAL_LANDING = "https://eu-data-act.vwgroup-datahub.com/dashboard"
 _SIGNIN_HTML = (
@@ -258,7 +258,7 @@ def test_no_substring_host_test_survives_in_the_auth_modules() -> None:
 
     root = pathlib.Path(__file__).resolve().parent.parent / "custom_components"
     offenders: list[str] = []
-    for path in (root / "vag_connect").rglob("*.py"):
+    for path in (root / "mycupra_connect").rglob("*.py"):
         text = path.read_text(encoding="utf-8")
         for num, line in enumerate(text.splitlines(), 1):
             stripped = line.strip()
@@ -281,7 +281,7 @@ def test_both_consent_skip_methods_pin_the_callback_target() -> None:
     import ast
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _eu_data_act, idk
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act, idk
 
     for module, method in (
         (_eu_data_act, "_skip_marketing_consent_landing"),

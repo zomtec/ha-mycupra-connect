@@ -13,13 +13,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.binary_sensor import (
+from custom_components.mycupra_connect.binary_sensor import (
     _DATA_PRESENT_REQUIRED as BIN_REQUIRED,
     BINARY_DESCRIPTIONS,
 )
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.sensor import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.sensor import (
     _DATA_PRESENT_REQUIRED as SENSOR_REQUIRED,
     SENSOR_DESCRIPTIONS,
 )
@@ -88,7 +88,7 @@ def test_existing_neighbours_unchanged() -> None:
 
 
 def test_scout_knows_both_paths() -> None:
-    from custom_components.vag_connect.cariad._unexpected_keys import detect_unexpected
+    from custom_components.mycupra_connect.cariad._unexpected_keys import detect_unexpected
 
     payload = _payload(safelock=True, reason="x")
     for brand in ("volkswagen", "audi"):
@@ -99,7 +99,7 @@ def test_scout_knows_both_paths() -> None:
 def test_entities_read_real_vehicle_fields_and_phantom_gate_hides_none() -> None:
     from dataclasses import fields
 
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.models import VehicleData
 
     names = {f.name for f in fields(VehicleData)}
     assert {"safelock_active", "charge_power_limitation_reason"} <= names

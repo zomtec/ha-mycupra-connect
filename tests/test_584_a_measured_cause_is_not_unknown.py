@@ -39,8 +39,8 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import raise_if_leg3_refusal
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import raise_if_leg3_refusal
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     CommandFailureReason,
     SpinError,
@@ -73,7 +73,7 @@ class _Coord:
     ``TestFeatureStateTracking`` in test_cariad.py builds one."""
 
     def __new__(cls):  # noqa: D102
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.feature_states = {}

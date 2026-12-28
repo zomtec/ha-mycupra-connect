@@ -6,8 +6,8 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 import pytest
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.const import (
     CONF_BRAND, CONF_USERNAME, CONF_PASSWORD, CONF_SPIN, CONF_SCAN_INTERVAL,
 )
 
@@ -91,32 +91,32 @@ class TestEntityBaseName:
     """Tests für das neue Entity-Naming Schema (Marke + Modell)."""
 
     def test_device_name_audi_q4(self):
-        from custom_components.vag_connect.entity_base import _device_name  # noqa: PLC0415
+        from custom_components.mycupra_connect.entity_base import _device_name  # noqa: PLC0415
         vehicle = {"model": "Q4 e-tron", "vin": "WAUZZ1"}
         name = _device_name(vehicle, "audi")
         assert name == "Audi Q4 e-tron"
 
     def test_device_name_skoda_enyaq(self):
-        from custom_components.vag_connect.entity_base import _device_name  # noqa: PLC0415
+        from custom_components.mycupra_connect.entity_base import _device_name  # noqa: PLC0415
         vehicle = {"model": "Enyaq iV 80", "vin": "TMBXXX"}
         name = _device_name(vehicle, "skoda")
         assert name == "Skoda Enyaq iV 80"
 
     def test_device_name_fallback_to_vin_when_no_model(self):
-        from custom_components.vag_connect.entity_base import _device_name  # noqa: PLC0415
+        from custom_components.mycupra_connect.entity_base import _device_name  # noqa: PLC0415
         vehicle = {"model": None, "vin": "WAUZZ123456"}
         name = _device_name(vehicle, "audi")
         assert "123456" in name  # letzten 6 VIN-Zeichen
         assert "Audi" in name
 
     def test_device_name_fallback_unknown_model(self):
-        from custom_components.vag_connect.entity_base import _device_name  # noqa: PLC0415
+        from custom_components.mycupra_connect.entity_base import _device_name  # noqa: PLC0415
         vehicle = {"model": "Unknown", "vin": "WAUZZ999999"}
         name = _device_name(vehicle, "volkswagen")
         assert "999999" in name
 
     def test_device_name_empty_model(self):
-        from custom_components.vag_connect.entity_base import _device_name  # noqa: PLC0415
+        from custom_components.mycupra_connect.entity_base import _device_name  # noqa: PLC0415
         vehicle = {"model": "", "vin": "WAUZZAABBCC"}
         name = _device_name(vehicle, "volkswagen")
         assert "AABBCC" in name
@@ -131,7 +131,7 @@ class TestEnrich:
 
     def _make_coord(self):
         from unittest.mock import MagicMock, AsyncMock
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.hass.async_add_executor_job = AsyncMock(return_value=None)
@@ -275,7 +275,7 @@ class TestEnrich:
     def test_model_from_vgql_long_name(self):
         """The rich longName wins for the device model."""
         import asyncio
-        from custom_components.vag_connect.cariad.api.graphql import (
+        from custom_components.mycupra_connect.cariad.api.graphql import (
             VehicleImageData,
         )
         coord = self._make_coord()
@@ -297,7 +297,7 @@ class TestEnrich:
         but a NULL media.longName; the model must fall back to shortName
         instead of going empty (which showed the bare brand on the device)."""
         import asyncio
-        from custom_components.vag_connect.cariad.api.graphql import (
+        from custom_components.mycupra_connect.cariad.api.graphql import (
             VehicleImageData,
         )
         coord = self._make_coord()
@@ -382,7 +382,7 @@ class TestChargingRateZeroFix:
 
     def _make_sensor(self, key: str, vehicle_data: dict):
         from unittest.mock import MagicMock
-        from custom_components.vag_connect.sensor import VagConnectSensor, VagSensorDescription
+        from custom_components.mycupra_connect.sensor import VagConnectSensor, VagSensorDescription
         from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
         from homeassistant.const import UnitOfSpeed, UnitOfPower
 
@@ -486,7 +486,7 @@ class TestOptionsLiveUpdate:
     def test_poll_loop_reads_interval_from_options(self):
         """_poll_loop should pick up entry.options.scan_interval dynamically."""
         from unittest.mock import MagicMock
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
@@ -508,7 +508,7 @@ class TestOptionsLiveUpdate:
     def test_poll_loop_falls_back_to_data_when_no_options(self):
         """When no options set, falls back to entry.data."""
         from unittest.mock import MagicMock
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
@@ -532,7 +532,7 @@ class TestIsChargingReset:
 
     def _make_coord(self):
         from unittest.mock import MagicMock, AsyncMock
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.hass.async_add_executor_job = AsyncMock(return_value=None)

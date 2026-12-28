@@ -10,7 +10,7 @@ exterior first and was fine.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.graphql import VehicleImageFetcher
+from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageFetcher
 
 _I_SIDE = "https://example.invalid/studiovint_side1080.png"
 _E_SIDE = "https://example.invalid/dayvext_side1080.png"

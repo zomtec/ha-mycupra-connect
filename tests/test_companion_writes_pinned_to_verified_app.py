@@ -15,18 +15,18 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.vag_connect.companion.channel import (
+from custom_components.mycupra_connect.companion.channel import (
     CompanionAppVersionUnverified,
     CompanionChannel,
     CompanionWriteBlocked,
 )
-from custom_components.vag_connect.companion.climate import ClimateController
-from custom_components.vag_connect.companion.presets import (
+from custom_components.mycupra_connect.companion.climate import ClimateController
+from custom_components.mycupra_connect.companion.presets import (
     PRESETS,
     app_version_covered,
     app_version_listed,
 )
-from custom_components.vag_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
 
 VIN = "WVWZZZAUZFW000000"
 
@@ -156,8 +156,8 @@ async def test_4_6_4_climate_gate_passes() -> None:
 
 @pytest.mark.asyncio
 async def test_the_refusal_reaches_the_user_translated() -> None:
-    from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     def _raise(*_a, **_k):
         try:
@@ -181,7 +181,7 @@ def test_new_strings_exist_in_every_translation() -> None:
     import json
     from pathlib import Path
 
-    root = Path(__file__).parents[1] / "custom_components" / "vag_connect"
+    root = Path(__file__).parents[1] / "custom_components" / "mycupra_connect"
     files = [root / "strings.json", *sorted((root / "translations").glob("*.json"))]
     for path in files:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -190,7 +190,7 @@ def test_new_strings_exist_in_every_translation() -> None:
 
 
 def test_app_request_status_shows_why_commands_are_off() -> None:
-    from custom_components.vag_connect.sensor import VagAppRequestStatusSensor
+    from custom_components.mycupra_connect.sensor import VagAppRequestStatusSensor
 
     class _Sensor(VagAppRequestStatusSensor):
         _vehicle = {"companion_app_version": "4.7.0", "companion_writes_enabled": False}

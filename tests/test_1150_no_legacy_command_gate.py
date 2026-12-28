@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from custom_components.vag_connect.coordinator import _mbb_command_capability
+from custom_components.mycupra_connect.coordinator import _mbb_command_capability
 
 
 def _coord(no_legacy: set[str]) -> SimpleNamespace:

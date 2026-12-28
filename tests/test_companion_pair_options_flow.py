@@ -17,12 +17,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect import const
-from custom_components.vag_connect.config_flow import (
+from custom_components.mycupra_connect import const
+from custom_components.mycupra_connect.config_flow import (
     VagConnectOptionsFlow,
     _valid_ipv4_port,
 )
-from custom_components.vag_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
 
 
 def _addon_entry(**overrides: Any) -> MagicMock:
@@ -81,7 +81,7 @@ def _patch_transport(
             rec["closed"] = True
 
     monkeypatch.setattr(
-        "custom_components.vag_connect.companion.addon_transport.AddOnAdbTransport",
+        "custom_components.mycupra_connect.companion.addon_transport.AddOnAdbTransport",
         _Fake,
     )
     return rec

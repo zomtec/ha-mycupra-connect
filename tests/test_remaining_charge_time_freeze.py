@@ -22,7 +22,7 @@ TIME_KEYS = (
 
 
 def _sensor(key: str, **vehicle):
-    from custom_components.vag_connect.sensor import (
+    from custom_components.mycupra_connect.sensor import (
         VagConnectSensor,
         VagSensorDescription,
     )

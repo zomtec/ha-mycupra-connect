@@ -32,7 +32,7 @@ class TestPorscheRangeFields:
     """Mirror of porsche.py measurement-block walk."""
 
     def _parse(self, m):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         if not isinstance(m, dict):
@@ -115,7 +115,7 @@ class TestCrossBrandParityRegression:
     def _source(self) -> str:
         import inspect
 
-        from custom_components.vag_connect.cariad.api import porsche
+        from custom_components.mycupra_connect.cariad.api import porsche
 
         return inspect.getsource(porsche)
 
@@ -135,13 +135,13 @@ class TestNoNewEntityDescriptions:
     """Pure parser expansion — no new sensor.py / translations changes."""
 
     def test_electric_range_km_still_described(self) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert "electric_range_km" in keys
 
     def test_combustion_range_km_still_described(self) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert "combustion_range_km" in keys
@@ -154,7 +154,7 @@ class TestBrandCoverageMatrix:
     def test_electric_range_in_multiple_parsers(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.api import (
+        from custom_components.mycupra_connect.cariad.api import (
             porsche,
             seat_cupra,
             skoda,
@@ -172,7 +172,7 @@ class TestBrandCoverageMatrix:
     def test_combustion_range_in_multiple_parsers(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.api import (
+        from custom_components.mycupra_connect.cariad.api import (
             porsche,
             skoda,
             vw_eu,

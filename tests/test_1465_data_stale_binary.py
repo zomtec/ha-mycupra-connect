@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.binary_sensor import VagDataStaleSensor
+from custom_components.mycupra_connect.binary_sensor import VagDataStaleSensor
 
 VIN = "WVWZZZTESTVIN0001"
 

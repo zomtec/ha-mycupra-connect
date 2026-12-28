@@ -14,7 +14,7 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_MBB_COMMAND_CHANNEL,
     CONF_MBB_COMMAND_TOKENS,
@@ -25,19 +25,19 @@ from custom_components.vag_connect.const import (
 
 
 def _flow():
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
     return VagConnectConfigFlow()
 
 
 # ── _brand_label ──────────────────────────────────────────────────────────────
 
 def test_brand_label_known_brand():
-    from custom_components.vag_connect.config_flow import _brand_label
+    from custom_components.mycupra_connect.config_flow import _brand_label
     assert _brand_label("audi") == "Audi (myAudi)"
 
 
 def test_brand_label_bentley_fallback_no_keyerror():
-    from custom_components.vag_connect.config_flow import _brand_label
+    from custom_components.mycupra_connect.config_flow import _brand_label
     # bentley is offered in the picker but absent from BRANDS → must not raise
     assert _brand_label("bentley") == "Bentley"
     # a truly-unknown brand → title-cased fallback (underscores → spaces)
@@ -108,7 +108,7 @@ def test_reconfigure_preserves_existing_mbb_channel():
     }
     flow = _reconfigure_flow(entry)
     with patch(
-        "custom_components.vag_connect.config_flow._validate_credentials",
+        "custom_components.mycupra_connect.config_flow._validate_credentials",
         return_value=None,
     ):
         asyncio.run(flow.async_step_reconfigure({
@@ -139,7 +139,7 @@ def test_reconfigure_account_change_drops_stale_tokens():
     }
     flow = _reconfigure_flow(entry)
     with patch(
-        "custom_components.vag_connect.config_flow._validate_credentials",
+        "custom_components.mycupra_connect.config_flow._validate_credentials",
         return_value=None,
     ):
         asyncio.run(flow.async_step_reconfigure({
@@ -165,7 +165,7 @@ def test_reconfigure_enable_mbb_routes_into_qr_chain():
         return_value={"type": "form", "step_id": "browser_login_pending"}
     )
     with patch(
-        "custom_components.vag_connect.config_flow._validate_credentials",
+        "custom_components.mycupra_connect.config_flow._validate_credentials",
         return_value=None,
     ):
         res = asyncio.run(flow.async_step_reconfigure({
@@ -191,7 +191,7 @@ def test_reconfigure_enable_mbb_ignored_for_non_vw_audi():
     flow = _reconfigure_flow(entry)
     flow.async_step_browser_login_pending = AsyncMock()
     with patch(
-        "custom_components.vag_connect.config_flow._validate_credentials",
+        "custom_components.mycupra_connect.config_flow._validate_credentials",
         return_value=None,
     ):
         asyncio.run(flow.async_step_reconfigure({

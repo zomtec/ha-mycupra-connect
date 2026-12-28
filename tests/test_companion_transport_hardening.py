@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.companion.transport import (
+from custom_components.mycupra_connect.companion.transport import (
     CompanionTransportError,
     NetworkAdbTransport,
 )

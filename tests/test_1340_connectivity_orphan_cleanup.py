@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "WVGZZZ1KZAW123456"
 VIN2 = "WAUZZZ8K9BA654321"

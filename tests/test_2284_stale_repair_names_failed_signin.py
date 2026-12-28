@@ -25,19 +25,19 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     EuropeAttestationError,
 )
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
-from custom_components.vag_connect.repairs import (
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.repairs import (
     _SIGNIN_STATUS_UNKNOWN,
     raise_issue_stale_data,
 )
 
 _VIN = "WVWZZZAUZFW000000"
-_IR = "custom_components.vag_connect.repairs.ir"
-_ROOT = Path(__file__).parents[1] / "custom_components" / "vag_connect"
+_IR = "custom_components.mycupra_connect.repairs.ir"
+_ROOT = Path(__file__).parents[1] / "custom_components" / "mycupra_connect"
 _LANGS = ("cs", "da", "de", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "sv")
 
 
@@ -53,7 +53,7 @@ def _err(status: int | None, cls: type = AuthenticationError) -> AuthenticationE
 
 def _client(idk: Any) -> Any:
     """A real Škoda client: idk strategy #0 = *idk*, portal strategy #1 works."""
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient(MagicMock(), "u@t.de", "pw")
     c._auth.authenticate = idk
@@ -138,8 +138,8 @@ def test_a_bool_is_not_stored_as_a_status() -> None:
 
 def test_the_skoda_token_exchange_carries_its_status() -> None:
     """Drive the real exchange with a mocked 403 answer."""
-    from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-    from custom_components.vag_connect.cariad.models import BRAND_SKODA
+    from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+    from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
 
     resp = AsyncMock()
     resp.status = 403
@@ -238,8 +238,8 @@ def _stale_call(client: Any) -> Any:
         "%Y-%m-%dT%H:%M:%SZ"
     )
     data = {"vin": _VIN, "latitude": None, "longitude": None, "last_seen_at": stamp}
-    with patch("custom_components.vag_connect.repairs.raise_issue_stale_data") as raise_m, \
-            patch("custom_components.vag_connect.repairs.clear_stale_data_issue"):
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_stale_data") as raise_m, \
+            patch("custom_components.mycupra_connect.repairs.clear_stale_data_issue"):
         asyncio.run(_coord(client)._enrich(data))
     raise_m.assert_called_once()
     return raise_m.call_args.kwargs

@@ -212,7 +212,7 @@ class TestPhantomGateUnchanged:
     """The gate entries from PR #8/#9 still cover this brand expansion."""
 
     def test_subscription_expiry_at_still_gated(self) -> None:
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         # PR #10 widens populating brands to VW EU + Audi, but the gate
         # itself stays unchanged — gate just means "skip phantom if
@@ -220,7 +220,7 @@ class TestPhantomGateUnchanged:
         assert "subscription_expiry_at" in _DATA_PRESENT_REQUIRED
 
     def test_subscription_active_still_gated(self) -> None:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _DATA_PRESENT_REQUIRED,
         )
 

@@ -17,9 +17,9 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from custom_components.vag_connect.cariad._mbb import build_mbb_fetched_role_url
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad._mbb import build_mbb_fetched_role_url
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import APIError
 
 VIN = "WVWZZZAUZFW000000"
 _URL = "https://mal-1a.prd.ece.vwg-connect.com/api/rolesrights/operationlist/v3"

@@ -26,8 +26,8 @@ from typing import Any
 import pytest
 from aiohttp import ServerDisconnectedError
 
-from custom_components.vag_connect.cariad.api import base
-from custom_components.vag_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.api import base
+from custom_components.mycupra_connect.cariad.exceptions import APIError
 
 _URL = "https://mysmob.api.connect.skoda-auto.cz/api/v2/vehicle-access/TMBZZZ00000000000/honk-and-flash"
 _READ_URL = "https://mysmob.api.connect.skoda-auto.cz/api/v2/vehicle-status/TMBZZZ00000000000"
@@ -74,7 +74,7 @@ class _Session:
 def _client(session: _Session) -> Any:
     """A Škoda client: not ``volkswagen``, so the proactive VW-EU re-mint in
     ``_request`` cannot fire. The refresh only swaps the token."""
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient(session, "u@t.invalid", "pw")  # type: ignore[arg-type]
     c._session = session  # type: ignore[assignment]
@@ -344,7 +344,7 @@ def test_seat_cupra_command_through_its_own_request_goes_out_once(
     must not be repeated there either."""
     from unittest.mock import MagicMock
 
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     session = _Session([429, 200, 200, 200])
     c = SeatCupraClient(MagicMock(), brand, "u@t.invalid", "pw")

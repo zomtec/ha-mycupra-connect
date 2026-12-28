@@ -19,7 +19,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_ENABLE_PUSH_AUDI_VW,
     CONF_ENABLE_PUSH_FCM,
@@ -28,7 +28,7 @@ from custom_components.vag_connect.const import (
 
 
 def _coord(data=None, options=None):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c.entry = MagicMock()
@@ -49,7 +49,7 @@ def _coord(data=None, options=None):
 async def test_skoda_mqtt_toggle_read_from_data() -> None:
     c = _coord(data={CONF_BRAND: "skoda", CONF_ENABLE_PUSH_MQTT: True}, options={})
     with patch(
-        "custom_components.vag_connect.cariad.push.skoda_mqtt.SkodaPushManager"
+        "custom_components.mycupra_connect.cariad.push.skoda_mqtt.SkodaPushManager"
     ) as mgr:
         mgr.return_value.start = AsyncMock()
         await c.async_start_push_managers()
@@ -60,7 +60,7 @@ async def test_skoda_mqtt_toggle_read_from_data() -> None:
 async def test_cupra_seat_fcm_toggle_read_from_data() -> None:
     c = _coord(data={CONF_BRAND: "cupra", CONF_ENABLE_PUSH_FCM: True}, options={})
     with patch(
-        "custom_components.vag_connect.cariad.push.cupra_seat_fcm.CupraSeatPushManager"
+        "custom_components.mycupra_connect.cariad.push.cupra_seat_fcm.CupraSeatPushManager"
     ) as mgr:
         mgr.return_value.start = AsyncMock()
         await c.async_start_push_managers()
@@ -73,7 +73,7 @@ async def test_audi_vw_fcm_toggle_read_from_data() -> None:
         data={CONF_BRAND: "volkswagen", CONF_ENABLE_PUSH_AUDI_VW: True}, options={}
     )
     with patch(
-        "custom_components.vag_connect.cariad.push.audi_vw_fcm.AudiVWPushManager"
+        "custom_components.mycupra_connect.cariad.push.audi_vw_fcm.AudiVWPushManager"
     ) as mgr:
         mgr.return_value.start = AsyncMock()
         await c.async_start_push_managers()
@@ -88,7 +88,7 @@ async def test_options_still_win_over_data() -> None:
         options={CONF_ENABLE_PUSH_MQTT: True},
     )
     with patch(
-        "custom_components.vag_connect.cariad.push.skoda_mqtt.SkodaPushManager"
+        "custom_components.mycupra_connect.cariad.push.skoda_mqtt.SkodaPushManager"
     ) as mgr:
         mgr.return_value.start = AsyncMock()
         await c.async_start_push_managers()

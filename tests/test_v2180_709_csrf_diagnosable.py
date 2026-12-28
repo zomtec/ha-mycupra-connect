@@ -27,7 +27,7 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth import _data_act_scraper
+from custom_components.mycupra_connect.cariad.auth import _data_act_scraper
 
 
 class _Resp:

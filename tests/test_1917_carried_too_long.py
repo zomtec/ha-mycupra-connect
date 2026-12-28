@@ -29,7 +29,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.vehicle_cache import (
+from custom_components.mycupra_connect.cariad.vehicle_cache import (
     CARRIED_NEVER_TOO_LONG,
     CARRY_FORWARD_FIELDS,
     carried_too_long,
@@ -122,7 +122,7 @@ def test_the_threshold_decides():
 
 def _coordinator(vehicle: dict[str, Any], *, hours: int | None = 72):
     """A real coordinator method on a stub, so the option path is the shipped one."""
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
     coord.entry.options = {} if hours is None else {"stale_threshold_hours": hours}
@@ -132,7 +132,7 @@ def _coordinator(vehicle: dict[str, Any], *, hours: int | None = 72):
 
 
 def _sensor(key: str, coordinator: Any):
-    from custom_components.vag_connect.sensor import (
+    from custom_components.mycupra_connect.sensor import (
         SENSOR_DESCRIPTIONS,
         VagConnectSensor,
     )
@@ -145,7 +145,7 @@ def _sensor(key: str, coordinator: Any):
 
 
 def _attrs(ent: Any) -> dict[str, Any]:
-    from custom_components.vag_connect.entity_base import VagConnectEntity
+    from custom_components.mycupra_connect.entity_base import VagConnectEntity
     return VagConnectEntity.extra_state_attributes.fget(ent) or {}
 
 
@@ -184,7 +184,7 @@ def test_a_field_that_does_not_change_on_its_own_gets_no_verdict():
     since = (datetime.now(tz=timezone.utc) - timedelta(days=60)).isoformat()
     vehicle = {"fuel_tank_capacity_liters": 50,
                "field_carried_since": {"fuel_tank_capacity_liters": since}}
-    from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+    from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
     if not any(d.key == "fuel_tank_capacity_liters" for d in SENSOR_DESCRIPTIONS):
         pytest.skip("no shipped sensor for the tank size")
     attrs = _attrs(_sensor("fuel_tank_capacity_liters", _coordinator(vehicle)))
@@ -216,7 +216,7 @@ def test_the_value_itself_is_untouched():
 
 
 def _stale_sensor(coordinator: Any):
-    from custom_components.vag_connect.binary_sensor import VagDataStaleSensor
+    from custom_components.mycupra_connect.binary_sensor import VagDataStaleSensor
     ent = VagDataStaleSensor.__new__(VagDataStaleSensor)
     ent.coordinator = coordinator
     ent._vin = "V"

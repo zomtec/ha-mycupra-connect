@@ -32,57 +32,57 @@ from unittest.mock import MagicMock, patch
 
 class TestBrandAwareTnCDeeplinks:
     def test_skoda_uses_skodaid_url(self):
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("skoda", "terms_and_conditions")
         assert "skodaid.vwgroup.io" in url
 
     def test_volkswagen_uses_vwid_url(self):
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("volkswagen", "terms_and_conditions")
         assert "vwid.vwgroup.io" in url
 
     def test_audi_uses_my_audi_url(self):
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("audi", "terms_and_conditions")
         assert "my.audi.com" in url
 
     def test_seat_uses_seat_cupra_cloud_url(self):
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("seat", "terms_and_conditions")
         assert "seat-cupra.cloud" in url
 
     def test_cupra_uses_seat_cupra_cloud_url(self):
         """SEAT and CUPRA share OLA backend → same portal URL."""
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("cupra", "terms_and_conditions")
         assert "seat-cupra.cloud" in url
 
     def test_porsche_uses_my_porsche_url(self):
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("porsche", "terms_and_conditions")
         assert "my.porsche.com" in url
 
     def test_volkswagen_na_uses_myvw_url(self):
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("volkswagen_na", "terms_and_conditions")
         assert "vw.com/myvw" in url
 
     def test_unknown_brand_falls_back_to_readme(self):
         """Defensive — legacy entries or brand-less calls must still
         return a usable URL, not crash."""
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("unknown_brand", "terms_and_conditions")
         assert "github.com/its-me-prash/vag-connect-ha" in url
 
     def test_no_brand_falls_back_to_readme(self):
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason(None, "terms_and_conditions")
         assert "github.com/its-me-prash/vag-connect-ha" in url
 
     def test_marketing_consent_also_uses_brand_url(self):
         """Same brand-aware deeplink applies to marketing-consent
         repair issues."""
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("skoda", "marketing_consent")
         assert "skodaid.vwgroup.io" in url
 
@@ -90,14 +90,14 @@ class TestBrandAwareTnCDeeplinks:
         """Brand-aware URLs only apply to T&C / consent. Other reasons
         (invalid_credentials, two_factor_required) get the generic
         README — they're not portal-fixable."""
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("skoda", "invalid_credentials")
         assert "github.com/its-me-prash/vag-connect-ha" in url
         url = _learn_url_for_reason("skoda", "two_factor_required")
         assert "github.com/its-me-prash/vag-connect-ha" in url
 
     def test_case_insensitive_brand_lookup(self):
-        from custom_components.vag_connect.repairs import _learn_url_for_reason
+        from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url1 = _learn_url_for_reason("SKODA", "terms_and_conditions")
         url2 = _learn_url_for_reason("skoda", "terms_and_conditions")
         assert url1 == url2
@@ -110,9 +110,9 @@ class TestBrandAwareTnCDeeplinks:
 
 class TestRaiseIssueAuthBrandAware:
     def test_terms_call_uses_brand_url(self):
-        from custom_components.vag_connect import repairs
+        from custom_components.mycupra_connect import repairs
         with patch(
-            "custom_components.vag_connect.repairs.ir.async_create_issue"
+            "custom_components.mycupra_connect.repairs.ir.async_create_issue"
         ) as mock_create:
             repairs.raise_issue_auth_required(
                 MagicMock(),
@@ -125,9 +125,9 @@ class TestRaiseIssueAuthBrandAware:
 
     def test_no_brand_uses_default(self):
         """Backwards-compat: callers without brand= still work."""
-        from custom_components.vag_connect import repairs
+        from custom_components.mycupra_connect import repairs
         with patch(
-            "custom_components.vag_connect.repairs.ir.async_create_issue"
+            "custom_components.mycupra_connect.repairs.ir.async_create_issue"
         ) as mock_create:
             repairs.raise_issue_auth_required(
                 MagicMock(),
@@ -145,7 +145,7 @@ class TestRaiseIssueAuthBrandAware:
 
 class TestQuotaRepairIssue:
     def test_thresholds_constants(self):
-        from custom_components.vag_connect.repairs import (
+        from custom_components.mycupra_connect.repairs import (
             QUOTA_WARN_THRESHOLD, QUOTA_CRITICAL_THRESHOLD,
         )
         # Pycupra-style: warn at 100, critical at 25 — sane defaults
@@ -155,9 +155,9 @@ class TestQuotaRepairIssue:
         assert QUOTA_CRITICAL_THRESHOLD < QUOTA_WARN_THRESHOLD
 
     def test_raise_quota_low_warning_severity(self):
-        from custom_components.vag_connect import repairs
+        from custom_components.mycupra_connect import repairs
         with patch(
-            "custom_components.vag_connect.repairs.ir.async_create_issue"
+            "custom_components.mycupra_connect.repairs.ir.async_create_issue"
         ) as mock_create:
             repairs.raise_issue_quota_low(
                 MagicMock(), entry_id="abc",
@@ -172,9 +172,9 @@ class TestQuotaRepairIssue:
             assert "5.3" in kwargs["translation_placeholders"]["pct"]
 
     def test_raise_quota_critical_severity(self):
-        from custom_components.vag_connect import repairs
+        from custom_components.mycupra_connect import repairs
         with patch(
-            "custom_components.vag_connect.repairs.ir.async_create_issue"
+            "custom_components.mycupra_connect.repairs.ir.async_create_issue"
         ) as mock_create:
             repairs.raise_issue_quota_low(
                 MagicMock(), entry_id="abc",
@@ -187,9 +187,9 @@ class TestQuotaRepairIssue:
     def test_quota_issue_id_per_entry(self):
         """Issue ID must be unique per config-entry so multi-account
         users get separate warnings."""
-        from custom_components.vag_connect import repairs
+        from custom_components.mycupra_connect import repairs
         with patch(
-            "custom_components.vag_connect.repairs.ir.async_create_issue"
+            "custom_components.mycupra_connect.repairs.ir.async_create_issue"
         ) as mock_create:
             repairs.raise_issue_quota_low(
                 MagicMock(), entry_id="entry_A",
@@ -204,9 +204,9 @@ class TestQuotaRepairIssue:
             assert mock_create.call_args[0][2] == "entry_B_quota_low"
 
     def test_clear_quota_issue(self):
-        from custom_components.vag_connect import repairs
+        from custom_components.mycupra_connect import repairs
         with patch(
-            "custom_components.vag_connect.repairs.ir.async_delete_issue"
+            "custom_components.mycupra_connect.repairs.ir.async_delete_issue"
         ) as mock_delete:
             repairs.clear_quota_issue(MagicMock(), entry_id="abc")
             mock_delete.assert_called_once()
@@ -216,9 +216,9 @@ class TestQuotaRepairIssue:
     def test_quota_low_no_limit_pct_unknown(self):
         """Some endpoints may send X-RateLimit-Remaining without
         X-RateLimit-Limit — pct goes to '?', no division by zero."""
-        from custom_components.vag_connect import repairs
+        from custom_components.mycupra_connect import repairs
         with patch(
-            "custom_components.vag_connect.repairs.ir.async_create_issue"
+            "custom_components.mycupra_connect.repairs.ir.async_create_issue"
         ) as mock_create:
             repairs.raise_issue_quota_low(
                 MagicMock(), entry_id="abc",

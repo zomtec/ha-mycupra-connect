@@ -25,7 +25,7 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import EUDataActConnector
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import EUDataActConnector
 
 _VIN = "WVWZZZAAAA0000001"
 _ID_A = "aaaaaaaa1111bbbb2222cccc3333dddd"  # 32 hex, >= 16 chars

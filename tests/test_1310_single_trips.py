@@ -10,8 +10,8 @@ averageFuelConsumption); _apply_single_trip picks the most recent and fills from
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.skoda import _apply_single_trip
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.api.skoda import _apply_single_trip
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def test_single_trip_fills_last_trip_from_most_recent():

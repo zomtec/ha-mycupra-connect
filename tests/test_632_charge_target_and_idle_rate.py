@@ -14,10 +14,10 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 VIN = "WVWZZZE1ZPP000001"
 
@@ -68,7 +68,7 @@ def test_care_gapfill_still_works_without_profile_target() -> None:
 
 # ── (b) stale charge power/rate on idle portal cars ───────────────────────────
 def _sensor(key: str, **vehicle):
-    from custom_components.vag_connect.sensor import (
+    from custom_components.mycupra_connect.sensor import (
         VagConnectSensor,
         VagSensorDescription,
     )

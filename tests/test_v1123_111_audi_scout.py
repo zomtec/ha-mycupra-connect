@@ -18,7 +18,7 @@ class TestAudiScout111:
         """Verbatim DnnsJp74's #111 report — synthetic payload that
         nests every reported path. v1.12.3 registry must silence them
         all (returns empty findings list)."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
 
@@ -87,13 +87,13 @@ class TestAudiScout111:
 
     def test_audi_inherits_via_table_alias(self):
         """Defensive: Audi sees the same table as VW EU."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
         )
         assert EXPECTED_KEYS["audi"] is EXPECTED_KEYS["volkswagen"]
 
     def test_climatisation_zone_fields_individually_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -109,7 +109,7 @@ class TestAudiScout111:
     def test_battery_temperature_min_max_both_registered(self):
         """v1.12.3 — Min/Max temperature fields. Min is read by parser
         for battery_temp sensor (since v1.10.x), Max is new metadata."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -121,7 +121,7 @@ class TestAudiScout111:
         )
 
     def test_readiness_connection_state_4_subfields(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -134,7 +134,7 @@ class TestAudiScout111:
     def test_battery_charging_care_top_level_with_wildcard(self):
         """Top-level meta block + future-proof wildcard for unknown
         children. Same defensive pattern as climatisationTimers."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -146,7 +146,7 @@ class TestAudiScout111:
     def test_113_golf_gte_payload_silent(self):
         """v1.12.3 also silences #113 (Prash's Golf GTE 14 fields).
         Pattern: deeper children of .value containers from v1.12.1."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
         payload = {
@@ -180,7 +180,7 @@ class TestAudiScout111:
     def test_114_audi_s6_payload_silent(self):
         """v1.12.3 also silences #114 (Prash's Audi S6 C8 Diesel 20 fields).
         Same wildcard coverage as #113 (Audi inherits VW EU table)."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
         payload = {

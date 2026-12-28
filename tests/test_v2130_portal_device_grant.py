@@ -21,15 +21,15 @@ from pathlib import Path
 
 import pytest
 
-_CAR = Path(__file__).resolve().parent.parent / "custom_components" / "vag_connect" / "cariad"
+_CAR = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect" / "cariad"
 
 
 def _load_dg():
     for n, p in [
         ("_pg", _CAR.parent.parent),
-        ("_pg.vag_connect", _CAR.parent),
-        ("_pg.vag_connect.cariad", _CAR),
-        ("_pg.vag_connect.cariad.auth", _CAR / "auth"),
+        ("_pg.mycupra_connect", _CAR.parent),
+        ("_pg.mycupra_connect.cariad", _CAR),
+        ("_pg.mycupra_connect.cariad.auth", _CAR / "auth"),
     ]:
         m = types.ModuleType(n)
         m.__path__ = [str(p)]
@@ -42,10 +42,10 @@ def _load_dg():
         spec.loader.exec_module(mod)
         return mod
 
-    load("_pg.vag_connect.cariad.exceptions", _CAR / "exceptions.py")
-    load("_pg.vag_connect.cariad.models", _CAR / "models.py")
-    load("_pg.vag_connect.cariad.auth._eu_data_act", _CAR / "auth" / "_eu_data_act.py")
-    return load("_pg.vag_connect.cariad.auth._device_grant", _CAR / "auth" / "_device_grant.py")
+    load("_pg.mycupra_connect.cariad.exceptions", _CAR / "exceptions.py")
+    load("_pg.mycupra_connect.cariad.models", _CAR / "models.py")
+    load("_pg.mycupra_connect.cariad.auth._eu_data_act", _CAR / "auth" / "_eu_data_act.py")
+    return load("_pg.mycupra_connect.cariad.auth._device_grant", _CAR / "auth" / "_device_grant.py")
 
 
 def test_portal_dag_config_vw():

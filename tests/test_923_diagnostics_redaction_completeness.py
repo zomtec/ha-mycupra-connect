@@ -29,7 +29,7 @@ import re
 
 import pytest
 
-from custom_components.vag_connect import const, diagnostics
+from custom_components.mycupra_connect import const, diagnostics
 
 # A config key whose NAME says it carries a credential. Deliberately a name
 # test: a new key is added to const.py long before anyone thinks about this

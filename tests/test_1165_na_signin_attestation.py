@@ -19,7 +19,7 @@ from __future__ import annotations
 
 class TestNorthAmericaAttestationErrorClass:
     def test_class_exists_and_subclasses_authentication_error(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             AuthenticationError,
             NorthAmericaAttestationError,
         )
@@ -29,7 +29,7 @@ class TestNorthAmericaAttestationErrorClass:
         assert issubclass(NorthAmericaAttestationError, AuthenticationError)
 
     def test_message_mentions_attestation_not_credentials(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             NorthAmericaAttestationError,
         )
         msg = str(NorthAmericaAttestationError(
@@ -41,11 +41,11 @@ class TestNorthAmericaAttestationErrorClass:
 
 class TestConfigFlowMapping:
     def test_map_error_accepts_na_signin_attestation(self) -> None:
-        from custom_components.vag_connect.config_flow import _map_error
+        from custom_components.mycupra_connect.config_flow import _map_error
         assert _map_error("na_signin_attestation") == "na_signin_attestation"
 
     def test_unknown_keys_still_fall_back(self) -> None:
-        from custom_components.vag_connect.config_flow import _map_error
+        from custom_components.mycupra_connect.config_flow import _map_error
         assert _map_error("totally_made_up_error") == "cannot_connect"
 
 
@@ -55,7 +55,7 @@ class TestStringsJsonHasNewKey:
         from pathlib import Path
         here = Path(__file__).resolve().parent.parent
         strings = json.loads(
-            (here / "custom_components" / "vag_connect" / "strings.json").read_text(
+            (here / "custom_components" / "mycupra_connect" / "strings.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -73,7 +73,7 @@ class TestAllTranslationsHaveNewKey:
         import json
         from pathlib import Path
         here = Path(__file__).resolve().parent.parent
-        tdir = here / "custom_components" / "vag_connect" / "translations"
+        tdir = here / "custom_components" / "mycupra_connect" / "translations"
         missing = []
         for lang in ("cs", "de", "en", "es", "fr", "nl", "pl", "sv", "it", "nb", "da", "fi"):
             data = json.loads((tdir / f"{lang}.json").read_text(encoding="utf-8"))

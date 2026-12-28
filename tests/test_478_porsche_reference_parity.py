@@ -15,18 +15,18 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad import _channel_merge as merge_mod
-from custom_components.vag_connect.cariad.api import porsche as api_mod
-from custom_components.vag_connect.cariad.auth import porsche as auth_mod
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad import _channel_merge as merge_mod
+from custom_components.mycupra_connect.cariad.api import porsche as api_mod
+from custom_components.mycupra_connect.cariad.auth import porsche as auth_mod
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.const import CONF_BRAND
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.const import CONF_BRAND
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
-_CC = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_CC = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 _LANGS = ("cs", "da", "de", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "sv")
 
 
@@ -458,7 +458,7 @@ def test_strings_json_matches_en_translation() -> None:
 # ── pre-push review fixes ─────────────────────────────────────────────────────
 
 def test_refresh_endpoint_hiccup_is_not_a_dead_token() -> None:
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
     session = _session(post_responses=[_Resp(503, text='{"error":"temporarily_unavailable"}')])
     with pytest.raises(APIError):
         asyncio.run(auth_mod.PorscheAuth(session).refresh("R"))
@@ -468,14 +468,14 @@ def test_refresh_endpoint_hiccup_is_not_a_dead_token() -> None:
     _Resp(401), _Resp(403), _Resp(400, text='{"error":"invalid_grant"}'),
 ])
 def test_refresh_rejections_mean_expired(resp: _Resp) -> None:
-    from custom_components.vag_connect.cariad.exceptions import TokenExpiredError
+    from custom_components.mycupra_connect.cariad.exceptions import TokenExpiredError
     session = _session(post_responses=[resp])
     with pytest.raises(TokenExpiredError):
         asyncio.run(auth_mod.PorscheAuth(session).refresh("R"))
 
 
 def test_concurrent_refreshes_coalesce_into_one() -> None:
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.models import TokenSet
     client = api_mod.PorscheClient.__new__(api_mod.PorscheClient)
     client._tokens = TokenSet(access_token="A", refresh_token="R", id_token="")
     client._refresh_lock = None
@@ -496,7 +496,7 @@ def test_concurrent_refreshes_coalesce_into_one() -> None:
 
 
 def test_refresh_without_stale_hint_still_refreshes() -> None:
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.models import TokenSet
     client = api_mod.PorscheClient.__new__(api_mod.PorscheClient)
     client._tokens = TokenSet(access_token="A", refresh_token="R", id_token="")
     client._refresh_lock = None

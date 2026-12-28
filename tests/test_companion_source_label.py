@@ -12,9 +12,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect._channel_labels import channel_display_name
-from custom_components.vag_connect.const import CONF_STRATEGY, STRATEGY_COMPANION_ADB
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect._channel_labels import channel_display_name
+from custom_components.mycupra_connect.const import CONF_STRATEGY, STRATEGY_COMPANION_ADB
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _coord(data, client):

@@ -20,8 +20,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from custom_components.vag_connect.const import CONF_STRATEGY, STRATEGY_COMPANION_ADB
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.const import CONF_STRATEGY, STRATEGY_COMPANION_ADB
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "WVWZZZ000COMPANION"
 TOKEN = "companion_adb"

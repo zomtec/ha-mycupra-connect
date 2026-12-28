@@ -17,8 +17,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 class _Portal:
@@ -194,7 +194,7 @@ def test_both_services_are_registered() -> None:
 
     src = (
         pathlib.Path(__file__).resolve().parents[1]
-        / "custom_components/vag_connect/__init__.py"
+        / "custom_components/mycupra_connect/__init__.py"
     ).read_text(encoding="utf-8")
     assert '"request_historical_export"' in src
     assert '"import_historical_export"' in src
@@ -207,7 +207,7 @@ def test_both_services_are_documented() -> None:
 
     yaml = (
         pathlib.Path(__file__).resolve().parents[1]
-        / "custom_components/vag_connect/services.yaml"
+        / "custom_components/mycupra_connect/services.yaml"
     ).read_text(encoding="utf-8")
     assert "request_historical_export:" in yaml
     assert "import_historical_export:" in yaml

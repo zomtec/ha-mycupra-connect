@@ -33,14 +33,14 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.cariad import _mbb
-from custom_components.vag_connect.cariad.auth import _mbboauth
-from custom_components.vag_connect.cariad.auth._device_grant import (
+from custom_components.mycupra_connect.cariad import _mbb
+from custom_components.mycupra_connect.cariad.auth import _mbboauth
+from custom_components.mycupra_connect.cariad.auth._device_grant import (
     MBB_DAG_CLIENT_ID,
     MBB_DAG_SCOPE,
     mbb_dag_config,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
 _FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -552,8 +552,8 @@ class TestMbbCommands:
 
 def _make_mbb_client():
     """Build a VWEUClient skeleton with strategy=='mbb' and no real I/O."""
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-    from custom_components.vag_connect.cariad.models import BRAND_VW_EU, TokenSet
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU, TokenSet
 
     client = VWEUClient.__new__(VWEUClient)
     client._brand = BRAND_VW_EU

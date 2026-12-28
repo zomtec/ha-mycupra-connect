@@ -15,9 +15,9 @@ from __future__ import annotations
 import pathlib
 import re
 
-from custom_components.vag_connect.calendar import _CHARGE_FIELDS, _SERVICE_FIELDS
+from custom_components.mycupra_connect.calendar import _CHARGE_FIELDS, _SERVICE_FIELDS
 
-_CARIAD = pathlib.Path(__file__).resolve().parents[1] / "custom_components/vag_connect/cariad"
+_CARIAD = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect/cariad"
 
 
 def _cariad_source() -> str:

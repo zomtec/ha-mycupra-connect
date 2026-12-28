@@ -25,8 +25,8 @@ from __future__ import annotations
 import pathlib
 import re
 
-from custom_components.vag_connect import _channel_labels as labels
-from custom_components.vag_connect import config_flow, sensor
+from custom_components.mycupra_connect import _channel_labels as labels
+from custom_components.mycupra_connect import config_flow, sensor
 
 _FAQ = pathlib.Path(__file__).resolve().parents[1] / "docs" / "FAQ.md"
 _HEADING = "My last-trip / short-term sensors went empty"
@@ -228,7 +228,7 @@ def test_the_portal_reader_really_is_brand_agnostic() -> None:
     first."""
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _eu_data_act as eda
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act as eda
 
     src = inspect.getsource(eda)
     idx = src.index('first_src("short_term_data_mileage")')

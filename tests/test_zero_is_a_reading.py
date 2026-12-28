@@ -28,9 +28,9 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.cariad._util import first_not_none
+from custom_components.mycupra_connect.cariad._util import first_not_none
 
-_API = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect" / "cariad" / "api"
+_API = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect" / "cariad" / "api"
 
 
 class TestTheCoalescer:

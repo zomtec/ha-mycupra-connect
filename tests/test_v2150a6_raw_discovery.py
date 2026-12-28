@@ -7,12 +7,12 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _RAW_FIELD_CAP,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.sensor import VagConnectSensor, VagSensorDescription
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.sensor import VagConnectSensor, VagSensorDescription
 
 
 def _map(fields: dict[str, str]) -> VehicleData:

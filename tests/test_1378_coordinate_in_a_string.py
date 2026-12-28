@@ -25,7 +25,7 @@ import re
 
 import pytest
 
-from custom_components.vag_connect.cariad._unexpected_keys import (
+from custom_components.mycupra_connect.cariad._unexpected_keys import (
     detect_unexpected,
     mask_value,
 )
@@ -172,7 +172,7 @@ def test_the_diagnostics_export_cannot_carry_the_pair_either() -> None:
     Both surfaces now share one rule; this test is what keeps the second one
     from being forgotten when the first is changed.
     """
-    from custom_components.vag_connect.diagnostics import _scrub
+    from custom_components.mycupra_connect.diagnostics import _scrub
 
     payload = {
         "raw_unmapped_fields": {

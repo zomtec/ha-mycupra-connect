@@ -14,8 +14,8 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 class _Portal:

@@ -94,7 +94,7 @@ class _Session:
 def _client(session: _Session) -> Any:
     """A Škoda client: its brand is not ``volkswagen``, so ``_request``'s
     proactive VW-EU re-mint branch cannot fire and no auth runs in the test."""
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient(session, "u@t.invalid", "pw")  # type: ignore[arg-type]
     c._session = session  # type: ignore[assignment]
@@ -110,7 +110,7 @@ def _no_real_sleeping(monkeypatch: pytest.MonkeyPatch) -> list[float]:
     suppressed poll does not sleep at all — a suppression that still waited
     would keep the poll slow while hiding it from a request count.
     """
-    from custom_components.vag_connect.cariad.api import base
+    from custom_components.mycupra_connect.cariad.api import base
 
     waits: list[float] = []
 
@@ -122,7 +122,7 @@ def _no_real_sleeping(monkeypatch: pytest.MonkeyPatch) -> list[float]:
 
 
 def _get(c: Any, url: str) -> Any:
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     try:
         return asyncio.new_event_loop().run_until_complete(c._request("GET", url))
@@ -147,7 +147,7 @@ class TestTheFirstPollStillSpendsTheBudget:
         assert _no_real_sleeping == [3, 6, 12]
 
     def test_the_caller_still_gets_the_api_error(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         s = _Session()
         c = _client(s)
@@ -200,7 +200,7 @@ class TestTheSecondPollDoesNotSpendItAgain:
 
     def test_the_caller_still_gets_the_api_error(self) -> None:
         """Suppressing retries must not change what the caller sees."""
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         s = _Session()
         c = _client(s)
@@ -271,14 +271,14 @@ class TestTheKey:
     def test_the_query_string_is_not_part_of_it(self) -> None:
         """Otherwise a cursor or timestamp in the query mints a fresh key every
         poll: the memory grows without bound and never matches."""
-        from custom_components.vag_connect.cariad.api.base import _5xx_budget_key
+        from custom_components.mycupra_connect.cariad.api.base import _5xx_budget_key
 
         assert _5xx_budget_key("GET", "https://h/p?a=1") == _5xx_budget_key(
             "GET", "https://h/p?a=2"
         )
 
     def test_the_method_is_part_of_it(self) -> None:
-        from custom_components.vag_connect.cariad.api.base import _5xx_budget_key
+        from custom_components.mycupra_connect.cariad.api.base import _5xx_budget_key
 
         assert _5xx_budget_key("GET", "https://h/p") != _5xx_budget_key(
             "POST", "https://h/p"
@@ -311,7 +311,7 @@ class TestAClientBuiltWithoutInit:
 
     @staticmethod
     def _bare(session: _Session) -> Any:
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
         c = SkodaClient.__new__(SkodaClient)
         c._session = session  # type: ignore[assignment]
@@ -345,7 +345,7 @@ class TestTheLogDoesNotLeak:
         s = _Session()
         c = _client(s)
         _get(c, _READINESS)
-        with caplog.at_level(logging.DEBUG, logger="custom_components.vag_connect"):
+        with caplog.at_level(logging.DEBUG, logger="custom_components.mycupra_connect"):
             _get(c, _READINESS)
         text = caplog.text
         assert "not retrying" in text, "positive control: the line was emitted"

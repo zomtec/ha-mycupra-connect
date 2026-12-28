@@ -13,7 +13,7 @@ data visible. This is the "silencer-lag-behind-parser" pattern again (cf. the
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._unexpected_keys import detect_unexpected
+from custom_components.mycupra_connect.cariad._unexpected_keys import detect_unexpected
 
 
 def test_battery_temperature_object_is_not_flagged() -> None:

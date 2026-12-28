@@ -83,7 +83,7 @@ controls. The whole contract is **screen in, taps out**.
 
 - **No root, no tokens, no traffic.** The Companion does not read the app's storage or
   credentials, does not intercept network traffic and stores no VW login. The phone is
-  already signed in. The entry stores the ADB key (`<config>/.storage/vag_connect_adbkey`), any add-on or agent token, and any S-PIN typed into the setup form or the options (used only for lock and unlock, see [2.6](#26-commands)).
+  already signed in. The entry stores the ADB key (`<config>/.storage/mycupra_connect_adbkey`), any add-on or agent token, and any S-PIN typed into the setup form or the options (used only for lock and unlock, see [2.6](#26-commands)).
 - **Why it exists.** Volkswagen's backends are increasingly closed to third parties, and the EU Data Act portal delivers a thin slice of data (no GPS and no commands on VW EU cars). On the cars this fork targets, the app shows more than those channels and accepts commands they do not. The Companion is a last-resort channel for that.
 - **Trade-offs.** It is slow (a walk takes seconds to tens of seconds), fragile against
   app updates (hence the version gates in [3.6](#36-the-command-pipeline)), it needs a
@@ -256,7 +256,7 @@ the Read switches, intervals and Reset stay in **Configuration**.
 | Departure timer 1–3 repeat | binary sensor (diagnostic) | Off means a one-time timer on one weekday. |
 | Departure Timers Enabled | sensor | Count; set only when all three rows were on screen. |
 
-The service `vag_connect.set_departure_timer` writes the same timers: `departure_time`, `recurring_on` for repeating weekdays, or `one_off_day` for a one-time timer (Repeat follows from that).
+The service `mycupra_connect.set_departure_timer` writes the same timers: `departure_time`, `recurring_on` for repeating weekdays, or `one_off_day` for a one-time timer (Repeat follows from that).
 
 **Charging locations** (*Read charging locations*; read-only; all diagnostic)
 
@@ -494,7 +494,7 @@ A page is only read if its switch is on. All other pages are read on the next po
 request-limit alert trips the pause and fails with a reason that says to start the car.
 
 **Lock and unlock (off by default).** Without the option *Companion: allow locking and unlocking*, there is
-no lock entity, `vag_connect.lock` and `vag_connect.unlock` are refused, and the lock state is a read-only
+no lock entity, `mycupra_connect.lock` and `mycupra_connect.unlock` are refused, and the lock state is a read-only
 sensor. Turning the option on creates the lock entity after a reload; turning it off refuses commands at
 once. It works on VW app 4.12.3 in English. If your brand's backend supports remote lock, use that channel.
 
@@ -632,7 +632,7 @@ The client imitates the surface the coordinator already expects from a cloud cli
 
 ### 3.2 Code map
 
-Companion code is in `custom_components/vag_connect/companion/`. Pure parsing is separated from the
+Companion code is in `custom_components/mycupra_connect/companion/`. Pure parsing is separated from the
 device so most of it is tested without hardware.
 
 | Module | Responsibility |
@@ -756,7 +756,7 @@ exception); 60 s minimum gap; language/limit-detection prerequisite; overview on
 | Walk bases (what the last gated walk saw) | memory | until restart (then every gated walk runs once) |
 | Failure cooldown | memory | adaptive, cleared by restart or the reset button |
 | App string table | memory | until the app version or split list changes |
-| ADB RSA key | `<config>/.storage/vag_connect_adbkey` | permanent |
+| ADB RSA key | `<config>/.storage/mycupra_connect_adbkey` | permanent |
 
 ### 3.8 Concurrency and lifecycle
 
@@ -787,7 +787,7 @@ The three share the core screen interface; capabilities differ (see the relay be
 - **`NetworkAdbTransport`** uses `adb-shell` over TCP, with the blocking calls on a worker thread. It cannot
   do wireless debugging's TLS pairing.
 - **`AddOnAdbTransport`** speaks HTTP to the ADB Bridge add-on's `/shell`.
-- **Relay.** The agent protocol ([COMPANION_AGENT.md](COMPANION_AGENT.md)): `POST /api/vag_connect/companion_agent`
+- **Relay.** The agent protocol ([COMPANION_AGENT.md](COMPANION_AGENT.md)): `POST /api/mycupra_connect/companion_agent`
   with an `X-Agent-Token` header; one command in flight; a 25 s hold; a token resolves to exactly one entry
   (two entries with the same token fail closed); unknown tokens answer 404. **No agent app exists.** `AgentRelayTransport` has no resource extraction, no arbitrary shell, no tap bursts and no effective force-stop.
 - A dump costs about a second or more over ADB. The channel keeps waits tight (two dumps to settle a screen)
@@ -1004,7 +1004,7 @@ What the VW app itself does, and what follows from it. This list is about the ap
 | Parking position stops updating after an app update | The update reset the Google Maps consent | The opted-in parking walk accepts it again once it is shown |
 | Entities unavailable after hours | Detail values not refreshed for 24 h | Check the phone, or the gate (a trip must end for trip walks) |
 
-For a bug report: enable debug logging for `custom_components.vag_connect.companion`, note the app version and
+For a bug report: enable debug logging for `custom_components.mycupra_connect.companion`, note the app version and
 whether the pause was active, and attach the integration's diagnostics (the phone address and tokens are redacted).
 
 ---

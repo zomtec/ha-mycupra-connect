@@ -5,8 +5,8 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.const import EntityCategory
 
-from custom_components.vag_connect.number import NUMBER_DESCRIPTIONS, VagConnectNumber
-from custom_components.vag_connect.switch import (
+from custom_components.mycupra_connect.number import NUMBER_DESCRIPTIONS, VagConnectNumber
+from custom_components.mycupra_connect.switch import (
     COMPANION_CLIMATE_SETTINGS,
     VagCompanionClimateSettingSwitch,
 )

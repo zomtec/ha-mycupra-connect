@@ -13,11 +13,11 @@ from __future__ import annotations
 from types import MappingProxyType
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.const import CONF_SPIN, CONF_SPIN_BY_VIN
+from custom_components.mycupra_connect.const import CONF_SPIN, CONF_SPIN_BY_VIN
 
 
 def _coord(options=None, data=None):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c.entry = MagicMock()
     # v2.18.0 (#806, lucson) — wrap in MappingProxyType, the type HA actually

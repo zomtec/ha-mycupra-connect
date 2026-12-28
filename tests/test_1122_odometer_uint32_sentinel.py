@@ -16,7 +16,7 @@ value first.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._util import drop_odometer_sentinel
+from custom_components.mycupra_connect.cariad._util import drop_odometer_sentinel
 
 
 # ── the reporter's exact value + the uint sentinel family ────────────────────

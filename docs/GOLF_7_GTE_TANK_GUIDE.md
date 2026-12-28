@@ -33,7 +33,7 @@ Verify in den Settings → Devices & Services → VAG Connect → ⋮ → Über 
 Settings → System → Logs → ⋮ → Filter:
 
 ```
-Logger: custom_components.vag_connect
+Logger: custom_components.mycupra_connect
 Level: DEBUG
 ```
 
@@ -41,7 +41,7 @@ Save + scroll-to-end aktiv lassen.
 
 ### 3. Wake-Service triggern
 
-Settings → Devices & Services → VAG Connect → DEVICE-Card vom Golf 7 GTE → **Wake Vehicle** Button drücken (oder via `vag_connect.wake_vehicle` Service mit der VIN).
+Settings → Devices & Services → VAG Connect → DEVICE-Card vom Golf 7 GTE → **Wake Vehicle** Button drücken (oder via `mycupra_connect.wake_vehicle` Service mit der VIN).
 
 ### 4. Was du in den Logs sehen solltest
 

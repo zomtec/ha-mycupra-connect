@@ -15,7 +15,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
 _VIN = "VSSZZZ5FZLR000123"
 

@@ -21,16 +21,16 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import (
+from custom_components.mycupra_connect.companion.channel import (
     CompanionChannel,
     CompanionWriteBlocked,
 )
-from custom_components.vag_connect.companion.presets import (
+from custom_components.mycupra_connect.companion.presets import (
     ACTION_TO_COMMAND,
     PRESETS,
     coerce,
 )
-from custom_components.vag_connect.companion.screen import (
+from custom_components.mycupra_connect.companion.screen import (
     parse_ui_dump,
     read_fields,
 )
@@ -75,7 +75,7 @@ class TestScreenParsing:
     def test_zero_area_bounds_are_never_tapped(self) -> None:
         # A node clipped off screen comes back as [0,0][0,0]; its "centre" is
         # the top-left corner, which is some other control.
-        from custom_components.vag_connect.companion.screen import tap_point_for
+        from custom_components.mycupra_connect.companion.screen import tap_point_for
 
         nodes = parse_ui_dump(_dump(
             '<node resource-id="" content-desc="Klimatisierung starten" text="" '
@@ -169,7 +169,7 @@ def _writable_vw():
     path (version gate, min-interval, overlay-before-tap) still needs coverage."""
     from dataclasses import replace
 
-    from custom_components.vag_connect.companion.presets import ActionSelector
+    from custom_components.mycupra_connect.companion.presets import ActionSelector
 
     return replace(
         PRESETS["volkswagen"],
@@ -269,7 +269,7 @@ class TestFailureCooldown:
 
     @pytest.mark.asyncio
     async def test_a_transport_failure_trips_a_cooldown(self) -> None:
-        from custom_components.vag_connect.companion.transport import (
+        from custom_components.mycupra_connect.companion.transport import (
             CompanionTransportError,
         )
 
@@ -289,10 +289,10 @@ class TestFailureCooldown:
 
     @pytest.mark.asyncio
     async def test_cooldown_clears_after_the_window(self) -> None:
-        from custom_components.vag_connect.companion.channel import (
+        from custom_components.mycupra_connect.companion.channel import (
             _FAILURE_COOLDOWN_S,
         )
-        from custom_components.vag_connect.companion.transport import (
+        from custom_components.mycupra_connect.companion.transport import (
             CompanionTransportError,
         )
 
@@ -319,13 +319,13 @@ class TestFailureCooldown:
 
 class TestCompanionClient:
     def _client(self, transport, brand="volkswagen"):
-        from custom_components.vag_connect.companion.client import CompanionClient
+        from custom_components.mycupra_connect.companion.client import CompanionClient
 
         c = CompanionClient.__new__(CompanionClient)
         # wire the internals without touching a real transport
         import time
 
-        from custom_components.vag_connect.companion.channel import CompanionChannel
+        from custom_components.mycupra_connect.companion.channel import CompanionChannel
 
         c._brand = brand
         c._vin = "WVWZZZAUZFW000000"
@@ -364,7 +364,7 @@ class TestCompanionClient:
     async def test_cooldown_poll_returns_last_data_not_no_data(self) -> None:
         # S3: a poll during the post-failure cooldown must not read as a failed
         # poll. The client hands back the last real snapshot, unchanged.
-        from custom_components.vag_connect.companion.transport import (
+        from custom_components.mycupra_connect.companion.transport import (
             CompanionTransportError,
         )
 
@@ -394,7 +394,7 @@ class TestCompanionClient:
     async def test_cooldown_with_no_history_is_no_data(self) -> None:
         # If the very first poll fails and there is nothing cached, a subsequent
         # cooldown poll returns a clean no_data rather than None.
-        from custom_components.vag_connect.companion.transport import (
+        from custom_components.mycupra_connect.companion.transport import (
             CompanionTransportError,
         )
 
@@ -424,7 +424,7 @@ class TestCompanionClient:
 
     @pytest.mark.asyncio
     async def test_unverified_brand_command_raises_clean_vehiclecommanderror(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+        from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
         t = _FakeTransport(version="x", dump=VW_SCREEN)
         c = self._client(t, brand="audi")
@@ -439,8 +439,8 @@ class TestCoordinatorGuards:
     def _coord(self, *, brand: str, client: object):
         from unittest.mock import MagicMock
 
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
-        from custom_components.vag_connect.const import STRATEGY_COMPANION_ADB
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.const import STRATEGY_COMPANION_ADB
 
         c = VagConnectCoordinator.__new__(VagConnectCoordinator)
         c._cariad_client = client
@@ -452,7 +452,7 @@ class TestCoordinatorGuards:
 
     def _companion_client(self, brand: str):
 
-        from custom_components.vag_connect.companion.client import CompanionClient
+        from custom_components.mycupra_connect.companion.client import CompanionClient
 
         cl = CompanionClient.__new__(CompanionClient)
         cl._brand = brand

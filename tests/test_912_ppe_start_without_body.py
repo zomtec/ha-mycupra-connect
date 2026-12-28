@@ -24,8 +24,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import APIError
 
 _VIN = "WAUZZZF2ZPN000001"
 # Shape of the settings the car that started reported (values invented).

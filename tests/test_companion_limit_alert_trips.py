@@ -14,15 +14,15 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.vag_connect.companion.channel import (
+from custom_components.mycupra_connect.companion.channel import (
     LIMIT_POWER_BUDGET,
     CompanionChannel,
     CompanionWriteBlocked,
 )
-from custom_components.vag_connect.companion.climate import ClimateController
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.screen import parse_ui_dump
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.companion.climate import ClimateController
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.const import (
     CONF_COMPANION_LAST_WRITE_AT,
     CONF_COMPANION_RATE_LIMIT_UNTIL,
     CONF_STRATEGY,
@@ -216,7 +216,7 @@ def test_a_restored_write_from_the_future_counts_as_just_now():
 # ── H3 / B9: persisted right after the command ───────────────────────────────
 
 def _coord(entry_data, *, until=0.0, last=0.0):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c.entry = MagicMock()

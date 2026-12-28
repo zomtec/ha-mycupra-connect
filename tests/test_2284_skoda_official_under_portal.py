@@ -23,9 +23,9 @@ import threading
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _official(result: VehicleData | None) -> MagicMock:
@@ -102,7 +102,7 @@ def test_a_car_without_a_key_is_not_asked_and_pauses_nothing() -> None:
 
 
 def test_a_rejected_key_pauses_nothing_but_a_server_error_still_does() -> None:
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         APIError,
         AuthenticationError,
     )
@@ -176,7 +176,7 @@ def test_the_helper_does_not_ask_twice_in_official_only() -> None:
 def test_official_only_with_a_rejected_key_asks_once_per_poll() -> None:
     """End to end on the client and the helper: a 401 in get_status, then the
     portal's no-data answer, then the coordinator's fallback — one request."""
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     c = _portal_client("official_only", None)
     c._supplementary_official.get_status = AsyncMock(
@@ -226,7 +226,7 @@ def test_a_failover_reading_keeps_its_channel_through_the_merge() -> None:
     ``_merge_supplementary``. It used to label it with the primary channel, which
     booked the official values to the channel that had failed and let
     ``_merge_official_live`` ask the official API again in the same poll."""
-    from custom_components.vag_connect.cariad._channel_merge import annotate_provenance
+    from custom_components.mycupra_connect.cariad._channel_merge import annotate_provenance
 
     coord = _bare(SimpleNamespace(supplementary_readers=lambda vin: []))
     coord._primary_channel_name = lambda: "skoda"  # type: ignore[method-assign]
@@ -304,7 +304,7 @@ def test_the_poll_loops_no_data_branch_tries_the_official_api() -> None:
     """``_poll_loop`` never returns, so its branch is pinned by its source: the
     official helper runs after the supplementary revive and before the old
     snapshot is republished."""
-    import custom_components.vag_connect.coordinator as coord_mod
+    import custom_components.mycupra_connect.coordinator as coord_mod
 
     lines = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8").splitlines()
     anchors = [
@@ -344,7 +344,7 @@ def test_startup_tries_official_api_when_portal_has_no_data() -> None:
 
 
 def test_startup_keeps_empty_result_when_official_key_is_rejected() -> None:
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     client = _portal_client("prefer_official", None)
     client.probe_outcomes = {}

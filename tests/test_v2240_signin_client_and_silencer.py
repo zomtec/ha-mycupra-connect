@@ -23,8 +23,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
 
 def _auth(override: str | None = None) -> IDKAuth:
@@ -78,7 +78,7 @@ def test_unparseable_url_leaves_the_configured_value_alone() -> None:
 # ── 2. container silenced, children still discoverable ───────────────────────
 
 def test_settings_container_children_are_not_silenced() -> None:
-    from custom_components.vag_connect.cariad import _unexpected_keys as uk
+    from custom_components.mycupra_connect.cariad import _unexpected_keys as uk
 
     blob = uk.__file__ and open(uk.__file__, encoding="utf-8").read()
     base = "climatisation.climatisationSettings.value"

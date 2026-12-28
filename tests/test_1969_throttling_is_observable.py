@@ -25,12 +25,12 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect import diagnostics as D
-from custom_components.vag_connect.cariad.auth import _eu_data_act as mod
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect import diagnostics as D
+from custom_components.mycupra_connect.cariad.auth import _eu_data_act as mod
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     UpstreamUnavailableError,
 )
 

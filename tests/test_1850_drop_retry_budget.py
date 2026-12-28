@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.coordinator import (
     _CC_MIN_INTERVAL_S,
     _DROP_BUFFER_S,
     _DROP_RETRY_MAX_STREAK,
@@ -187,7 +187,7 @@ def test_the_poll_loop_actually_feeds_the_streak_in() -> None:
     from pathlib import Path
 
     src = (Path(__file__).resolve().parent.parent / "custom_components"
-           / "vag_connect" / "coordinator.py").read_text(encoding="utf-8")
+           / "mycupra_connect" / "coordinator.py").read_text(encoding="utf-8")
     lines = src.splitlines()
     call = next(i for i, ln in enumerate(lines)
                 if "sleep_s: float = _drop_anchored_sleep_s(" in ln)

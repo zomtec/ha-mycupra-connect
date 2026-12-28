@@ -23,9 +23,9 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from custom_components.vag_connect.cariad.api.vw_na import BRAND_VW_NA, VWNAClient
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.vw_na import BRAND_VW_NA, VWNAClient
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 _VERIFIER = "verifier-from-sign-in"
 _US_TOKEN_URL = "https://b-h-s.spr.us00.p.con-veh.net/oidc/v1/token"

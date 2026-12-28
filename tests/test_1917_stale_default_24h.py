@@ -14,8 +14,8 @@ import threading
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.const import DEFAULT_STALE_THRESHOLD_HOURS
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.const import DEFAULT_STALE_THRESHOLD_HOURS
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "WVWZZZ0000000917"
 OPT = "stale_threshold_hours"
@@ -48,8 +48,8 @@ def _coord(options: dict | None = None) -> VagConnectCoordinator:
 
 def _enrich(c: VagConnectCoordinator, age_h: float):
     data = {"vin": VIN, "latitude": None, "longitude": None, "last_seen_at": _iso(age_h)}
-    with patch("custom_components.vag_connect.repairs.raise_issue_stale_data") as raise_m, \
-            patch("custom_components.vag_connect.repairs.clear_stale_data_issue"):
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_stale_data") as raise_m, \
+            patch("custom_components.mycupra_connect.repairs.clear_stale_data_issue"):
         out = asyncio.run(c._enrich(data))
     return out, raise_m
 

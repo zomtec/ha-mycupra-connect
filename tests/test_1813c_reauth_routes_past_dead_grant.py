@@ -45,8 +45,8 @@ import inspect
 
 import pytest
 
-from custom_components.vag_connect import config_flow as cf
-from custom_components.vag_connect.cariad.auth._device_grant import qr_signin_live
+from custom_components.mycupra_connect import config_flow as cf
+from custom_components.mycupra_connect.cariad.auth._device_grant import qr_signin_live
 
 
 class TestTheRoutingGateConsultsTheClassifier:
@@ -134,11 +134,11 @@ class TestTheRepairPointsAtReauthNow:
     """Both reasons end up at the same flow, because reauth is where the fix is."""
 
     def test_the_retired_reason_opens_reauth_not_reconfigure(self):
-        from custom_components.vag_connect.repairs import _FIXABLE_REASONS
+        from custom_components.mycupra_connect.repairs import _FIXABLE_REASONS
         assert _FIXABLE_REASONS["device_login_grant_retired"] == "reauth"
 
     def test_the_live_reason_opens_reauth(self):
-        from custom_components.vag_connect.repairs import _FIXABLE_REASONS
+        from custom_components.mycupra_connect.repairs import _FIXABLE_REASONS
         assert _FIXABLE_REASONS["device_login_expired"] == "reauth"
 
 

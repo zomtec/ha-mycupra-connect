@@ -19,14 +19,14 @@ answer.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._bff_error_codes import (
+from custom_components.mycupra_connect.cariad._bff_error_codes import (
     decode_bff_error,
     reason_for_bff_code,
 )
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     _ENTITLEMENT_HINTS,
 )
-from custom_components.vag_connect.cariad.exceptions import CommandFailureReason
+from custom_components.mycupra_connect.cariad.exceptions import CommandFailureReason
 
 
 def test_the_reporters_code_asks_for_the_subscription():
@@ -73,7 +73,7 @@ def test_an_unknown_code_yields_nothing_to_claim():
 def test_the_hint_is_wired_into_the_read_path_and_logged_once():
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _website_authproxy as wap
+    from custom_components.mycupra_connect.cariad.auth import _website_authproxy as wap
 
     src = inspect.getsource(wap)
     # the hint is gated on the entitlement classification, not the raw status
@@ -90,7 +90,7 @@ def test_the_hint_is_wired_into_the_read_path_and_logged_once():
 def test_the_latch_starts_empty_on_a_fresh_connector():
     from unittest.mock import MagicMock
 
-    from custom_components.vag_connect.cariad.auth._website_authproxy import (
+    from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
         WebsiteAuthProxyConnector,
     )
 

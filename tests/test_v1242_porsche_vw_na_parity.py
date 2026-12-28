@@ -31,7 +31,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 # Module loader — bypass package __init__ which imports HA.
-_API_ROOT = Path(__file__).resolve().parent.parent / "custom_components" / "vag_connect" / "cariad"
+_API_ROOT = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect" / "cariad"
 
 
 def _load(qualname: str, file: Path):
@@ -56,7 +56,7 @@ _load("vag_pure_util", _API_ROOT / "_util.py")
 # `homeassistant` shim so the chain doesn't crash.
 
 # Inject a no-op `homeassistant` shim if HA isn't available, so the
-# `custom_components.vag_connect.__init__` chain can complete.
+# `custom_components.mycupra_connect.__init__` chain can complete.
 if "homeassistant" not in sys.modules:
     pytest.skip(
         "Porsche + VW NA tests need a homeassistant shim or full HA — "
@@ -64,9 +64,9 @@ if "homeassistant" not in sys.modules:
         allow_module_level=True,
     )
 
-from custom_components.vag_connect.cariad.api.porsche import PorscheClient  # noqa: E402
-from custom_components.vag_connect.cariad.api.vw_na import VWNAClient  # noqa: E402
-from custom_components.vag_connect.cariad.models import VehicleData  # noqa: E402
+from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient  # noqa: E402
+from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient  # noqa: E402
+from custom_components.mycupra_connect.cariad.models import VehicleData  # noqa: E402
 
 
 # ─────────────────────────────────────────────────────────────────────────────

@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 _CORRECTED = ("strings.json", "translations/en.json", "translations/de.json")
 
 
@@ -93,7 +93,7 @@ def test_the_setup_abort_no_longer_asserts_it_either(rel: str) -> None:
 
 def test_the_persisted_key_name_is_unchanged() -> None:
     """Renaming it would drop the flag for entries already set up."""
-    from custom_components.vag_connect.const import CONF_MEB_COMMANDS_UNAVAILABLE
+    from custom_components.mycupra_connect.const import CONF_MEB_COMMANDS_UNAVAILABLE
 
     assert CONF_MEB_COMMANDS_UNAVAILABLE == "meb_commands_unavailable"
 

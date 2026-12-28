@@ -23,14 +23,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     PortalInteractionRequiredError,
 )
-from custom_components.vag_connect.config_flow import _map_error, _validate_credentials
+from custom_components.mycupra_connect.config_flow import _map_error, _validate_credentials
 
-_ROOT = Path(__file__).parents[1] / "custom_components" / "vag_connect"
-_CREATE = "custom_components.vag_connect.cariad.CariadClientFactory.create"
+_ROOT = Path(__file__).parents[1] / "custom_components" / "mycupra_connect"
+_CREATE = "custom_components.mycupra_connect.cariad.CariadClientFactory.create"
 
 
 def test_it_is_an_authentication_error_subclass() -> None:

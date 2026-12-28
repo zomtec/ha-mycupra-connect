@@ -133,7 +133,7 @@ class TestConnectionStateTimestampBoundaries:
 
     def test_naive_vs_tz_aware_comparison_handled(self):
         """compute_connection_state must accept timestamps of either form."""
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
 
         recent_naive = datetime.now() - timedelta(minutes=5)
         recent_aware = datetime.now(tz=timezone.utc) - timedelta(minutes=5)
@@ -164,7 +164,7 @@ class TestConnectionStateTimestampBoundaries:
 
     def test_year_end_timestamp_parsing(self):
         """Timestamp at year-end 2025-12-31 23:59:59 UTC parses + compares."""
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
 
         ts = datetime(2025, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
         payload = {

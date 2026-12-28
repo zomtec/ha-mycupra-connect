@@ -29,7 +29,7 @@ from unittest.mock import AsyncMock, MagicMock
 # ─────────────────────────────────────────────────────────────────────────────
 class TestParserTopLevelMaxCurrent:
     def _parse(self, resp):
-        from custom_components.vag_connect.coordinator import _parse_charging_profiles
+        from custom_components.mycupra_connect.coordinator import _parse_charging_profiles
         return _parse_charging_profiles(resp)
 
     def test_active_profile_matched_by_name(self):
@@ -85,7 +85,7 @@ class TestParserTopLevelMaxCurrent:
 # ─────────────────────────────────────────────────────────────────────────────
 class TestSkodaCommandUpdateChargingSettings:
     def _client(self):
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
         client = SkodaClient.__new__(SkodaClient)
         client._post = AsyncMock(return_value={})
         client._put = AsyncMock(return_value={})
@@ -139,7 +139,7 @@ class TestSkodaCommandUpdateChargingSettings:
 # ─────────────────────────────────────────────────────────────────────────────
 class TestSkodaChargeCurrentSelect:
     def _entity(self, raw_current):
-        from custom_components.vag_connect.select import VagSkodaChargeCurrentSelect
+        from custom_components.mycupra_connect.select import VagSkodaChargeCurrentSelect
         coord = MagicMock()
         coord.async_update_charging_settings = AsyncMock()
         vehicle = {"vin": "VINX", "max_charging_current": raw_current}

@@ -20,9 +20,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad._capabilities import cap_id_for
-from custom_components.vag_connect.const import CONF_BRAND
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
+from custom_components.mycupra_connect.const import CONF_BRAND
+from custom_components.mycupra_connect.coordinator import (
     VagConnectCoordinator,
     _capability_listed,
 )

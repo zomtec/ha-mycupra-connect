@@ -27,11 +27,11 @@ import glob
 import json
 import os
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 # @iluebbe (#1574) / @Dirk-fs (#1577): duration=0, target_temperature=120.
 # @Schraube11 (#1588): duration=0, target_temperature=115.
@@ -181,7 +181,7 @@ def test_it_is_in_the_diagnostics_dump() -> None:
 
 
 def test_the_sensor_claims_no_unit_and_no_statistics() -> None:
-    from custom_components.vag_connect.sensor import (
+    from custom_components.mycupra_connect.sensor import (
         _DATA_PRESENT_REQUIRED,
         SENSOR_DESCRIPTIONS,
     )
@@ -210,7 +210,7 @@ RAW_WORD = {
 
 def test_the_name_says_raw_in_every_language() -> None:
     base = os.path.join(
-        os.path.dirname(__file__), "..", "custom_components", "vag_connect"
+        os.path.dirname(__file__), "..", "custom_components", "mycupra_connect"
     )
     files = [os.path.join(base, "strings.json")] + glob.glob(
         os.path.join(base, "translations", "*.json")

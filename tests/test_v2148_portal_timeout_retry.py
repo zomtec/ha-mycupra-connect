@@ -25,16 +25,16 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _PORTAL_RETRY_DELAYS,
     EUDataActConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     UpstreamUnavailableError,
 )
 
-_SLEEP = "custom_components.vag_connect.cariad.auth._eu_data_act.asyncio.sleep"
+_SLEEP = "custom_components.mycupra_connect.cariad.auth._eu_data_act.asyncio.sleep"
 
 
 def _ok(json_data: Any) -> AsyncMock:

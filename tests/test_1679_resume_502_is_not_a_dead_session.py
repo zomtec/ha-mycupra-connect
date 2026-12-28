@@ -23,12 +23,12 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
     _LOGIN_PATH,
     _SITE_BASE,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     AuthProxyUnavailableError,
 )
@@ -138,7 +138,7 @@ def test_the_caller_does_not_arm_a_reauth_for_a_server_outage() -> None:
     re-add the channel. A server outage must leave the stored session alone."""
     import inspect
 
-    from custom_components.vag_connect.cariad.api import base
+    from custom_components.mycupra_connect.cariad.api import base
 
     src = inspect.getsource(base)
     i = src.index("except AuthProxyUnavailableError")

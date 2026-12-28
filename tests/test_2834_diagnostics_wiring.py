@@ -10,9 +10,9 @@ carries neither the raw VIN nor any invocation URL.
 import json
 import types
 
-from custom_components.vag_connect.cariad._mbb import parse_mbb_operationlist
-from custom_components.vag_connect.cariad._util import mask_vin
-from custom_components.vag_connect.diagnostics import _mbb_capability
+from custom_components.mycupra_connect.cariad._mbb import parse_mbb_operationlist
+from custom_components.mycupra_connect.cariad._util import mask_vin
+from custom_components.mycupra_connect.diagnostics import _mbb_capability
 
 VIN = "WVWZZZ1KZAW000000"
 _HOST = "mal-3a.prd.eu.dp.vwg-connect.com"
@@ -72,7 +72,7 @@ def test_payload_leaks_neither_vin_nor_invocation_url():
 def test_diagnostics_source_wires_mbb_capability():
     import inspect
 
-    from custom_components.vag_connect import diagnostics
+    from custom_components.mycupra_connect import diagnostics
 
     src = inspect.getsource(diagnostics)
     assert '"mbb_capability": _mbb_capability(client)' in src

@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad._util import (
+from custom_components.mycupra_connect.cariad._util import (
     oauth_error_code,
     oauth_error_label,
 )
@@ -153,10 +153,10 @@ def test_both_auth_modules_use_the_shared_helper_and_keep_no_copy() -> None:
     own extractor again."""
     import inspect
 
-    from custom_components.vag_connect.cariad._util import (
+    from custom_components.mycupra_connect.cariad._util import (
         oauth_error_code as shared,
     )
-    from custom_components.vag_connect.cariad.auth import idk, porsche
+    from custom_components.mycupra_connect.cariad.auth import idk, porsche
 
     for mod in (idk, porsche):
         src = inspect.getsource(mod)

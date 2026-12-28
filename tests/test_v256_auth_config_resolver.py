@@ -36,7 +36,7 @@ HARDCODED = {
 def fresh_resolver_class(monkeypatch):
     """Re-import the resolver with a clean module-level cache root."""
     import importlib
-    from custom_components.vag_connect.cariad.auth import _auth_config_resolver as mod
+    from custom_components.mycupra_connect.cariad.auth import _auth_config_resolver as mod
     importlib.reload(mod)
     return mod
 

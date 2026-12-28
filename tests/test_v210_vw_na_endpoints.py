@@ -39,7 +39,7 @@ def _client(user_id: str | None = "user-abc"):
     Sets only the attributes that the new helpers touch so tests stay
     isolated from the rest of the client state.
     """
-    from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
     client = VWNAClient.__new__(VWNAClient)
     client._base = "https://example.test"
@@ -106,7 +106,7 @@ class TestSubscriptionPrivileges:
 
     @pytest.mark.asyncio
     async def test_soft_fails_on_404(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _client()
         client._get = AsyncMock(  # type: ignore[method-assign]
@@ -117,7 +117,7 @@ class TestSubscriptionPrivileges:
 
     @pytest.mark.asyncio
     async def test_soft_fails_on_403(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _client()
         client._get = AsyncMock(  # type: ignore[method-assign]
@@ -216,7 +216,7 @@ class TestCommandCarnet:
 
     @pytest.mark.asyncio
     async def test_carnet_command_403_drops_cached_token_and_raises(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _client()
         client._read_session_tokens = {"uuid-xyz": ("carnet-tok", None)}
@@ -353,7 +353,7 @@ class TestSensorGating:
     surface phantom Unbekannt entities."""
 
     def test_subscription_keys_gated_in_sensor(self):
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         for key in (
             "subscription_expiry_at",
@@ -366,7 +366,7 @@ class TestSensorGating:
             )
 
     def test_subscription_active_gated_in_binary_sensor(self):
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _DATA_PRESENT_REQUIRED,
         )
 

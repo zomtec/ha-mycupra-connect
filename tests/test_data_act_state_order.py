@@ -14,7 +14,7 @@ so the two implementations can't drift again.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._data_act_portal import _build_state
+from custom_components.mycupra_connect.cariad.auth._data_act_portal import _build_state
 
 
 def test_symmetric_locale_country_then_language():

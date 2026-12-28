@@ -12,10 +12,10 @@ genuinely new part.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _REPORTED = {
     "calibration_failure": "CALIBRATION_FAILURE_NONE",
@@ -77,7 +77,7 @@ class TestCalibrationMapping:
 
 class TestEntitiesAndTranslations:
     def test_each_field_has_a_sensor(self) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         for attr in _ATTRS:
@@ -90,7 +90,7 @@ class TestEntitiesAndTranslations:
 
         base = (
             pathlib.Path(__file__).resolve().parents[1]
-            / "custom_components/vag_connect/translations"
+            / "custom_components/mycupra_connect/translations"
         )
         for path in sorted(base.glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))

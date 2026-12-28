@@ -36,7 +36,7 @@ class TestCupraSeatWiringSites:
     """
 
     def _source(self) -> str:
-        from custom_components.vag_connect.cariad.push import cupra_seat_fcm
+        from custom_components.mycupra_connect.cariad.push import cupra_seat_fcm
 
         return inspect.getsource(cupra_seat_fcm)
 
@@ -78,7 +78,7 @@ class TestCupraSeatInheritsBreakerMixin:
     """The manager class must inherit the breaker mixin from base."""
 
     def test_class_has_record_failure(self) -> None:
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
 
@@ -86,7 +86,7 @@ class TestCupraSeatInheritsBreakerMixin:
         assert callable(CupraSeatPushManager._record_failure)
 
     def test_class_has_record_success(self) -> None:
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
 
@@ -94,7 +94,7 @@ class TestCupraSeatInheritsBreakerMixin:
         assert callable(CupraSeatPushManager._record_success)
 
     def test_class_has_reset_circuit_breaker(self) -> None:
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
 
@@ -102,7 +102,7 @@ class TestCupraSeatInheritsBreakerMixin:
         assert callable(CupraSeatPushManager.reset_circuit_breaker)
 
     def test_class_has_is_tripped_property(self) -> None:
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
 
@@ -113,7 +113,7 @@ class TestCupraSeatInheritsBreakerMixin:
         )
 
     def test_class_has_strike_count_property(self) -> None:
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
 
@@ -129,7 +129,7 @@ class TestParityWithSkodaWiring:
     so behaviour is identical across brands. Source-level comparison."""
 
     def test_both_brands_have_same_hook_count(self) -> None:
-        from custom_components.vag_connect.cariad.push import (
+        from custom_components.mycupra_connect.cariad.push import (
             cupra_seat_fcm,
             skoda_mqtt,
         )
@@ -147,7 +147,7 @@ class TestParityWithSkodaWiring:
         )
 
     def test_both_brands_short_circuit_tripped_state(self) -> None:
-        from custom_components.vag_connect.cariad.push import (
+        from custom_components.mycupra_connect.cariad.push import (
             cupra_seat_fcm,
             skoda_mqtt,
         )

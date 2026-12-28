@@ -15,8 +15,8 @@ import asyncio
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect import repairs
-from custom_components.vag_connect.const import DOMAIN
+from custom_components.mycupra_connect import repairs
+from custom_components.mycupra_connect.const import DOMAIN
 
 ENTRY = "entry-2304"
 

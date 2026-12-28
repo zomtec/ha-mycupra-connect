@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
 _BY_KEY = {d.key: d for d in SENSOR_DESCRIPTIONS}
 

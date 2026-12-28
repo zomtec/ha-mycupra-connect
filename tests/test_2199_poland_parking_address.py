@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect import coordinator as coord_mod
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect import coordinator as coord_mod
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 _compose = VagConnectCoordinator._compose_parking_location
 

@@ -29,13 +29,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.vag_connect.cariad.auth._data_act_scraper import (
+from custom_components.mycupra_connect.cariad.auth._data_act_scraper import (
     DataActSessionExpiredError,
 )
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
-_SCRAPER = "custom_components.vag_connect.cariad.auth._data_act_scraper.DataActScraper"
+_SCRAPER = "custom_components.mycupra_connect.cariad.auth._data_act_scraper.DataActScraper"
 _SESS = "homeassistant.helpers.aiohttp_client.async_get_clientsession"
 _VIN = "WVWZZZAUZFW000000"
 
@@ -107,7 +107,7 @@ def test_the_button_passes_its_vin() -> None:
     """Without the VIN the coordinator cannot tell which car's verdict to read
     back, so the press ends quietly whatever the portal answered -- which is
     the defect, one layer up from where it is fixed."""
-    from custom_components.vag_connect.button import VagDataActRequestButton
+    from custom_components.mycupra_connect.button import VagDataActRequestButton
 
     btn = VagDataActRequestButton.__new__(VagDataActRequestButton)
     btn._vin = _VIN
@@ -170,7 +170,7 @@ def test_a_refused_export_is_reported_by_the_button() -> None:
     visible. The full suite caught this: the first version raised in the
     coordinator and broke the unload contract in three parametrised cases.
     """
-    from custom_components.vag_connect.button import VagHistoricalExportButton
+    from custom_components.mycupra_connect.button import VagHistoricalExportButton
 
     btn = VagHistoricalExportButton.__new__(VagHistoricalExportButton)
     btn._vin = _VIN
@@ -182,7 +182,7 @@ def test_a_refused_export_is_reported_by_the_button() -> None:
 
 
 def test_an_accepted_export_leaves_the_button_quiet() -> None:
-    from custom_components.vag_connect.button import VagHistoricalExportButton
+    from custom_components.mycupra_connect.button import VagHistoricalExportButton
 
     btn = VagHistoricalExportButton.__new__(VagHistoricalExportButton)
     btn._vin = _VIN
@@ -237,7 +237,7 @@ def test_the_new_messages_are_translated_everywhere(key: str) -> None:
     import json
     import pathlib
 
-    from custom_components.vag_connect import const
+    from custom_components.mycupra_connect import const
 
     root = pathlib.Path(const.__file__).parent
     files = [root / "strings.json", *sorted((root / "translations").glob("*.json"))]

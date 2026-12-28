@@ -42,7 +42,7 @@ class TestEmailTwoFactorExceptionShape:
     existing ``except`` chain in coordinator.py still catches it."""
 
     def test_is_subclass_of_two_factor(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             EmailTwoFactorRequiredError,
             TwoFactorRequiredError,
         )
@@ -50,7 +50,7 @@ class TestEmailTwoFactorExceptionShape:
         assert issubclass(EmailTwoFactorRequiredError, TwoFactorRequiredError)
 
     def test_isinstance_chain_works(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             AuthenticationError,
             EmailTwoFactorRequiredError,
             TwoFactorRequiredError,
@@ -61,7 +61,7 @@ class TestEmailTwoFactorExceptionShape:
         assert isinstance(err, AuthenticationError)
 
     def test_email_specific_message(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             EmailTwoFactorRequiredError,
             TwoFactorRequiredError,
         )
@@ -140,13 +140,13 @@ class TestRepairsRegistration:
     issue-map + clear-list, mirroring the generic two_factor_required."""
 
     def test_email_2fa_in_fixable_reasons(self) -> None:
-        from custom_components.vag_connect.repairs import _FIXABLE_REASONS
+        from custom_components.mycupra_connect.repairs import _FIXABLE_REASONS
 
         assert "email_two_factor_required" in _FIXABLE_REASONS
         assert _FIXABLE_REASONS["email_two_factor_required"] == "reauth"
 
     def test_email_2fa_setup_error_message(self) -> None:
-        from custom_components.vag_connect import _SETUP_ERRORS
+        from custom_components.mycupra_connect import _SETUP_ERRORS
 
         assert "email_two_factor_required" in _SETUP_ERRORS
         msg_lc = _SETUP_ERRORS["email_two_factor_required"].lower()
@@ -166,7 +166,7 @@ class TestTranslationCoverage:
         from pathlib import Path
 
         path = Path(
-            f"custom_components/vag_connect/translations/{lang}.json"
+            f"custom_components/mycupra_connect/translations/{lang}.json"
         )
         data = json.loads(path.read_text(encoding="utf-8"))
         assert "email_two_factor_required" in data["config"]["error"], (
@@ -181,7 +181,7 @@ class TestTranslationCoverage:
         from pathlib import Path
 
         path = Path(
-            f"custom_components/vag_connect/translations/{lang}.json"
+            f"custom_components/mycupra_connect/translations/{lang}.json"
         )
         data = json.loads(path.read_text(encoding="utf-8"))
         assert "email_two_factor_required" in data["issues"], (
@@ -201,7 +201,7 @@ class TestTranslationCoverage:
         from pathlib import Path
 
         data = json.loads(
-            Path("custom_components/vag_connect/strings.json").read_text(
+            Path("custom_components/mycupra_connect/strings.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -217,11 +217,11 @@ class TestExceptionHandlerOrder:
     checked on the result rather than on the source text."""
 
     def test_email_handler_before_generic_2fa_in_coordinator(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             EmailTwoFactorRequiredError,
             TwoFactorRequiredError,
         )
-        from custom_components.vag_connect.coordinator import (
+        from custom_components.mycupra_connect.coordinator import (
             VagConnectCoordinator,
         )
 

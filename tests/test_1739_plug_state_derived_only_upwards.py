@@ -31,7 +31,7 @@ import asyncio
 import threading
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _make_coord():
@@ -65,7 +65,7 @@ class TestTheLabelIsDerivedWhenTheBooleanProvesTheCableIsIn:
 
     def test_the_derived_label_is_a_declared_option(self) -> None:
         """It has to survive normalize_enum_states, not merely be assigned."""
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         desc = next(d for d in SENSOR_DESCRIPTIONS
                     if getattr(d, "key", None) == "plug_state")

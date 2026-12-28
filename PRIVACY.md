@@ -33,7 +33,7 @@
 |---|---|---|
 | Email + password | VW IDK / Auth0 / OLA / Škoda mysmob | HA config entry (encrypted by HA) |
 | S-PIN | Brand API (only when you trigger lock/unlock/etc.) | HA config entry (encrypted by HA) |
-| OAuth access + refresh tokens | Refreshed against VW IDK | Written to your disk in `.storage/vag_connect_tokens_<entry id>`, so a restart does not force a new login. Some brands also keep channel tokens in the HA config entry. |
+| OAuth access + refresh tokens | Refreshed against VW IDK | Written to your disk in `.storage/mycupra_connect_tokens_<entry id>`, so a restart does not force a new login. Some brands also keep channel tokens in the HA config entry. |
 | Vehicle data (SoC, range, doors, …) | CARIAD BFF / OLA / mysmob / PPA | HA recorder (your DB) |
 | GPS position | CARIAD BFF / OLA / mysmob / PPA → HA | HA recorder + device tracker |
 | VIN | Brand API + HA device registry | HA device registry, and in cached image filenames (see below) |
@@ -57,7 +57,7 @@ notices from the project, also **on** by default, follow after that.
 | Feature | Goes to | Default | What is sent |
 |---|---|---|---|
 | Reverse geocoding (parking address) | `nominatim.openstreetmap.org` (OpenStreetMap) | **OFF** | The vehicle coordinate rounded to 3 decimals (~110 m), plus a `User-Agent` naming the integration. Results are cached per cell, so the same parking spot is not re-queried. **Up to and including 5.2.3b1 this was not true:** the rounding reached only the cache key and the request carried the full-precision coordinate. Fixed as of 5.2.3. |
-| ABRP telemetry | `api.iternio.com` (A Better Route Planner) | **OFF** | Only when your own automation calls the `vag_connect.abrp_send` service — there is no automatic feed. Then: time, state of charge, charging and parked flags, position, heading, battery capacity and temperature, outside temperature, estimated range and odometer, under the ABRP token you supply. Speed is never sent. |
+| ABRP telemetry | `api.iternio.com` (A Better Route Planner) | **OFF** | Only when your own automation calls the `mycupra_connect.abrp_send` service — there is no automatic feed. Then: time, state of charge, charging and parked flags, position, heading, battery capacity and temperature, outside temperature, estimated range and odometer, under the ABRP token you supply. Speed is never sent. |
 | Spritmonitor.de charging log | `api.spritmonitor.de` (Spritmonitor.de) | **OFF** | Only for the cars you choose a Spritmonitor vehicle for, once per finished charging session, under the API token you supply: date, odometer, energy in kWh, charge level at the end, charging duration and AC/DC. No location and no VIN; the entry's key is a salted hash. |
 | Tibber as a supplementary source | `thewall.tibber.com` (Tibber) | **OFF** | An OAuth sign-in to your own Tibber account, to read vehicle data Tibber already holds. Tibber tokens are stored in the HA config entry. |
 | Push notifications | Brand push infrastructure — Firebase Cloud Messaging (Audi/VW, CUPRA/SEAT) or MQTT (Škoda) | **OFF** | A push registration token, so the brand's service can wake the integration instead of it polling. Separate switches per brand. |
@@ -80,7 +80,7 @@ Neither is revoked when you remove the integration — see below.
 
 | Feature | Goes to | Default | What is sent |
 |---|---|---|---|
-| Notices from the project | `raw.githubusercontent.com` (GitHub) | **ON** | A plain download of one file, `https://raw.githubusercontent.com/its-me-prash/vwgroup-connect-ha/notices/notices.json`. Nothing from your account or your car is sent, and nothing else the integration knows: no VIN, no version, no brand. GitHub sees your IP address and the time, and from the fixed address and the User-Agent `vag_connect-notices` that this integration asked for the file. |
+| Notices from the project | `raw.githubusercontent.com` (GitHub) | **ON** | A plain download of one file, `https://raw.githubusercontent.com/its-me-prash/vwgroup-connect-ha/notices/notices.json`. Nothing from your account or your car is sent, and nothing else the integration knows: no VIN, no version, no brand. GitHub sees your IP address and the time, and from the fixed address and the User-Agent `mycupra_connect-notices` that this integration asked for the file. |
 
 - **When.** Once after Home Assistant has started, then every 12 hours. Also
   when you switch this option on or change the brand of an entry, and when an
@@ -105,7 +105,7 @@ Neither is revoked when you remove the integration — see below.
   change code, settings or entities.
 - **Nothing goes to the maintainer.** The request goes to GitHub only.
 - **On your disk** it keeps one value of its own: the time stamp of the newest
-  file it accepted (`.storage/vag_connect.notices`), so an older file cannot
+  file it accepted (`.storage/mycupra_connect.notices`), so an older file cannot
   replace a newer one. Home Assistant's issue registry also keeps, for each
   notice card, its id, when it appeared and whether you dismissed it, until the
   card is removed.
@@ -175,16 +175,16 @@ exposed to the internet, treat them as public.
 Removing the config entry deletes the stored OAuth tokens. That is all it
 deletes. It does **not** remove:
 
-- the last-known vehicle snapshot in `.storage/vag_connect_vehicles_<entry id>`,
+- the last-known vehicle snapshot in `.storage/mycupra_connect_vehicles_<entry id>`,
   which holds the VIN, the last position, parking address, licence plate,
   nickname, odometer, recent trips and charging sessions
 - cached vehicle images under `/config/www/vehicles/`
 - the raw dataset archive, if you had enabled it
-- the ADB key pair in `.storage/vag_connect_adbkey`, if you used the companion
+- the ADB key pair in `.storage/mycupra_connect_adbkey`, if you used the companion
 - any `utility_meter` helpers the integration created for you
 - repair notices it had raised (the notice cards from the project are the
   exception: they are removed when the last entry is removed)
-- `.storage/vag_connect.notices`, which holds only the time stamp of the newest
+- `.storage/mycupra_connect.notices`, which holds only the time stamp of the newest
   notices file
 
 On the manufacturer's side it also does not withdraw the standing Data Act

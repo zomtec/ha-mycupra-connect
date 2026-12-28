@@ -24,8 +24,8 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import APIError
 
 VIN = "WVWZZZ3CZ9W000000"
 

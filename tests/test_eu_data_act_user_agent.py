@@ -8,13 +8,13 @@ login steps kept their browser string, so these assertions moved with it.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth import _eu_data_act
+from custom_components.mycupra_connect.cariad.auth import _eu_data_act
 
 
 def test_the_portal_agent_carries_the_version() -> None:
     try:
         _eu_data_act.set_integration_version("9.9.9")
-        assert _eu_data_act._portal_user_agent() == "HA_vag_connect/9.9.9"
+        assert _eu_data_act._portal_user_agent() == "HA_mycupra_connect/9.9.9"
     finally:
         _eu_data_act.set_integration_version("")
 
@@ -22,13 +22,13 @@ def test_the_portal_agent_carries_the_version() -> None:
 def test_an_unknown_version_falls_back_to_the_bare_product() -> None:
     """Never an agent ending in a bare slash."""
     _eu_data_act.set_integration_version("")
-    assert _eu_data_act._portal_user_agent() == "HA_vag_connect"
+    assert _eu_data_act._portal_user_agent() == "HA_mycupra_connect"
 
 
 def test_a_blank_version_is_treated_as_unknown() -> None:
     try:
         _eu_data_act.set_integration_version("   ")
-        assert _eu_data_act._portal_user_agent() == "HA_vag_connect"
+        assert _eu_data_act._portal_user_agent() == "HA_mycupra_connect"
     finally:
         _eu_data_act.set_integration_version("")
 
@@ -93,7 +93,7 @@ class _RecordingSession:
 
 
 def _scraper(session: _RecordingSession):
-    from custom_components.vag_connect.cariad.auth._data_act_scraper import (
+    from custom_components.mycupra_connect.cariad.auth._data_act_scraper import (
         DataActScraper,
     )
 
@@ -113,7 +113,7 @@ async def test_an_export_scraper_request_identifies_the_project() -> None:
 
     assert session.calls, "the method made no request at all"
     _method, url, headers = session.calls[0]
-    assert headers.get("User-Agent") == "HA_vag_connect/9.9.9"
+    assert headers.get("User-Agent") == "HA_mycupra_connect/9.9.9"
     # And it really is the portal domain, which is why tagging it is correct
     # while the IDP keeps its browser string.
     assert "eu-data-act" in url
@@ -147,7 +147,7 @@ def test_every_scraper_request_site_sets_the_agent() -> None:
     import inspect
     import re
 
-    from custom_components.vag_connect.cariad.auth import _data_act_scraper
+    from custom_components.mycupra_connect.cariad.auth import _data_act_scraper
 
     lines = inspect.getsource(_data_act_scraper).split("\n")
     sites = [

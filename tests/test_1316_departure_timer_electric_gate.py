@@ -51,7 +51,7 @@ def _coord(vehicle: dict) -> Any:
 
 def _run(platform: str, vehicle: dict, brand: str = "skoda") -> list[Any]:
     from importlib import import_module
-    mod = import_module(f"custom_components.vag_connect.{platform}")
+    mod = import_module(f"custom_components.mycupra_connect.{platform}")
     entry = MagicMock()
     entry.runtime_data = _coord(vehicle)
     entry.data = {"brand": brand}

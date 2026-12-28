@@ -34,7 +34,7 @@ class _FakeTokens:
 
 
 def _client(spin: str = ""):
-    from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
     c = VWNAClient.__new__(VWNAClient)
     c._base = "https://example.test"
@@ -183,7 +183,7 @@ class TestNaLoginThrottleMarker:
         from pathlib import Path
 
         src = Path(
-            "custom_components/vag_connect/cariad/auth/idk.py"
+            "custom_components/mycupra_connect/cariad/auth/idk.py"
         ).read_text(encoding="utf-8")
         throttle_pos = src.find("login.error.throttled")
         wrong_creds_pos = src.find("Unexpected 200 after password POST")

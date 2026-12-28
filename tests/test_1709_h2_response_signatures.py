@@ -27,8 +27,8 @@ import pathlib
 import httpx
 import pytest
 
-from custom_components.vag_connect.cariad.auth import _website_authproxy as wap
-from custom_components.vag_connect.cariad.auth._http2 import _H2Response
+from custom_components.mycupra_connect.cariad.auth import _website_authproxy as wap
+from custom_components.mycupra_connect.cariad.auth._http2 import _H2Response
 
 #: the shim reads ``resp.url``, which httpx only exposes on a response that
 #: carries its request — so every fixture response gets one.
@@ -121,7 +121,7 @@ def test_the_member_contract_also_still_holds() -> None:
     reaches for must exist on the adapter."""
     import re
 
-    from custom_components.vag_connect.cariad.auth._http2 import H2Session
+    from custom_components.mycupra_connect.cariad.auth._http2 import H2Session
 
     src = CONNECTOR.read_text(encoding="utf-8")
     for attr in sorted(set(re.findall(r"self\._session\.([a-z_]+)", src))):

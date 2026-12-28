@@ -48,12 +48,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect._vwde_reauth import VwDeReauthMixin
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect._vwde_reauth import VwDeReauthMixin
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     AuthProxyUnavailableError,
 )
-from custom_components.vag_connect.config_flow import _map_error
+from custom_components.mycupra_connect.config_flow import _map_error
 
 
 class _Flow(VwDeReauthMixin):
@@ -137,7 +137,7 @@ def test_the_not_completed_route_no_longer_blames_the_password() -> None:
     """The second route: ``submit_otp`` returned False rather than raising."""
     import inspect
 
-    from custom_components.vag_connect import config_flow
+    from custom_components.mycupra_connect import config_flow
 
     src = inspect.getsource(config_flow.VagConnectOptionsFlow.async_step_add_vwde_otp)
     assert "invalid_otp" in src
@@ -156,7 +156,7 @@ def _wap_submit(err: BaseException | None = None, ok: bool = True) -> Any:
     the connector, the cookie export and the session close, and a real
     ConfigFlow would drag in a HomeAssistant instance for nothing.
     """
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
 
     stub = MagicMock()
     connector = MagicMock()
@@ -196,7 +196,7 @@ def test_the_setup_not_completed_route_no_longer_blames_the_password() -> None:
     """The setup twin of the ``ok is False`` branch."""
     import inspect
 
-    from custom_components.vag_connect import config_flow
+    from custom_components.mycupra_connect import config_flow
 
     src = inspect.getsource(
         config_flow.VagConnectConfigFlow.async_step_website_authproxy_otp
@@ -215,7 +215,7 @@ def test_submit_otp_raises_the_site_failure_as_its_own_class() -> None:
     by the time the flow sees one exception class the distinction is gone."""
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _website_authproxy
+    from custom_components.mycupra_connect.cariad.auth import _website_authproxy
 
     src = inspect.getsource(_website_authproxy.WebsiteAuthProxyConnector.submit_otp)
     assert "if landed_status >= 400:" in src
@@ -228,7 +228,7 @@ def test_submit_otp_raises_the_site_failure_as_its_own_class() -> None:
 
 
 def _files() -> list[pathlib.Path]:
-    from custom_components.vag_connect import const
+    from custom_components.mycupra_connect import const
 
     root = pathlib.Path(const.__file__).parent
     return [root / "strings.json", *sorted((root / "translations").glob("*.json"))]

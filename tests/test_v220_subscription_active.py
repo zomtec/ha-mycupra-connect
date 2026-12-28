@@ -103,7 +103,7 @@ class TestDefensiveParsing:
 
 class TestBinarySensorRegistration:
     def test_subscription_active_described(self) -> None:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             BINARY_DESCRIPTIONS,
         )
 
@@ -111,7 +111,7 @@ class TestBinarySensorRegistration:
         assert "subscription_active" in keys
 
     def test_subscription_active_phantom_gated(self) -> None:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _DATA_PRESENT_REQUIRED,
         )
 
@@ -126,7 +126,7 @@ class TestTranslationCoverage:
         import json
         from pathlib import Path
 
-        path = Path(f"custom_components/vag_connect/translations/{lang}.json")
+        path = Path(f"custom_components/mycupra_connect/translations/{lang}.json")
         data = json.loads(path.read_text(encoding="utf-8"))
         assert "subscription_active" in data["entity"]["binary_sensor"]
 
@@ -135,7 +135,7 @@ class TestTranslationCoverage:
         from pathlib import Path
 
         data = json.loads(
-            Path("custom_components/vag_connect/strings.json").read_text(
+            Path("custom_components/mycupra_connect/strings.json").read_text(
                 encoding="utf-8"
             )
         )

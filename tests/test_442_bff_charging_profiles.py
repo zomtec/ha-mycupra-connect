@@ -13,7 +13,7 @@ GPS-derived active pointer vehiclePositionedInProfileID.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.vw_eu import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import (
     _bff_profile_target_soc,
     _parse_bff_charging_profiles,
 )

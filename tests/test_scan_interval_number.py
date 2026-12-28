@@ -22,12 +22,12 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
 )
-from custom_components.vag_connect.number import (
+from custom_components.mycupra_connect.number import (
     VagConnectScanIntervalNumber,
     async_setup_entry,
 )
@@ -115,7 +115,7 @@ def test_entity_created_before_read_only_gate_for_normal_entry() -> None:
     entry = _entry(data={"brand": "volkswagen"})
     entry.runtime_data = coord
     added: list = []
-    with patch("custom_components.vag_connect.number.register_dynamic_spawner"):
+    with patch("custom_components.mycupra_connect.number.register_dynamic_spawner"):
         asyncio.run(async_setup_entry(MagicMock(), entry, added.extend))
     assert any(isinstance(e, VagConnectScanIntervalNumber) for e in added)
 

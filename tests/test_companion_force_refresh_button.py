@@ -13,7 +13,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_READ_ONLY,
     CONF_STRATEGY,
     STRATEGY_COMPANION_ADB,
@@ -21,7 +21,7 @@ from custom_components.vag_connect.const import (
 
 
 def _coord(*, brand: str = "volkswagen", read_only: bool = False):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
@@ -41,7 +41,7 @@ def _coord(*, brand: str = "volkswagen", read_only: bool = False):
 
 
 def _buttons(coord) -> set[str]:
-    from custom_components.vag_connect.button import async_setup_entry
+    from custom_components.mycupra_connect.button import async_setup_entry
 
     entry = MagicMock()
     entry.data = coord.entry.data
@@ -75,7 +75,7 @@ class TestPress:
         await coord.async_companion_force_refresh()
         coord.async_request_refresh.assert_not_awaited()
         assert len(tasks) == 1
-        with patch("custom_components.vag_connect.coordinator.asyncio.sleep", AsyncMock()) as sleep:
+        with patch("custom_components.mycupra_connect.coordinator.asyncio.sleep", AsyncMock()) as sleep:
             await tasks[0]
         sleep.assert_awaited_once_with(180.0)
         coord.async_request_refresh.assert_awaited_once()
@@ -84,7 +84,7 @@ class TestPress:
     async def test_no_read_back_after_shutdown(self) -> None:
         coord = _coord()
         coord._started = False
-        with patch("custom_components.vag_connect.coordinator.asyncio.sleep", AsyncMock()):
+        with patch("custom_components.mycupra_connect.coordinator.asyncio.sleep", AsyncMock()):
             await coord._companion_sync_readback()
         coord.async_request_refresh.assert_not_awaited()
 
@@ -106,7 +106,7 @@ class TestPress:
 
     @pytest.mark.asyncio
     async def test_button_press_calls_the_coordinator(self) -> None:
-        from custom_components.vag_connect.button import VagCompanionForceRefreshButton
+        from custom_components.mycupra_connect.button import VagCompanionForceRefreshButton
 
         coord = _coord()
         coord.async_companion_force_refresh = AsyncMock()
@@ -119,7 +119,7 @@ class TestPlacementAndNames:
     reset button, under names that say what each refreshes."""
 
     def _entities(self, coord) -> dict:
-        from custom_components.vag_connect.button import async_setup_entry
+        from custom_components.mycupra_connect.button import async_setup_entry
 
         entry = MagicMock()
         entry.data = coord.entry.data
@@ -141,7 +141,7 @@ class TestPlacementAndNames:
         assert "VagRefreshButton" not in found
 
     def test_companion_refresh_keeps_the_shared_unique_id(self) -> None:
-        from custom_components.vag_connect.button import (
+        from custom_components.mycupra_connect.button import (
             VagCompanionRefreshButton,
             VagRefreshButton,
         )
@@ -156,7 +156,7 @@ class TestPlacementAndNames:
         import json
         from pathlib import Path
 
-        root = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+        root = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
         for path in (root / "strings.json", root / "translations" / "en.json"):
             names = json.loads(path.read_text(encoding="utf-8"))["entity"]["button"]
             assert names["companion_refresh_button"]["name"] == "Refresh app screen data"

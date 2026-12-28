@@ -19,7 +19,7 @@ v2.29.0 spurious-twin guard tests still hold.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 
 def _soc(previous: dict, fresh: dict) -> int:

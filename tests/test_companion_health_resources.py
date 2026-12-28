@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.companion.resources import read_health_resources
-from custom_components.vag_connect.companion.screen import UiNode, parse_ui_dump
+from custom_components.mycupra_connect.companion.resources import read_health_resources
+from custom_components.mycupra_connect.companion.screen import UiNode, parse_ui_dump
 
 FIXTURES = Path(__file__).parent / "fixtures"
 STRINGS = {

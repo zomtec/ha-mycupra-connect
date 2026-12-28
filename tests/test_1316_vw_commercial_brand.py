@@ -13,16 +13,16 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.api.commercial import VWCommercialClient
-from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-from custom_components.vag_connect.cariad.models import (
+from custom_components.mycupra_connect.cariad.api.commercial import VWCommercialClient
+from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+from custom_components.mycupra_connect.cariad.models import (
     BRANDS,
     BRAND_VW_COMMERCIAL,
     BRAND_VW_EU,
 )
-from custom_components.vag_connect.const import BRANDS as BRAND_LABELS
-from custom_components.vag_connect.const import DEEPLINK_SCHEMES
-from custom_components.vag_connect.entity_base import _brand_display, _device_name
+from custom_components.mycupra_connect.const import BRANDS as BRAND_LABELS
+from custom_components.mycupra_connect.const import DEEPLINK_SCHEMES
+from custom_components.mycupra_connect.entity_base import _brand_display, _device_name
 
 
 def test_factory_creates_vw_commercial_client():

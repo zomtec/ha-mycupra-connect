@@ -39,7 +39,7 @@ import json
 
 import pytest
 
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 # ── @realynot's captures, verbatim (2026-09-17T08:17Z on #1313) ─────────────
 
@@ -79,7 +79,7 @@ SHORTTERM = json.loads(
 
 
 def _map(payload: object, **kw: object) -> VehicleData:
-    from custom_components.vag_connect.cariad.auth._website_authproxy import (
+    from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
         map_tripdata_to_vehicle_data as _map_tripdata,
     )
 
@@ -286,7 +286,7 @@ def test_an_existing_reading_is_not_overwritten() -> None:
     and this channel can both be active on the same car."""
     d = VehicleData(vin="X")
     d.last_trip_distance_km = 99
-    from custom_components.vag_connect.cariad.auth._website_authproxy import (
+    from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
         map_tripdata_to_vehicle_data as _map_tripdata,
     )
 
@@ -303,7 +303,7 @@ def test_the_channel_fetches_and_merges_the_trip_memories() -> None:
     import asyncio
     from typing import Any
 
-    from custom_components.vag_connect.cariad.auth._website_authproxy import (
+    from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
         WebsiteAuthProxyConnector,
     )
 

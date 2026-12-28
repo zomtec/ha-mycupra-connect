@@ -17,7 +17,7 @@ import asyncio
 import threading
 from unittest.mock import AsyncMock
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "WVWZZZ3CZ9W000000"
 

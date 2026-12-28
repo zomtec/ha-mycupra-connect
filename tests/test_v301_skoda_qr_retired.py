@@ -18,14 +18,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from custom_components.vag_connect.cariad.auth._device_grant import (
+from custom_components.mycupra_connect.cariad.auth._device_grant import (
     DAG_ENABLED_BRANDS,
 )
-from custom_components.vag_connect.cariad._capabilities import (
+from custom_components.mycupra_connect.cariad._capabilities import (
     DECLARED_CAPABILITIES,
 )
 
-_COMPONENT = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_COMPONENT = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 
 
 def test_skoda_not_dag_eligible() -> None:

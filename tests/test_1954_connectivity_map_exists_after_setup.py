@@ -24,13 +24,13 @@ import time
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 VIN = "TMBZZZZZZZZ000000"  # synthetic, zeroed serial (house convention)
 
 
 def _coord(entry_data: dict[str, Any], restored: dict[str, Any] | None = None) -> Any:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
@@ -95,7 +95,7 @@ def _client(status: Any = None, **armed: Any) -> MagicMock:
 
 
 def _run_setup(coord: Any, client: MagicMock) -> bool:
-    from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+    from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
 
     with patch.object(CariadClientFactory, "create", return_value=client), \
          patch(
@@ -125,7 +125,7 @@ def _reference_coord(entry_data: dict[str, Any], client: Any) -> Any:
     ``_coord`` helper in tests/test_source_connectivity.py. Deliberately NOT the
     coordinator under test: a fresh ``_channel_last_active`` keeps the reference
     independent of the setup run's bookkeeping."""
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     ref = VagConnectCoordinator.__new__(VagConnectCoordinator)
     ref.hass = MagicMock()

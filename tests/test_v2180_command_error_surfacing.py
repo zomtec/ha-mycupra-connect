@@ -29,7 +29,7 @@ VIN = "WVGZZZ1KZAW123456"
 
 
 def _coord(raises: BaseException):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     client = MagicMock()
@@ -42,14 +42,14 @@ def _coord(raises: BaseException):
 
 
 async def _dispatch(coord):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     await VagConnectCoordinator._dispatch_cmd_locked(coord, VIN, "command_wake")
 
 
 @pytest.mark.asyncio
 async def test_api_error_reaches_the_user_as_a_ha_error() -> None:
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     c = _coord(APIError(403, "https://x/ev/v1/vehicle/y/wakeup", '{"errorCode":"USER_NOT_AUTHORIZED"}'))
     with pytest.raises(HomeAssistantError):
@@ -60,7 +60,7 @@ async def test_api_error_reaches_the_user_as_a_ha_error() -> None:
 async def test_the_backend_reason_survives_into_the_message() -> None:
     # A bare HomeAssistantError with no text would trade a traceback for a
     # shrug. The user should still learn what the car said.
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     c = _coord(APIError(403, "https://x/ev/v1/vehicle/y/wakeup", '{"errorCode":"USER_NOT_AUTHORIZED"}'))
     with pytest.raises(HomeAssistantError) as ei:
@@ -71,7 +71,7 @@ async def test_the_backend_reason_survives_into_the_message() -> None:
 @pytest.mark.asyncio
 async def test_the_failure_is_still_classified_and_recorded() -> None:
     # Surfacing must not cost us the bookkeeping the capability tracker needs.
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     c = _coord(APIError(403, "https://x/y", '{"errorCode":"USER_NOT_AUTHORIZED"}'))
     with pytest.raises(HomeAssistantError):
@@ -90,7 +90,7 @@ async def test_service_validation_error_passes_through_unwrapped() -> None:
 
 @pytest.mark.asyncio
 async def test_success_path_untouched() -> None:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = _coord(None)
     c._cariad_client.command_wake = AsyncMock(return_value=None)

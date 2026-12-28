@@ -33,25 +33,25 @@ class TestCrossBrandFieldReuse:
     """The 4 dataclass fields already exist from prior PRs."""
 
     def test_primary_engine_type_field_exists(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, "primary_engine_type")
 
     def test_secondary_engine_type_field_exists(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, "secondary_engine_type")
 
     def test_car_type_field_exists(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, "car_type")
 
     def test_secondary_engine_fuel_level_pct_field_exists(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, "secondary_engine_fuel_level_pct")
@@ -64,7 +64,7 @@ class TestNoNewEntityDescriptions:
         # Sanity: the existing descriptions from prior PRs are still
         # there (regression-shield). Pure cross-brand expansion PRs
         # should never need to add new entity-table entries.
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         # All 4 should remain (from PR #3/#6/#18/PR1)
@@ -85,7 +85,7 @@ class TestVWEUParserCrossBrand:
     def _source(self) -> str:
         import inspect
 
-        from custom_components.vag_connect.cariad.api import vw_eu
+        from custom_components.mycupra_connect.cariad.api import vw_eu
 
         return inspect.getsource(vw_eu)
 
@@ -263,7 +263,7 @@ class TestBrandCoverageMatrix:
         # (PR #1 today), CUPRA/SEAT (PR #3) = 4 parser paths
         import inspect
 
-        from custom_components.vag_connect.cariad.api import (
+        from custom_components.mycupra_connect.cariad.api import (
             seat_cupra,
             skoda,
             vw_eu,
@@ -280,7 +280,7 @@ class TestBrandCoverageMatrix:
         # CUPRA/SEAT (PR #18) = 4 parser paths
         import inspect
 
-        from custom_components.vag_connect.cariad.api import (
+        from custom_components.mycupra_connect.cariad.api import (
             seat_cupra,
             skoda,
             vw_eu,
@@ -296,7 +296,7 @@ class TestBrandCoverageMatrix:
         # VW EU (this PR), Audi (inherits), Skoda (PR #1) = 3
         import inspect
 
-        from custom_components.vag_connect.cariad.api import skoda, vw_eu
+        from custom_components.mycupra_connect.cariad.api import skoda, vw_eu
 
         for mod in (vw_eu, skoda):
             src = inspect.getsource(mod)

@@ -113,7 +113,7 @@ class TestDaysRemainingDefensive:
 
 class TestSensorRegistration:
     def test_described(self) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {desc.key for desc in SENSOR_DESCRIPTIONS}
         assert "subscription_days_remaining" in keys
@@ -121,7 +121,7 @@ class TestSensorRegistration:
     def test_uses_measurement_state_class(self) -> None:
         from homeassistant.components.sensor import SensorStateClass
 
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         desc = next(
             d
@@ -131,6 +131,6 @@ class TestSensorRegistration:
         assert desc.state_class == SensorStateClass.MEASUREMENT
 
     def test_phantom_gated(self) -> None:
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert "subscription_days_remaining" in _DATA_PRESENT_REQUIRED

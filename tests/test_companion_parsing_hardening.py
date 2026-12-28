@@ -5,12 +5,12 @@
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.companion.presets import (
+from custom_components.mycupra_connect.companion.presets import (
     PRESETS,
     _first_int,
     coerce,
 )
-from custom_components.vag_connect.companion.screen import parse_ui_dump, read_fields
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump, read_fields
 
 
 class TestGroupedThousands:
@@ -60,7 +60,7 @@ class TestOdometerAndChargePowerWiring:
     def test_vw_reads_charge_power_via_nav(self) -> None:
         # v2.26.0 — charge power lives on the charge-DETAIL screen (ckomma reads
         # it there too), so it moved from overview fields to the nav-read values.
-        from custom_components.vag_connect.companion.screen import read_selectors
+        from custom_components.mycupra_connect.companion.screen import read_selectors
 
         detail = _dump(
             '<node content-desc="Ladeleistung 7,4 kW" text="" '

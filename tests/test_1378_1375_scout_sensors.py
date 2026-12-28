@@ -7,11 +7,11 @@ trip-id metadata leaf is consumed so it stops re-reporting as undiscovered.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _map(points: list[dict]) -> VehicleData:
@@ -74,7 +74,7 @@ def test_heading_has_a_sensor_entity() -> None:
     # every mapped value gets an entity (disabled by default is fine).
     from homeassistant.const import DEGREE
 
-    from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+    from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
     descs = [d for d in SENSOR_DESCRIPTIONS if d.key == "heading"]
     assert len(descs) == 1

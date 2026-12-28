@@ -11,7 +11,7 @@ with fcm" (a Škoda tester's log). All four values are verbatim from the MySkoda
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.push import skoda_mqtt as sm
+from custom_components.mycupra_connect.cariad.push import skoda_mqtt as sm
 
 
 def test_project_id_is_the_slug_not_the_number():

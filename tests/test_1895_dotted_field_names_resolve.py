@@ -35,9 +35,9 @@ import pathlib
 
 import pytest
 
-from custom_components.vag_connect.cariad import _reporter_pipeline as rp
-from custom_components.vag_connect.cariad._unexpected_keys import UnexpectedField
-from custom_components.vag_connect.cariad.auth import eu_data_dictionary as dd
+from custom_components.mycupra_connect.cariad import _reporter_pipeline as rp
+from custom_components.mycupra_connect.cariad._unexpected_keys import UnexpectedField
+from custom_components.mycupra_connect.cariad.auth import eu_data_dictionary as dd
 
 REPORTED = "eu_data_act.viwi_DriverNotification_1.2.0_get_notifications"
 BARE = "viwi_DriverNotification_1.2.0_get_notifications"

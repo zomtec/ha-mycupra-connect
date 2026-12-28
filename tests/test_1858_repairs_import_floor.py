@@ -34,8 +34,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 _ROOT = Path(__file__).resolve().parent.parent
-_REPAIRS = _ROOT / "custom_components" / "vag_connect" / "repairs.py"
-_MODULE = "custom_components.vag_connect.repairs"
+_REPAIRS = _ROOT / "custom_components" / "mycupra_connect" / "repairs.py"
+_MODULE = "custom_components.mycupra_connect.repairs"
 
 
 def _tree() -> ast.Module:
@@ -125,7 +125,7 @@ def test_the_module_still_imports_when_ha_lacks_the_name(
     monkeypatch.delattr(ha_repairs, "RepairsFlowResult")
 
     original = sys.modules.get(_MODULE)
-    parent = sys.modules.get("custom_components.vag_connect")
+    parent = sys.modules.get("custom_components.mycupra_connect")
     sys.modules.pop(_MODULE, None)
     try:
         fresh = importlib.import_module(_MODULE)
@@ -214,7 +214,7 @@ def _coordinator():
     """The async_setup harness, mirroring TestCoordinatorAsyncSetup._coord."""
     import threading
 
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
@@ -243,7 +243,7 @@ def _coordinator():
 
 def _run_setup_with(err: BaseException, caplog: pytest.LogCaptureFixture) -> str:
     """Drive the catch-all branch of async_setup and return everything logged."""
-    from custom_components.vag_connect.cariad.api.factory import (
+    from custom_components.mycupra_connect.cariad.api.factory import (
         CariadClientFactory,
     )
 
@@ -251,7 +251,7 @@ def _run_setup_with(err: BaseException, caplog: pytest.LogCaptureFixture) -> str
     client = MagicMock()
     client.authenticate = AsyncMock(side_effect=err)
     with (
-        caplog.at_level(logging.DEBUG, logger="custom_components.vag_connect.coordinator"),
+        caplog.at_level(logging.DEBUG, logger="custom_components.mycupra_connect.coordinator"),
         patch.object(CariadClientFactory, "create", return_value=client),
         patch(
             "homeassistant.helpers.aiohttp_client.async_get_clientsession",

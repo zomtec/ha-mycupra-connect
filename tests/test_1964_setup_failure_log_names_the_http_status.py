@@ -25,7 +25,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-_LOGGER_NAME = "custom_components.vag_connect.coordinator"
+_LOGGER_NAME = "custom_components.mycupra_connect.coordinator"
 
 # The two lines of the catch-all as they read for an error without a status.
 # Written out in full on purpose: "exactly as before" is only pinned by an
@@ -43,7 +43,7 @@ _TOKEN = "eyJhbGciOiJIUzI1NiJ9.ZmFrZS1wYXlsb2Fk.c2lnbmF0dXJl"
 
 
 def _coord(brand: str = "audi"):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
     coord.hass.loop = MagicMock()
@@ -66,7 +66,7 @@ def _coord(brand: str = "audi"):
 
 
 def _persisted_tokens():
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.models import TokenSet
     return TokenSet(
         access_token="a", refresh_token="r", id_token="",
         expires_at=0.0, strategy="",
@@ -92,7 +92,7 @@ def _setup_records(
     Returns every record the coordinator logged. The outcome is asserted here
     so that no test can pass on a setup that did not end in the catch-all.
     """
-    from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+    from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
 
     coord = _coord()
     client = _client(AsyncMock(side_effect=err))
@@ -100,9 +100,9 @@ def _setup_records(
          patch.object(CariadClientFactory, "create", return_value=client), \
          patch("homeassistant.helpers.aiohttp_client.async_get_clientsession",
                return_value=MagicMock()), \
-         patch("custom_components.vag_connect.cariad.auth._token_storage."
+         patch("custom_components.mycupra_connect.cariad.auth._token_storage."
                "TokenStorage.load", new=AsyncMock(return_value=_persisted_tokens())), \
-         patch("custom_components.vag_connect.cariad.auth._token_storage."
+         patch("custom_components.mycupra_connect.cariad.auth._token_storage."
                "TokenStorage.save", new=AsyncMock()):
         assert asyncio.run(coord.async_setup()) is False, (
             "what async_setup returns for this failure must not change"
@@ -135,7 +135,7 @@ def test_the_error_line_names_the_http_status(
     """The reporter's case. A refused vehicle list (404, 410) and a backend
     that is down (5xx) raise the same class, so the status is the only thing
     in the line that tells them apart."""
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         UpstreamUnavailableError,
     )
 
@@ -154,7 +154,7 @@ def test_the_error_line_names_the_http_status(
 def test_the_debug_line_names_the_http_status_too(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         UpstreamUnavailableError,
     )
 
@@ -196,7 +196,7 @@ def test_the_message_of_the_exception_never_reaches_the_log(
 ) -> None:
     """The half that must not regress (#1355). The status is appended on its
     own; the message is not un-redacted to get at it."""
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         UpstreamUnavailableError,
     )
 

@@ -58,17 +58,17 @@ from homeassistant.helpers.storage import Store  # noqa: E402
 from homeassistant.helpers.update_coordinator import UpdateFailed  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 
-import custom_components.vag_connect as vag_init  # noqa: E402
-from custom_components.vag_connect import notices, repairs  # noqa: E402
-from custom_components.vag_connect import notices_feed as nf  # noqa: E402
-from custom_components.vag_connect.const import (  # noqa: E402
+import custom_components.mycupra_connect as vag_init  # noqa: E402
+from custom_components.mycupra_connect import notices, repairs  # noqa: E402
+from custom_components.mycupra_connect import notices_feed as nf  # noqa: E402
+from custom_components.mycupra_connect.const import (  # noqa: E402
     CONF_BRAND,
     CONF_SHOW_MAINTAINER_NOTICES,
     DOMAIN,
 )
 
 KEY_ID = "t1"
-LOGGER_NAME = "custom_components.vag_connect.notices"
+LOGGER_NAME = "custom_components.mycupra_connect.notices"
 
 
 # ── fakes at the edges ─────────────────────────────────────────────────────
@@ -469,7 +469,7 @@ async def test_the_request_is_neutral(hass, session, key, entries) -> None:
     ((url, kwargs),) = session.calls
     assert url == notices.FEED_URL
     assert url.startswith("https://raw.githubusercontent.com/its-me-prash/vwgroup-connect-ha/")
-    assert kwargs["headers"] == {"User-Agent": "vag_connect-notices", "Accept": "application/json"}
+    assert kwargs["headers"] == {"User-Agent": "mycupra_connect-notices", "Accept": "application/json"}
     assert kwargs["allow_redirects"] is False
     assert kwargs["timeout"].total == 10
     sent = repr(kwargs)

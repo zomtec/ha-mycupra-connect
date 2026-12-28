@@ -9,10 +9,10 @@ import asyncio
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _client() -> VWEUClient:
@@ -55,7 +55,7 @@ class TestSupplementaryReaders:
 
 _COOKIE = [{"name": "auth0", "value": "x", "domain": "identity.vwgroup.io"}]
 _CONN_PATH = (
-    "custom_components.vag_connect.cariad.auth._website_authproxy"
+    "custom_components.mycupra_connect.cariad.auth._website_authproxy"
     ".WebsiteAuthProxyConnector"
 )
 
@@ -149,7 +149,7 @@ class TestArmSupplementary:
         conn = MagicMock()
         conn.login = AsyncMock()
         with patch(
-            "custom_components.vag_connect.cariad.auth._eu_data_act.EUDataActConnector",
+            "custom_components.mycupra_connect.cariad.auth._eu_data_act.EUDataActConnector",
             return_value=conn,
         ):
             ok = asyncio.run(c.arm_supplementary_eu_portal("u@t.de", "pw"))
@@ -169,7 +169,7 @@ class TestArmSupplementary:
         conn = MagicMock()
         conn.login = AsyncMock(side_effect=RuntimeError("boom"))
         with patch(
-            "custom_components.vag_connect.cariad.auth._eu_data_act.EUDataActConnector",
+            "custom_components.mycupra_connect.cariad.auth._eu_data_act.EUDataActConnector",
             return_value=conn,
         ):
             ok = asyncio.run(c.arm_supplementary_eu_portal("u@t.de", "pw"))
@@ -177,7 +177,7 @@ class TestArmSupplementary:
         assert c._supplementary_eu_portal is None
 
     def test_read_portal_relogins_on_auth_error(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
         c = _client()
         c._supplementary_eu_portal_creds = ("u@t.de", "pw")
         conn = MagicMock()
@@ -220,7 +220,7 @@ class TestPrimaryChannelName:
         assert _coord_stub(client, {})._primary_channel_name() == "eu_data_act"
 
     def test_website(self) -> None:
-        from custom_components.vag_connect.const import CONF_WEBSITE_AUTHPROXY
+        from custom_components.mycupra_connect.const import CONF_WEBSITE_AUTHPROXY
         stub = _coord_stub(MagicMock(), {CONF_WEBSITE_AUTHPROXY: True})
         assert stub._primary_channel_name() == "website_authproxy"
 

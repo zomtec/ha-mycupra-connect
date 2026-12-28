@@ -44,7 +44,7 @@ import textwrap
 from typing import Any
 from unittest.mock import patch
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 #: The exact value from the reporter's traceback.
 _ROH = "DISCONNECTED"
@@ -135,7 +135,7 @@ def _push_call_sites() -> list[ast.Call]:
     at the two call sites it named, which is why a third went unnoticed for as
     long as it existed — the measurement knew the answer it was looking for.
     """
-    import custom_components.vag_connect.coordinator as mod
+    import custom_components.mycupra_connect.coordinator as mod
 
     tree = ast.parse(textwrap.dedent(inspect.getsource(mod)))
     treffer: list[ast.Call] = []

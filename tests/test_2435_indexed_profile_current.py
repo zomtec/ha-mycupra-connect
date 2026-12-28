@@ -2,12 +2,12 @@
 """Indexed current is a per-profile mode, never an amperage or global limit."""
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
 
 P = "profile_state_report.profiles."
 

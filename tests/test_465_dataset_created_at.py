@@ -19,11 +19,11 @@ from datetime import datetime, timezone
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.cariad.auth import _eu_data_act as m
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth import _eu_data_act as m
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
 )
-from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 from tests.test_1932_an_unreachable_portal_is_not_a_missing_request import (
     _LIVE_META,
     _VIN,
@@ -128,7 +128,7 @@ def _enrich_with_portal(portal: Any) -> dict[str, Any]:
     import threading
     from types import SimpleNamespace
 
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
@@ -160,7 +160,7 @@ def test_the_coordinator_hands_the_creation_time_to_the_sensor_data():
 
 
 def test_the_sensor_description_reads_that_data_key():
-    from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+    from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
     d = next(x for x in SENSOR_DESCRIPTIONS if x.key == "last_dataset_created_at")
     assert d.data_key == "last_dataset_created_at"

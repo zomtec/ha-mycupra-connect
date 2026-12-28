@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import re
 
-from custom_components.vag_connect.cariad._unexpected_keys import mask_value
+from custom_components.mycupra_connect.cariad._unexpected_keys import mask_value
 
 # "WVGZZZE21TE099999" in ASCII-hex, wrapped in signature-shaped bytes
 _FAKE_VIN = "WVGZZZE21TE099999"

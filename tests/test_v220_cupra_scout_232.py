@@ -29,7 +29,7 @@ class TestCupraScout232Silencing:
     """The EXPECTED_KEYS table must silence the new path."""
 
     def test_engines_secondary_container_silenced(self) -> None:
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -38,7 +38,7 @@ class TestCupraScout232Silencing:
         assert _path_matches("engines.secondary", keys)
 
     def test_engines_secondary_children_silenced(self) -> None:
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -61,7 +61,7 @@ class TestCupraScout232ParserMirror:
     engines.secondary block. Same defensive multi-variant lookup."""
 
     def _make_device(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         return VehicleData(vin="TESTVIN")
 
@@ -175,7 +175,7 @@ class TestCrossBrandReuse:
     PR ONLY populates existing PR #6 fields for an additional brand."""
 
     def test_secondary_engine_fields_unchanged_in_models(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         # The 3 fields from PR #6 must still exist with their original
         # types (regression-shield against accidental refactoring)
@@ -190,7 +190,7 @@ class TestCrossBrandReuse:
 
     def test_sensor_descriptions_unchanged_from_pr6(self) -> None:
         # No new descriptions needed — PR #6 already shipped them
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {desc.key for desc in SENSOR_DESCRIPTIONS}
         assert "secondary_engine_range_km" in keys
@@ -200,7 +200,7 @@ class TestCrossBrandReuse:
     def test_phantom_gates_still_apply(self) -> None:
         # Other brands (Audi/VW/Porsche/VW NA) still leave fields None
         # → no phantom entity (gates from PR #6 unchanged)
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         for f in (
             "secondary_engine_range_km",

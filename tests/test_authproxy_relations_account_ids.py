@@ -17,7 +17,7 @@ import json
 
 import pytest
 
-from custom_components.vag_connect.diagnostics import _RAW_REDACT_KEYS, _scrub_raw
+from custom_components.mycupra_connect.diagnostics import _RAW_REDACT_KEYS, _scrub_raw
 
 # Invented values; the point is the KEY, not the value.
 _MBB = "mbbuser0123456789abcdefghij"

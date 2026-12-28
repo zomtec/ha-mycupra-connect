@@ -10,8 +10,8 @@ import struct
 import pytest
 from hypothesis import given, strategies as st
 
-from custom_components.vag_connect.companion.resources import extract_app_strings
-from custom_components.vag_connect.companion.transport import CompanionTransportError, NetworkAdbTransport
+from custom_components.mycupra_connect.companion.resources import extract_app_strings
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError, NetworkAdbTransport
 
 KEY = "acc_vehicle_tab_range_tile_value_petrol_level"
 
@@ -94,7 +94,7 @@ async def test_missing_decoder_commands_do_not_produce_labels():
 async def test_decode_and_extract_run_on_worker_thread(monkeypatch):
     import threading
 
-    from custom_components.vag_connect.companion import transport as module
+    from custom_components.mycupra_connect.companion import transport as module
 
     main_thread = threading.get_ident()
     decode = module._decode_app_strings

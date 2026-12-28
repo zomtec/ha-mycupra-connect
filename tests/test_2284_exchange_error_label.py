@@ -18,9 +18,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-from custom_components.vag_connect.cariad.models import BRAND_SKODA
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
 
 _PREFIX = "Škoda token exchange failed HTTP"
 

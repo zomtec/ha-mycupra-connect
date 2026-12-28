@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad._my_quirks import (
+from custom_components.mycupra_connect.cariad._my_quirks import (
     QUIRKS,
     MYQuirk,
     is_command_suppressed,
@@ -215,7 +215,7 @@ class TestMultipleQuirksExtensibility:
             source="synthetic test row",
         )
         monkeypatch.setattr(
-            "custom_components.vag_connect.cariad._my_quirks.QUIRKS",
+            "custom_components.mycupra_connect.cariad._my_quirks.QUIRKS",
             [*QUIRKS, extra],
         )
         # Existing quirk still works

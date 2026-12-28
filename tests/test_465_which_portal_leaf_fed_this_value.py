@@ -34,8 +34,8 @@ channel's reading to a portal field. The merge test below is what holds that.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad import _channel_merge as _cm
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad import _channel_merge as _cm
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _vd(vin: str = "WVWZZZ3CZZW000000", **kw: object) -> VehicleData:
@@ -49,7 +49,7 @@ def test_the_parser_records_the_leaf_it_chose() -> None:
     """Driven through the real parser rather than by calling ``_record``: a
     test that pokes the helper directly would pass even if no mapping site
     ever asked for it."""
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         map_dataset_to_vehicle_data,
     )
 
@@ -62,7 +62,7 @@ def test_the_parser_records_the_leaf_it_chose() -> None:
 
 
 def test_a_different_alias_is_recorded_as_itself() -> None:
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         map_dataset_to_vehicle_data,
     )
 
@@ -76,7 +76,7 @@ def test_first_present_wins_is_what_gets_recorded() -> None:
     """Both aliases present: the recorded leaf must be the one the value came
     from, which is the whole point — @Joassens's question is unanswerable
     unless this is the winner rather than a candidate."""
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         map_dataset_to_vehicle_data,
     )
 
@@ -89,7 +89,7 @@ def test_first_present_wins_is_what_gets_recorded() -> None:
 
 
 def test_nothing_is_recorded_when_no_alias_is_present() -> None:
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         map_dataset_to_vehicle_data,
     )
 
@@ -168,7 +168,7 @@ def test_the_new_map_is_treated_as_provenance_everywhere_it_has_to_be() -> None:
     * the historical-import provenance list — otherwise an imported value
       arrives anonymous, which is the #1780 bug exactly.
     """
-    from custom_components.vag_connect.coordinator import _PROVENANCE_MAPS
+    from custom_components.mycupra_connect.coordinator import _PROVENANCE_MAPS
 
     assert "field_source_leaf" in _cm._SKIP_FIELDS
     assert "field_source_leaf" in _PROVENANCE_MAPS
@@ -182,7 +182,7 @@ def test_the_new_map_is_treated_as_provenance_everywhere_it_has_to_be() -> None:
 def test_the_leaf_name_is_never_a_value() -> None:
     """A leaf NAME is safe to publish; a leaf VALUE may not be. The recorder
     must store the key it matched, never what was under it."""
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         map_dataset_to_vehicle_data,
     )
 

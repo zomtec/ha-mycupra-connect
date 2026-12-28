@@ -17,8 +17,8 @@ import asyncio
 import pytest
 from aiohttp import ClientConnectorError, ClientPayloadError, ServerDisconnectedError
 
-from custom_components.vag_connect.coordinator import _is_selfhealing_poll_error
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.coordinator import _is_selfhealing_poll_error
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     UpstreamUnavailableError,
 )
@@ -135,7 +135,7 @@ def test_1959_the_list_is_imported_rather_than_restated() -> None:
     """One list of what counts as transient, not two that drift apart. If base
     adds a class, the classifier gains it without being edited — and this test
     is what makes that claim checkable."""
-    from custom_components.vag_connect.cariad.api.base import _TRANSIENT_NET_ERRORS
+    from custom_components.mycupra_connect.cariad.api.base import _TRANSIENT_NET_ERRORS
 
     for cls in _TRANSIENT_NET_ERRORS:
         assert _is_selfhealing_poll_error(cls.__new__(cls)) is True, cls.__name__

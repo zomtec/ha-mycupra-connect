@@ -12,7 +12,7 @@ stop re-opening while the data stays surfaced.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._unexpected_keys import detect_unexpected
+from custom_components.mycupra_connect.cariad._unexpected_keys import detect_unexpected
 
 
 def test_skoda_plug_and_charging_error_fields_are_not_flagged() -> None:

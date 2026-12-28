@@ -25,8 +25,8 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad._mbb import parse_mbb_operationlist
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.cariad._mbb import parse_mbb_operationlist
+from custom_components.mycupra_connect.coordinator import (
     VagConnectCoordinator,
     _mbb_command_capability,
 )

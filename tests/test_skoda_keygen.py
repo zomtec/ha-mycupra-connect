@@ -13,7 +13,7 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.api.skoda import (
+from custom_components.mycupra_connect.cariad.api.skoda import (
     SkodaClient,
     _KEYGEN_USER_AGENT,
     _OFFICIAL_KEY_NAME,
@@ -99,7 +99,7 @@ def test_list_and_delete() -> None:
 def test_keygen_records_pii_free_probe_outcomes() -> None:
     # The mint route is RE'd but never run live — diagnostics must report what it
     # actually did, as a PII-free probe (status + response KEY names only).
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     # success with validUntil
     c = _native_client()

@@ -13,8 +13,8 @@ import asyncio
 import time
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 
 class _FakeResp:

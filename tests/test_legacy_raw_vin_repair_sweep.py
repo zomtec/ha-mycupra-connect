@@ -55,8 +55,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect import repairs
-from custom_components.vag_connect.const import DOMAIN
+from custom_components.mycupra_connect import repairs
+from custom_components.mycupra_connect.const import DOMAIN
 
 _VIN = "WVWZZZAUZFW000000"
 
@@ -146,7 +146,7 @@ def test_an_empty_vin_list_still_sweeps_the_registry() -> None:
 
 def test_setup_calls_the_sweep() -> None:
     """A sweep nothing invokes is the same bug with more code in it."""
-    import custom_components.vag_connect.coordinator as coord_mod
+    import custom_components.mycupra_connect.coordinator as coord_mod
 
     source = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8")
     assert "sweep_legacy_raw_vin_issues(" in source, (
@@ -170,7 +170,7 @@ def test_a_failing_sweep_does_not_stop_setup() -> None:
     """Tidying old cards must never be why an entry fails to load. The leak is
     bad; an integration that will not start is worse, and the card stays
     deletable by hand either way."""
-    import custom_components.vag_connect.coordinator as coord_mod
+    import custom_components.mycupra_connect.coordinator as coord_mod
 
     source = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8")
     idx = source.index("sweep_legacy_raw_vin_issues(\n")
@@ -266,7 +266,7 @@ def test_the_sweep_is_not_hidden_behind_the_cache_restore() -> None:
     so an entry with no cached snapshot never swept at all. Pinned
     structurally, because a comment saying "runs on every setup" is exactly
     what was there while it did not."""
-    import custom_components.vag_connect.coordinator as coord_mod
+    import custom_components.mycupra_connect.coordinator as coord_mod
 
     source = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8")
     tree = ast.parse(source)

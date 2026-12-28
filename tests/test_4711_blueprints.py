@@ -9,7 +9,7 @@ import into Home Assistant or that calls a service we don't expose:
 - it parses as YAML (tolerating HA's ``!input`` tag);
 - it has ``blueprint.name`` / ``blueprint.description`` and ``domain: automation``;
 - every declared input carries a ``selector`` (HA rejects a selector-less input);
-- every ``vag_connect.*`` service it calls is a real key in services.yaml.
+- every ``mycupra_connect.*`` service it calls is a real key in services.yaml.
 """
 from __future__ import annotations
 
@@ -19,8 +19,8 @@ from pathlib import Path
 import yaml
 
 _ROOT = Path(__file__).resolve().parent.parent
-_BP_DIR = _ROOT / "blueprints" / "automation" / "vag_connect"
-_SERVICES_YAML = _ROOT / "custom_components" / "vag_connect" / "services.yaml"
+_BP_DIR = _ROOT / "blueprints" / "automation" / "mycupra_connect"
+_SERVICES_YAML = _ROOT / "custom_components" / "mycupra_connect" / "services.yaml"
 
 # The seven brand-agnostic blueprints this library ships (plus the two older
 # ABRP / Live-Activity ones that live in the same folder).
@@ -95,17 +95,17 @@ def test_every_input_has_a_selector() -> None:
             )
 
 
-def test_referenced_vag_connect_services_exist() -> None:
-    """Any vag_connect.<service> a blueprint calls must be defined in
+def test_referenced_mycupra_connect_services_exist() -> None:
+    """Any mycupra_connect.<service> a blueprint calls must be defined in
     services.yaml — otherwise the automation errors at runtime."""
     known = _service_keys()
     # Blueprints only ever call our own services (notify.* is user-provided).
     assert "start_climate_control" in known, "services.yaml sanity check failed"
-    pattern = re.compile(r"vag_connect\.([a-z0-9_]+)")
+    pattern = re.compile(r"mycupra_connect\.([a-z0-9_]+)")
     for path in _yaml_files():
         for svc in set(pattern.findall(path.read_text(encoding="utf-8"))):
             assert svc in known, (
-                f"{path.name}: calls vag_connect.{svc} which is not in services.yaml"
+                f"{path.name}: calls mycupra_connect.{svc} which is not in services.yaml"
             )
 
 

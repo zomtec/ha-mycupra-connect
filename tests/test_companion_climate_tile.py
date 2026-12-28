@@ -11,17 +11,17 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import (
+from custom_components.mycupra_connect.companion.channel import (
     CompanionChannel,
     CompanionWriteBlocked,
 )
-from custom_components.vag_connect.companion.climate import (
+from custom_components.mycupra_connect.companion.climate import (
     ClimateController,
     read_dial,
     snap_temperature,
 )
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.screen import (
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.screen import (
     parse_ui_dump,
     read_fields,
     read_selectors,
@@ -959,9 +959,9 @@ async def test_a_connection_without_drag_refuses_more_than_one_step(target, taps
 
 
 def test_transports_say_whether_they_can_tap_in_one_call():
-    from custom_components.vag_connect.companion.addon_transport import AddOnAdbTransport
-    from custom_components.vag_connect.companion.relay_transport import AgentRelayTransport
-    from custom_components.vag_connect.companion.transport import NetworkAdbTransport
+    from custom_components.mycupra_connect.companion.addon_transport import AddOnAdbTransport
+    from custom_components.mycupra_connect.companion.relay_transport import AgentRelayTransport
+    from custom_components.mycupra_connect.companion.transport import NetworkAdbTransport
 
     assert NetworkAdbTransport.can_tap_burst and AddOnAdbTransport.can_tap_burst
     assert not AgentRelayTransport.can_tap_burst
@@ -969,7 +969,7 @@ def test_transports_say_whether_they_can_tap_in_one_call():
 
 @pytest.mark.asyncio
 async def test_the_adb_burst_is_one_shell_call():
-    from custom_components.vag_connect.companion import transport as tmod
+    from custom_components.mycupra_connect.companion import transport as tmod
 
     sent: list[tuple[str, float]] = []
     t = tmod.NetworkAdbTransport("phone", 5555, "")
@@ -999,7 +999,7 @@ async def test_the_adb_burst_is_one_shell_call():
     ([1.2, 0.3, 0.3, 0.3, 0.3], 5),       # a slow FIRST tap has nothing pending
 ])
 def test_the_burst_script_stops_after_a_late_tap(tmp_path, gaps, made):
-    from custom_components.vag_connect.companion.transport import (
+    from custom_components.mycupra_connect.companion.transport import (
         parse_tap_burst,
         tap_burst_script,
     )
@@ -1037,7 +1037,7 @@ def test_dial_reads_lo_and_hi():
 # ── HA surface ───────────────────────────────────────────────────────────────
 
 def test_client_exposes_exactly_the_mapped_climate_commands():
-    from custom_components.vag_connect.companion.client import CompanionClient
+    from custom_components.mycupra_connect.companion.client import CompanionClient
 
     client = CompanionClient.__new__(CompanionClient)
     client._brand = "volkswagen"
@@ -1067,7 +1067,7 @@ class _RecordingController:
 
 
 def _client_with(ctrl):
-    from custom_components.vag_connect.companion.client import CompanionClient
+    from custom_components.mycupra_connect.companion.client import CompanionClient
 
     client = CompanionClient.__new__(CompanionClient)
     client._brand = "volkswagen"
@@ -1109,7 +1109,7 @@ async def test_client_dispatches_each_climate_command_to_the_sheet():
 
 @pytest.mark.asyncio
 async def test_rich_start_refuses_what_the_sheet_cannot_set():
-    from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
     ctrl = _RecordingController()
     client = _client_with(ctrl)
@@ -1123,7 +1123,7 @@ async def test_rich_start_refuses_what_the_sheet_cannot_set():
 
 @pytest.mark.asyncio
 async def test_a_blocked_sheet_surfaces_as_a_command_error():
-    from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
     client = _client_with(_RecordingController(fail=True))
     with pytest.raises(VehicleCommandError, match="Start button"):
@@ -1134,7 +1134,7 @@ async def test_a_blocked_sheet_surfaces_as_a_command_error():
 async def test_coordinator_stores_the_temperature_on_the_companion_client():
     from types import SimpleNamespace
 
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     ctrl = _RecordingController()
     client = _client_with(ctrl)
@@ -1159,7 +1159,7 @@ async def test_coordinator_stores_the_temperature_on_the_companion_client():
 async def test_coordinator_sends_the_temperature_while_the_climate_runs():
     from types import SimpleNamespace
 
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     client = _client_with(_RecordingController())
     sent: list[tuple] = []

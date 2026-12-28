@@ -24,7 +24,7 @@ _VIN_B = "WVWZZZE1ZTP000002"
 
 
 def _coord(restored: bool):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
     coord.hass.loop = MagicMock()
@@ -52,7 +52,7 @@ def _coord(restored: bool):
 
 
 def _tokens():
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.models import TokenSet
     return TokenSet(
         access_token="dead", refresh_token="dead", id_token="",
         expires_at=0.0, strategy="",
@@ -60,7 +60,7 @@ def _tokens():
 
 
 def _client(get_vehicles):
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.models import VehicleData
     client = MagicMock()
     client.authenticate = AsyncMock()
     client.set_persisted_tokens = MagicMock()
@@ -72,19 +72,19 @@ def _client(get_vehicles):
 
 
 def _run(coord, client):
-    from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+    from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
     with patch.object(CariadClientFactory, "create", return_value=client), \
          patch("homeassistant.helpers.aiohttp_client.async_get_clientsession",
                return_value=MagicMock()), \
-         patch("custom_components.vag_connect.cariad.auth._token_storage."
+         patch("custom_components.mycupra_connect.cariad.auth._token_storage."
                "TokenStorage.load", new=AsyncMock(return_value=_tokens())), \
-         patch("custom_components.vag_connect.cariad.auth._token_storage."
+         patch("custom_components.mycupra_connect.cariad.auth._token_storage."
                "TokenStorage.save", new=AsyncMock()):
         return asyncio.run(coord.async_setup())
 
 
 def test_a_restored_entry_starts_with_its_cars_when_the_list_answers_503(caplog):
-    from custom_components.vag_connect.cariad.exceptions import UpstreamUnavailableError
+    from custom_components.mycupra_connect.cariad.exceptions import UpstreamUnavailableError
     gv = AsyncMock(side_effect=UpstreamUnavailableError(503))
     coord = _coord(restored=True)
     client = _client(gv)
@@ -114,7 +114,7 @@ def _status_named_in_the_failure(caplog, status: int) -> bool:
 
 
 def test_a_new_setup_without_restored_cars_still_fails_on_a_503(caplog):
-    from custom_components.vag_connect.cariad.exceptions import UpstreamUnavailableError
+    from custom_components.mycupra_connect.cariad.exceptions import UpstreamUnavailableError
     gv = AsyncMock(side_effect=UpstreamUnavailableError(503))
     coord = _coord(restored=False)
     client = _client(gv)
@@ -133,7 +133,7 @@ def test_a_new_setup_without_restored_cars_still_fails_on_a_503(caplog):
 
 
 def test_bookkeeping_keys_alone_do_not_count_as_restored_cars(caplog):
-    from custom_components.vag_connect.cariad.exceptions import UpstreamUnavailableError
+    from custom_components.mycupra_connect.cariad.exceptions import UpstreamUnavailableError
     gv = AsyncMock(side_effect=UpstreamUnavailableError(502))
     coord = _coord(restored=False)
     coord.vehicles = {"_meta": {}}
@@ -147,7 +147,7 @@ def test_bookkeeping_keys_alone_do_not_count_as_restored_cars(caplog):
 
 
 def test_an_authentication_failure_on_the_list_stays_on_its_ladder():
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
     gv = AsyncMock(side_effect=AuthenticationError("401 on the list"))
     coord = _coord(restored=True)
     client = _client(gv)

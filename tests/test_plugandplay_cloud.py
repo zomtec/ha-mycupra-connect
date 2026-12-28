@@ -12,13 +12,13 @@ from __future__ import annotations
 import pytest
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.api.plugandplay import (
+from custom_components.mycupra_connect.cariad.api.plugandplay import (
     PlugAndPlayCloudClient,
     WCGCloudClient,
     _vin_model_year,
 )
-from custom_components.vag_connect.cariad.models import BRAND_AUDI_ACPP, BRAND_VW_WCG
-from custom_components.vag_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.models import BRAND_AUDI_ACPP, BRAND_VW_WCG
+from custom_components.mycupra_connect.cariad.exceptions import APIError
 
 # Synthetic VINs (generic A5-B8 / e-Golf prefixes; position 10 = model-year code).
 VIN_2009 = "WAUZZZ8T99A000000"   # pos10 = "9" → 2009
@@ -568,7 +568,7 @@ async def test_polldata_uses_the_highest_id_copy_of_a_duplicated_trip():
 
 
 async def test_polldata_is_cached_per_trip_and_empty_is_retried_later(monkeypatch):
-    import custom_components.vag_connect.cariad.api.plugandplay as pp
+    import custom_components.mycupra_connect.cariad.api.plugandplay as pp
 
     clock = [1000.0]
     monkeypatch.setattr(pp.time, "monotonic", lambda: clock[0])
@@ -595,7 +595,7 @@ async def test_polldata_is_cached_per_trip_and_empty_is_retried_later(monkeypatc
 
 
 def test_polldata_summary_placeholders_only_gives_nothing():
-    from custom_components.vag_connect.cariad.api.plugandplay import _polldata_summary
+    from custom_components.mycupra_connect.cariad.api.plugandplay import _polldata_summary
 
     assert _polldata_summary(_SAMPLES[:2]) is None      # zeros + altitude-only → no maxima
     assert _polldata_summary([]) is None
@@ -606,7 +606,7 @@ def test_polldata_summary_placeholders_only_gives_nothing():
 
 
 def test_polldata_summary_braking_elevation_smoothness_warmup():
-    from custom_components.vag_connect.cariad.api.plugandplay import _polldata_summary
+    from custom_components.mycupra_connect.cariad.api.plugandplay import _polldata_summary
 
     m = 60_000  # one minute in ms
     rows = [
@@ -638,7 +638,7 @@ def test_polldata_summary_braking_elevation_smoothness_warmup():
 
 
 def test_polldata_summary_warm_start_and_never_warm():
-    from custom_components.vag_connect.cariad.api.plugandplay import _polldata_summary
+    from custom_components.mycupra_connect.cariad.api.plugandplay import _polldata_summary
 
     warm = [{"recordedAt": 1, "speed": 5.0, "coolant": 88.0},
             {"recordedAt": 2, "speed": 9.0, "coolant": 90.0}]
@@ -748,7 +748,7 @@ async def test_service_end_not_shown_before_its_notification_date():
 
 
 async def test_unknown_market_or_no_dealer_means_no_end_date(monkeypatch):
-    import custom_components.vag_connect.cariad.api.plugandplay as pp
+    import custom_components.mycupra_connect.cariad.api.plugandplay as pp
 
     clock = [9000.0]
     monkeypatch.setattr(pp.time, "monotonic", lambda: clock[0])
@@ -769,7 +769,7 @@ async def test_unknown_market_or_no_dealer_means_no_end_date(monkeypatch):
 
 
 async def test_market_configuration_failure_is_retried_after_an_hour(monkeypatch):
-    import custom_components.vag_connect.cariad.api.plugandplay as pp
+    import custom_components.mycupra_connect.cariad.api.plugandplay as pp
 
     clock = [5000.0]
     monkeypatch.setattr(pp.time, "monotonic", lambda: clock[0])
@@ -786,7 +786,7 @@ async def test_market_configuration_failure_is_retried_after_an_hour(monkeypatch
 def test_service_end_sensor_is_a_phantom_gated_date():
     from homeassistant.components.sensor import SensorDeviceClass
 
-    from custom_components.vag_connect import sensor as s
+    from custom_components.mycupra_connect import sensor as s
 
     desc = next(d for d in s.SENSOR_DESCRIPTIONS if d.key == "cloud_service_end_date")
     assert desc.device_class == SensorDeviceClass.DATE
@@ -795,7 +795,7 @@ def test_service_end_sensor_is_a_phantom_gated_date():
 
 
 def test_epoch_ms_to_datetime():
-    from custom_components.vag_connect.cariad.api.plugandplay import (
+    from custom_components.mycupra_connect.cariad.api.plugandplay import (
         _epoch_ms_to_datetime,
     )
     assert _epoch_ms_to_datetime("1788273444410") == "2026-09-01T14:37:24.410000+00:00"
@@ -805,7 +805,7 @@ def test_epoch_ms_to_datetime():
 
 
 def test_epoch_ms_to_date():
-    from custom_components.vag_connect.cariad.api.plugandplay import _epoch_ms_to_date
+    from custom_components.mycupra_connect.cariad.api.plugandplay import _epoch_ms_to_date
     assert _epoch_ms_to_date("1219795200000") == "2008-08-27"
     assert _epoch_ms_to_date("0") is None
     assert _epoch_ms_to_date("") is None
@@ -814,16 +814,16 @@ def test_epoch_ms_to_date():
 
 
 def test_factory_creates_acpp_client():
-    from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+    from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
     client = CariadClientFactory.create("audi_acpp", MagicMock(), "u@e.com", "pw")
     assert isinstance(client, PlugAndPlayCloudClient)
     assert client._brand.name == "audi_acpp"
 
 
 def test_audi_acpp_registered_across_wiring():
-    from custom_components.vag_connect.const import BRANDS as CONST_BRANDS
-    from custom_components.vag_connect.cariad.models import BRANDS as MODEL_BRANDS
-    from custom_components.vag_connect.config_flow import _BRAND_OPTIONS
+    from custom_components.mycupra_connect.const import BRANDS as CONST_BRANDS
+    from custom_components.mycupra_connect.cariad.models import BRANDS as MODEL_BRANDS
+    from custom_components.mycupra_connect.config_flow import _BRAND_OPTIONS
     assert "audi_acpp" in CONST_BRANDS
     assert "audi_acpp" in MODEL_BRANDS
     assert any(o["value"] == "audi_acpp" for o in _BRAND_OPTIONS)

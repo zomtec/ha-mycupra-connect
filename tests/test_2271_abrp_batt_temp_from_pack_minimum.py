@@ -3,7 +3,7 @@
 ``batt_temp`` falls back to the pack minimum when ``battery_temp`` is empty."""
 from __future__ import annotations
 
-from custom_components.vag_connect import abrp
+from custom_components.mycupra_connect import abrp
 
 BASE = {"vin": "V", "battery_soc": 60}
 

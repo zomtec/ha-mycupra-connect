@@ -7,7 +7,7 @@ where the channel name belongs.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.diagnostics import _scrub
+from custom_components.mycupra_connect.diagnostics import _scrub
 
 VEH = {
     "csid": "0f1e2d3c-aaaa-bbbb-cccc-123456789abc",

@@ -20,12 +20,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "WVWZZZ0000000345"
 OPT = "stale_threshold_hours"
-INTEGRATION = Path(__file__).resolve().parent.parent / "custom_components" / "vag_connect"
+INTEGRATION = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect"
 
 
 def _iso(hours_ago: float) -> str:
@@ -55,8 +55,8 @@ def _coord(options: dict | None = None, interval_min: int = 10) -> VagConnectCoo
 
 def _enrich(c: VagConnectCoordinator, age_h: float):
     data = {"vin": VIN, "latitude": None, "longitude": None, "last_seen_at": _iso(age_h)}
-    with patch("custom_components.vag_connect.repairs.raise_issue_stale_data") as raise_m, \
-            patch("custom_components.vag_connect.repairs.clear_stale_data_issue") as clear_m:
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_stale_data") as raise_m, \
+            patch("custom_components.mycupra_connect.repairs.clear_stale_data_issue") as clear_m:
         out = asyncio.run(c._enrich(data))
     return out, raise_m, clear_m
 

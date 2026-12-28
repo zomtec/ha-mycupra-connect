@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _HOOD = "8540dd41-556c-3e41-aea9-3e28f8d80a2a"
 _OTHER = "deadbeef-0000-4000-8000-000000000000"

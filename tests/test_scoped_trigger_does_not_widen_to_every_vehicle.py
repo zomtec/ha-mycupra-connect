@@ -39,11 +39,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect import condition as cond
-from custom_components.vag_connect import trigger as trig
-from custom_components.vag_connect.const import DOMAIN
+from custom_components.mycupra_connect import condition as cond
+from custom_components.mycupra_connect import trigger as trig
+from custom_components.mycupra_connect.const import DOMAIN
 
-_LOG_TRIGGER = "custom_components.vag_connect.trigger"
+_LOG_TRIGGER = "custom_components.mycupra_connect.trigger"
 
 
 # ── the resolver tells the three cases apart ───────────────────────────────
@@ -180,7 +180,7 @@ def test_the_account_wide_listener_really_does_fire_for_every_vin() -> None:
     assumed: a listener registered with vin=None matches any VIN."""
     import inspect
 
-    from custom_components.vag_connect import trigger_detect
+    from custom_components.mycupra_connect import trigger_detect
 
     src = inspect.getsource(trigger_detect)
     assert "lvin is None or lvin == vin" in src, (

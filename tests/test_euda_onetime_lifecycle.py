@@ -18,10 +18,10 @@ import pytest
 
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 _VIN = "WVWZZZTESTVHN0001"
-_MOD = "custom_components.vag_connect.coordinator"
+_MOD = "custom_components.mycupra_connect.coordinator"
 
 
 def _coord(entry_data: dict | None = None) -> VagConnectCoordinator:
@@ -39,7 +39,7 @@ def _patch_scraper(active_id, kickoff_ok=True):
     scraper.get_active_custom_request_identifier = AsyncMock(return_value=active_id)
     scraper.kickoff_historical_export = AsyncMock(return_value=kickoff_ok)
     return patch(
-        "custom_components.vag_connect.cariad.auth._data_act_scraper.DataActScraper",
+        "custom_components.mycupra_connect.cariad.auth._data_act_scraper.DataActScraper",
         return_value=scraper,
     ), scraper
 
@@ -49,7 +49,7 @@ async def test_kill_switch_refuses_and_never_touches_the_portal():
     c = _coord()
     with patch(f"{_MOD}.ONETIME_EXPORT_DISABLED", True, create=True):
         # patched on const; the method imports it locally, so patch there too
-        with patch("custom_components.vag_connect.const.ONETIME_EXPORT_DISABLED", True):
+        with patch("custom_components.mycupra_connect.const.ONETIME_EXPORT_DISABLED", True):
             with pytest.raises(ServiceValidationError):
                 await c.async_request_historical_export(_VIN)
 
@@ -102,7 +102,7 @@ async def test_advance_times_out_a_stuck_export_and_clears_pending():
     c._historical_export_state = {_VIN: {"state": "pending", "submitted_at": old}}
     c.async_import_historical_export = AsyncMock()  # must NOT be called past deadline
     with patch(
-        "custom_components.vag_connect.repairs.raise_issue_historical_timeout",
+        "custom_components.mycupra_connect.repairs.raise_issue_historical_timeout",
         MagicMock(),
     ) as raise_repair:
         await c._advance_historical_exports()

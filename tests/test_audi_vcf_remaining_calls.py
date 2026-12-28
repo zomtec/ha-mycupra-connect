@@ -8,7 +8,7 @@ probe guard stayed empty on Audi accounts. The Audi header is now the fallback;
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
 
 
 def _client() -> CariadBaseClient:

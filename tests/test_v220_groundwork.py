@@ -16,11 +16,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad._util import mask_email
-from custom_components.vag_connect.cariad.api import seat_cupra as sc
-from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
-from custom_components.vag_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad._util import mask_email
+from custom_components.mycupra_connect.cariad.api import seat_cupra as sc
+from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
+from custom_components.mycupra_connect.cariad.exceptions import APIError
 
 
 # ── mask_email (#709) ───────────────────────────────────────────────────
@@ -79,7 +79,7 @@ def test_persistent_403_logs_error_once_not_per_endpoint(
 ) -> None:
     # 8 consecutive 403s over the threshold (5) must yield exactly ONE ERROR,
     # not one per call — the flood the fix removes.
-    with caplog.at_level(logging.ERROR, logger="custom_components.vag_connect"):
+    with caplog.at_level(logging.ERROR, logger="custom_components.mycupra_connect"):
         _run_persistent_403(sc._OLA_REPAIR_THRESHOLD + 3)
     errors = [r for r in caplog.records if "OLA 403 persistent" in r.getMessage()]
     assert len(errors) == 1
@@ -89,7 +89,7 @@ def test_persistent_403_message_is_honest_attestation() -> None:
     caplog_msgs: list[str] = []
     handler = logging.Handler()
     handler.emit = lambda record: caplog_msgs.append(record.getMessage())  # type: ignore[method-assign]
-    logger = logging.getLogger("custom_components.vag_connect.cariad.api.seat_cupra")
+    logger = logging.getLogger("custom_components.mycupra_connect.cariad.api.seat_cupra")
     logger.addHandler(handler)
     try:
         _run_persistent_403(sc._OLA_REPAIR_THRESHOLD + 1)

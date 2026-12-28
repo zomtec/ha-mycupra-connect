@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.sensor import (
+from custom_components.mycupra_connect.sensor import (
     VagConnectSensor,
     VagSensorDescription,
 )
@@ -28,7 +28,7 @@ from custom_components.vag_connect.sensor import (
 # ── VW EU / Audi: real _parse_status parser ──────────────────────────────────
 
 def _bff(caps: object) -> object:
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     client = VWEUClient.__new__(VWEUClient)
     client._vehicle_metadata = {}
@@ -124,7 +124,7 @@ def _cupra_map(services: dict) -> list[dict]:
     (kept in-test per the established seat_cupra convention: the real
     get_status carries an HA dep + a large async fetch). The 40-cap is
     pinned to the real module constant below."""
-    from custom_components.vag_connect.cariad.api.seat_cupra import (
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import (
         _CONNECTED_SERVICES_CAP,
     )
 
@@ -148,7 +148,7 @@ def _cupra_map(services: dict) -> list[dict]:
 
 
 def test_cupra_cap_constant_is_40() -> None:
-    from custom_components.vag_connect.cariad.api.seat_cupra import (
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import (
         _CONNECTED_SERVICES_CAP,
     )
     assert _CONNECTED_SERVICES_CAP == 40

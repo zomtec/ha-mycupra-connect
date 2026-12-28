@@ -13,13 +13,13 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from custom_components.vag_connect.binary_sensor import VagSourceConnectivitySensor
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.binary_sensor import VagSourceConnectivitySensor
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _VALUELESS_FIELD_CAP,
     EUDataActConnector,
     _walk_fields,
 )
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 _TS = "2026-09-14T10:00:00Z"
 

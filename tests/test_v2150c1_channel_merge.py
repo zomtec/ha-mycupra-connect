@@ -9,11 +9,11 @@ import asyncio
 
 import pytest
 
-from custom_components.vag_connect.cariad._channel_merge import (
+from custom_components.mycupra_connect.cariad._channel_merge import (
     gather_and_merge,
     merge_channels,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 async def _ok(data: VehicleData) -> VehicleData:
@@ -34,7 +34,7 @@ class TestSourceChannelSensor:
     def _sensor(self, source_channel: str | None) -> object:
         from unittest.mock import MagicMock
 
-        from custom_components.vag_connect.sensor import (
+        from custom_components.mycupra_connect.sensor import (
             VagConnectSensor,
             VagSensorDescription,
         )

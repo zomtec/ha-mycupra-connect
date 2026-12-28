@@ -9,7 +9,7 @@ minimum sleep 5→15→30 min, and any healthy/empty/non-portal poll resets it.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.coordinator import (
     _PORTAL_5XX_BACKOFF_S,
     _portal_5xx_backoff_s,
     VagConnectCoordinator,

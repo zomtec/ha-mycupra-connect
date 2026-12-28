@@ -17,7 +17,7 @@ VIN = "TMBJJ7NX1M0000001"
 
 
 def _sw(**vehicle):
-    from custom_components.vag_connect.switch import VagActiveVentilationSwitch
+    from custom_components.mycupra_connect.switch import VagActiveVentilationSwitch
 
     e = VagActiveVentilationSwitch.__new__(VagActiveVentilationSwitch)
     e._vin = VIN
@@ -47,7 +47,7 @@ def test_turn_on_off_route_to_the_coordinator() -> None:
 def test_coordinator_routes_to_the_skoda_command() -> None:
     import asyncio
 
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c._cariad_cmd_optimistic = AsyncMock()
@@ -63,8 +63,8 @@ def test_coordinator_routes_to_the_skoda_command() -> None:
 
 def test_no_duplicate_switch_by_construction() -> None:
     """The no-duplicate guarantee reduces to which client owns which method."""
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     assert hasattr(SkodaClient, "command_start_active_ventilation")
     assert not hasattr(SkodaClient, "command_start_ventilation")

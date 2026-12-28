@@ -50,14 +50,14 @@ import pytest
 
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_IDK_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "auth" / "idk.py"
-_VW_NA_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "api" / "vw_na.py"
-_VW_EU_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "api" / "vw_eu.py"
-_MODELS_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "models.py"
-_SENSOR_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "sensor.py"
-_STRINGS_JSON = _REPO_ROOT / "custom_components" / "vag_connect" / "strings.json"
+_IDK_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "auth" / "idk.py"
+_VW_NA_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_na.py"
+_VW_EU_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_eu.py"
+_MODELS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "models.py"
+_SENSOR_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "sensor.py"
+_STRINGS_JSON = _REPO_ROOT / "custom_components" / "mycupra_connect" / "strings.json"
 _UNEXPECTED_KEYS_PY = (
-    _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "_unexpected_keys.py"
+    _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "_unexpected_keys.py"
 )
 
 

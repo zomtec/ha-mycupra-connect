@@ -17,8 +17,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect import config_flow as cf
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect import config_flow as cf
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_COUNTRY,
     CONF_SCAN_INTERVAL,

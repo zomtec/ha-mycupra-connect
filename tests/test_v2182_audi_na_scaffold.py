@@ -18,12 +18,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.audi_na import AudiNAClient
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
-from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-from custom_components.vag_connect.cariad.models import BRAND_AUDI_NA
-from custom_components.vag_connect.const import BRANDS
+from custom_components.mycupra_connect.cariad.api.audi_na import AudiNAClient
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
+from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+from custom_components.mycupra_connect.cariad.models import BRAND_AUDI_NA
+from custom_components.mycupra_connect.const import BRANDS
 
 
 def _client(country: str = "us") -> AudiNAClient:

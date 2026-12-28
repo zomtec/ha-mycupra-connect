@@ -20,8 +20,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import parse_export_zip
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import parse_export_zip
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _zip_bytes(payload: dict) -> bytes:
@@ -143,7 +143,7 @@ async def test_import_file_wrong_content_raises(tmp_path) -> None:
 def test_service_registered_and_documented() -> None:
     import pathlib
 
-    base = pathlib.Path(__file__).resolve().parents[1] / "custom_components/vag_connect"
+    base = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
     src = (base / "__init__.py").read_text(encoding="utf-8")
     assert '"import_export_file"' in src
     assert "async_import_export_file" in src

@@ -31,9 +31,9 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth import porsche as porsche_auth
-from custom_components.vag_connect.cariad.auth.porsche import PorscheAuth
-from custom_components.vag_connect.cariad.models import BRAND_PORSCHE
+from custom_components.mycupra_connect.cariad.auth import porsche as porsche_auth
+from custom_components.mycupra_connect.cariad.auth.porsche import PorscheAuth
+from custom_components.mycupra_connect.cariad.models import BRAND_PORSCHE
 
 _NEW_CB = "https://security.porsche.com/auth/en-GB/app/callback"
 _OLD_CB = "my-porsche-app://auth0/callback"

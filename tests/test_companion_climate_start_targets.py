@@ -15,8 +15,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from custom_components.vag_connect.companion.client import CompanionClient
-from custom_components.vag_connect.climate import VagCompanionClimate
+from custom_components.mycupra_connect.companion.client import CompanionClient
+from custom_components.mycupra_connect.climate import VagCompanionClimate
 
 VIN = "WVWZZZTESTVIN0001"
 
@@ -45,7 +45,7 @@ def _coordinator(client: CompanionClient, vehicle: dict | None = None):
 
     async def set_temp(vin, temp_c):
         # The real coordinator glue (companion branch), on this mock.
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         await VagConnectCoordinator.async_set_climatisation_temperature(coord, vin, temp_c)
 
@@ -86,7 +86,7 @@ def test_the_poll_never_overwrites_the_held_values():
 
 
 def test_not_companion_entries_get_no_targets():
-    from custom_components.vag_connect.companion.client import climate_targets_of
+    from custom_components.mycupra_connect.companion.client import climate_targets_of
 
     coord = MagicMock()
     coord.is_companion = MagicMock(return_value=False)
@@ -96,7 +96,7 @@ def test_not_companion_entries_get_no_targets():
 
 
 def test_climate_entity_shows_the_held_temperature():
-    from custom_components.vag_connect.climate import VagClimate
+    from custom_components.mycupra_connect.climate import VagClimate
 
     client = _client()
     client.store_climate_target_temperature(24.0)
@@ -120,7 +120,7 @@ def test_with_nothing_held_the_climate_shows_the_dial():
 
 @pytest.mark.asyncio
 async def test_set_temperature_with_hvac_mode_stores_then_starts():
-    from custom_components.vag_connect.climate import VagClimate
+    from custom_components.mycupra_connect.climate import VagClimate
 
     client = _client()
     coord = _coordinator(client)
@@ -158,7 +158,7 @@ async def test_set_temperature_with_an_unlisted_hvac_mode_sends_nothing(mode):
     from homeassistant.const import UnitOfTemperature
     from homeassistant.exceptions import ServiceValidationError
 
-    from custom_components.vag_connect.climate import VagClimate
+    from custom_components.mycupra_connect.climate import VagClimate
 
     client = _client()
     coord = _coordinator(client, {"climatisation_active": True})
@@ -212,7 +212,7 @@ def test_a_dial_changed_in_the_app_replaces_the_held_value():
     _read(client, 20.0)  # the dial was turned in the app
     assert client.climate_targets.temp_c == 20.0
     assert _climate(coord).target_temperature == 20.0
-    from custom_components.vag_connect.climate import VagClimate
+    from custom_components.mycupra_connect.climate import VagClimate
 
     coord.command_method_available = MagicMock(return_value=True)
     assert VagClimate(coord, VIN).target_temperature == 20.0

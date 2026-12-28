@@ -30,12 +30,12 @@ point so the anchor never runs ahead of the reading it describes (#529).
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _TS_KEYS,
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 FROZEN = "2026-09-28T09:49:06Z"      # what his "vehicle last reported" showed
 FRESH_ODO = "2026-10-03T16:59:46Z"   # mileage / doors / fuel

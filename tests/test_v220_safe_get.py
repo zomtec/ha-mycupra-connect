@@ -13,7 +13,7 @@ Closes the bug-class that hit:
 from __future__ import annotations
 
 
-from custom_components.vag_connect.cariad._util import safe_get
+from custom_components.mycupra_connect.cariad._util import safe_get
 
 
 class TestSafeGetBasic:

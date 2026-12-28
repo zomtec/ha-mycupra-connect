@@ -18,10 +18,10 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
-from custom_components.vag_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
-from custom_components.vag_connect.companion.client import CompanionClient, _one_off_weekday
-from custom_components.vag_connect.companion.departure import (
+from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
+from custom_components.mycupra_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
+from custom_components.mycupra_connect.companion.client import CompanionClient, _one_off_weekday
+from custom_components.mycupra_connect.companion.departure import (
     WEEKDAYS,
     all_timers_read,
     departure_rows,
@@ -29,10 +29,10 @@ from custom_components.vag_connect.companion.departure import (
     page_fields,
     read_timer_page,
 )
-from custom_components.vag_connect.companion.presets import ACTION_TO_COMMAND, PRESETS
-from custom_components.vag_connect.companion.resources import read_departure_timers
-from custom_components.vag_connect.companion.screen import parse_ui_dump
-from custom_components.vag_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.companion.presets import ACTION_TO_COMMAND, PRESETS
+from custom_components.mycupra_connect.companion.resources import read_departure_timers
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
 
 FIXTURES = Path(__file__).parent / "fixtures" / "companion_departure"
 VW = PRESETS["volkswagen"]
@@ -702,9 +702,9 @@ def _service_hass(companion: bool):
     import threading
     from unittest.mock import AsyncMock, MagicMock
 
-    from custom_components.vag_connect import _register_services
-    from custom_components.vag_connect.const import CONF_STRATEGY, STRATEGY_COMPANION_ADB
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect import _register_services
+    from custom_components.mycupra_connect.const import CONF_STRATEGY, STRATEGY_COMPANION_ADB
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()

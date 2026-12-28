@@ -28,7 +28,7 @@ from __future__ import annotations
 
 class TestNewVehicleDataFields:
     def test_defaults_are_safe(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="V1")
         assert d.service_due_in_days is None
@@ -38,7 +38,7 @@ class TestNewVehicleDataFields:
         assert d.lights_individual == {}
 
     def test_to_dict_round_trip(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(
             vin="V1",
@@ -64,7 +64,7 @@ class TestNewVehicleDataFields:
 
 
 def _vw_eu():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     client = VWEUClient.__new__(VWEUClient)
     client._vehicle_metadata = {}
@@ -250,7 +250,7 @@ class TestServiceDaysFields:
 
 class TestSensorRegistration:
     def test_three_new_sensors_registered(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {desc.key for desc in SENSOR_DESCRIPTIONS}
         for k in (
@@ -262,7 +262,7 @@ class TestSensorRegistration:
             assert k in keys, f"missing sensor: {k}"
 
     def test_lights_on_binary_sensor_registered(self):
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             BINARY_DESCRIPTIONS,
         )
 
@@ -274,7 +274,7 @@ class TestSensorRegistration:
         SensorDeviceClass.CURRENT."""
         from homeassistant.const import UnitOfElectricCurrent
         from homeassistant.components.sensor import SensorDeviceClass
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         desc = next(d for d in SENSOR_DESCRIPTIONS if d.key == "max_charge_current_a")
         assert desc.native_unit_of_measurement == UnitOfElectricCurrent.AMPERE
@@ -285,7 +285,7 @@ class TestSensorRegistration:
         assert desc.data_key == "max_charge_current"
 
     def test_service_days_sensor_uses_days_unit(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         desc = next(d for d in SENSOR_DESCRIPTIONS if d.key == "service_due_in_days")
         assert desc.native_unit_of_measurement == "d"
@@ -293,12 +293,12 @@ class TestSensorRegistration:
 
     def test_lights_count_in_data_present_required(self):
         """Phantom-entity prevention: only registers when data exists."""
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert "lights_count" in _DATA_PRESENT_REQUIRED
 
     def test_lights_on_in_binary_sensor_data_present_required(self):
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _DATA_PRESENT_REQUIRED,
         )
 
@@ -306,7 +306,7 @@ class TestSensorRegistration:
 
     def test_oil_service_days_combustion_only(self):
         """Only ICE / hybrid vehicles get the oil-service entity."""
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         desc = next(
             d for d in SENSOR_DESCRIPTIONS if d.key == "oil_service_due_in_days"

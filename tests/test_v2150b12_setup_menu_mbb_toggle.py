@@ -13,8 +13,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.config_flow import VagConnectConfigFlow
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_MBB_COMMAND_CHANNEL,
     CONF_MBB_COMMAND_CLIENT_ID,
@@ -26,9 +26,9 @@ from custom_components.vag_connect.const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
 )
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
-_VALIDATE = "custom_components.vag_connect.config_flow._validate_credentials"
+_VALIDATE = "custom_components.mycupra_connect.config_flow._validate_credentials"
 
 
 def _flow() -> VagConnectConfigFlow:

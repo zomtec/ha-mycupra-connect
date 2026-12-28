@@ -46,11 +46,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._token_storage import (
+from custom_components.mycupra_connect.cariad.auth._token_storage import (
     storage_key_for_entry,
 )
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_MBB_COMMAND_CHANNEL,
     CONF_MBB_COMMAND_TOKENS,
@@ -64,12 +64,12 @@ _ENTRY_ID = "eid"
 _KEY = storage_key_for_entry(_ENTRY_ID)
 _PREVIOUS = "previous@example.invalid"
 _NEXT = "next@example.invalid"
-_VALIDATE = "custom_components.vag_connect.config_flow._validate_credentials"
+_VALIDATE = "custom_components.mycupra_connect.config_flow._validate_credentials"
 _GRANT = (
-    "custom_components.vag_connect.cariad.auth._device_grant."
+    "custom_components.mycupra_connect.cariad.auth._device_grant."
     "DeviceAuthorizationGrant"
 )
-_MINT = "custom_components.vag_connect.cariad.auth._mbboauth.mint_mbb_bearer"
+_MINT = "custom_components.mycupra_connect.cariad.auth._mbboauth.mint_mbb_bearer"
 
 
 class _Store:
@@ -197,7 +197,7 @@ def _entry(brand: str, username: str = _PREVIOUS, armed: bool = False) -> MagicM
 
 
 def _flow(entry: MagicMock) -> Any:
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
 
     flow = VagConnectConfigFlow()
     flow.hass = MagicMock()

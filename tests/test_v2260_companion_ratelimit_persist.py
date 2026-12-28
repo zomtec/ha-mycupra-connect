@@ -17,7 +17,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_COMPANION_RATE_LIMIT_UNTIL,
     CONF_STRATEGY,
     STRATEGY_COMPANION_ADB,
@@ -25,7 +25,7 @@ from custom_components.vag_connect.const import (
 
 
 def _coord(*, entry_data, rate_limited_until=0.0, reset_cb=None):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c.entry = MagicMock()
@@ -147,7 +147,7 @@ class TestIsCompanion:
 # ── button platform: companion gets the reset button, not the portal one ─────
 
 def _companion_button_coord(brand: str):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
@@ -163,7 +163,7 @@ class TestButtonSpawn:
     def _added_for(self, brand: str):
         import asyncio
 
-        from custom_components.vag_connect.button import async_setup_entry
+        from custom_components.mycupra_connect.button import async_setup_entry
 
         coord = _companion_button_coord(brand)
         entry = MagicMock()

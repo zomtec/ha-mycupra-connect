@@ -24,12 +24,12 @@ import asyncio
 
 import pytest
 
-from custom_components.vag_connect.companion.relay import (
+from custom_components.mycupra_connect.companion.relay import (
     KNOWN_VERBS,
     CompanionRelayBroker,
 )
-from custom_components.vag_connect.companion.relay_transport import AgentRelayTransport
-from custom_components.vag_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.companion.relay_transport import AgentRelayTransport
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
 
 _XML = '<?xml version="1.0"?><hierarchy rotation="0"></hierarchy>'
 
@@ -195,19 +195,19 @@ class TestTokenResolution:
     @staticmethod
     def _hass(brokers: dict[str, CompanionRelayBroker]) -> object:
         class _Hass:
-            data = {"vag_connect_companion_relays": brokers}
+            data = {"mycupra_connect_companion_relays": brokers}
 
         return _Hass()
 
     def test_exact_token_resolves(self) -> None:
-        from custom_components.vag_connect.companion.relay import broker_for_token
+        from custom_components.mycupra_connect.companion.relay import broker_for_token
 
         broker = _broker()
         hass = self._hass({"entry1": broker})
         assert broker_for_token(hass, "t" * 32) is broker  # type: ignore[arg-type]
 
     def test_wrong_empty_and_prefix_tokens_do_not_resolve(self) -> None:
-        from custom_components.vag_connect.companion.relay import broker_for_token
+        from custom_components.mycupra_connect.companion.relay import broker_for_token
 
         hass = self._hass({"entry1": _broker()})
         for supplied in ("", "x" * 32, "t" * 31, "t" * 33):
@@ -216,13 +216,13 @@ class TestTokenResolution:
     def test_duplicate_token_fails_closed(self) -> None:
         # Two entries sharing a token must bind to NEITHER: picking one would
         # drive the wrong vehicle's app.
-        from custom_components.vag_connect.companion.relay import broker_for_token
+        from custom_components.mycupra_connect.companion.relay import broker_for_token
 
         hass = self._hass({"entry1": _broker(), "entry2": _broker()})
         assert broker_for_token(hass, "t" * 32) is None  # type: ignore[arg-type]
 
     def test_a_closed_broker_no_longer_answers_for_its_token(self) -> None:
-        from custom_components.vag_connect.companion.relay import broker_for_token
+        from custom_components.mycupra_connect.companion.relay import broker_for_token
 
         broker = _broker()
         broker.close()
@@ -326,13 +326,13 @@ class TestEndpoint:
     @staticmethod
     def _hass(brokers: dict[str, CompanionRelayBroker]) -> object:
         class _Hass:
-            data = {"vag_connect_companion_relays": brokers}
+            data = {"mycupra_connect_companion_relays": brokers}
 
         return _Hass()
 
     @pytest.mark.asyncio
     async def test_a_valid_poll_gets_its_command(self) -> None:
-        from custom_components.vag_connect.companion.relay import handle_agent_request
+        from custom_components.mycupra_connect.companion.relay import handle_agent_request
 
         broker = _broker(hold_s=0.05)
         hass = self._hass({"entry1": broker})
@@ -351,7 +351,7 @@ class TestEndpoint:
 
     @pytest.mark.asyncio
     async def test_wrong_token_is_404_and_never_reaches_a_broker(self) -> None:
-        from custom_components.vag_connect.companion.relay import handle_agent_request
+        from custom_components.mycupra_connect.companion.relay import handle_agent_request
 
         broker = _broker(hold_s=5)
         hass = self._hass({"entry1": broker})
@@ -366,7 +366,7 @@ class TestEndpoint:
 
     @pytest.mark.asyncio
     async def test_missing_token_is_refused_the_same_way(self) -> None:
-        from custom_components.vag_connect.companion.relay import handle_agent_request
+        from custom_components.mycupra_connect.companion.relay import handle_agent_request
 
         hass = self._hass({"entry1": _broker()})
         status, _ = await handle_agent_request(hass, _Request(""))  # type: ignore[arg-type]
@@ -374,7 +374,7 @@ class TestEndpoint:
 
     @pytest.mark.asyncio
     async def test_malformed_bodies_are_rejected_not_crashed_on(self) -> None:
-        from custom_components.vag_connect.companion.relay import handle_agent_request
+        from custom_components.mycupra_connect.companion.relay import handle_agent_request
 
         hass = self._hass({"entry1": _broker(hold_s=0.01)})
         status, _ = await handle_agent_request(
@@ -388,7 +388,7 @@ class TestEndpoint:
 
     @pytest.mark.asyncio
     async def test_an_idle_poll_answers_with_a_null_command(self) -> None:
-        from custom_components.vag_connect.companion.relay import handle_agent_request
+        from custom_components.mycupra_connect.companion.relay import handle_agent_request
 
         hass = self._hass({"entry1": _broker(hold_s=0.02)})
         status, body = await handle_agent_request(

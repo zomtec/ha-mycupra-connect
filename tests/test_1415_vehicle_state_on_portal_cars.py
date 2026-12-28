@@ -38,7 +38,7 @@ import inspect
 
 import pytest
 
-from custom_components.vag_connect import coordinator as coord_mod
+from custom_components.mycupra_connect import coordinator as coord_mod
 
 
 def _enrich(data: dict) -> dict:
@@ -156,7 +156,7 @@ def test_the_portal_still_never_sends_is_online() -> None:
     """The whole reason the PARKED branch could not fire. If the portal ever
     starts sending it, this fix becomes unnecessary rather than wrong — but
     someone should find that out from a failing test, not by guessing."""
-    from custom_components.vag_connect.cariad.auth import _eu_data_act as eda
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act as eda
 
     src = inspect.getsource(eda)
     assert "d.is_online" not in src, (

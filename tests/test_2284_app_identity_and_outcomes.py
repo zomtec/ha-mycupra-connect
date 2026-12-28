@@ -26,17 +26,17 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad._util import (
+from custom_components.mycupra_connect.cariad._util import (
     SKODA_APP_USER_AGENT,
     skoda_install_id,
 )
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     UpstreamUnavailableError,
 )
-from custom_components.vag_connect.cariad.models import BRAND_SKODA
+from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
 
 _BRAND_UA = BRAND_SKODA.user_agent  # "MySkoda/1.0 Android" — the bare UA we no longer send
 _TRACEPARENT = re.compile(r"00-[0-9a-f]{32}-[0-9a-f]{16}-00")
@@ -191,7 +191,7 @@ async def test_outcome_no_data() -> None:
 
 @pytest.mark.asyncio
 async def test_outcome_ok() -> None:
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.models import VehicleData
 
     c = await _read(_official(returns=VehicleData(vin=_VIN, battery_soc=50)))
     assert c.probe_outcomes["skoda_official_read"] == "ok"

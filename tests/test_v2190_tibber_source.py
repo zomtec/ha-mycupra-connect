@@ -8,7 +8,7 @@ are integration concerns tested separately.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._tibber_source import (
+from custom_components.mycupra_connect.cariad._tibber_source import (
     map_tibber_device,
     vin_from_external_id,
     _range_to_km,

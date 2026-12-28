@@ -14,16 +14,16 @@ import asyncio
 import threading
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_DATA_ACT_IDENTIFIERS,
     CONF_EU_DATA_ACT_AUTO_KICKOFF,
 )
 
-_SCRAPER = "custom_components.vag_connect.cariad.auth._data_act_scraper.DataActScraper"
+_SCRAPER = "custom_components.mycupra_connect.cariad.auth._data_act_scraper.DataActScraper"
 _SESSION = "homeassistant.helpers.aiohttp_client.async_get_clientsession"
-_MOD = "custom_components.vag_connect.coordinator"
+_MOD = "custom_components.mycupra_connect.coordinator"
 VIN = "WVWZZZ0000000345"
 
 

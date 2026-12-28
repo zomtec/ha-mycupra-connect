@@ -11,7 +11,7 @@ fallback), not just the presence of a version string in the source.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._ola_headers import (
+from custom_components.mycupra_connect.cariad._ola_headers import (
     get_fallback_count,
     get_ola_headers,
 )

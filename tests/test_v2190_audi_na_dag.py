@@ -16,14 +16,14 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.auth._device_grant import (
+from custom_components.mycupra_connect.cariad.auth._device_grant import (
     DAG_ENABLED_BRANDS,
     DeviceAuthorizationGrant,
     dag_idp_urls,
     _IDP_DEVICE_AUTH_URL,
     _IDP_TOKEN_URL,
 )
-from custom_components.vag_connect.cariad.models import BRANDS, BRAND_AUDI_NA
+from custom_components.mycupra_connect.cariad.models import BRANDS, BRAND_AUDI_NA
 
 
 def test_audi_na_is_dag_eligible() -> None:

@@ -13,12 +13,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import (
+from custom_components.mycupra_connect.companion.channel import (
     CompanionChannel,
     CompanionWriteBlocked,
 )
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.screen import find_overlay, parse_ui_dump
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.screen import find_overlay, parse_ui_dump
 
 
 def _node(text: str = "", desc: str = "", rid: str = "", bounds: str = "[0,0][10,10]",

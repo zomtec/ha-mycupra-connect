@@ -9,7 +9,7 @@ instead of a bare "VAG Vehicle".
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.graphql import VehicleImageFetcher
+from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageFetcher
 
 
 def _one(vehicle: dict) -> object:

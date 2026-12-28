@@ -42,7 +42,7 @@ class TestClassifyCariadWrapper404:
     ``"Upstream service responded"`` + ``"retry":true``."""
 
     def test_cariad_wrapper_404_classified_as_backend_error(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             classify_command_failure, APIError, CommandFailureReason,
         )
         # Verbatim body from user-report log
@@ -58,7 +58,7 @@ class TestClassifyCariadWrapper404:
     def test_retry_true_alone_classified_as_backend_error(self):
         """Even without the verbose info text, retry:true is the
         smoking gun for transient backend issues."""
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             classify_command_failure, APIError, CommandFailureReason,
         )
         err = APIError(404, "https://x", '{"error":{"retry":true}}')
@@ -69,7 +69,7 @@ class TestClassifyCariadWrapper404:
         fällt auf alte WRONG_API_PROFILE Klassifizierung zurück.
         NICHT MISSING_CAPABILITY (would falsely hide entity for
         users with active subscription)."""
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             classify_command_failure, APIError, CommandFailureReason,
         )
         err = APIError(404, "https://x", '{"error":{"message":"Not Found"}}')
@@ -77,7 +77,7 @@ class TestClassifyCariadWrapper404:
 
     def test_404_with_spin_marker_still_uses_marker(self):
         """Body-content classification still beats status-only fallback."""
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             classify_command_failure, APIError, CommandFailureReason,
         )
         err = APIError(404, "https://x", '{"spin_error": "DEFINED"}')
@@ -85,14 +85,14 @@ class TestClassifyCariadWrapper404:
 
     def test_403_still_returns_not_entitled(self):
         """v1.20.3 didn't change 403 mapping — stays NOT_ENTITLED."""
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             classify_command_failure, APIError, CommandFailureReason,
         )
         err = APIError(403, "https://x", "")
         assert classify_command_failure(err) == CommandFailureReason.NOT_ENTITLED
 
     def test_500_still_returns_backend_error(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             classify_command_failure, APIError, CommandFailureReason,
         )
         err = APIError(500, "https://x", "")
@@ -133,9 +133,9 @@ class TestSwitchHasattrGate:
         """Document which methods are SEAT/CUPRA-only — relevant to
         the user-report (VWEUClient AttributeError on
         command_start_ventilation)."""
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.api.audi import AudiClient
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
 
         # Methods exclusive to SEAT/CUPRA OLA backend (not in VW/Audi).
         # NOTE: aux_heating commands were SEAT/CUPRA-only through v2.7.x.
@@ -167,7 +167,7 @@ class TestNonAPIErrorClassification:
     contract. Regression guard."""
 
     def test_non_api_error_classifies_as_unknown(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             classify_command_failure, CommandFailureReason,
         )
         err = ValueError("not an APIError")
@@ -187,7 +187,7 @@ class TestRegressionGuards:
         from homeassistant.components.binary_sensor import (
             BinarySensorDeviceClass,
         )
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             VagConnectBinarySensor, VagBinarySensorDescription,
         )
         coordinator = MagicMock()
@@ -208,6 +208,6 @@ class TestRegressionGuards:
         """v1.20.2 — license_plate + equipment_count must be in
         _DATA_PRESENT_REQUIRED to prevent phantom entities for
         non-Skoda brands."""
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
         assert "license_plate" in _DATA_PRESENT_REQUIRED
         assert "equipment_count" in _DATA_PRESENT_REQUIRED

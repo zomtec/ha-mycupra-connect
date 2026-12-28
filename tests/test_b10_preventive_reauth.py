@@ -18,9 +18,9 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.config_flow import VagConnectConfigFlow
-from custom_components.vag_connect.const import CONF_BRAND, CONF_PASSWORD, DOMAIN
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
+from custom_components.mycupra_connect.const import CONF_BRAND, CONF_PASSWORD, DOMAIN
 
 
 def _flow() -> VagConnectConfigFlow:
@@ -253,11 +253,11 @@ def test_finish_reauth_qr_overwrites_store_and_entry_device_grant() -> None:
     storage.save = _save
 
     with patch(
-        "custom_components.vag_connect.cariad.auth._token_storage.TokenStorage",
+        "custom_components.mycupra_connect.cariad.auth._token_storage.TokenStorage",
         return_value=storage,
     ), patch(
-        "custom_components.vag_connect.cariad.auth._token_storage.storage_key_for_entry",
-        return_value="vag_connect_e1",
+        "custom_components.mycupra_connect.cariad.auth._token_storage.storage_key_for_entry",
+        return_value="mycupra_connect_e1",
     ), patch("homeassistant.helpers.storage.Store", return_value=MagicMock()):
         result = asyncio.run(flow._finish_reauth_qr())
 
@@ -292,11 +292,11 @@ def test_finish_reauth_qr_mbb_uses_mbb_tokens() -> None:
     storage.save = _save
 
     with patch(
-        "custom_components.vag_connect.cariad.auth._token_storage.TokenStorage",
+        "custom_components.mycupra_connect.cariad.auth._token_storage.TokenStorage",
         return_value=storage,
     ), patch(
-        "custom_components.vag_connect.cariad.auth._token_storage.storage_key_for_entry",
-        return_value="vag_connect_e1",
+        "custom_components.mycupra_connect.cariad.auth._token_storage.storage_key_for_entry",
+        return_value="mycupra_connect_e1",
     ), patch("homeassistant.helpers.storage.Store", return_value=MagicMock()):
         asyncio.run(flow._finish_reauth_qr())
 

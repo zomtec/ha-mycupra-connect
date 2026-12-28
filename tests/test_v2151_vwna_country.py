@@ -35,7 +35,7 @@ from pathlib import Path
 
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_COMPONENT = _REPO_ROOT / "custom_components" / "vag_connect"
+_COMPONENT = _REPO_ROOT / "custom_components" / "mycupra_connect"
 _CONST_PY = _COMPONENT / "const.py"
 _CONFIG_FLOW_PY = _COMPONENT / "config_flow.py"
 _COORDINATOR_PY = _COMPONENT / "coordinator.py"

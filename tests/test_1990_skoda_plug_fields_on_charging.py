@@ -51,8 +51,8 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 #: The project's documented synthetic placeholder — never a real VIN.
 _VIN = "WVWZZZAUZFW000000"

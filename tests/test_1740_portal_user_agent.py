@@ -17,8 +17,8 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from custom_components.vag_connect.cariad.auth import _eu_data_act as mod
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth import _eu_data_act as mod
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
     _portal_user_agent,
     set_integration_version,
@@ -78,7 +78,7 @@ def _connector() -> tuple[Any, _Session]:
 def test_the_agent_carries_the_version_when_it_is_known():
     try:
         set_integration_version("4.11.1")
-        assert _portal_user_agent() == "HA_vag_connect/4.11.1"
+        assert _portal_user_agent() == "HA_mycupra_connect/4.11.1"
     finally:
         set_integration_version("")
 
@@ -86,16 +86,16 @@ def test_the_agent_carries_the_version_when_it_is_known():
 def test_an_unknown_version_still_identifies_the_product():
     """Never an agent ending in a bare slash, and never empty."""
     set_integration_version("")
-    assert _portal_user_agent() == "HA_vag_connect"
+    assert _portal_user_agent() == "HA_mycupra_connect"
 
     set_integration_version("   ")
-    assert _portal_user_agent() == "HA_vag_connect"
+    assert _portal_user_agent() == "HA_mycupra_connect"
 
 
 def test_setting_the_version_never_raises_on_junk():
     for junk in (None, "", "  4.11.1  "):
         set_integration_version(junk)  # type: ignore[arg-type]
-    assert _portal_user_agent() == "HA_vag_connect/4.11.1"
+    assert _portal_user_agent() == "HA_mycupra_connect/4.11.1"
     set_integration_version("")
 
 
@@ -111,7 +111,7 @@ def test_a_portal_json_request_identifies_itself():
         set_integration_version("")
 
     assert session.calls, "no request was made"
-    assert session.calls[0]["headers"]["User-Agent"] == "HA_vag_connect/4.11.1"
+    assert session.calls[0]["headers"]["User-Agent"] == "HA_mycupra_connect/4.11.1"
 
 
 def test_a_caller_supplied_agent_is_not_overridden():

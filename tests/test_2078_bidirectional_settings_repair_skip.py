@@ -31,16 +31,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from custom_components.vag_connect.cariad import _reporter_pipeline as rp
-from custom_components.vag_connect.cariad._reporter_pipeline import (
+from custom_components.mycupra_connect.cariad import _reporter_pipeline as rp
+from custom_components.mycupra_connect.cariad._reporter_pipeline import (
     _is_scout_repair_skipped,
 )
-from custom_components.vag_connect.cariad._unexpected_keys import (
+from custom_components.mycupra_connect.cariad._unexpected_keys import (
     UnexpectedField,
     detect_unexpected,
     mask_value,
 )
-from custom_components.vag_connect.diagnostics import _scrub_raw
+from custom_components.mycupra_connect.diagnostics import _scrub_raw
 
 _PATH = "charging.chargingBidirectionalSettings"
 

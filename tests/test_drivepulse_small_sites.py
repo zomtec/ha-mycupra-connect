@@ -17,9 +17,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect import abrp, const, diagnostics
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
-from custom_components.vag_connect.trigger_detect import VehicleTransitionDetector
+from custom_components.mycupra_connect import abrp, const, diagnostics
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
+from custom_components.mycupra_connect.trigger_detect import VehicleTransitionDetector
 
 _STAMP = "2026-11-12T08:30:00+00:00"
 _VIN = "WVWZZZFAKE0000001"

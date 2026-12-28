@@ -19,7 +19,7 @@ from typing import Any
 
 from aiohttp import ClientTimeout
 
-from custom_components.vag_connect.cariad.api.base import _REQUEST_TIMEOUT
+from custom_components.mycupra_connect.cariad.api.base import _REQUEST_TIMEOUT
 
 
 class _Resp:
@@ -54,7 +54,7 @@ class _Session:
 def _client(session: _Session) -> Any:
     # Škoda, not volkswagen, so _request's device-grant re-mint branch can't
     # fire and no auth runs in the test (same reason as test_1973).
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient(session, "u@t.invalid", "pw")  # type: ignore[arg-type]
     c._session = session  # type: ignore[assignment]

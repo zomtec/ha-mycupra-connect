@@ -28,16 +28,16 @@ from unittest.mock import AsyncMock, MagicMock
 
 from homeassistant.const import EntityCategory
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.coordinator import (
     VagConnectCoordinator,
     _skoda_garage_extras,
 )
 
 VIN = "TMBJJ7NX0PY000001"
 _GARAGE = f"/api/v2/garage/vehicles/{VIN}"
-_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 
 
 def _doc(**over: Any) -> dict[str, Any]:
@@ -289,7 +289,7 @@ def test_vehicle_data_fields_default_to_none() -> None:
 
 
 def test_workshop_mode_binary_sensor_is_diagnostic_and_data_gated() -> None:
-    from custom_components.vag_connect import binary_sensor as bs
+    from custom_components.mycupra_connect import binary_sensor as bs
 
     desc = next(d for d in bs.BINARY_DESCRIPTIONS if d.key == "workshop_mode")
     assert desc.data_key == "workshop_mode"
@@ -299,7 +299,7 @@ def test_workshop_mode_binary_sensor_is_diagnostic_and_data_gated() -> None:
 
 
 def test_sunset_sensor_is_a_plain_string_and_data_gated() -> None:
-    from custom_components.vag_connect import sensor as sn
+    from custom_components.mycupra_connect import sensor as sn
 
     desc = next(d for d in sn.SENSOR_DESCRIPTIONS
                 if d.key == "connectivity_sunset_impact")
@@ -322,7 +322,7 @@ def test_entity_names_exist_in_strings_and_every_translation() -> None:
 
 
 def test_status_list_reaches_the_capabilities_count_attribute() -> None:
-    from custom_components.vag_connect.sensor import VagConnectSensor
+    from custom_components.mycupra_connect.sensor import VagConnectSensor
 
     rows = _skoda_garage_extras(_caps(_doc()))["connected_services"]
     sensor = VagConnectSensor.__new__(VagConnectSensor)

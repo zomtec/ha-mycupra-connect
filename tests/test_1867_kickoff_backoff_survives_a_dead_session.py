@@ -38,17 +38,17 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._data_act_scraper import (
+from custom_components.mycupra_connect.cariad.auth._data_act_scraper import (
     DataActSessionExpiredError,
 )
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
-_SCRAPER = "custom_components.vag_connect.cariad.auth._data_act_scraper.DataActScraper"
+_SCRAPER = "custom_components.mycupra_connect.cariad.auth._data_act_scraper.DataActScraper"
 _SESS = "homeassistant.helpers.aiohttp_client.async_get_clientsession"
 _VIN = "WVWZZZAUZFW000000"
 _VIN2 = "WVWZZZAUZFW000001"
-_COORD_LOG = "custom_components.vag_connect.coordinator"
+_COORD_LOG = "custom_components.mycupra_connect.coordinator"
 
 
 def _stub(identifiers: dict, kickoff_ts: dict, vins: list[str] | None = None) -> Any:
@@ -198,7 +198,7 @@ def test_both_scraper_401_sites_log_before_raising(site: str) -> None:
     below one of them has always logged."""
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _data_act_scraper
+    from custom_components.mycupra_connect.cariad.auth import _data_act_scraper
 
     src = inspect.getsource(_data_act_scraper)
     marker = f'"{site} HTTP 401 for VIN %s'

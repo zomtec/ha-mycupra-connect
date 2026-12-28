@@ -9,10 +9,10 @@ common case (bare/dotted spellings of one node, same timestamp) is unchanged.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _soc(fields: dict[str, str], field_ts: dict[str, float] | None = None) -> int | None:

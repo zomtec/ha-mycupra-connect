@@ -21,7 +21,7 @@ from unittest.mock import MagicMock
 
 class TestVagSkodaWidgetImageEntity:
     def _make_entity(self, render_url: str | None):
-        from custom_components.vag_connect.image import VagSkodaWidgetImageEntity
+        from custom_components.mycupra_connect.image import VagSkodaWidgetImageEntity
         coordinator = MagicMock()
         coordinator.data = {"V": {"render_url": render_url}}
         hass = MagicMock()
@@ -60,7 +60,7 @@ class TestVagSkodaWidgetImageEntity:
         assert entity.image_url is None
 
     def test_extra_state_attributes_complete(self):
-        from custom_components.vag_connect.image import VagSkodaWidgetImageEntity
+        from custom_components.mycupra_connect.image import VagSkodaWidgetImageEntity
         coordinator = MagicMock()
         coordinator.data = {
             "V": {

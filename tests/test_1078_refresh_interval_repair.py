@@ -14,14 +14,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     DEFAULT_SCAN_INTERVAL,
     recommended_scan_interval,
 )
-from custom_components.vag_connect.cariad.api import base as _base
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api import base as _base
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 
 def _client() -> VWEUClient:
@@ -50,13 +50,13 @@ class TestAdvisedIntervalBeatsTheConfiguredOne:
     exceed what the user already runs."""
 
     def test_below_recommendation_still_advises_the_recommendation(self) -> None:
-        from custom_components.vag_connect.const import advised_scan_interval
+        from custom_components.mycupra_connect.const import advised_scan_interval
 
         assert advised_scan_interval("skoda", 10) == 30
         assert advised_scan_interval("skoda", 29) == 30
 
     def test_at_or_above_recommendation_steps_up_from_the_user_value(self) -> None:
-        from custom_components.vag_connect.const import advised_scan_interval
+        from custom_components.mycupra_connect.const import advised_scan_interval
 
         # the reporter's exact case: 31 configured must never advise 30
         assert advised_scan_interval("skoda", 31) > 31
@@ -67,7 +67,7 @@ class TestAdvisedIntervalBeatsTheConfiguredOne:
         config-flow ceiling; advising 61/75 min when the picker caps at 60 is an
         instruction the user physically cannot follow. At the ceiling the advice
         equals the max (the caller then suppresses the impossible repair)."""
-        from custom_components.vag_connect.const import (
+        from custom_components.mycupra_connect.const import (
             MAX_SCAN_INTERVAL,
             advised_scan_interval,
         )
@@ -84,7 +84,7 @@ class TestAdvisedIntervalBeatsTheConfiguredOne:
         assert advised_scan_interval("skoda", 120) == 60
 
     def test_advice_exceeds_current_while_headroom_remains(self) -> None:
-        from custom_components.vag_connect.const import advised_scan_interval
+        from custom_components.mycupra_connect.const import advised_scan_interval
 
         for brand in ("skoda", "audi", "volkswagen", None):
             for current in (1, 5, 10, 30, 31, 44):  # all below the 60 ceiling
@@ -122,7 +122,7 @@ class TestStormFlag:
 
 class TestRepair:
     def test_raise_carries_brand_and_intervals(self) -> None:
-        from custom_components.vag_connect import repairs
+        from custom_components.mycupra_connect import repairs
 
         hass = MagicMock()
         with patch.object(repairs.ir, "async_create_issue") as m:
@@ -139,7 +139,7 @@ class TestRepair:
         }
 
     def test_clear_deletes_the_issue(self) -> None:
-        from custom_components.vag_connect import repairs
+        from custom_components.mycupra_connect import repairs
 
         hass = MagicMock()
         with patch.object(repairs.ir, "async_delete_issue") as m:
@@ -152,7 +152,7 @@ class TestBudgetAwareAdvice:
     fall back byte-for-byte to the blunt guard when we don't."""
 
     def _fn(self):
-        from custom_components.vag_connect.const import (
+        from custom_components.mycupra_connect.const import (
             advised_scan_interval_from_budget,
         )
         return advised_scan_interval_from_budget
@@ -173,13 +173,13 @@ class TestBudgetAwareAdvice:
         assert self._fn()(60, iso, now, 10, brand="skoda") == 30         # ISO-8601
 
     def test_exhausted_budget_backs_off_to_max(self) -> None:
-        from custom_components.vag_connect.const import MAX_SCAN_INTERVAL
+        from custom_components.mycupra_connect.const import MAX_SCAN_INTERVAL
 
         now = 1_700_000_000.0
         assert self._fn()(0, now + 3600, now, 10, brand="skoda") == MAX_SCAN_INTERVAL
 
     def test_fallback_when_header_never_seen(self) -> None:
-        from custom_components.vag_connect.const import advised_scan_interval
+        from custom_components.mycupra_connect.const import advised_scan_interval
 
         now = 1_700_000_000.0
         for brand in ("skoda", "audi", None):
@@ -188,7 +188,7 @@ class TestBudgetAwareAdvice:
                     advised_scan_interval(brand, cur)
 
     def test_fallback_when_reset_unusable(self) -> None:
-        from custom_components.vag_connect.const import advised_scan_interval
+        from custom_components.mycupra_connect.const import advised_scan_interval
 
         now = 1_700_000_000.0
         g = advised_scan_interval("skoda", 30)

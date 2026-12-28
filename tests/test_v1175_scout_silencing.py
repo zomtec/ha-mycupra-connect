@@ -35,7 +35,7 @@ class TestSkodaScoutSilencing129_130_133:
         """#129/#130/#133 all reported `outsideTemperature.{temperatureValue,
         temperatureUnit, carCapturedTimestamp}`. Wildcard registration
         in EXPECTED_KEYS["skoda"]["air-conditioning"] covers all three."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["skoda"]["air-conditioning"]
@@ -49,7 +49,7 @@ class TestSkodaScoutSilencing129_130_133:
     def test_target_temperature_unit_in_car(self):
         """#133 christianmhz — new sibling of temperatureValue under
         targetTemperature."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["skoda"]["air-conditioning"]
@@ -58,7 +58,7 @@ class TestSkodaScoutSilencing129_130_133:
     def test_preferred_service_partner_wildcard(self):
         """#130/#133 — 8 children under preferredServicePartner. Wildcard
         covers all current + future fields."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["skoda"]["maintenance"]
@@ -77,7 +77,7 @@ class TestSkodaScoutSilencing129_130_133:
     def test_customer_service_wildcard(self):
         """#130/#133 — 2 children under customerService. Wildcard covers
         the bookings/history split + any future status enums."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["skoda"]["maintenance"]
@@ -88,7 +88,7 @@ class TestSkodaScoutSilencing129_130_133:
         """#133 christianmhz — Skoda mysmob now wraps lookup failures in
         an errors[] array on the parking endpoint (mirrors air-
         conditioning + driving-range patterns)."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["skoda"]["parking"]
@@ -98,7 +98,7 @@ class TestSkodaScoutSilencing129_130_133:
     def test_full_skoda_payload_silent_combined(self):
         """Replay all Skoda findings from #129+#130+#133 combined. Detector
         must yield zero unexpected paths across all four endpoints."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
         ac = {
@@ -137,7 +137,7 @@ class TestVolkswagenScoutSilencing132:
     """rborkenhagen 2026-05-04 — VW selectivestatus 3 new leaves."""
 
     def test_climatisation_heater_source(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -146,7 +146,7 @@ class TestVolkswagenScoutSilencing132:
         )
 
     def test_secondary_engine_type(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -155,7 +155,7 @@ class TestVolkswagenScoutSilencing132:
         )
 
     def test_departure_timers_wildcard(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -166,7 +166,7 @@ class TestVolkswagenScoutSilencing132:
         """Audi inherits VW EU's selectivestatus shape — all three new
         VW silencings should also work for audi without separate
         registration."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["audi"]["selectivestatus"]
@@ -180,7 +180,7 @@ class TestVolkswagenScoutSilencing132:
 
     def test_full_vw_payload_silent(self):
         """Replay verbatim findings from #132. Detector returns zero."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
         ss = {
@@ -205,7 +205,7 @@ class TestCupraScoutSilencingGerhardBornV1174:
     chargingCareSettings.* + chargingCareStatus.*)."""
 
     def test_services_wildcard_on_mycar(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["cupra"]["mycar"]
@@ -217,7 +217,7 @@ class TestCupraScoutSilencingGerhardBornV1174:
             assert _path_matches(path, keys), f"missing: {path}"
 
     def test_charging_info_settings_wildcard(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["cupra"]["charging-info"]
@@ -230,7 +230,7 @@ class TestCupraScoutSilencingGerhardBornV1174:
             assert _path_matches(path, keys), f"missing: {path}"
 
     def test_charging_care_settings_status_wildcards(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["cupra"]["charging-info"]
@@ -240,7 +240,7 @@ class TestCupraScoutSilencingGerhardBornV1174:
     def test_seat_inheritance_silent(self):
         """SEAT inherits CUPRA's OLA shape. New silencings work for seat
         too."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         seat_mycar = EXPECTED_KEYS["seat"]["mycar"]
@@ -249,7 +249,7 @@ class TestCupraScoutSilencingGerhardBornV1174:
         assert _path_matches("settings.targetSoc", seat_ci)
 
     def test_full_cupra_born_payload_silent(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
         mycar = {

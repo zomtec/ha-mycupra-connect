@@ -28,8 +28,8 @@ import inspect
 import re
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect import repairs
-from custom_components.vag_connect.cariad._util import mask_vin
+from custom_components.mycupra_connect import repairs
+from custom_components.mycupra_connect.cariad._util import mask_vin
 
 VIN = "WVWZZZ1KZAW123456"
 ENTRY = "01M2ZPQYGZEPAZH9KV8CN7D2KK"

@@ -17,12 +17,12 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock
 
-from custom_components.vag_connect.cariad._authproxy import (
+from custom_components.mycupra_connect.cariad._authproxy import (
     _SOH_PROBE_SUBPATHS,
     build_batteryhealth_url,
     parse_battery_health,
 )
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
 

@@ -27,14 +27,14 @@ from urllib.parse import parse_qs
 
 import pytest
 
-from custom_components.vag_connect import config_flow as cf
-from custom_components.vag_connect.cariad.auth import _auth0 as a0
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect import config_flow as cf
+from custom_components.mycupra_connect.cariad.auth import _auth0 as a0
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     TokenRefreshRetryError,
 )
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.const import CONF_PASSWORD, CONF_USERNAME
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.const import CONF_PASSWORD, CONF_USERNAME
 
 CALLBACK = "http://localhost:8080/myaudi-callback"
 BASE = "https://group.identity.vwgroup.io"
@@ -184,7 +184,7 @@ class TestDriver:
     def test_password_and_email_never_reach_a_log(
         self, caplog: pytest.LogCaptureFixture
     ) -> None:
-        caplog.set_level(logging.DEBUG, logger="custom_components.vag_connect")
+        caplog.set_level(logging.DEBUG, logger="custom_components.mycupra_connect")
         _login(_seq_session(list(_HAPPY)))
         assert PW not in caplog.text
         assert EMAIL not in caplog.text

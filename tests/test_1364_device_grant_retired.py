@@ -17,11 +17,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.config_flow import (
+from custom_components.mycupra_connect.config_flow import (
     VagConnectConfigFlow,
     _is_grant_retired,
 )
-from custom_components.vag_connect.const import DOMAIN
+from custom_components.mycupra_connect.const import DOMAIN
 
 
 def _flow() -> VagConnectConfigFlow:

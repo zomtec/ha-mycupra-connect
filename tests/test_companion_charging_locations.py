@@ -11,11 +11,11 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 import pytest
 from homeassistant.const import EntityCategory
 
-from custom_components.vag_connect.binary_sensor import BINARY_DESCRIPTIONS
-from custom_components.vag_connect.binary_sensor import _DATA_PRESENT_REQUIRED as BINARY_REQUIRED
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.charging_locations import (
+from custom_components.mycupra_connect.binary_sensor import BINARY_DESCRIPTIONS
+from custom_components.mycupra_connect.binary_sensor import _DATA_PRESENT_REQUIRED as BINARY_REQUIRED
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.charging_locations import (
     LOCATION_FIELDS,
     LOCATION_PARTS,
     active_timer_count,
@@ -25,12 +25,12 @@ from custom_components.vag_connect.companion.charging_locations import (
     recurrence_days,
     settings_icon,
 )
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.resources import CHARGING_PLURAL, DEPARTURE_TILE, extract_app_strings
-from custom_components.vag_connect.companion.screen import UiNode, parse_ui_dump
-from custom_components.vag_connect.companion.transport import CompanionTransportError
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
-from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED as SENSOR_REQUIRED
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.resources import CHARGING_PLURAL, DEPARTURE_TILE, extract_app_strings
+from custom_components.mycupra_connect.companion.screen import UiNode, parse_ui_dump
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
+from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED as SENSOR_REQUIRED
 from tests.test_companion_departure_writes import page_xml
 from tests.test_companion_resources import pool, table
 
@@ -201,7 +201,7 @@ class LocationPhone:
             row = next((row for row in location_rows(nodes, STRINGS) if row.name.tap_point == (x, y)), None)
             if row is None:
                 # The independent departure-times member opens its climate timer pages.
-                from custom_components.vag_connect.companion.departure import departure_rows
+                from custom_components.mycupra_connect.companion.departure import departure_rows
                 assert any(r.clock.tap_point == (x, y) for r in departure_rows(nodes))
                 self.taps.append("climate")
                 self.where = "climate"
@@ -352,7 +352,7 @@ def test_all_fields_nullable_entities_gated_and_translated():
     assert {desc.key for desc in descriptions} == set(LOCATION_FIELDS)
     assert all(desc.condition == "electric" and desc.entity_category == EntityCategory.DIAGNOSTIC for desc in descriptions)
     assert set(LOCATION_FIELDS) <= SENSOR_REQUIRED | BINARY_REQUIRED
-    root = Path(__file__).parents[1] / "custom_components" / "vag_connect"
+    root = Path(__file__).parents[1] / "custom_components" / "mycupra_connect"
     for path in [root / "strings.json", *(root / "translations").glob("*.json")]:
         entities = json.loads(path.read_text(encoding="utf-8"))["entity"]
         assert "companion_read_charging_locations" in entities["switch"]
@@ -420,9 +420,9 @@ def test_a_location_named_like_the_active_badge_is_not_active():
 
 
 def test_client_accepts_the_new_opt_in_through_the_existing_constructor():
-    from custom_components.vag_connect.companion.client import CompanionClient
-    from custom_components.vag_connect.const import CONF_COMPANION_READ_CHARGING_LOCATIONS
-    from custom_components.vag_connect.switch import COMPANION_READS
+    from custom_components.mycupra_connect.companion.client import CompanionClient
+    from custom_components.mycupra_connect.const import CONF_COMPANION_READ_CHARGING_LOCATIONS
+    from custom_components.mycupra_connect.switch import COMPANION_READS
 
     client = CompanionClient(brand="volkswagen", vin="TEST", host="unused", port=5555,
                              adbkey_path="unused", time_fn=time.monotonic,

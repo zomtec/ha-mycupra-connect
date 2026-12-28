@@ -7,7 +7,7 @@ odometer reading must be rejected in favour of the recorded value.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.vehicle_cache import (
+from custom_components.mycupra_connect.cariad.vehicle_cache import (
     CARRY_FORWARD_FIELDS,
     MONOTONIC_INCREASING_FIELDS,
     reconcile,
@@ -92,5 +92,5 @@ def test_strip_runtime_drops_underscore_keys() -> None:
 
 
 def test_cache_key_is_entry_scoped() -> None:
-    assert vehicle_cache_key("abc123") == "vag_connect_vehicles_abc123"
+    assert vehicle_cache_key("abc123") == "mycupra_connect_vehicles_abc123"
     assert vehicle_cache_key("a") != vehicle_cache_key("b")

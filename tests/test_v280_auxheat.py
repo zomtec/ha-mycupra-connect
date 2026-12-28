@@ -40,7 +40,7 @@ import pytest
 
 
 def _vw_client():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
     client = VWEUClient.__new__(VWEUClient)
     # _parse_status accesses _vehicle_metadata.
     client._vehicle_metadata = {}
@@ -155,7 +155,7 @@ class TestCariadCommands:
     def test_audi_inherits_via_subclass(self):
         """``AudiClient`` inherits from ``VWEUClient`` so the new
         commands are available on Audi without a separate override."""
-        from custom_components.vag_connect.cariad.api.audi import AudiClient
+        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
         assert hasattr(AudiClient, "command_start_aux_heating")
         assert hasattr(AudiClient, "command_stop_aux_heating")
 
@@ -166,7 +166,7 @@ class TestCariadCommands:
 
 
 def _coord(brand: str = "volkswagen", options: dict | None = None):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
     coord.entry.data = {"brand": brand}
@@ -280,7 +280,7 @@ class TestCoordinatorAuxHeatingStart:
 
 class TestNumberEntityRanges:
     def test_auxheat_duration_range(self):
-        from custom_components.vag_connect.number import NUMBER_DESCRIPTIONS
+        from custom_components.mycupra_connect.number import NUMBER_DESCRIPTIONS
         desc = next(d for d in NUMBER_DESCRIPTIONS if d.key == "auxheat_duration")
         assert desc.native_min_value == 5
         assert desc.native_max_value == 60
@@ -288,7 +288,7 @@ class TestNumberEntityRanges:
         assert desc.condition == "auxheat"
 
     def test_auxheat_target_temp_range(self):
-        from custom_components.vag_connect.number import NUMBER_DESCRIPTIONS
+        from custom_components.mycupra_connect.number import NUMBER_DESCRIPTIONS
         desc = next(d for d in NUMBER_DESCRIPTIONS if d.key == "auxheat_target_temp")
         assert desc.native_min_value == 16
         assert desc.native_max_value == 30
@@ -302,7 +302,7 @@ class TestNumberEntityRanges:
 
 
 def _switch(vehicle: dict):
-    from custom_components.vag_connect.switch import VagAuxHeatingSwitch
+    from custom_components.mycupra_connect.switch import VagAuxHeatingSwitch
     sw = VagAuxHeatingSwitch.__new__(VagAuxHeatingSwitch)
     sw._vin = "VINX"
     sw._key = "aux_heating_switch"
@@ -341,19 +341,19 @@ class TestSwitchIsOn:
 class TestCapabilityMap:
     @pytest.mark.parametrize("brand", ["volkswagen", "audi"])
     def test_supported_brands(self, brand):
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
         assert cap_id_for(brand, "command_start_aux_heating") == "auxiliaryHeating"
         assert cap_id_for(brand, "command_stop_aux_heating") == "auxiliaryHeating"
 
     @pytest.mark.parametrize("brand", ["volkswagen_na", "porsche"])
     def test_unsupported_brands(self, brand):
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
         assert cap_id_for(brand, "command_start_aux_heating") is None
 
     def test_skoda_uses_real_mysmob_aux_capability(self):
         # v3.2.1 — Škoda's aux heating IS gated, on the androguard-verified
         # mysmob CapabilityId (not the old "no cap-id" assumption).
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
         assert cap_id_for("skoda", "command_start_aux_heating") == "AUXILIARY_HEATING"
 
 
@@ -367,7 +367,7 @@ class TestSeatCupraIgnoresKwargs:
         """The SEAT/CUPRA OLA endpoint takes no body, so the v2.8.0
         ``duration_min`` / ``target_c`` kwargs must be silently dropped
         instead of breaking the existing flow."""
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
         client = SeatCupraClient.__new__(SeatCupraClient)
         client._spin = "1234"
         client._get_sec_token = AsyncMock(return_value="SECTOK")

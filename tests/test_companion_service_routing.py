@@ -47,11 +47,11 @@ def _hass(*coords: MagicMock):
 def _start_charging(registered) -> None:
     call = MagicMock()
     call.data = {"vin": VIN}
-    asyncio.run(registered[("vag_connect", "start_charging")](call))
+    asyncio.run(registered[("mycupra_connect", "start_charging")](call))
 
 
 def test_command_skips_the_read_only_entry() -> None:
-    from custom_components.vag_connect import _register_services
+    from custom_components.mycupra_connect import _register_services
 
     portal, companion = _coord(True), _coord(False)
     hass, registered = _hass(portal, companion)
@@ -62,7 +62,7 @@ def test_command_skips_the_read_only_entry() -> None:
 
 
 def test_first_writable_entry_wins_order_independent() -> None:
-    from custom_components.vag_connect import _register_services
+    from custom_components.mycupra_connect import _register_services
 
     companion, portal = _coord(False), _coord(True)
     hass, registered = _hass(companion, portal)
@@ -72,7 +72,7 @@ def test_first_writable_entry_wins_order_independent() -> None:
 
 
 def test_only_read_only_entries_still_refuse() -> None:
-    from custom_components.vag_connect import _register_services
+    from custom_components.mycupra_connect import _register_services
 
     portal = _coord(True)
     hass, registered = _hass(portal)

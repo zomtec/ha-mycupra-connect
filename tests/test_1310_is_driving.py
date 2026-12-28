@@ -15,7 +15,7 @@ regression in the helper (or its removal) fails the suite.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.skoda import _is_driving_from_readiness
+from custom_components.mycupra_connect.cariad.api.skoda import _is_driving_from_readiness
 
 
 def test_in_motion_true_is_driving() -> None:
@@ -48,7 +48,7 @@ def test_get_status_assigns_from_the_helper() -> None:
     return value even when readiness is present."""
     import inspect
 
-    from custom_components.vag_connect.cariad.api import skoda as skoda_mod
+    from custom_components.mycupra_connect.cariad.api import skoda as skoda_mod
 
     src = inspect.getsource(skoda_mod.SkodaClient.get_status)
     # The assignment must call the helper — not re-inline the isinstance/inMotion

@@ -19,8 +19,8 @@ import base64
 import json
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.auth.porsche import PorscheAuth
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.auth.porsche import PorscheAuth
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     PorscheCaptchaRequiredError,
     PorscheLoginWallError,

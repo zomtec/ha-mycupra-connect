@@ -53,12 +53,12 @@ from homeassistant.components.sensor.const import (
     DEVICE_CLASS_UNITS,
 )
 
-from custom_components.vag_connect import number as number_platform
-from custom_components.vag_connect import sensor as sensor_platform
-from custom_components.vag_connect.number import NUMBER_DESCRIPTIONS
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+from custom_components.mycupra_connect import number as number_platform
+from custom_components.mycupra_connect import sensor as sensor_platform
+from custom_components.mycupra_connect.number import NUMBER_DESCRIPTIONS
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
-_PACKAGE = "custom_components.vag_connect"
+_PACKAGE = "custom_components.mycupra_connect"
 
 
 def _sensor_problems(

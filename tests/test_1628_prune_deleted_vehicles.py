@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import threading
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _coord() -> VagConnectCoordinator:

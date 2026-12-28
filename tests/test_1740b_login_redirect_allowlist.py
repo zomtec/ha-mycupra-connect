@@ -40,13 +40,13 @@ from typing import Any, Self
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
     _is_login_host,
     _is_user_page,
     _valid_marketing_callback,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
 _PORTAL = "https://eu-data-act.vwgroup-datahub.com"
 _IDENTITY = "https://identity.vwgroup.io"
@@ -331,13 +331,13 @@ class TestTheFailClosedCanary:
 
 class TestTheDiagnosticsReader:
     def test_a_clean_client_reports_zero(self) -> None:
-        from custom_components.vag_connect.diagnostics import _refused_login_hosts
+        from custom_components.mycupra_connect.diagnostics import _refused_login_hosts
 
         c = _connector(_ForeignRedirectSession("https://x.example.org/"))
         assert _refused_login_hosts(c) == {"count": 0, "hosts": []}
 
     def test_a_refusal_shows_up(self) -> None:
-        from custom_components.vag_connect.diagnostics import _refused_login_hosts
+        from custom_components.mycupra_connect.diagnostics import _refused_login_hosts
 
         c = _connector(_ForeignRedirectSession("https://x.example.org/"))
         c.refused_login_hosts = {"b.example.org", "a.example.org"}
@@ -349,6 +349,6 @@ class TestTheDiagnosticsReader:
     def test_a_client_without_the_fields_returns_none(self) -> None:
         """Control: other brands' clients have no such counter, and the reader
         must stay quiet rather than inventing a zero for them."""
-        from custom_components.vag_connect.diagnostics import _refused_login_hosts
+        from custom_components.mycupra_connect.diagnostics import _refused_login_hosts
 
         assert _refused_login_hosts(object()) is None

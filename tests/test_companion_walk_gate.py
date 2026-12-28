@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel, _WalkBasis
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.resources import driving_tile_text
-from custom_components.vag_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.companion.channel import CompanionChannel, _WalkBasis
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.resources import driving_tile_text
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
 
 FIXTURES = Path(__file__).parent / "fixtures"
 OVERVIEW = (FIXTURES / "companion_overview" / "tiguan_overview_locked.xml").read_text(encoding="utf-8")
@@ -170,7 +170,7 @@ def test_turning_a_read_off_forgets_its_last_walk():
 def test_a_requested_refresh_reaches_the_channel():
     from types import SimpleNamespace
 
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     asked = []
     coordinator = SimpleNamespace(_cariad_client=SimpleNamespace(walk_details_next_read=lambda: asked.append(1)))

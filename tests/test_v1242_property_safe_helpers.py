@@ -26,13 +26,13 @@ from pathlib import Path
 
 from hypothesis import given, settings, strategies as st
 
-# Direct file-loader — bypasses ``custom_components/vag_connect/__init__.py``
+# Direct file-loader — bypasses ``custom_components/mycupra_connect/__init__.py``
 # which eagerly imports HA. The pure helpers themselves have no HA
 # dependency, but the package init chain pulls in ``api.factory`` →
 # ``coordinator`` → ``homeassistant.*``. v1.24.1 added the test deps
 # (hypothesis/pytest/...) but contributors who run locally usually don't
 # install HA — so route around the init.
-_ROOT = Path(__file__).resolve().parent.parent / "custom_components" / "vag_connect" / "cariad"
+_ROOT = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect" / "cariad"
 
 
 def _load(name: str, file: str):

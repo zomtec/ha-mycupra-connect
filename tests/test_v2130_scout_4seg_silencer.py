@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-_CAR = Path(__file__).resolve().parent.parent / "custom_components" / "vag_connect" / "cariad"
+_CAR = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect" / "cariad"
 
 
 def _load_uk():
@@ -27,8 +27,8 @@ def _load_uk():
         sys.modules[name] = m
 
     fake("_uk2130", _CAR.parent.parent)
-    fake("_uk2130.vag_connect", _CAR.parent)
-    fake("_uk2130.vag_connect.cariad", _CAR)
+    fake("_uk2130.mycupra_connect", _CAR.parent)
+    fake("_uk2130.mycupra_connect.cariad", _CAR)
 
     def load(n, f):
         spec = importlib.util.spec_from_file_location(n, f)
@@ -37,8 +37,8 @@ def _load_uk():
         spec.loader.exec_module(mod)
         return mod
 
-    load("_uk2130.vag_connect.cariad._util", _CAR / "_util.py")
-    return load("_uk2130.vag_connect.cariad._unexpected_keys", _CAR / "_unexpected_keys.py")
+    load("_uk2130.mycupra_connect.cariad._util", _CAR / "_util.py")
+    return load("_uk2130.mycupra_connect.cariad._unexpected_keys", _CAR / "_unexpected_keys.py")
 
 
 _SCOUT_PATHS = [

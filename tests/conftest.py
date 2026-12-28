@@ -3,7 +3,7 @@
 """Test-suite root config.
 
 v1.24.1 (2026-05-08 audit): adds the repo root to ``sys.path`` so that
-``import custom_components.vag_connect.*`` works without an editable
+``import custom_components.mycupra_connect.*`` works without an editable
 install. Also marks tests that need Home Assistant infrastructure as
 ``ha_required`` — they get skipped automatically if the ``homeassistant``
 package isn't importable, so contributors can run pure-Python tests
@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 from hypothesis import settings as _hyp_settings
 
-# Ensure the repo root is on sys.path so `custom_components.vag_connect`
+# Ensure the repo root is on sys.path so `custom_components.mycupra_connect`
 # resolves without an editable install.
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
@@ -114,7 +114,7 @@ def _no_porsche_settle_delay(monkeypatch):
     """v4.7.8 (#1337) — the Porsche login sleeps 2.5 s after the password POST
     (reference-client settle delay). Never pay that in unit tests."""
     try:
-        from custom_components.vag_connect.cariad.auth import porsche as _p
+        from custom_components.mycupra_connect.cariad.auth import porsche as _p
         monkeypatch.setattr(_p, "_POST_PASSWORD_SETTLE_S", 0, raising=False)
     except Exception:  # noqa: BLE001 — module import problems surface elsewhere
         pass
@@ -132,7 +132,7 @@ def force_servlet_fallback(monkeypatch):
     """
     from unittest.mock import AsyncMock
 
-    from custom_components.vag_connect.cariad.auth import _eu_data_act
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act
     monkeypatch.setattr(
         _eu_data_act.EUDataActConnector,
         "_portal_authorize_url",

@@ -24,7 +24,7 @@ VIN = "WVGZZZ1KZAW123456"
 
 
 def _coord(**vehicle_extra):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c.data = {VIN: {"vin": VIN, "has_battery": True, **vehicle_extra}}
@@ -35,7 +35,7 @@ def _coord(**vehicle_extra):
 # ── the switch ──────────────────────────────────────────────────────────────
 
 def _switch(coord):
-    from custom_components.vag_connect.switch import VagBatteryCareSwitch
+    from custom_components.mycupra_connect.switch import VagBatteryCareSwitch
 
     return VagBatteryCareSwitch(coord, VIN)
 
@@ -70,7 +70,7 @@ async def test_switch_off_sends_false() -> None:
 
 @pytest.mark.asyncio
 async def test_coordinator_dispatches_care_toggle() -> None:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = _coord()
     await VagConnectCoordinator.async_set_battery_care(c, VIN, True)
@@ -82,7 +82,7 @@ async def test_coordinator_dispatches_care_toggle() -> None:
 
 @pytest.mark.asyncio
 async def test_coordinator_dispatches_care_target() -> None:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = _coord()
     await VagConnectCoordinator.async_set_battery_care_target(c, VIN, 80)
@@ -95,7 +95,7 @@ async def test_coordinator_dispatches_care_target() -> None:
 async def test_target_is_not_clamped() -> None:
     # The backend enforces 50-100 and rejects the rest. Clamping here would
     # hide that constraint and silently send something the user didn't pick.
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = _coord()
     await VagConnectCoordinator.async_set_battery_care_target(c, VIN, 20)
@@ -105,7 +105,7 @@ async def test_target_is_not_clamped() -> None:
 def test_care_commands_share_the_charging_lock() -> None:
     # Both cap the same backend object as target-SoC; racing them would let
     # two settings fight over one value.
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     cls = VagConnectCoordinator._COMMAND_CLASS
     assert cls["command_set_battery_care"] == "charging"
@@ -116,7 +116,7 @@ def test_care_commands_share_the_charging_lock() -> None:
 # ── the number ──────────────────────────────────────────────────────────────
 
 def test_number_target_range_matches_the_backend() -> None:
-    from custom_components.vag_connect.number import NUMBER_DESCRIPTIONS
+    from custom_components.mycupra_connect.number import NUMBER_DESCRIPTIONS
 
     d = next(x for x in NUMBER_DESCRIPTIONS if x.key == "battery_care_target")
     assert (d.native_min_value, d.native_max_value) == (50, 100)
@@ -126,7 +126,7 @@ def test_number_target_range_matches_the_backend() -> None:
 
 @pytest.mark.asyncio
 async def test_number_sends_the_command() -> None:
-    from custom_components.vag_connect.number import (
+    from custom_components.mycupra_connect.number import (
         NUMBER_DESCRIPTIONS,
         VagConnectNumber,
     )
@@ -145,8 +145,8 @@ def test_both_entities_named_in_every_language() -> None:
     import glob
     import json
 
-    for f in ["custom_components/vag_connect/strings.json", *sorted(
-        glob.glob("custom_components/vag_connect/translations/*.json")
+    for f in ["custom_components/mycupra_connect/strings.json", *sorted(
+        glob.glob("custom_components/mycupra_connect/translations/*.json")
     )]:
         d = json.load(open(f, encoding="utf-8"))
         ent = d.get("entity", {})

@@ -36,7 +36,7 @@ import pytest
 
 async def _capture_refresh(refresh_token: str = "RT-SYNTHETIC") -> dict:
     """Run refresh() with the HTTP layer stubbed and return the posted body."""
-    from custom_components.vag_connect.cariad.auth import _mbboauth
+    from custom_components.mycupra_connect.cariad.auth import _mbboauth
 
     with patch.object(_mbboauth, "_post_token", new=AsyncMock(return_value=None)) as pt:
         await _mbboauth.refresh(object(), refresh_token)
@@ -72,8 +72,8 @@ async def test_grant_type_unchanged() -> None:
 
 @pytest.mark.asyncio
 async def test_empty_refresh_token_still_rejected_locally() -> None:
-    from custom_components.vag_connect.cariad.auth._mbboauth import refresh
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.auth._mbboauth import refresh
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     with pytest.raises(AuthenticationError):
         await refresh(object(), "")
@@ -83,7 +83,7 @@ async def test_empty_refresh_token_still_rejected_locally() -> None:
 async def test_id_token_exchange_keeps_its_own_shape() -> None:
     # `token` IS correct for the id_token grant — the fix must not "tidy" the
     # working path into the same shape as the broken one.
-    from custom_components.vag_connect.cariad.auth import _mbboauth
+    from custom_components.mycupra_connect.cariad.auth import _mbboauth
 
     with patch.object(_mbboauth, "_post_token", new=AsyncMock(return_value=None)) as pt:
         await _mbboauth.exchange_id_token(object(), "ID-SYNTHETIC")

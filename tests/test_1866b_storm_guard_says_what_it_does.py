@@ -44,15 +44,15 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.api import base as _base
-from custom_components.vag_connect.cariad.api.porsche import PorscheClient
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.auth import _mbboauth
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api import base as _base
+from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.auth import _mbboauth
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
-_BASE_LOGGER = "custom_components.vag_connect.cariad.api.base"
-_PORSCHE_LOGGER = "custom_components.vag_connect.cariad.api.porsche"
+_BASE_LOGGER = "custom_components.mycupra_connect.cariad.api.base"
+_PORSCHE_LOGGER = "custom_components.mycupra_connect.cariad.api.porsche"
 
 
 class _Sess:

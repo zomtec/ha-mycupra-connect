@@ -18,7 +18,7 @@ Everything here is synthetic — never put a real coordinate in a test.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.diagnostics import _is_empty_value, _scrub
+from custom_components.mycupra_connect.diagnostics import _is_empty_value, _scrub
 
 
 class TestEmptyPositionStaysEmpty:

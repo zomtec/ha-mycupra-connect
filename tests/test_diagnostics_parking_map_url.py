@@ -34,7 +34,7 @@ import json
 
 import pytest
 
-from custom_components.vag_connect.diagnostics import _REDACT_KEYS, _scrub
+from custom_components.mycupra_connect.diagnostics import _REDACT_KEYS, _scrub
 
 _DARK = "parking_map_url_dark"
 _LIGHT = "parking_map_url_light"
@@ -82,12 +82,12 @@ class TestWhyTheStringMaskingDoesNotCover:
     believing the string branch already handles it."""
 
     def test_the_query_string_masker_ignores_a_static_map_url(self):
-        from custom_components.vag_connect.diagnostics import _mask_location_qs
+        from custom_components.mycupra_connect.diagnostics import _mask_location_qs
         assert _mask_location_qs(_MAPS_URL, gps_round=False) == _MAPS_URL
 
     def test_it_does_still_catch_the_url_shape_it_was_written_for(self):
         """Counter-check: the masker is not simply broken."""
-        from custom_components.vag_connect.diagnostics import _mask_location_qs
+        from custom_components.mycupra_connect.diagnostics import _mask_location_qs
         url = "https://x/v1/maps/positions?latitude=48.0&longitude=11.0"
         assert _mask_location_qs(url, gps_round=False) != url
         assert "48.0" not in _mask_location_qs(url, gps_round=False)

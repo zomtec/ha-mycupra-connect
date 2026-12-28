@@ -16,7 +16,7 @@ import json
 import re
 from pathlib import Path
 
-MANIFEST = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect" / "manifest.json"
+MANIFEST = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect" / "manifest.json"
 
 
 def _manifest() -> dict:

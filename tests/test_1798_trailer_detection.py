@@ -20,10 +20,10 @@ because people automate on it.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _KEY = "AAG_Anhaenger_erkannt"
 
@@ -91,7 +91,7 @@ class TestItReachesTheRestOfTheIntegration:
         assert VehicleData(vin="X").trailer_connected is None
 
     def test_a_binary_sensor_is_declared_for_it(self):
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             BINARY_DESCRIPTIONS,
             _DATA_PRESENT_REQUIRED,
         )
@@ -106,7 +106,7 @@ class TestItReachesTheRestOfTheIntegration:
         import json
         from pathlib import Path
 
-        root = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+        root = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
         paths = [root / "strings.json"] + sorted(
             (root / "translations").glob("*.json")
         )

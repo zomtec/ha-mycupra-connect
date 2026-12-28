@@ -24,9 +24,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad._mbb import parse_mbb_operationlist
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import APIError, VehicleCommandError
+from custom_components.mycupra_connect.cariad._mbb import parse_mbb_operationlist
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import APIError, VehicleCommandError
 
 VIN = "WVWZZZAUZFW000000"
 

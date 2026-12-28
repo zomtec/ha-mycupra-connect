@@ -27,11 +27,11 @@ The tailgate and the bonnet are single fields and need no policy.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _BULK = "2026-10-28T21:05:00Z"
 _OLDER = "2026-10-27T21:05:00Z"

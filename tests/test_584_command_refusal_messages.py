@@ -46,11 +46,11 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import (
     body_has_marker,
     leg3_refusal_kind,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     VehicleCommandError,
 )
@@ -151,7 +151,7 @@ def test_no_marker_test_in_this_module_reads_the_exception_string() -> None:
     """
     import inspect
 
-    from custom_components.vag_connect.cariad.api import vw_eu
+    from custom_components.mycupra_connect.cariad.api import vw_eu
 
     src = inspect.getsource(vw_eu)
     assert "str(_e).lower()" not in src
@@ -164,7 +164,7 @@ def test_the_messages_name_what_is_not_wrong() -> None:
     out explicitly or the user goes to VW support with the wrong question."""
     import inspect
 
-    from custom_components.vag_connect.cariad.api import vw_eu
+    from custom_components.mycupra_connect.cariad.api import vw_eu
 
     src = inspect.getsource(vw_eu)
     assert "not your password, your S-PIN or your subscription" in src
@@ -203,7 +203,7 @@ def test_the_classifier_covers_the_lock_refusals(body: str, expected: str) -> No
 
 def test_the_shared_raiser_names_the_command_it_was_given() -> None:
     """Both paths pass their own verb, so the message says "lock" for a lock."""
-    from custom_components.vag_connect.cariad.api.vw_eu import (
+    from custom_components.mycupra_connect.cariad.api.vw_eu import (
         raise_if_leg3_refusal,
     )
 
@@ -219,7 +219,7 @@ def test_an_unmeasured_body_is_not_swallowed_by_the_raiser() -> None:
     Hiding a failure mode we have never seen behind a reassuring sentence would
     turn a new fault into a silent one.
     """
-    from custom_components.vag_connect.cariad.api.vw_eu import (
+    from custom_components.mycupra_connect.cariad.api.vw_eu import (
         raise_if_leg3_refusal,
     )
 
@@ -238,7 +238,7 @@ def test_the_lock_path_actually_calls_the_raiser() -> None:
     import inspect
     import re
 
-    from custom_components.vag_connect.cariad.api import vw_eu
+    from custom_components.mycupra_connect.cariad.api import vw_eu
 
     src = inspect.getsource(vw_eu.VWEUClient._command_rlu_mbb)
     assert "raise_if_leg3_refusal" in src, "the lock path does not classify at all"

@@ -15,13 +15,13 @@ from __future__ import annotations
 import asyncio
 from types import SimpleNamespace
 
-from custom_components.vag_connect.cariad._channel_merge import gather_and_merge
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.cariad._channel_merge import gather_and_merge
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.const import (
     CONF_READ_PRIORITY,
     READ_PRIORITY_DEFAULT,
 )
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "WVWZZZAUZFW000000"
 

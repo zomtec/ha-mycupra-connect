@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect import repairs
+from custom_components.mycupra_connect import repairs
 
 _VIN = "WVWZZZED9SE000000"
 _ENTRY = "01M0R7251ZNWXP8G6G3CJMV4G5"

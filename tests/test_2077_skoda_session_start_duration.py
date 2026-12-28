@@ -18,7 +18,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.skoda import (
+from custom_components.mycupra_connect.cariad.api.skoda import (
     SkodaClient,
     _charging_csv_starts,
     _charging_duration_min,

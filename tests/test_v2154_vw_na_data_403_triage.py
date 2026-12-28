@@ -46,7 +46,7 @@ _BARE_BODY = f'{{"error":"Forbidden","uuid":"{_SECRET_UUID}"}}'
 
 
 def _client():
-    from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
     client = VWNAClient.__new__(VWNAClient)
     client._base = "https://example.test"
@@ -62,7 +62,7 @@ def _client():
 
 
 def _api_error(status: int, body: str):
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     # url carries a secret too — proves the triage never echoes it.
     return APIError(status, f"https://example.test/rvs/v1/vehicle/{_SECRET_UUID}", body)
@@ -75,7 +75,7 @@ def _api_error(status: int, body: str):
 
 class TestClassifyData403:
     def test_attestation_marker_past_str_clip(self):
-        from custom_components.vag_connect.cariad.api.vw_na import _classify_data_403
+        from custom_components.mycupra_connect.cariad.api.vw_na import _classify_data_403
 
         exc = _api_error(403, _ATTESTATION_BODY)
         # The 200-char str() clip must NOT hide the marker.
@@ -83,12 +83,12 @@ class TestClassifyData403:
         assert _classify_data_403(exc) == "attestation"
 
     def test_entitlement_marker(self):
-        from custom_components.vag_connect.cariad.api.vw_na import _classify_data_403
+        from custom_components.mycupra_connect.cariad.api.vw_na import _classify_data_403
 
         assert _classify_data_403(_api_error(403, _ENTITLEMENT_BODY)) == "entitlement"
 
     def test_bare_403(self):
-        from custom_components.vag_connect.cariad.api.vw_na import _classify_data_403
+        from custom_components.mycupra_connect.cariad.api.vw_na import _classify_data_403
 
         assert _classify_data_403(_api_error(403, _BARE_BODY)) == "bare-403"
 
@@ -116,7 +116,7 @@ class TestGetStatusTriage:
         client.get_subscription_privileges = AsyncMock(return_value={})  # type: ignore[method-assign]
         client._last_privileges_status = 403
 
-        with caplog.at_level(logging.DEBUG, logger="custom_components.vag_connect.cariad.api.vw_na"):
+        with caplog.at_level(logging.DEBUG, logger="custom_components.mycupra_connect.cariad.api.vw_na"):
             d = await client.get_status(_SECRET_VIN)
 
         assert client.vw_na_data_forbidden is True
@@ -135,7 +135,7 @@ class TestGetStatusTriage:
             return_value={"subscription_active": False}
         )  # type: ignore[method-assign]
 
-        with caplog.at_level(logging.DEBUG, logger="custom_components.vag_connect.cariad.api.vw_na"):
+        with caplog.at_level(logging.DEBUG, logger="custom_components.mycupra_connect.cariad.api.vw_na"):
             await client.get_status(_SECRET_VIN)
 
         assert client.vw_na_data_forbidden is True
@@ -154,7 +154,7 @@ class TestGetStatusTriage:
         )  # type: ignore[method-assign]
         client._last_privileges_status = None
 
-        with caplog.at_level(logging.DEBUG, logger="custom_components.vag_connect.cariad.api.vw_na"):
+        with caplog.at_level(logging.DEBUG, logger="custom_components.mycupra_connect.cariad.api.vw_na"):
             await client.get_status(_SECRET_VIN)
 
         assert client.vw_na_data_forbidden is False

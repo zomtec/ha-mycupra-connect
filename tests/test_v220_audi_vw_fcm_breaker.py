@@ -28,7 +28,7 @@ class TestAudiVWWiringSites:
     """Source-level checks that all 5 hook sites are wired."""
 
     def _source(self) -> str:
-        from custom_components.vag_connect.cariad.push import audi_vw_fcm
+        from custom_components.mycupra_connect.cariad.push import audi_vw_fcm
 
         return inspect.getsource(audi_vw_fcm)
 
@@ -60,28 +60,28 @@ class TestAudiVWInheritsBreakerMixin:
     """Class must inherit the breaker mixin from base."""
 
     def test_class_has_record_failure(self) -> None:
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
         assert hasattr(AudiVWPushManager, "_record_failure")
 
     def test_class_has_record_success(self) -> None:
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
         assert hasattr(AudiVWPushManager, "_record_success")
 
     def test_class_has_reset_circuit_breaker(self) -> None:
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
         assert hasattr(AudiVWPushManager, "reset_circuit_breaker")
 
     def test_class_has_is_tripped_property(self) -> None:
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
@@ -90,7 +90,7 @@ class TestAudiVWInheritsBreakerMixin:
         )
 
     def test_class_has_strike_count_property(self) -> None:
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
@@ -104,7 +104,7 @@ class TestThreeWayParity:
     have identical hook-counts. Any future divergence breaks this test."""
 
     def test_all_three_brands_have_same_record_failure_count(self) -> None:
-        from custom_components.vag_connect.cariad.push import (
+        from custom_components.mycupra_connect.cariad.push import (
             audi_vw_fcm,
             cupra_seat_fcm,
             skoda_mqtt,
@@ -120,7 +120,7 @@ class TestThreeWayParity:
         )
 
     def test_all_three_brands_have_same_record_success_count(self) -> None:
-        from custom_components.vag_connect.cariad.push import (
+        from custom_components.mycupra_connect.cariad.push import (
             audi_vw_fcm,
             cupra_seat_fcm,
             skoda_mqtt,
@@ -136,7 +136,7 @@ class TestThreeWayParity:
         )
 
     def test_all_three_brands_short_circuit_tripped_state(self) -> None:
-        from custom_components.vag_connect.cariad.push import (
+        from custom_components.mycupra_connect.cariad.push import (
             audi_vw_fcm,
             cupra_seat_fcm,
             skoda_mqtt,
@@ -153,7 +153,7 @@ class TestThreeWayParity:
         # reset_circuit_breaker()" — must be present in all three
         # log messages so users always know how to recover regardless
         # of brand.
-        from custom_components.vag_connect.cariad.push import (
+        from custom_components.mycupra_connect.cariad.push import (
             audi_vw_fcm,
             cupra_seat_fcm,
             skoda_mqtt,

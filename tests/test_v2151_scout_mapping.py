@@ -18,10 +18,10 @@ tests/test_v210_vw_eu_gaps.py (BFF dialect).
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 # ── EU Data Act dialect helpers ──────────────────────────────────────────────
@@ -32,7 +32,7 @@ def _map(fields: dict[str, str]) -> VehicleData:
 
 
 def _vw_client():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
     client = VWEUClient.__new__(VWEUClient)
     client._vehicle_metadata = {}
     return client
@@ -80,7 +80,7 @@ class TestEUMapIntoExisting:
         assert d.charging_type == "DC"
 
     def test_charge_type_prefix_is_registered(self) -> None:
-        from custom_components.vag_connect.cariad.auth import _eu_data_act as m
+        from custom_components.mycupra_connect.cariad.auth import _eu_data_act as m
         assert "CHARGE_TYPE_" in m._ENUM_PREFIXES
         assert "CHARGING_SCENARIO_" in m._ENUM_PREFIXES
         assert "PROFILE_CHARGE_REASON_" in m._ENUM_PREFIXES
@@ -193,7 +193,7 @@ class TestEUNewFields:
         # -1 is the table-driven sentinel for remaining_charging_time fields.
         # NO-SUPPRESSION: the field stays on the flattened surface (Scout) but
         # the mapper must NOT assign the sentinel value to the target.
-        from custom_components.vag_connect.cariad.auth._eu_data_act import (
+        from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
             _walk_fields,
         )
         payload = {
@@ -214,7 +214,7 @@ class TestEUNewFields:
         )
 
     def test_bulk_real_value_maps(self) -> None:
-        from custom_components.vag_connect.cariad.auth._eu_data_act import (
+        from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
             _walk_fields,
         )
         flat = _walk_fields(
@@ -434,7 +434,7 @@ class TestEntityWiring:
     )
 
     def test_every_sensor_has_a_description_and_is_phantom_gated(self) -> None:
-        from custom_components.vag_connect import sensor as s
+        from custom_components.mycupra_connect import sensor as s
         keys = {d.key: d for d in s.SENSOR_DESCRIPTIONS}
         for key in self.EU_BFF_SENSOR_KEYS:
             assert key in keys, f"missing sensor description for {key}"
@@ -443,13 +443,13 @@ class TestEntityWiring:
             assert key in s._DATA_PRESENT_REQUIRED, f"{key} not phantom-gated"
 
     def test_disabled_by_default_flags(self) -> None:
-        from custom_components.vag_connect import sensor as s
+        from custom_components.mycupra_connect import sensor as s
         keys = {d.key: d for d in s.SENSOR_DESCRIPTIONS}
         for key in self.DISABLED_BY_DEFAULT:
             assert keys[key].entity_registry_enabled_default is False, key
 
     def test_binary_sensors_present_and_gated(self) -> None:
-        from custom_components.vag_connect import binary_sensor as b
+        from custom_components.mycupra_connect import binary_sensor as b
         keys = {d.key: d for d in b.BINARY_DESCRIPTIONS}
         for key in self.BINARY_KEYS:
             assert key in keys, f"missing binary description for {key}"
@@ -459,8 +459,8 @@ class TestEntityWiring:
         import json
         from pathlib import Path
         repo = Path(__file__).resolve().parent.parent
-        files = [repo / "custom_components/vag_connect/strings.json"] + [
-            repo / f"custom_components/vag_connect/translations/{loc}.json"
+        files = [repo / "custom_components/mycupra_connect/strings.json"] + [
+            repo / f"custom_components/mycupra_connect/translations/{loc}.json"
             for loc in ("en", "de", "fr", "es", "nl", "pl", "cs", "sv")
         ]
         for path in files:

@@ -14,7 +14,7 @@ import json
 
 import pytest
 
-from custom_components.vag_connect.cariad._mbb import (
+from custom_components.mycupra_connect.cariad._mbb import (
     build_mbb_capability_report,
     parse_mbb_operationlist,
 )

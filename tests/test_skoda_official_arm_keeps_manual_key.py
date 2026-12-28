@@ -24,15 +24,15 @@ import json
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.const import CONF_SKODA_OFFICIAL_API_KEY
+from custom_components.mycupra_connect.const import CONF_SKODA_OFFICIAL_API_KEY
 
-_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 _LANGS = ("cs", "da", "de", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "sv")
 _MAP = {"TMBJJ7NE0J0000001": {"key": "msk_auto_enrolled"}}
 
 
 def _coord(entry_data: dict):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     client = MagicMock()
@@ -89,7 +89,7 @@ def test_an_empty_map_still_arms_nothing() -> None:
 
 
 def test_a_client_without_the_setter_is_tolerated() -> None:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord._cariad_client = object()  # no arm_supplementary_official at all

@@ -12,7 +12,7 @@ Everything here is synthetic — never put a real token in a test.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.diagnostics import _scrub
+from custom_components.mycupra_connect.diagnostics import _scrub
 
 _ENTRY_DATA = {
     "brand": "volkswagen",

@@ -26,13 +26,13 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect import coordinator as coordinator_module
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect import coordinator as coordinator_module
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.const import (
     CONF_DRIVEPULSE_LINKS,
     DRIVEPULSE_HOLD_S,
 )
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.coordinator import (
     VagConnectCoordinator,
     _capture_age_s,
     _gap_fill_from_export,
@@ -383,7 +383,7 @@ class TestAHeldReadingNeverReachesAThirdParty:
     """ABRP is the one place a reading leaves Home Assistant."""
 
     def test_a_held_state_of_charge_does_not_open_the_send_gate(self) -> None:
-        from custom_components.vag_connect import abrp
+        from custom_components.mycupra_connect import abrp
 
         held = {"battery_soc": 62, "field_sources": {"battery_soc": "drivepulse"}}
         batch = {"battery_soc": 62, "field_sources": {"battery_soc": "eu_data_act"}}
@@ -395,7 +395,7 @@ class TestAHeldReadingNeverReachesAThirdParty:
         assert "_abrp.has_sendable_soc(vehicle)" in source
 
     def test_a_change_in_a_held_value_is_not_a_change_for_abrp(self) -> None:
-        from custom_components.vag_connect import abrp
+        from custom_components.mycupra_connect import abrp
 
         def _snap(soc: int, owner: str) -> dict[str, Any]:
             return {"battery_soc": soc, "field_sources": {"battery_soc": owner}}
@@ -415,7 +415,7 @@ class TestTheEventHandlerRunsInTheEventLoop:
         thread, where the hold's dict and its delayed save must not be touched."""
         from homeassistant.core import is_callback
 
-        from custom_components.vag_connect.held_push import DrivePulseHold
+        from custom_components.mycupra_connect.held_push import DrivePulseHold
 
         assert is_callback(DrivePulseHold._handle)
 
@@ -468,7 +468,7 @@ class TestADamagedOwnerEntryReadsAsNotHeld:
     BAD: Any = ["drivepulse"]
 
     def test_the_helper(self) -> None:
-        from custom_components.vag_connect.cariad._channel_merge import (
+        from custom_components.mycupra_connect.cariad._channel_merge import (
             is_held_source,
         )
 
@@ -480,11 +480,11 @@ class TestADamagedOwnerEntryReadsAsNotHeld:
             assert not is_held_source(other), other
 
     def test_no_reader_of_a_snapshot_raises_on_it(self) -> None:
-        from custom_components.vag_connect import abrp, trigger_detect
-        from custom_components.vag_connect.cariad._channel_merge import (
+        from custom_components.mycupra_connect import abrp, trigger_detect
+        from custom_components.mycupra_connect.cariad._channel_merge import (
             held_blind_getter,
         )
-        from custom_components.vag_connect.cariad.vehicle_cache import strip_held
+        from custom_components.mycupra_connect.cariad.vehicle_cache import strip_held
 
         def _snap() -> dict[str, Any]:
             return {
@@ -603,7 +603,7 @@ class TestTheDiagnosticsLabelGoesWhenTheSourceIsNoLongerAsked:
 
 class TestAHeldReaderNobodyAwaitedIsClosed:
     def test_closed_when_the_merge_fails(self, monkeypatch: Any) -> None:
-        from custom_components.vag_connect.cariad import _channel_merge
+        from custom_components.mycupra_connect.cariad import _channel_merge
 
         async def _boom(*_a: Any, **_k: Any) -> VehicleData:
             raise RuntimeError("merge broke")
@@ -658,7 +658,7 @@ class TestTheExportImportTreatsAHeldValueAsAGap:
     def test_the_next_poll_does_not_hand_the_field_back_to_the_dongle(self) -> None:
         """Import over a held value, then a poll in which the merge has filled
         the same field from the dongle again, as it will on every poll."""
-        from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+        from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
         current = self._current()
         hist = {
@@ -818,7 +818,7 @@ class _FakeHold:
 class TestTheHoldsLifecycleInTheCoordinator:
     @pytest.fixture(autouse=True)
     def _fake_hold(self, monkeypatch: Any) -> None:
-        from custom_components.vag_connect import held_push
+        from custom_components.mycupra_connect import held_push
 
         _FakeHold.instances.clear()
         monkeypatch.setattr(held_push, "DrivePulseHold", _FakeHold)
@@ -882,7 +882,7 @@ class TestTheAbrpChangedSensorAsksTheSendGatesQuestion:
     run of the automation that watches it."""
 
     def _is_on(self, owner: str, last: Any = None) -> Any:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             VagAbrpDataChangedSensor,
         )
 

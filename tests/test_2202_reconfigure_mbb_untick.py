@@ -20,7 +20,7 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_MBB_COMMAND_CHANNEL,
     CONF_MBB_COMMAND_CLIENT_ID,
@@ -52,7 +52,7 @@ def _entry(brand: str, data: dict) -> MagicMock:
 
 
 def _run_reconfigure(entry: MagicMock, extra: dict) -> tuple[MagicMock, dict]:
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
 
     flow = VagConnectConfigFlow()
     flow.hass = MagicMock()
@@ -69,7 +69,7 @@ def _run_reconfigure(entry: MagicMock, extra: dict) -> tuple[MagicMock, dict]:
         return_value={"type": "external", "step_id": "browser_login_pending"}
     )
     with patch(
-        "custom_components.vag_connect.config_flow._validate_credentials",
+        "custom_components.mycupra_connect.config_flow._validate_credentials",
         return_value=None,
     ):
         result = asyncio.run(flow.async_step_reconfigure({

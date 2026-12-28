@@ -8,7 +8,7 @@ windowHeatingStatus.requests / climatisationStatus.requests already are.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._unexpected_keys import (
+from custom_components.mycupra_connect.cariad._unexpected_keys import (
     EXPECTED_KEYS,
     _path_matches,
     detect_unexpected,

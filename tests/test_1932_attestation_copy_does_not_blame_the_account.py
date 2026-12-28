@@ -26,7 +26,7 @@ import pathlib
 
 import pytest
 
-_PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components/vag_connect"
+_PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
 _SOURCE = _PKG / "strings.json"
 _LOCALES = sorted((_PKG / "translations").glob("*.json"))
 
@@ -81,7 +81,7 @@ def test_the_setup_error_text_matches() -> None:
     """``__init__.py`` carries its own shorter copy for the setup path, which is
     the text both reporters actually saw. It is a separate literal from
     strings.json, so it is asserted separately rather than assumed to follow."""
-    from custom_components.vag_connect import _SETUP_ERRORS  # noqa: PLC0415
+    from custom_components.mycupra_connect import _SETUP_ERRORS  # noqa: PLC0415
 
     text = _SETUP_ERRORS["eu_signin_attestation"]
     assert _BLAME not in text, f"the setup text blames the account: {text!r}"

@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import inspect
 
-from custom_components.vag_connect import coordinator as coord_mod
+from custom_components.mycupra_connect import coordinator as coord_mod
 
 
 # ── the stand-down log and the budget ──────────────────────────────────────
@@ -227,7 +227,7 @@ def test_nothing_clears_the_probe_outcomes_wholesale() -> None:
     """
     import pathlib
 
-    import custom_components.vag_connect as pkg
+    import custom_components.mycupra_connect as pkg
 
     offenders: list[str] = []
     for path in pathlib.Path(pkg.__file__).parent.rglob("*.py"):

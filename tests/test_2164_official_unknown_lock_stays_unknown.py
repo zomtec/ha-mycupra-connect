@@ -24,7 +24,7 @@ _VIN = "TMBZZZ00000000000"
 
 
 def _parse(value: Any) -> Any:
-    from custom_components.vag_connect.cariad.api.skoda_official import SkodaOfficialClient
+    from custom_components.mycupra_connect.cariad.api.skoda_official import SkodaOfficialClient
 
     return SkodaOfficialClient._parse_vehicle(_VIN, {"status": {"overall": {"doorsLocked": value}}})
 
@@ -39,14 +39,14 @@ def test_parse_maps_only_the_known_states(value: str, expect: bool | None) -> No
 
 
 def test_the_locked_alias_is_read_the_same_way() -> None:
-    from custom_components.vag_connect.cariad.api.skoda_official import SkodaOfficialClient
+    from custom_components.mycupra_connect.cariad.api.skoda_official import SkodaOfficialClient
 
     d = SkodaOfficialClient._parse_vehicle(_VIN, {"status": {"overall": {"locked": "UNKNOWN"}}})
     assert d.doors_locked is None
 
 
 def _overlay(official_value: str, primary: bool | None) -> dict[str, Any]:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     official = _parse(official_value)
 

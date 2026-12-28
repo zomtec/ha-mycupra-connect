@@ -19,8 +19,8 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad import _reporter_pipeline as rp
-from custom_components.vag_connect.cariad._unexpected_keys import UnexpectedField
+from custom_components.mycupra_connect.cariad import _reporter_pipeline as rp
+from custom_components.mycupra_connect.cariad._unexpected_keys import UnexpectedField
 
 
 def _f(path: str, sample: str = "") -> UnexpectedField:
@@ -57,7 +57,7 @@ def test_1972_capacity_measurement_data_is_not_data_suppressed() -> None:
     # ARE envelope-noise in their bare form, but the Scout keeps the
     # container-qualified ``battery_level.value`` path per #2204, which is why it
     # surfaced at all.)
-    from custom_components.vag_connect.cariad.auth import _eu_data_act as eda
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act as eda
 
     noise = {leaf.lower() for leaf in eda._ENVELOPE_NOISE_LEAVES}
     assert "capacity_measurement_data" not in noise, (

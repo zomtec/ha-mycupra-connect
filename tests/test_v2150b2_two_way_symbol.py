@@ -7,13 +7,13 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad._mbb import (
+from custom_components.mycupra_connect.cariad._mbb import (
     MbbOperationList,
     MbbService,
     mbb_operation_granted,
 )
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _oplist(granted: bool, enabled: bool = True) -> MbbOperationList:

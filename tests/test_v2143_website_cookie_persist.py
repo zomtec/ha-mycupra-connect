@@ -34,11 +34,11 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     EmailTwoFactorRequiredError,
 )
 
@@ -113,7 +113,7 @@ async def test_arm_imports_cookies_and_skips_otp(monkeypatch: Any) -> None:
 
     factory = MagicMock(return_value=connector)
     monkeypatch.setattr(
-        "custom_components.vag_connect.cariad.auth."
+        "custom_components.mycupra_connect.cariad.auth."
         "_website_authproxy.WebsiteAuthProxyConnector",
         factory,
     )
@@ -142,7 +142,7 @@ async def test_arm_no_cookies_does_not_import(monkeypatch: Any) -> None:
     connector.begin_login = AsyncMock(return_value="ok")
     factory = MagicMock(return_value=connector)
     monkeypatch.setattr(
-        "custom_components.vag_connect.cariad.auth."
+        "custom_components.mycupra_connect.cariad.auth."
         "_website_authproxy.WebsiteAuthProxyConnector",
         factory,
     )
@@ -160,7 +160,7 @@ async def test_arm_stale_cookies_surface_otp(monkeypatch: Any) -> None:
     """Dead SSO → the silent refresh() raises, so we fall through to a full
     begin_login(); the IDP re-prompts and with no OTP code on hand the arm
     raises EmailTwoFactorRequiredError (normal, one-time reauth path)."""
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         AuthenticationError,
     )
     connector = MagicMock()
@@ -171,7 +171,7 @@ async def test_arm_stale_cookies_surface_otp(monkeypatch: Any) -> None:
     connector.submit_otp = AsyncMock(return_value=True)
     factory = MagicMock(return_value=connector)
     monkeypatch.setattr(
-        "custom_components.vag_connect.cariad.auth."
+        "custom_components.mycupra_connect.cariad.auth."
         "_website_authproxy.WebsiteAuthProxyConnector",
         factory,
     )

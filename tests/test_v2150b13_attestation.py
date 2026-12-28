@@ -9,7 +9,7 @@ phantom renewal. The marker is the response BODY, never a bare 403.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     CommandFailureReason,
     classify_command_failure,

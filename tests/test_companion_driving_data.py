@@ -8,15 +8,15 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.resources import (
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.resources import (
     DRIVING_TILE,
     find_tile_entry,
     read_driving_data,
     trip_carousel_row,
 )
-from custom_components.vag_connect.companion.screen import UiNode, parse_ui_dump
+from custom_components.mycupra_connect.companion.screen import UiNode, parse_ui_dump
 
 FIXTURES = Path(__file__).parent / "fixtures"
 STRINGS = {

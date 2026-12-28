@@ -19,12 +19,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     VehicleCommandError,
 )
-from custom_components.vag_connect.coordinator import _mbb_command_capability
+from custom_components.mycupra_connect.coordinator import _mbb_command_capability
 
 VIN = "WVWZZZAUZFW000000"
 _LEGACY = "https://mal-1a.prd.ece.vwg-connect.com/api/rolesrights/operationlist/v3"

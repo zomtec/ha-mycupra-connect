@@ -26,11 +26,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     _CRED_RELOGIN_COOLDOWN_S,
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
 _SITE_LANDING = (
     "https://www.volkswagen.de/de/besitzer-und-nutzer/myvolkswagen.html"

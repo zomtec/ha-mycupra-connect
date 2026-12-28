@@ -24,12 +24,12 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.coordinator import (
     _FAILURE_TOLERANCE,
     _STALE_CACHE_WINDOW,
     VagConnectCoordinator,
 )
-from custom_components.vag_connect.entity_base import VagConnectEntity
+from custom_components.mycupra_connect.entity_base import VagConnectEntity
 
 _VIN = "VIN123"
 

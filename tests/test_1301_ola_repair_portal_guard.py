@@ -15,10 +15,10 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
-_CLEAR = "custom_components.vag_connect.repairs.clear_ola_headers_issue"
-_RAISE = "custom_components.vag_connect.repairs.raise_issue_ola_headers_outdated"
+_CLEAR = "custom_components.mycupra_connect.repairs.clear_ola_headers_issue"
+_RAISE = "custom_components.mycupra_connect.repairs.raise_issue_ola_headers_outdated"
 
 
 def _coord(*, portal, ola_flag=False, count=0, has_ola_attrs=True):

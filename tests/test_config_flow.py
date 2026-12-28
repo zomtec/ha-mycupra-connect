@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_BRAND, CONF_SCAN_INTERVAL, CONF_SPIN, DEFAULT_SCAN_INTERVAL, DOMAIN,
 )
 
@@ -30,7 +30,7 @@ class TestConfigFlowUser:
     """Tests for the initial user setup step."""
 
     def _get_flow_class(self):
-        from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+        from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
         return VagConnectConfigFlow
 
     def test_flow_user_step_shows_menu(self):
@@ -109,7 +109,7 @@ class TestConfigFlowUser:
         flow._abort_if_unique_id_configured = MagicMock()
 
         with patch(
-            "custom_components.vag_connect.config_flow._validate_credentials",
+            "custom_components.mycupra_connect.config_flow._validate_credentials",
             side_effect=ValueError("invalid_credentials"),
         ):
             result = asyncio.run(
@@ -140,7 +140,7 @@ class TestConfigFlowUser:
         flow._abort_if_unique_id_configured = MagicMock()
 
         with patch(
-            "custom_components.vag_connect.config_flow._validate_credentials",
+            "custom_components.mycupra_connect.config_flow._validate_credentials",
             side_effect=ValueError("cannot_connect"),
         ):
             result = asyncio.run(
@@ -170,7 +170,7 @@ class TestConfigFlowUser:
         flow._abort_if_unique_id_configured = MagicMock()
 
         with patch(
-            "custom_components.vag_connect.config_flow._validate_credentials",
+            "custom_components.mycupra_connect.config_flow._validate_credentials",
             return_value=None,
         ):
             with patch.object(flow, "async_create_entry", return_value={"type": "create_entry", "data": {}}) as mock_create:
@@ -197,7 +197,7 @@ class TestErrorMapping:
     """Test _map_error covers all known error codes."""
 
     def test_known_errors_pass_through(self):
-        from custom_components.vag_connect.config_flow import _map_error
+        from custom_components.mycupra_connect.config_flow import _map_error
         for code in [
             "terms_and_conditions", "marketing_consent", "two_factor_required",
             "too_many_requests", "invalid_credentials",
@@ -205,7 +205,7 @@ class TestErrorMapping:
             assert _map_error(code) == code
 
     def test_unknown_error_maps_to_cannot_connect(self):
-        from custom_components.vag_connect.config_flow import _map_error
+        from custom_components.mycupra_connect.config_flow import _map_error
         assert _map_error("some_random_error") == "cannot_connect"
         assert _map_error("") == "cannot_connect"
 
@@ -217,7 +217,7 @@ class TestOptionsFlow:
 
     def test_options_flow_shows_form(self):
         import asyncio
-        from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
+        from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 
         entry = MagicMock()
         entry.data = {CONF_SCAN_INTERVAL: 5, CONF_SPIN: ""}
@@ -230,7 +230,7 @@ class TestOptionsFlow:
 
     def test_options_flow_saves_on_submit(self):
         import asyncio
-        from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
+        from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 
         entry = MagicMock()
         entry.data = {CONF_SCAN_INTERVAL: 5, CONF_SPIN: ""}
@@ -250,9 +250,9 @@ class TestValidateCredentials:
     def test_authentication_error_raises_invalid_credentials(self):
         """AuthenticationError from CARIAD client maps to invalid_credentials."""
         import asyncio
-        from custom_components.vag_connect.config_flow import _validate_credentials
-        from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.config_flow import _validate_credentials
+        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
 
         hass = MagicMock()
         mock_client = MagicMock()

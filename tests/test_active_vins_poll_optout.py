@@ -16,11 +16,11 @@ import pytest
 
 pytestmark = pytest.mark.ha_required
 
-_MOD = "custom_components.vag_connect.coordinator"
+_MOD = "custom_components.mycupra_connect.coordinator"
 
 
 def _coord():
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c.hass = MagicMock()

@@ -25,7 +25,7 @@ import pytest
 
 def _vw_eu_client():
     """Build a VWEUClient whose ``_post`` is fully mocked."""
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     client = VWEUClient.__new__(VWEUClient)
     client._tokens = None
@@ -84,7 +84,7 @@ class TestAudiLockSpin:
         ``_vehicles_lock`` and ``async_set_updated_data``.
         """
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
@@ -106,7 +106,7 @@ class TestAudiLockSpin:
 
     def test_coordinator_lock_no_spin_for_audi_falls_back_no_kwarg(self):
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
@@ -157,7 +157,7 @@ class TestVWEUWake:
         """A per-endpoint 404 on the first grounded suffix advances to the next
         grounded suffix (access/wakeup), then to the legacy vehiclewakeup, before
         giving up — so a firmware that only serves one spelling still wakes."""
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _vw_eu_client()
         # trigger 404, access/wakeup 404, legacy vehiclewakeup succeeds
@@ -173,7 +173,7 @@ class TestVWEUWake:
     def test_wake_wrapper_404_switches_to_mbb_without_trying_all_suffixes(self):
         """A Cariad-wrapper-404 means the whole car speaks MBB, so we stop
         trying CARIAD suffixes immediately and switch to the legacy stack."""
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _vw_eu_client()
         client._post_command = AsyncMock(
@@ -188,7 +188,7 @@ class TestVWEUWake:
 
     def test_wake_v1_404_falls_back_to_v2(self):
         """Real path: v1 returns 404, v2 succeeds, VIN flips to v2-active."""
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _vw_eu_client()
         client._post = AsyncMock(side_effect=[
@@ -211,7 +211,7 @@ class TestClassifyAndAutoRecord:
     """Phase 2 wires body-content classification + entity availability."""
 
     def test_classify_spin_error_in_body(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError, CommandFailureReason, classify_command_failure,
         )
         # Body taken verbatim from #92 (Audi S6 C8 2021)
@@ -223,7 +223,7 @@ class TestClassifyAndAutoRecord:
         assert classify_command_failure(err) == CommandFailureReason.SPIN_REQUIRED
 
     def test_classify_subscription_expired_in_body(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError, CommandFailureReason, classify_command_failure,
         )
         err = APIError(
@@ -236,14 +236,14 @@ class TestClassifyAndAutoRecord:
         )
 
     def test_classify_not_entitled_in_body(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError, CommandFailureReason, classify_command_failure,
         )
         err = APIError(403, "/v1/x", '{"reason":"not_entitled"}')
         assert classify_command_failure(err) == CommandFailureReason.NOT_ENTITLED
 
     def test_classify_falls_back_to_status_when_no_markers(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError, CommandFailureReason, classify_command_failure,
         )
         err = APIError(500, "/v1/x", "Internal Server Error")
@@ -252,8 +252,8 @@ class TestClassifyAndAutoRecord:
     def test_command_known_unsupported_only_after_definitive_no(self):
         """``is_command_known_unsupported`` is False until a definitive
         negative outcome lands. Transient errors leave it False."""
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.cariad.exceptions import (
             CommandFailureReason,
         )
 
@@ -280,8 +280,8 @@ class TestClassifyAndAutoRecord:
         assert coord.is_command_known_unsupported("VIN1", "command_lock") is False
 
     def test_command_known_unsupported_after_subscription_expiry(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.cariad.exceptions import (
             CommandFailureReason,
         )
 
@@ -299,8 +299,8 @@ class TestClassifyAndAutoRecord:
         """``_cariad_cmd`` must auto-route classified failures into
         ``record_command_failure`` so entities can react."""
         import asyncio
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError, CommandFailureReason,
         )
 
@@ -356,7 +356,7 @@ class TestScoutKeyRegistration:
     """
 
     def test_audi_diesel_range_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["audi"]["selectivestatus"]
@@ -366,7 +366,7 @@ class TestScoutKeyRegistration:
         )
 
     def test_vw_max_charge_current_amperes_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -375,7 +375,7 @@ class TestScoutKeyRegistration:
         )
 
     def test_top_level_diagnostic_blocks_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -387,7 +387,7 @@ class TestScoutKeyRegistration:
             assert _path_matches(path, keys), f"missing: {path}"
 
     def test_lights_status_nested_paths_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -400,7 +400,7 @@ class TestScoutKeyRegistration:
 
     def test_audi_inherits_volkswagen_table(self):
         """Smoke check — Audi reports use the same registered keys."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
         )
         assert EXPECTED_KEYS["audi"] is EXPECTED_KEYS["volkswagen"]

@@ -4,10 +4,10 @@ from unittest.mock import AsyncMock
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.relay_transport import AgentRelayTransport
-from custom_components.vag_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.relay_transport import AgentRelayTransport
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
 
 
 class Phone:
@@ -113,7 +113,7 @@ async def test_empty_fetch_keeps_previous_table():
 
 @pytest.mark.parametrize('label', ['Recharge', 'Laden', 'Carga', ''])
 def test_unknown_or_ambiguous_labels_refuse(label):
-    from custom_components.vag_connect.companion.screen import parse_ui_dump
+    from custom_components.mycupra_connect.companion.screen import parse_ui_dump
     with pytest.raises(HomeAssistantError):
         channel(Phone())._require_limit_language(parse_ui_dump(
             f'<hierarchy><node resource-id="vwd_title" text="{label}" /></hierarchy>'
@@ -122,7 +122,7 @@ def test_unknown_or_ambiguous_labels_refuse(label):
 
 @pytest.mark.parametrize('label', ['Charging', 'Klimatisierung', 'Climatización'])
 def test_supported_label_allows_fallback(label):
-    from custom_components.vag_connect.companion.screen import parse_ui_dump
+    from custom_components.mycupra_connect.companion.screen import parse_ui_dump
     channel(Phone())._require_limit_language(parse_ui_dump(
         f'<hierarchy><node resource-id="vwd_title" text="{label}" /></hierarchy>'
     ))
@@ -130,7 +130,7 @@ def test_supported_label_allows_fallback(label):
 
 @pytest.mark.asyncio
 async def test_climate_refuses_unknown_language_before_tile_tap():
-    from custom_components.vag_connect.companion.climate import ClimateController
+    from custom_components.mycupra_connect.companion.climate import ClimateController
     phone = Phone()
     phone.battery_strings = AsyncMock(return_value={})
     phone.dump_ui = AsyncMock(return_value='<hierarchy><node resource-id="vwd_title" text="Recharge" /></hierarchy>')
@@ -142,7 +142,7 @@ async def test_climate_refuses_unknown_language_before_tile_tap():
 
 
 def _foreign_nodes():
-    from custom_components.vag_connect.companion.screen import parse_ui_dump
+    from custom_components.mycupra_connect.companion.screen import parse_ui_dump
     return parse_ui_dump('<hierarchy><node resource-id="vwd_title" text="Recharge" /></hierarchy>')
 
 

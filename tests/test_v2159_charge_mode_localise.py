@@ -26,13 +26,13 @@ import pytest
 pytest.importorskip("homeassistant")
 pytestmark = pytest.mark.ha_required
 
-from custom_components.vag_connect.select import (  # noqa: E402
+from custom_components.mycupra_connect.select import (  # noqa: E402
     _CANONICAL_TO_API,
     _CHARGE_MODE_OPTIONS,
     _normalise_raw_mode,
 )
 
-_COMP = Path(__file__).resolve().parent.parent / "custom_components" / "vag_connect"
+_COMP = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect"
 _LOCALES = ("en", "de", "fr", "es", "nl", "pl", "cs", "sv")
 
 

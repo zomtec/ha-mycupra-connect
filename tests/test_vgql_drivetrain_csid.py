@@ -10,11 +10,11 @@ value that a telemetry-derived path already produced.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.graphql import (
+from custom_components.mycupra_connect.cariad.api.graphql import (
     VehicleImageData,
     VehicleImageFetcher,
 )
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
 _parse_response = VehicleImageFetcher._parse_response
 
@@ -126,7 +126,7 @@ def test_no_image_data_leaves_fields_none():
 def test_sensors_registered_with_expected_wiring():
     from homeassistant.components.sensor import SensorDeviceClass
 
-    from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+    from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
     by_key = {d.key: d for d in SENSOR_DESCRIPTIONS}
     assert by_key["drive_train"].data_key == "drive_train"
@@ -141,7 +141,7 @@ def test_new_sensors_are_phantom_guarded():
     # Regression pin: v1.20.2 shipped two ungated Skoda sensors that showed
     # "unknown" on every other brand. These three must stay in the gate so a
     # car whose vgql / parking-position block is empty never spawns them.
-    from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+    from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
     for k in ("drive_train", "csid", "parked_since"):
         assert k in _DATA_PRESENT_REQUIRED, f"{k} not phantom-guarded"

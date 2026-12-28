@@ -15,7 +15,7 @@ that happens it's one merge away.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._authproxy import (
+from custom_components.mycupra_connect.cariad._authproxy import (
     build_parkingposition_url,
     parse_parking_position,
 )

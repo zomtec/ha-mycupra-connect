@@ -9,11 +9,11 @@ these pin the regex parsers against the shapes VW actually serves for client
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._device_grant import (
+from custom_components.mycupra_connect.cariad.auth._device_grant import (
     VWEU_DAG_CLIENT_ID,
     VWEU_DAG_SCOPE,
 )
-from custom_components.vag_connect.cariad.auth._vweu_twoway_login import (
+from custom_components.mycupra_connect.cariad.auth._vweu_twoway_login import (
     VwEuTwoWayLogin,
     _extract_idk,
     _form_action,

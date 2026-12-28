@@ -7,9 +7,9 @@ import time
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
-from custom_components.vag_connect.companion.client import CompanionClient
-from custom_components.vag_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
+from custom_components.mycupra_connect.companion.client import CompanionClient
+from custom_components.mycupra_connect.companion.presets import PRESETS
 from tests.test_companion_battery_tile import Phone
 
 VW = PRESETS["volkswagen"]

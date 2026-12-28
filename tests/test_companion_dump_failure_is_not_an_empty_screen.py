@@ -45,12 +45,12 @@ import asyncio
 
 import pytest
 
-from custom_components.vag_connect.companion import transport as _tr
-from custom_components.vag_connect.companion.relay import CompanionRelayBroker
-from custom_components.vag_connect.companion.relay_transport import (
+from custom_components.mycupra_connect.companion import transport as _tr
+from custom_components.mycupra_connect.companion.relay import CompanionRelayBroker
+from custom_components.mycupra_connect.companion.relay_transport import (
     AgentRelayTransport,
 )
-from custom_components.vag_connect.companion.transport import (
+from custom_components.mycupra_connect.companion.transport import (
     CompanionTransportError,
     NetworkAdbTransport,
 )
@@ -171,7 +171,7 @@ def test_two_empty_dumps_raise_and_the_message_says_it_tried_twice() -> None:
     dumps = [c for c in phone.calls if "uiautomator dump" in c]
     assert len(dumps) == 2, f"exactly one retry, not a loop: {phone.calls}"
     status_reads = [c for c in phone.calls
-                    if c.strip().startswith("cat /sdcard/vag_connect_ui.status")]
+                    if c.strip().startswith("cat /sdcard/mycupra_connect_ui.status")]
     assert len(status_reads) == 1, (
         f"the reason is read exactly once, after the retry: {phone.calls}"
     )

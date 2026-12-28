@@ -10,14 +10,14 @@ from unittest.mock import MagicMock, patch
 
 from homeassistant.util import dt as dt_util
 
-from custom_components.vag_connect.cariad._util import mask_vin
-from custom_components.vag_connect.const import DOMAIN
-from custom_components.vag_connect.update import VagUpdateEntity
-from custom_components.vag_connect.event import (
+from custom_components.mycupra_connect.cariad._util import mask_vin
+from custom_components.mycupra_connect.const import DOMAIN
+from custom_components.mycupra_connect.update import VagUpdateEntity
+from custom_components.mycupra_connect.event import (
     EVENT_TYPE_OTHER,
     VagConnectPushEventEntity,
 )
-from custom_components.vag_connect.calendar import (
+from custom_components.mycupra_connect.calendar import (
     VagChargingScheduleCalendar,
     VagServiceCalendar,
     _parse_date,
@@ -192,7 +192,7 @@ def test_charging_calendar_ignores_disabled_timer() -> None:
 # ── device diagnostics ──────────────────────────────────────────────────────────
 
 def test_device_diagnostics_slices_to_one_vin() -> None:
-    from custom_components.vag_connect import diagnostics as diag_mod
+    from custom_components.mycupra_connect import diagnostics as diag_mod
 
     masked = mask_vin(VIN)
     other = mask_vin("WVWZZZOTHER99999X")
@@ -230,7 +230,7 @@ def test_device_diagnostics_slices_to_one_vin() -> None:
 
 
 def test_device_diagnostics_settings_device_gets_no_slice() -> None:
-    from custom_components.vag_connect import diagnostics as diag_mod
+    from custom_components.mycupra_connect import diagnostics as diag_mod
 
     device = SimpleNamespace(identifiers={(DOMAIN, "entryid_settings")})
     with patch.object(

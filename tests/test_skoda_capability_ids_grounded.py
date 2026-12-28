@@ -18,7 +18,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad._capabilities import CAPABILITY_MAP, cap_id_for
+from custom_components.mycupra_connect.cariad._capabilities import CAPABILITY_MAP, cap_id_for
 
 # MySkoda 8.16.0 CapabilityId enum (Lnj0/b;), androguard-verified.
 MYSKODA_CAPABILITY_IDS = frozenset({
@@ -114,7 +114,7 @@ def test_variant_tuple_mappings(command_id, expected):
 
 
 def _coord(capabilities):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
     coord.entry.data = {"brand": "skoda"}

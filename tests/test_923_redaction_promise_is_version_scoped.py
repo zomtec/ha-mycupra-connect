@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pytest
 
-_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 _FILES = [_PKG / "strings.json"] + sorted((_PKG / "translations").glob("*.json"))
 
 # where the two assurances live

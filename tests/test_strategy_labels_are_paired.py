@@ -36,7 +36,7 @@ import pathlib
 
 import pytest
 
-_PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components/vag_connect"
+_PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
 _SOURCES = sorted(_PKG.rglob("*.py"))
 
 # TokenSet.strategy's own default. A flow that stamps nothing leaves this, and

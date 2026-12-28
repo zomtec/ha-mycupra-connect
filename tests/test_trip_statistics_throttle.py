@@ -16,7 +16,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import nullcontext
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
 
 def _client() -> VWEUClient:

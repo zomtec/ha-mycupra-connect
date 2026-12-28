@@ -15,11 +15,11 @@ import types
 
 import pytest
 
-from custom_components.vag_connect import coordinator as coord_mod
-from custom_components.vag_connect.cariad.api import vw_eu
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
-from custom_components.vag_connect.const import CONF_CONFIRM_TIMEOUT_S
+from custom_components.mycupra_connect import coordinator as coord_mod
+from custom_components.mycupra_connect.cariad.api import vw_eu
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
+from custom_components.mycupra_connect.const import CONF_CONFIRM_TIMEOUT_S
 
 
 @pytest.fixture(autouse=True)
@@ -142,7 +142,7 @@ def test_audi_client_has_confirm_attempts_so_the_timeout_applies() -> None:
     # _confirm_attempts. Without the attribute the coordinator's
     # _apply_confirm_timeout skips the car (the hasattr guard above) and the
     # user's command-confirm timeout is silently ignored on every Audi.
-    from custom_components.vag_connect.cariad.api.audi import AudiClient
+    from custom_components.mycupra_connect.cariad.api.audi import AudiClient
 
     audi = AudiClient(None, "e@example.com", "pw", "1234")  # type: ignore[arg-type]
     assert audi._confirm_attempts == vw_eu._BFF_CONFIRM_ATTEMPTS

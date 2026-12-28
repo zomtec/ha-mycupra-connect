@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect import _async_update_listener
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.resources import find_request_limit
-from custom_components.vag_connect.companion.screen import UiNode
-from custom_components.vag_connect.entity_base import VagConnectEntity
+from custom_components.mycupra_connect import _async_update_listener
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.resources import find_request_limit
+from custom_components.mycupra_connect.companion.screen import UiNode
+from custom_components.mycupra_connect.entity_base import VagConnectEntity
 
 FIXTURES = Path(__file__).parent / "fixtures"
 VW = PRESETS["volkswagen"]
@@ -29,7 +29,7 @@ async def test_failed_nav_reads_expire_and_success_recovers(monkeypatch):
     channel._version_ok = True
     channel._refresh_version_gate = AsyncMock()
     channel._dump_and_clear_overlays = AsyncMock(return_value=([], True))
-    monkeypatch.setattr("custom_components.vag_connect.companion.channel.read_fields",
+    monkeypatch.setattr("custom_components.mycupra_connect.companion.channel.read_fields",
                         lambda *_: {"battery_soc": 80})
     nav = next(n for n in VW.nav_reads if n.name == "vehicle_health")
     values = {"odometer_km": 322, "warning_active": False, "latitude": 47.0,
@@ -54,7 +54,7 @@ async def test_failed_nav_reads_expire_and_success_recovers(monkeypatch):
 @pytest.mark.parametrize("key", ["odometer_km", "warning_active", "position"])
 @pytest.mark.parametrize("companion", [True, False])
 def test_retained_values_become_unavailable_with_read_time(monkeypatch, key, companion):
-    from custom_components.vag_connect import entity_base
+    from custom_components.mycupra_connect import entity_base
     monkeypatch.setattr(entity_base, "time", SimpleNamespace(time=lambda: 1000 + DAY), raising=False)
     data_key = "latitude" if key == "position" else key
     vehicle = {data_key: 42, "companion_nav_read_at": {data_key: 1000.0}}
@@ -104,8 +104,8 @@ def test_climate_settings_provenance_states_publication_boundary():
 
 @pytest.mark.asyncio
 async def test_client_read_times_survive_serialization_and_cooldown():
-    from custom_components.vag_connect.companion.client import CompanionClient
-    from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+    from custom_components.mycupra_connect.companion.client import CompanionClient
+    from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
     client = object.__new__(CompanionClient)
     client._last_data = None
@@ -132,7 +132,7 @@ async def test_fresh_overview_value_updates_cache_value_and_time(monkeypatch):
     channel._nav_read_at = {"battery_soc": 1000.0}
     channel._refresh_version_gate = AsyncMock()
     channel._dump_and_clear_overlays = AsyncMock(return_value=([], True))
-    monkeypatch.setattr("custom_components.vag_connect.companion.channel.read_fields",
+    monkeypatch.setattr("custom_components.mycupra_connect.companion.channel.read_fields",
                         lambda *_: {"battery_soc": 80})
     assert (await channel.read())["battery_soc"] == 80
     assert channel._nav_cache["battery_soc"] == 80
@@ -160,7 +160,7 @@ async def test_transport_flags_apply_live_without_reload(key, old, new):
 
 @pytest.mark.asyncio
 async def test_client_applies_flags_under_the_screen_lock():
-    from custom_components.vag_connect.companion.client import CompanionClient
+    from custom_components.mycupra_connect.companion.client import CompanionClient
     client = object.__new__(CompanionClient)
     lock = __import__("asyncio").Lock()
     transport = SimpleNamespace(_wake_sleep=False, _close_app=False)
@@ -176,7 +176,7 @@ async def test_client_applies_flags_under_the_screen_lock():
 
 
 def test_reconcile_carries_read_time_with_restored_value():
-    from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+    from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
     prev = {"odometer_km": 100, "companion_nav_read_at": {"odometer_km": 5.0}}
     merged, _ = reconcile(prev, {"odometer_km": None, "companion_nav_read_at": {}})
     assert merged["odometer_km"] == 100
@@ -192,8 +192,8 @@ def test_reconcile_carries_read_time_with_restored_value():
 @pytest.mark.parametrize("companion", [True, False])
 def test_charging_mode_expires_with_its_read_time(monkeypatch, companion):
     """The sensor's key is ``charge_mode``, the field the walk stamps."""
-    from custom_components.vag_connect import entity_base
-    from custom_components.vag_connect.sensor import VagCompanionChargeModeSensor
+    from custom_components.mycupra_connect import entity_base
+    from custom_components.mycupra_connect.sensor import VagCompanionChargeModeSensor
 
     monkeypatch.setattr(entity_base, "time", SimpleNamespace(time=lambda: 1000 + DAY), raising=False)
     vehicle = {"charge_mode": "manual", "companion_nav_read_at": {"charge_mode": 1000.0}}

@@ -10,17 +10,17 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import (
+from custom_components.mycupra_connect.companion.channel import (
     _FAILURE_COOLDOWN_S,
     _MAX_COOLDOWN_S,
     CompanionChannel,
 )
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.screen import (
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.screen import (
     find_sync_age,
     parse_ui_dump,
 )
-from custom_components.vag_connect.companion.transport import (
+from custom_components.mycupra_connect.companion.transport import (
     CompanionTransportError,
 )
 

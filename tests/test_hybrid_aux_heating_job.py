@@ -11,7 +11,7 @@ block onto the same ``aux_heating_active`` / status / remaining fields.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.vw_eu import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import (
     _SELECTIVE_STATUS_JOBS,
     VWEUClient,
 )

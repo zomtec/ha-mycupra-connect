@@ -21,8 +21,8 @@ import re
 
 import pytest
 
-from custom_components.vag_connect.companion.presets import PRESETS, coerce
-from custom_components.vag_connect.companion.screen import UiNode, read_selectors
+from custom_components.mycupra_connect.companion.presets import PRESETS, coerce
+from custom_components.mycupra_connect.companion.screen import UiNode, read_selectors
 
 _ID4_RANGE = "Übersicht Reichweite. Batteriereichweite: 253 Kilometer. Details öffnen"
 _EUP_RANGE = "Übersicht Reichweite. Batteriereichweite: 41 Kilometer. Details öffnen"

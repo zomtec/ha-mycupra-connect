@@ -29,7 +29,7 @@ class TestClimateEndpointFix:
     pycupra-verified path-suffix URL with defensive 404 fallback."""
 
     def _client(self):
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
         client = SeatCupraClient.__new__(SeatCupraClient)
         client._post = AsyncMock(return_value=None)
         return client
@@ -54,7 +54,7 @@ class TestClimateEndpointFix:
         assert url.endswith("/v2/vehicles/VINX/climatisation/stop"), url
 
     def test_falls_back_to_legacy_on_404(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         client = self._client()
         # First call (path-suffix) raises 404, second call (legacy) succeeds
         client._post = AsyncMock(side_effect=[
@@ -75,7 +75,7 @@ class TestClimateEndpointFix:
     def test_non_404_error_propagates_no_fallback(self):
         """403 / 500 / etc. must propagate so Phase 2 records the failure
         properly. Only 404 triggers the legacy URL fallback."""
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         client = self._client()
         client._post = AsyncMock(side_effect=APIError(403, "primary-url", "forbidden"))
         with pytest.raises(APIError) as exc_info:
@@ -98,13 +98,13 @@ class TestScoutPathsSeat:
     (SEAT inherits via the table alias at the bottom of _unexpected_keys.py)."""
 
     def test_engines_primary_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import EXPECTED_KEYS
+        from custom_components.mycupra_connect.cariad._unexpected_keys import EXPECTED_KEYS
         cupra_mycar = EXPECTED_KEYS["cupra"]["mycar"]
         assert "engines.primary" in cupra_mycar
         assert "engines.primary.*" in cupra_mycar
 
     def test_seat_inherits_via_alias(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import EXPECTED_KEYS
+        from custom_components.mycupra_connect.cariad._unexpected_keys import EXPECTED_KEYS
         # SEAT should resolve the same paths through its alias to "cupra"
         seat_mycar = EXPECTED_KEYS["seat"]["mycar"]
         assert "engines.primary" in seat_mycar

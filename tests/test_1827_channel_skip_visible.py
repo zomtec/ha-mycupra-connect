@@ -54,9 +54,9 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad._channel_merge import gather_and_merge
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad._channel_merge import gather_and_merge
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _VIN = "WVWZZZAUZFW000000"
 
@@ -252,7 +252,7 @@ class TestTheLabelSetDescribesThisPollOnly:
 
 def _coord_stub(client):
     """The attributes ``_merge_supplementary`` actually reaches for."""
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     stub = type("S", (), {})()
     stub._cariad_client = client
     stub.entry = MagicMock()
@@ -279,7 +279,7 @@ class TestTheCallerWiresItUp:
     """
 
     def test_the_merge_writes_the_label_into_the_clients_own_sink(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         client = MagicMock()
         client.probe_outcomes = {}
         client.supplementary_readers = MagicMock(

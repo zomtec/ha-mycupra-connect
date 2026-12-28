@@ -3,7 +3,7 @@
 """v2.17.1 (#666) — SpinError → SPIN_REQUIRED + AWS-WAF → ATTESTATION_LOCKED."""
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     CommandFailureReason,
     SpinError,

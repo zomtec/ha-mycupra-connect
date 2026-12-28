@@ -41,7 +41,7 @@ class TestQMAuthSigning:
     def test_signing_matches_go_reference_2026(self) -> None:
         """Known-good vector: timestamp at 2026-05-28T12:00:00Z (UTC),
         bucketed to 100s precision."""
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _calculate_x_qmauth,
         )
         unix_ts = 1779356400.0  # 2026-05-28T12:00:00Z (deterministic)
@@ -53,7 +53,7 @@ class TestQMAuthSigning:
 
     def test_signing_format(self) -> None:
         """The header value must be ``v1:<clientId>:<64-char hex digest>``."""
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _calculate_x_qmauth,
         )
         result = _calculate_x_qmauth(now=1779356400.0)
@@ -70,7 +70,7 @@ class TestQMAuthSigning:
         signatures — that's the entire point of the bucket.
 
         The endpoint must tolerate up to ~100s of clock skew."""
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _calculate_x_qmauth,
         )
         a = _calculate_x_qmauth(now=1779356400.0)  # bucket N
@@ -83,7 +83,7 @@ class TestQMAuthSigning:
         """Default call with no timestamp must use ``time.time()`` and
         return a value whose bucket matches the current clock to within
         one bucket."""
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _calculate_x_qmauth,
         )
         ours = _calculate_x_qmauth()
@@ -111,7 +111,7 @@ class TestCariadTokenHeaders:
 
     def test_default_is_five_header_set(self) -> None:
         """v2.7.0b2 — default omits assertion trio."""
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _cariad_token_headers,
         )
         h = _cariad_token_headers(user_agent="ua/test")
@@ -124,7 +124,7 @@ class TestCariadTokenHeaders:
         """When the caller passes include_assertion=True the full
         v2.5.4 8-header superset is still produced — useful for
         debugging if VW ever flips the assertion validation back off."""
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _cariad_token_headers,
         )
         h = _cariad_token_headers(user_agent="ua/test", include_assertion=True)
@@ -135,7 +135,7 @@ class TestCariadTokenHeaders:
         assert set(h.keys()) == expected
 
     def test_static_header_values(self) -> None:
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _cariad_token_headers,
         )
         # Default 5-header set
@@ -150,14 +150,14 @@ class TestCariadTokenHeaders:
         assert h_opt["x-assertion"] == "0"
 
     def test_user_agent_threaded_from_brand(self) -> None:
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _cariad_token_headers,
         )
         h = _cariad_token_headers(user_agent="custom-ua/9.9")
         assert h["User-Agent"] == "custom-ua/9.9"
 
     def test_x_qmauth_is_freshly_signed(self) -> None:
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _cariad_token_headers,
         )
         h = _cariad_token_headers(user_agent="ua/test")
@@ -175,7 +175,7 @@ class TestTokenURLDispatch:
     """
 
     def test_new_cariad_url_for_audi_and_vw_eu(self) -> None:
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _CARIAD_TOKEN_URL,
         )
         # The new URL — pegged literal for regression-safety.
@@ -188,7 +188,7 @@ class TestTokenURLDispatch:
     def test_legacy_url_no_longer_default(self) -> None:
         """Ensure the old URL string does not appear anywhere as a module
         constant — protect against half-migrated state."""
-        import custom_components.vag_connect.cariad.auth.idk as mod
+        import custom_components.mycupra_connect.cariad.auth.idk as mod
         import inspect
         src = inspect.getsource(mod)
         # Allow the string to appear inside comments (cross-refs) but not

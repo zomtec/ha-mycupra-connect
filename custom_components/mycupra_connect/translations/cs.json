@@ -1,0 +1,3340 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nastavit VW Group Connect",
+        "description": "Jak se chcete přihlásit?\n\n**Přihlášení přes prohlížeč (doporučeno)** — otevřete URL v telefonu nebo notebooku, přihlaste se ke svému účtu Brand ID a schvalte zařízení. V Home Assistant se nikdy neukládá žádné heslo. Dostupné pro Audi, SEAT a CUPRA.\n\n**E-mail + heslo (starší způsob)** — zadejte přihlašovací údaje Brand ID přímo. Vyžadováno pro Volkswagen EU, Škoda a Porsche.",
+        "menu_options": {
+          "browser_login": "Přihlášení přes prohlížeč (doporučeno)",
+          "email_password": "E-mail + heslo (starší způsob)",
+          "website_authproxy": "Web Volkswagen.de (beta — jen pro čtení)",
+          "mbb_login": "Volkswagen EU — Trvalé přihlášení (MBB, obousměrná alfa)"
+        }
+      },
+      "mbb_login": {
+        "title": "Volkswagen EU — Trvalé přihlášení (MBB, ALFA)",
+        "description": "**Experimentální, dobrovolné — pouze Volkswagen EU.** Potvrzení v prohlížeči (bez hesla uloženého v Home Assistant) vytvoří přes starší backend MBB trvalý, obnovitelný token. Na rozdíl od portálu jen pro čtení přečká restarty a podporuje obousměrné vzdálené zamykání/odemykání. **Zadejte svůj VIN** (token MBB neumí sám vypsat vaši garáž) a přidejte S-PIN pro zamykání/odemykání. Na další obrazovce uvidíte krátký kód a URL k otevření na libovolném zařízení.",
+        "data": {
+          "mbb_vins": "VIN (identifikační číslo vozidla)",
+          "spin": "S-PIN",
+          "scan_interval": "Interval aktualizace"
+        },
+        "data_description": {
+          "mbb_vins": "Váš 17místný VIN (na čelním skle / v technickém průkazu). Více vozů: oddělte čárkou. Povinné — trvalý token MBB funguje pro každý VIN zvlášť, ale neumí vypsat garáž.",
+          "spin": "Volitelný 4místný bezpečnostní PIN — vyžadován pro vzdálené zamykání/odemykání.",
+          "scan_interval": "Minuty mezi dotazy na data vozidla."
+        }
+      },
+      "website_authproxy": {
+        "title": "Web Volkswagen.de (BETA, jen pro čtení)",
+        "description": "**Experimental, opt-in.** Reads your Volkswagen via the volkswagen.de website login instead of the app backend. Volkswagen only, read-only (no remote commands). Sign in with your Volkswagen ID email and password. If your account uses email verification you will be asked for the code next. **Předpoklad:** tvé Volkswagen ID musí být hlavním uživatelem vozidla — jednou potvrď totožnost na volkswagen.de (myVolkswagen → tvé vozidlo). Bez toho web nevrací žádná data.",
+        "data": {
+          "username": "E-mailová adresa",
+          "password": "Heslo",
+          "scan_interval": "Interval aktualizace"
+        },
+        "data_description": {
+          "username": "E-mail vašeho účtu Volkswagen ID / myVolkswagen.",
+          "password": "Heslo k vašemu Volkswagen ID.",
+          "scan_interval": "Jak často se stahují data (v minutách). Minimum: 5."
+        }
+      },
+      "website_authproxy_otp": {
+        "title": "Ověřovací kód z e-mailu",
+        "description": "Na e-mail pro **{username}** byl odeslán ověřovací kód.\n\nZadejte kód a dokončete přihlášení ke kanálu webu Volkswagen.de (beta).",
+        "data": {
+          "mfa_code": "Ověřovací kód"
+        },
+        "data_description": {
+          "mfa_code": "Kód z vaší e-mailové schránky — platný několik minut."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opětovné přihlášení — {brand}",
+        "description": "Platnost relace pro **{username}** vypršela.\n\nZadejte prosím znovu heslo.",
+        "data": {
+          "username": "E-mailová adresa",
+          "password": "Heslo",
+          "spin": "S-PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Znovu nakonfigurovat VW Group Connect",
+        "description": "Změňte přihlašovací údaje nebo nastavení bez odebrání integrace.",
+        "data": {
+          "brand": "Značka vozidla",
+          "username": "E-mailová adresa",
+          "password": "Heslo",
+          "spin": "S-PIN",
+          "country": "Region (pouze Volkswagen USA/Kanada)",
+          "scan_interval": "Interval aktualizace",
+          "enable_mbb_commands": "Zapnout trvalé obousměrné příkazy (MBB) — Car-Net Volkswagen / starší Audi"
+        }
+      },
+      "mfa": {
+        "title": "Dvoufaktorové ověření",
+        "description": "Potvrzovací kód byl odeslán na **{username}**.\n\nZadejte kód z e-mailu nebo aplikace pro ověřování.",
+        "data": {
+          "mfa_code": "Potvrzovací kód"
+        },
+        "data_description": {
+          "mfa_code": "6místný kód — platný několik minut."
+        }
+      },
+      "porsche_captcha": {
+        "title": "Vyžadována captcha",
+        "description": "Porsche vyžaduje vyřešení captcha pro pokračování přihlášení.\n\n{captcha_img}\n\nVyřeš ji jednou podle nejlepšího odhadu — opakované neúspěšné pokusy už u Porsche vedly k zablokování účtů kvůli podezřelé aktivitě.\n\nTvoje odpověď jde pouze do přihlašovací služby Porsche, nikdy třetím stranám ani tomuto projektu. Pokud se obrázek nenačte nebo se chyby opakují, můžeš to nahlásit: {report_url}",
+        "data": {
+          "captcha_code": "Kód captcha"
+        },
+        "data_description": {
+          "captcha_code": "Zadejte znaky zobrazené na obrázku výše."
+        }
+      },
+      "email_password": {
+        "title": "Přihlášení e-mailem + heslem (starší způsob)",
+        "description": "Připojte své vozidlo k Home Assistantu.\n\nVyberte značku a zadejte přihlašovací údaje z aplikace výrobce.",
+        "data": {
+          "brand": "Značka vozidla",
+          "username": "E-mailová adresa",
+          "password": "Heslo",
+          "spin": "S-PIN",
+          "country": "Region (pouze Volkswagen USA/Kanada)",
+          "scan_interval": "Interval aktualizace",
+          "enable_mbb_commands": "Zapnout trvalé obousměrné příkazy (MBB) — Car-Net Volkswagen / starší Audi"
+        },
+        "data_description": {
+          "enable_mbb_commands": "Trvalý způsob, jak posílat vzdálené příkazy (zamknout/odemknout, klimatizace) do Volkswagenu — přes starší backend Car-Net/MBB, takže přežije restart. Pro vozy Car-Net (většina PHEV/spalovacích, před ID); novější modely ID/MEB nejsou způsobilé, u nich to nechte vypnuté. Čtení dat stále probíhá přes portál výše; toto pouze přidává příkazový kanál a jednorázové potvrzení v prohlížeči (žádné další heslo se neukládá).",
+          "brand": "Vyberte svou značku — myAudi, WeConnect ID, MyŠkoda, SEAT, CUPRA, VW US/CA nebo Porsche.",
+          "username": "E-mailová adresa z aplikace výrobce.",
+          "password": "Heslo z aplikace.",
+          "spin": "Potřebné jen pro zamykání. Aplikace → Zabezpečení → S-PIN.",
+          "scan_interval": "Jak často se stahují data. Výchozí: 5 min. Minimum: 3 min."
+        }
+      },
+      "browser_login": {
+        "title": "Přihlášení přes prohlížeč — vyberte značku",
+        "description": "Vyberte značku vozidla, které chcete připojit. Na další obrazovce uvidíte krátký kód a URL, kterou otevřete na libovolném zařízení s prohlížečem.",
+        "data": {
+          "brand": "Značka vozidla",
+          "spin": "S-PIN",
+          "scan_interval": "Interval aktualizace",
+          "use_browser_auth0": "Experimentální: přihlášení přes prohlížeč (Auth0)"
+        },
+        "data_description": {
+          "brand": "Zobrazují se pouze značky s přihlášením přes prohlížeč. Pro Porsche použijte „E-mail + heslo“.",
+          "scan_interval": "Minuty mezi dotazy na data vozidla.",
+          "spin": "Volitelný 4místný bezpečnostní PIN pro vzdálené akce (zamknout, odemknout, klimatizace).",
+          "use_browser_auth0": "Pouze SEAT a CUPRA: použít přihlášení přes prohlížeč (Auth0) místo přihlášení pomocí kódu zařízení. Tato cesta zatím pro tyto značky není ověřená — testeři, nahlaste prosím svůj výsledek. Audi ji používá vždy."
+        }
+      },
+      "browser_login_pending": {
+        "title": "Žádost o přihlašovací kód…",
+        "description": "Žádost o jednorázový kód zařízení od IDP."
+      },
+      "browser_login_approve": {
+        "title": "Potvrďte v prohlížeči",
+        "description": "Naskenujte QR kód telefonem nebo otevřete URL na libovolném zařízení. Pokud budete vyzváni, přihlaste se ke svému účtu Brand ID, potvrďte kód, poté zaškrtněte políčko níže a klikněte na Odeslat.",
+        "data": {
+          "qr_code": "Naskenujte fotoaparátem telefonu pro otevření přihlašovací stránky",
+          "verification_url": "Nebo otevřete tuto URL v libovolném prohlížeči",
+          "user_code": "Kód k potvrzení v prohlížeči",
+          "approved_in_browser": "Potvrdil jsem v prohlížeči"
+        },
+        "data_description": {
+          "qr_code": "Namiřte fotoaparát telefonu na QR kód. Přihlašovací stránka se otevře v prohlížeči telefonu s předvyplněným kódem níže.",
+          "verification_url": "Pokud nemůžete skenovat: zkopírujte tento odkaz, otevřete jej na libovolném zařízení a přihlaste se ke svému účtu Brand ID.",
+          "user_code": "Po přihlášení potvrďte tento kód v prohlížeči, čímž schválíte Home Assistant.",
+          "approved_in_browser": "Nechte zaškrtnuté. Na Odeslat klikněte až poté, co se přihlásíte a potvrdíte kód v prohlížeči."
+        }
+      },
+      "companion_adb": {
+        "title": "Doprovodný telefon (ADB) — experimentální",
+        "description": "Čtěte údaje o svém autě a ovládejte ho tak, že přes ADB řídíte oficiální aplikaci na náhradním telefonu s Androidem. Tato funkce je EXPERIMENTÁLNÍ a je nutné ji výslovně zapnout. Potřebujete druhý telefon, který zůstane přihlášený v aplikaci značky a má zapnuté ADB přes Wi-Fi. Starší telefon (Android 10 nebo starší) se sem připojí přímo; moderní telefon (Android 11+, bezdrátové ladění) vyžaduje doplněk „VW Group App ADB Bridge“, na který pak tuto integraci nasměrujete. Volkswagen je ověřený; ostatní značky jsou prozatím pouze pro čtení, dokud nebude potvrzena mapa obrazovek ze skutečného zařízení. Nevyžaduje se žádný root a nečtou se žádné tokeny aplikací — integrace pouze čte obrazovku a klepe na tlačítka.",
+        "data": {
+          "brand": "Značka vozidla",
+          "adb_host": "IP adresa telefonu",
+          "adb_port": "Port ADB",
+          "vin": "VIN (vozidlo zobrazené v aplikaci)",
+          "spin": "S-PIN (volitelné)",
+          "companion_use_addon": "Připojit přes doplněk ADB Bridge",
+          "companion_addon_token": "Token doplňku",
+          "companion_use_relay": "Použít aplikaci agenta (telefon volá Home Assistant)",
+          "companion_agent_token": "Token agenta"
+        },
+        "data_description": {
+          "adb_host": "Adresa telefonu ve vaší síti, např. 192.168.1.42.",
+          "adb_port": "Obvykle 5555 pro ADB přes Wi-Fi.",
+          "vin": "17místný VIN vozidla zobrazeného v aplikaci.",
+          "spin": "Použije se jen tehdy, když v možnostech povolíte zamykání. ⚠️ Ukládá se v čitelné podobě v konfiguraci a zálohách Home Assistantu a auto lze pak z Home Assistantu odemknout bez kódu. Nechte prázdné, aby se na něj Home Assistant pokaždé zeptal.",
+          "companion_use_addon": "Zaškrtněte u telefonu s Androidem 11 nebo novějším, který nabízí pouze bezdrátové ladění. Poté výše zadejte adresu DOPLŇKU místo adresy telefonu.",
+          "companion_addon_token": "Required for new add-on connections. Set the same api_token in the add-on. The bridge uses plain HTTP; use a trusted network.",
+          "companion_use_relay": "Zaškrtněte, pokud na telefonu běží aplikace agenta. Telefon pak volá Home Assistant: není potřeba ADB, bezdrátové ladění ani pevná IP adresa — pole s adresou nechte prázdné.",
+          "companion_agent_token": "A random token is generated for you. Copy it into the agent app; use a different token for every vehicle. Custom tokens need at least 32 characters and 16 distinct characters, with no character making up more than half."
+        }
+      },
+      "audi_mbb_fallback": {
+        "title": "Audi — udržte dálkové příkazy v provozu (záložní připojení)",
+        "description": "Přidá záložní připojení, aby dálkové příkazy vašeho Audi — zamknout/odemknout, klimatizace a nabíjení — fungovaly dál, i kdyby Audi někdy změnilo způsob, jakým se aplikace přihlašuje. V běžném provozu se nic nemění: vaše Audi používá své normální připojení a záloha se zapojí jen tehdy, když normální připojení přestane přijímat příkazy. Nastavení vyžaduje jen jedno rychlé potvrzení v prohlížeči (žádné heslo se neukládá). Vyberte Audi, které jste už přidali pomocí přihlášení přes QR / aplikaci. Funguje u většiny benzinových, naftových a plug-in hybridních Audi; některé nejnovější plně elektrické modely nejsou podporovány a jsou automaticky odmítnuty.",
+        "data": {
+          "entry_id": "Které Audi",
+          "mbb_vins": "ID vozidla (VIN) — obvykle nechte prázdné",
+          "spin": "S-PIN (potřebný jen pro zamknutí/odemknutí)"
+        },
+        "data_description": {
+          "mbb_vins": "Nechte prázdné, pokud si to nastavení nevyžádá.",
+          "spin": "Vaše S-PIN k Audi — kód, který používáte pro dálkové zamykání/odemykání."
+        }
+      },
+      "auth0": {
+        "title": "Přihlásit se přes {brand} v prohlížeči",
+        "description": "{note}Tato integrace se už nemůže k účtu {brand} přihlásit pouze e-mailem a heslem — poslední krok nyní vyžaduje kontrolu zařízení, kterou projde jen oficiální aplikace. Vlastní přihlašovací stránka značky stále funguje:\n\n1. Otevřete tento odkaz, nejlépe v anonymním okně prohlížeče: [{authorization_url}]({authorization_url})\n2. Přihlaste se svým účtem {brand}.\n3. Prohlížeč vás poté přesměruje na adresu zpětného volání, kterou nelze načíst. **Tato chyba připojení je očekávaná.**\n4. Zkopírujte celou adresu z adresního řádku prohlížeče — nebo, pokud ji prohlížeč nezobrazuje, z ní hodnotu code — a vložte ji níže.\n\nOdkaz platí jen pro tento pokus; pokud selže, zobrazí se nový.",
+        "data": {
+          "callback_url": "Adresa z prohlížeče nebo hodnota code"
+        },
+        "data_description": {
+          "callback_url": "Obsahuje code= a state=."
+        }
+      },
+      "reauth_auth0": {
+        "title": "Znovu se přihlásit přes {brand} v prohlížeči",
+        "description": "{note}Tato integrace se už nemůže k účtu {brand} přihlásit pouze e-mailem a heslem — poslední krok nyní vyžaduje kontrolu zařízení, kterou projde jen oficiální aplikace. Vlastní přihlašovací stránka značky stále funguje:\n\n1. Otevřete tento odkaz, nejlépe v anonymním okně prohlížeče: [{authorization_url}]({authorization_url})\n2. Přihlaste se svým účtem {brand}.\n3. Prohlížeč vás poté přesměruje na adresu zpětného volání, kterou nelze načíst. **Tato chyba připojení je očekávaná.**\n4. Zkopírujte celou adresu z adresního řádku prohlížeče — nebo, pokud ji prohlížeč nezobrazuje, z ní hodnotu code — a vložte ji níže.\n\nOdkaz platí jen pro tento pokus; pokud selže, zobrazí se nový.",
+        "data": {
+          "callback_url": "Adresa z prohlížeče nebo hodnota code"
+        },
+        "data_description": {
+          "callback_url": "Obsahuje code= a state=."
+        }
+      },
+      "reauth_auth0_menu": {
+        "title": "Znovu se přihlásit",
+        "description": "Přihlášení e-mailem + heslem už pro tuto značku nefunguje (kontrola zařízení). Přihlášení přes vlastní přihlašovací stránku značky v prohlížeči stále funguje. Jak se chcete znovu přihlásit?",
+        "menu_options": {
+          "reauth_auth0": "Přihlásit se přes prohlížeč (doporučeno)",
+          "reauth_credentials": "Zadat e-mail + heslo (pouze portál EU Data Act)"
+        }
+      },
+      "audi_headless": {
+        "title": "Přihlášení pomocí účtu {brand}",
+        "description": "Zadejte e-mail a heslo svého účtu {brand}. Přihlášení proběhne přímo — není třeba otevírat okno prohlížeče ani nikam vkládat adresu. Pokud {brand} zobrazí captcha nebo další bezpečnostní krok, budete automaticky přesměrováni na přihlášení v prohlížeči. Heslo se použije jen pro toto přihlášení a neukládá se.",
+        "data": {
+          "username": "E-mailová adresa",
+          "password": "Heslo"
+        },
+        "data_description": {
+          "username": "E-mailová adresa vašeho účtu {brand}."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Připojení selhalo. Zkontrolujte přihlašovací údaje a internet.",
+      "unknown": "Neznámá chyba. Zkontrolujte protokoly.",
+      "terms_and_conditions": "Je nutné přijmout obchodní podmínky. Přihlaste se v aplikaci.",
+      "marketing_consent": "Vyžadován nový souhlas. Aplikace → Profil → Souhlasy.",
+      "two_factor_required": "Vyžadováno dvoufázové ověření. Přihlaste se ručně v aplikaci.",
+      "email_two_factor_required": "Vyžadováno e-mailové 2FA. Zkontrolujte schránku (i spam), pak se přihlaste ručně v aplikaci.",
+      "too_many_requests": "Účet dočasně zablokován. Počkejte 15 minut.",
+      "invalid_credentials": "Nesprávná e-mailová adresa nebo heslo.",
+      "invalid_otp": "Tento kód z e-mailu nebyl přijat. Heslem to není — to už bylo ověřeno, proto kód vůbec přišel. Vyžádej nový kód a zkus to znovu; pokud to selže dál, přihlas se jednou přímo na volkswagen.de v prohlížeči a potom kanál přidej znovu.",
+      "website_login_failed": "Tvůj e-mail a heslo nejsou problém — přihlášení na volkswagen.de je prošlo a selhalo až v pozdějším kroku (například vypršelá session, smyčka přesměrování nebo nerozpoznaná stránka). Důvod je v logu Home Assistanta. Změna hesla nepomůže; pokud se to opakuje, založ issue a přilož tento řádek logu.",
+      "website_consent_required": "Přihlášení na volkswagen.de se zastavilo u dotazu na souhlas ve tvém účtu Volkswagen. Tvůj e-mail a heslo nejsou problém. Přihlas se jednou na volkswagen.de v běžném prohlížeči, odpověz tam na otázku a pak to zkus znovu tady.",
+      "portal_interaction_required": "Portál EU Data Act vyžaduje jednorázovou akci ve vašem prohlížeči nebo aplikaci značky (např. přijmout podmínky, potvrdit souhlas, dokončit onboarding/výběr regionu), než začne fungovat bezhlavý přístup. Toto NENÍ problém se špatným heslem — otevřete portál jednou v prohlížeči, dokončete výzvu a zkuste to znovu.",
+      "upstream_unavailable": "Backend VW dočasně nedostupný. Toto je problém na straně serveru VW, NIKOLI chyba přihlášení. Počkejte 5–15 minut a zkuste to znovu. Integraci znovu NEKONFIGURUJTE.",
+      "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
+      "na_signin_attestation": "Vaše e-mailová adresa a heslo jsou v pořádku — Volkswagen Severní Amerika nyní blokuje toto přihlášení kontrolou atestace zařízení od Googlu (Play Integrity), kterou dokáže projít pouze oficiální aplikace na opravdovém telefonu. Opětovné zadání hesla nepomůže; jde o zámek na straně serveru VW, nikoli o problém s přihlašovacími údaji. (Sledováno: #1165.)",
+      "porsche_login_wall": "Tvůj e-mail a heslo jsou v pořádku — přihlášení prošlo krokem s heslem, ale poté skončilo na obrazovce captcha/souhlasu Porsche (pozorováno u některých účtů na my.porsche.com), kterou automatické přihlášení nedokáže překonat. Opětovné zadání hesla nepomůže; jde o překážku na straně Porsche, ne o problém s přihlašovacími údaji. Zkus to nejvýše jednou — opakované pokusy vedly k zablokování účtů Porsche. (Sledováno: #1337.)",
+      "brand_not_dag_eligible": "Vybraná značka nepodporuje přihlášení přes prohlížeč. Použijte místo toho přihlášení e-mailem + heslem.",
+      "skoda_qr_retired": "Bezheslové přihlášení Škoda (QR) společnost Volkswagen vypnula a už nefunguje. Vraťte se zpět a zvolte „E-mail + heslo (starší způsob)“, tam vyberte Škoda a přihlaste se svým e-mailem a heslem MyŠkoda.",
+      "device_grant_retired": "Přihlášení zařízením v aplikaci této značky výrobce vypnul a nelze je již dokončit automaticky — nyní vyžaduje ověření aplikace v zařízení. Audi: vraťte se zpět a zvolte „E-mail + heslo“, poté nastavte portál EU Data Act pouze pro čtení, který stále funguje. Porsche: zatím neexistuje záložní řešení pouze pro čtení (sledováno v #1337).",
+      "still_waiting_browser": "Stále se čeká na potvrzení v prohlížeči. Otevřete URL výše, přihlaste se, potvrďte kód a poté znovu klikněte na Odeslat.",
+      "companion_cannot_connect": "Telefon se nepodařilo kontaktovat přes ADB. Zkontrolujte, že je v síti, že je zapnuté ADB přes Wi-Fi a že jste potvrdili výzvu k ladění.",
+      "companion_needs_addon": "Vypadá to na telefon s Androidem 11+ používající bezdrátové ladění, které zdejší přímé připojení neumí (vyžaduje TLS a párování). Nainstalujte doplněk 'VW Group App ADB Bridge' (github.com/its-me-prash/vwgroup-app-adb-bridge) a nasměrujte na něj companion. Starší telefony (Android 10 a starší) se připojí přímo zde.",
+      "companion_app_not_found": "Připojení k telefonu proběhlo, ale aplikace značky na něm není nainstalovaná.",
+      "companion_unknown_brand": "Pro tuto značku zatím není k dispozici žádná přednastavená konfigurace doprovodného telefonu.",
+      "companion_agent_token_too_short": "The agent token is too short. Use a random token with at least 32 characters, such as the generated token.",
+      "companion_host_required": "Zadejte IP adresu telefonu — nebo zaškrtněte volbu agenta, pokud telefon volá Home Assistant.",
+      "missing_captcha": "Zadej znaky zobrazené na obrázku výše.",
+      "captcha_retry": "Pro pokračování vyřeš captcha zobrazenou výše.",
+      "companion_addon_token_required": "An add-on token is required for new connections. Set api_token in the ADB Bridge add-on and enter the same token here.",
+      "companion_agent_token_weak": "The agent token is too predictable. Use the generated random token or a random token with at least 32 characters and 16 distinct characters, with no character making up more than half.",
+      "eu_signin_attestation": "Váš e-mail i heslo jsou v pořádku — samotné přihlášení proběhlo a autorizační kód se vrátil. Volkswagen nyní odmítá poslední krok, výměnu tohoto kódu za token, protože vyžaduje Googlem podepsané ověření zařízení (Play Integrity), které dokáže vytvořit jen oficiální aplikace na skutečném telefonu. Opětovné zadání hesla nepomůže a další pokus také ne. Portál EU Data Act určený jen pro čtení, který v takovém případě obvykle převezme data, také nic nedodal — a toto hlášení nedokáže říct proč. Otevřete portál v prohlížeči: pokud se načte, zkontrolujte, že je pro váš vůz zapnuté sdílení dat. Pokud se nenačte, je mimo provoz sám portál a na vaší straně není potřeba nic měnit. (Sledováno: #1712.) Audi: zvolte Opravit a vyberte přihlášení v prohlížeči přes myAudi — to tuto bariéru obejde.",
+      "invalid_auth0_callback": "Toto není adresa z tohoto pokusu o přihlášení. Vložte celou adresu localhost:8080/myaudi-callback z adresního řádku po přihlášení přes odkaz výše.",
+      "auth0_denied": "Přihlášení bylo na stránce Audi zrušeno nebo odmítnuto. Otevřete odkaz znovu a přihlaste se.",
+      "auth0_auth_failed": "Audi odmítlo přihlašovací kód — kód lze použít jen jednou. Otevřete nový odkaz výše a přihlaste se znovu."
+    },
+    "abort": {
+      "already_configured": "Tento účet je již nastaven.",
+      "reauth_successful": "Opětovné ověření bylo úspěšné.",
+      "reconfigure_successful": "Konfigurace byla úspěšně aktualizována.",
+      "mbb_not_eligible": "Vaše vozidlo není způsobilé pro trvalé přihlášení MBB: backend vrátil „Unknown user“, což znamená, že auto není registrováno ve starém systému Car-Net/MBB. Je to očekávaná odpověď u modelů ID a MEB a je to také to, co odpoví starší auto, jakmile ho značka z tohoto systému vyřadila — neurčuje tedy třídu modelu. Pro tato vozidla použijte kanál portálu EU Data Act (nebo přihlášení e-mailem a heslem).",
+      "mbb_fallback_armed": "Záložní připojení je nastaveno. Pokud normální připojení vašeho Audi někdy přestane přijímat dálkové příkazy, zamykání/odemykání, klimatizace a nabíjení se automaticky přepnou na zálohu. V běžném provozu se nic nemění.",
+      "no_devicegrant_audi": "Nebylo nalezeno žádné odpovídající Audi. Tato záloha platí jen pro Audi přidané přihlášením přes QR / aplikaci, které ji ještě nemá. Nejprve takto přidejte své Audi a pak se sem vraťte.",
+      "porsche_login_wall": "Tvoje přihlašovací údaje jsou v pořádku — přihlášení prošlo krokem s heslem, ale zastavilo se na obrazovce captcha/souhlasu Porsche, kterou nelze dokončit automaticky (pozorováno na my.porsche.com). Jde o překážku na straně Porsche, sledovanou v #1337, ne o špatné heslo. Nezkoušej to opakovaně ve smyčce — opakované pokusy zablokovaly účty Porsche. Pokud můžeš, nahlas to prosím, ať to můžeme opravit (přilož diagnostiku): {report_url}",
+      "porsche_portal_step": "Porsche přesměroval toto přihlášení na svůj webový portál (my.porsche.com) kvůli jednorázovému kroku, který integrace nedokáže dokončit sama. Otevři {portal_url} v běžném prohlížeči — ideálně ve stejné síti jako Home Assistant — přihlas se stejným účtem, dokonči, co se zobrazí (souhlas, podmínky, upozornění na cookies), a poté se sem vrať a zkus to znovu. Nezkoušej to opakovaně ve smyčce: opakované neúspěšné pokusy zablokovaly účty Porsche. Stále nefunguje? Nahlas to zde: {report_url}",
+      "porsche_captcha_failed": "Captcha se nepodařilo ověřit a je nyní neplatná. Zavři toto okno a spusť přihlášení Porsche znovu pro získání nové. Pokud můžeš, nahlas to prosím, ať to můžeme opravit (přilož diagnostiku): {report_url}",
+      "porsche_captcha_credentials": "Porsche v tomto kroku přihlášení odmítlo, captcha je tím spotřebovaná — nebyla ale problém: e-mail nebo heslo nebyly přijaty. Zkontroluj je a spusť přihlášení Porsche znovu. Neopakuj to ve smyčce: opakované neúspěšné pokusy už vedly k zablokování účtů Porsche. Pokud jsou přihlašovací údaje určitě správné, nahlas to prosím, ať to můžeme opravit (přilož diagnostiku): {report_url}",
+      "porsche_captcha_cooldown": "Příliš mnoho pokusů o captcha. Opakované pokusy mohou vést k tomu, že Porsche účet dočasně zablokuje nebo označí tvou síť, proto bylo přihlašování zastaveno kvůli ochraně účtu. Než to zkusíš znovu, počkej několik minut. Pokud můžeš, nahlas to prosím, ať to můžeme opravit (přilož diagnostiku): {report_url}",
+      "reconfigure_failed": "Změna konfigurace selhala: konfigurační záznam nebyl nalezen. Zkus to prosím znovu.",
+      "reauth_failed": "Opětovné ověření selhalo: konfigurační záznam nebyl nalezen. Zkus to prosím znovu."
+    },
+    "progress": {
+      "awaiting_browser_login": "Otevřete {verification_uri} v libovolném prohlížeči, přihlaste se pomocí účtu Brand ID a potvrďte kód {user_code}.",
+      "requesting_device_code": "Žádost o jednorázový přihlašovací kód od IDP…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "VW Group Connect — Nastavení",
+        "data": {
+          "scan_interval": "Interval aktualizace",
+          "spin": "S-PIN",
+          "battery_nominal_kwh": "Jmenovitá kapacita baterie (kWh, pro State of Health)",
+          "fuel_tank_capacity": "Objem nádrže (litry, pro % paliva)",
+          "stale_threshold_hours": "Data zastarala po (hodinách)",
+          "confirm_timeout_s": "Časový limit potvrzení příkazu (sekundy)",
+          "enable_reverse_geocoding": "Reverzní geokódování (adresa parkování)",
+          "read_only_mode": "Režim jen pro čtení",
+          "companion_wake_sleep": "Companion: probudit displej k dotazu, poté uspat",
+          "companion_close_app": "Companion: zavřít aplikaci auta po každém čtení",
+          "companion_allow_lock": "Companion: povolit zamykání a odemykání (EXPERIMENTÁLNÍ)",
+          "force_ppe_climate": "Audi PPE/PPC klima-tělo (Q6/A6 e-tron, RS e-tron GT Facelift, A3 2024+ PHEV)",
+          "enable_push_mqtt": "Push aktualizace Skoda (MQTT, EXPERIMENTÁLNÍ)",
+          "enable_push_fcm": "Push aktualizace CUPRA/SEAT (FCM, EXPERIMENTÁLNÍ)",
+          "enable_push_audi_vw": "Audi/VW push updates (Cariad FCM, EXPERIMENTAL)",
+          "client_id_override": "Přepsání OAuth client_id (pokročilí uživatelé)",
+          "eu_data_act_auto_kickoff": "EU Data Act: automatické spuštění Custom Data Request",
+          "supplementary_authproxy": "Přidat nebo obnovit čtecí kanál Volkswagen.de (sloučit data)",
+          "hide_empty_entities": "Skrýt entity bez dat",
+          "supplementary_eu_portal": "Přidat nebo obnovit čtecí kanál portálu EU Data Act",
+          "remove_supplementary_authproxy": "Odebrat čtecí kanál vw.de",
+          "remove_supplementary_eu_portal": "Odebrat čtecí kanál portálu EU Data Act",
+          "supplementary_tibber": "Přidat nebo obnovit čtecí kanál Tibber (data o nabíjení elektromobilu)",
+          "remove_supplementary_tibber": "Odebrat čtecí kanál Tibber",
+          "link_obd_source": "Propojit vůz s místním zdrojem OBD (DrivePulse)",
+          "remove_obd_source": "Odebrat všechna propojení s místním zdrojem OBD",
+          "abrp_enable": "Povolit odesílání telemetrie ABRP",
+          "abrp_api_key": "api_key ABRP (vývojářský klíč)",
+          "abrp_user_token": "Token ABRP (pro vozidlo)",
+          "keep_raw_datasets": "Uchovávat surová data EU Data Act (diagnostika)",
+          "cache_render_images": "Ukládat kopie obrázků vozidla pro karty dashboardu (/local/vehicles)",
+          "show_maintainer_notices": "Zobrazovat oznámení projektu",
+          "auto_utility_meters": "Automaticky vytvářet měsíční měřidla (nabitá energie, kilometry)",
+          "test_cohort": "Pomozte vylepšit VW Group Connect (dobrovolná testovací skupina)",
+          "vwde_cred_relogin": "Volkswagen.de: při vypršení webové relace se znovu přihlásit uloženým heslem",
+          "vweu_device_grant": "Přidat VW EU Two-Way — příkazy + živé čtení dat (BETA)",
+          "mbb_eudp_command_optin_vins": "Povolit VIN pro vzdálené příkazy MBB (EXPERIMENTÁLNÍ)",
+          "remove_vweu_twoway": "Odebrat VW EU Two-Way (návrat k předchozímu kanálu)",
+          "skoda_official_api_key": "Oficiální klíč API Škoda — přidá oficiální API výrobce jako živý zdroj dat (a zálohu)",
+          "clear_skoda_official_key": "Vymazat uložený oficiální klíč API Škoda (nový se vytvoří automaticky, pokud to vaše přihlášení podporuje)",
+          "skoda_official_mode": "Režim zdroje oficiálního API Škoda",
+          "switch_vwde_only": "Přepnout tento záznam jen na Volkswagen.de (nevratné, jen čtení)",
+          "spritmonitor_setup": "Nastavit deník nabíjení na Spritmonitor.de",
+          "companion_pair": "Spárovat doprovodný telefon s doplňkem"
+        },
+        "data_description": {
+          "stale_threshold_hours": "Jak staré smí být vlastní časové razítko záznamu vozidla, než se zapne \"Data zastarala\" a stav portálu \"Zastaralé\". Výchozí hodnota je 24 hodin, rozsah 1 až 168. Nikdy méně než 8 intervalů aktualizace. Oprava pro zastaralá data si ponechává vlastní spodní mez 72 hodin, nižší hodnota ji tedy nespustí dříve.",
+          "confirm_timeout_s": "Jak dlouho se čeká na potvrzení příkazu k zamčení, odemčení, klimatizaci nebo nabíjení vozidlem, než je příkaz nahlášen jako nepotvrzený. Výchozí hodnota 30 sekund, rozsah 15 až 300. Příkaz se stále vrací ihned, jakmile jej vozidlo potvrdí nebo odmítne, a nikdy se neodešle znovu. Vyšší hodnota pouze prodlužuje čekání u vozidla, které se probouzí pomalu.",
+          "scan_interval": "Jak často se stahují data (minuty). Minimum: 3.",
+          "spin": "S-PIN pro zamykání dveří.",
+          "enable_reverse_geocoding": "Odesílá GPS parkování do OpenStreetMap Nominatim pro získání ulice/města. Výchozí: vypnuto (soukromí).",
+          "read_only_mode": "Když je povoleno, vytváří se pouze stavové senzory — žádné spínače, tlačítka, zámky, klima ani posuvníky odesílající příkazy. Užitečné, pokud chcete telemetrii vozidla bez rizika náhodného spuštění. Po přepnutí znovu načtěte integraci.",
+          "companion_wake_sleep": "Pouze companion (ADB). Před každým dotazem probudí displej telefonu a poté ho zase uspí, takže zamčený nebo spící telefon během čtení zobrazí aplikaci, aniž by displej svítil trvale. Výchozí: vypnuto. Po přepnutí znovu načtěte integraci.",
+          "companion_close_app": "Pouze Companion (ADB). Po každém dotazu vynuceně ukončí (zavře) aplikaci auta, takže další čtení ji spustí znovu načisto místo čtení obrazovky ponechané v mezipaměti. Pomáhá na zařízeních, kde aplikace mezi čteními zamrzne své hodnoty. Výchozí: vypnuto — studený start je pomalejší. Po přepnutí znovu načtěte.",
+          "companion_allow_lock": "Pouze Companion (ADB), aplikace VW 4.12.3 v angličtině. Ve výchozím stavu vypnuto. Přidá zámek, který zadá váš S-PIN do aplikace. ⚠️ Pokud je v poli výše uložen S-PIN, kdokoli a cokoli s přístupem k Home Assistantu (lidé, automatizace, hlasoví asistenti) může auto odemknout bez kódu a S-PIN je v čitelné podobě v konfiguraci a zálohách Home Assistantu. Nechte pole prázdné, aby se na něj Home Assistant pokaždé zeptal; databáze Home Assistantu zadaný kód i tak zaznamená. Odmítnutý S-PIN se nikdy nezadá znovu, protože ho Volkswagen po několika chybných pokusech zablokuje. Po zapnutí znovu načtěte. Vypnutí platí okamžitě.",
+          "force_ppe_climate": "Pouze Audi. Vynucuje nový PPE/PPC formát těla při startu klimatizace. Zapnout pouze pokud vlastníš Q6 e-tron, A6 e-tron, RS e-tron GT Facelift nebo A3 2024+ PHEV — jinak API vrátí 400. Po zapnutí znovu načti integraci.",
+          "enable_push_mqtt": "EXPERIMENTÁLNÍ: pouze Skoda. Umožňuje push v reálném čase přes MQTT z backendu Skoda mysmob (vyžaduje Python balíčky aiomqtt + firebase-messaging — momentálně se načítají líně, nejsou předinstalované). Základní fáze ve verzi v1.18.0; ostré nasazení čeká na ověření komunitními testery. Pokud push není dostupný, integrace se tiše vrátí k dotazování (polling). Po přepnutí integraci znovu načtěte.",
+          "enable_push_fcm": "EXPERIMENTÁLNÍ: pouze CUPRA/SEAT. Umožňuje push v reálném čase přes Firebase Cloud Messaging z backendu OLA (vyžaduje Python balíček firebase-messaging — stejné líné načítání jako u přepínače Skoda MQTT ve verzi v1.18.0). Základní fáze ve verzi v1.19.0; ostré nasazení čeká na ověření komunitními testery. Pokud push není dostupný, integrace se tiše vrátí k dotazování (polling). Po přepnutí integraci znovu načtěte.",
+          "enable_push_audi_vw": "EXPERIMENTAL: Audi/VW only. Enables real-time push notifications from Cariad FCM channel (same one myAudi/WeConnect mobile apps use — covers lock/unlock results, charging-state, climate, alarm). Requires firebase-messaging Python package (same as Skoda MQTT + CUPRA/SEAT FCM). Foundation phase in v1.23.0; live activation pending community-tester validation. If push is unavailable, the integration silently falls back to polling. Reload the integration after toggling.",
+          "client_id_override": "Únikový poklop pro pokročilé uživatele pro případ, kdy komunita objeví nový OAuth client_id v nové APK skupiny VW dřív, než jej zachytí náš denní atlas builder. Vložte sem celý řetězec UUID@apps_vw-dilab_com a resolver jej při každém ověření vyzkouší JAKO PRVNÍ, přičemž všechny stávající client_id zůstanou v řetězci jako záloha. Ponechte prázdné pro výchozí chování. Formát: 8-4-4-4-12 hexadecimálních číslic následovaných @apps_vw-dilab_com. Chybně zadané hodnoty jsou tiše ignorovány.",
+          "eu_data_act_auto_kickoff": "Má smysl pouze tehdy, když integrace běží v režimu portálu EU Data Act jen pro čtení (živé strategie BFF selhaly). Pokud je zapnuto, koordinátor při spuštění kontroluje aktivní 15minutový Custom Data Request pro každé VIN a vytvoří jej, pokud žádný neexistuje. Toto spuštění znamená měsíční předplatné dat na vašem účtu na portálu, proto jej zde lze vypnout. Portál přijímá NEJVÝŠE JEDEN aktivní vlastní požadavek na VIN v daný okamžik. Ve výchozím stavu zapnuto — vypněte jej jen tehdy, pokud chcete požadavek spravovat na portálu sami.",
+          "abrp_enable": "Odesílat živou telemetrii do A Better Routeplanner. Vyžaduje api_key a token pro každé vozidlo. Vypnuto = žádná odchozí volání.",
+          "abrp_api_key": "Vývojářský/partnerský klíč, který si zaregistrujete u iternio (žádný nedodáváme). Identifikuje integraci. Nikdy se neloguje.",
+          "abrp_user_token": "Token 'Generic' z aplikace ABRP: Nastavení -> vaše auto -> Live Data. Nikdy se neloguje.",
+          "keep_raw_datasets": "Užitečné pouze na kanálu portálu EU Data Act. Po zapnutí se posledních několik surových ZIP souborů s daty, které portál dodá, uchová na disku (v .storage, na vozidlo a s limitem velikosti), aby bylo možné chybnou nebo chybějící hodnotu reprodukovat z přesně těch bajtů, které vůz odeslal. Tyto soubory obsahují vaši GPS polohu, VIN a telemetrii, proto je funkce ve výchozím nastavení vypnutá – zapněte ji jen při řešení potíží.",
+          "cache_render_images": "Ve výchozím nastavení vypnuto. Po zapnutí se kopie obrázků vozidla ukládají do složky www/vehicles ve vašem Home Assistantu, aby je vaše vlastní karty dashboardu mohly zobrazit na adrese /local/vehicles/. Home Assistant tuto složku poskytuje bez přihlášení, takže tyto soubory může otevřít kdokoli, kdo se k vašemu Home Assistantu dostane. Entity s obrázky vozidla kopie nepotřebují a fungují v obou případech. Po vypnutí se nic neukládá a kopie, které tato integrace uložila dříve, se odstraní. Změna se projeví po opětovném načtení integrace nebo restartu Home Assistantu.",
+          "show_maintainer_notices": "Zobrazuje oznámení projektu jako opravy, například když aktualizace odstraní potíže s přihlašováním. Podepsaný seznam stahuje integrace z repozitáře projektu na GitHubu přibližně dvakrát denně, dále po spuštění Home Assistantu a když toto nastavení zapnete, změníte u záznamu značku vozidla nebo záznam přidáte, odeberete, povolíte či zakážete. Integrace přitom neodesílá žádná data; GitHub vidí vaši IP adresu a čas. Když to vypnete u kteréhokoli záznamu, vypne se to pro všechny záznamy.",
+          "auto_utility_meters": "Ve výchozím nastavení vypnuto. Když je zapnuto, integrace vytvoří pomocníky Home Assistant utility_meter, kteří sčítají nabitou energii a ujeté kilometry za kalendářní měsíc, jednoho na vozidlo. Přepínač se objeví pouze tehdy, když už existuje odpovídající zdrojový senzor. Jsou to trvalí pomocníci: opětovným vypnutím se přestanou vytvářet noví, ale již vytvoření zůstanou – ty odstraňte v Nastavení → Zařízení a služby → Pomocníci.",
+          "test_cohort": "Ve výchozím nastavení vypnuto. Když tuto možnost zapnete, integrace bude moci na vašem voze zkoušet experimentální čtení dat — třeba právě probíhající pokus o získání polohy GPS u vozů Volkswagen v EU — a občas vám zobrazí upozornění (které lze zavřít) s prosbou o sdílení diagnostického souboru, aby se pro váš model mohla potvrdit nová funkce. 5.2.1+: nikdy to neobsahuje VIN, GPS, tokeny ani e-mail. Právě takto se odemykají nové funkce pro váš vůz i pro všechny, kdo jezdí stejným modelem — a kdykoli to zase můžete vypnout.",
+          "vwde_cred_relogin": "Ve výchozím nastavení vypnuto. Týká se pouze čtecího kanálu Volkswagen.de. Když tiché obnovení relace selže, integrace se znovu přihlásí heslem, které jste již uložili, místo aby vás žádala o opětovné přidání kanálu. Kvůli tomu může Volkswagen poslat nejvýše jeden e-mailový kód každých 15 minut; pokud je kód vyžadován, nelze jej zadat automaticky a budete požádáni o opětovné přidání kanálu.",
+          "vweu_device_grant": "Pouze Volkswagen, BETA. Přidává obousměrné ovládání (zamknout/odemknout, klimatizace, nabíjení) a živé čtení dat z CARIAD po přihlášení pomocí vašeho Volkswagen ID. Volkswagen zde vydává pouze hodinový token, takže se vaše heslo uloží, aby jej integrace mohla automaticky obnovovat — odesílá se výhradně na přihlašovací server samotného Volkswagenu a nikdy se nezapisuje do logů ani diagnostiky. Pokud heslo raději ukládat nechcete, použijte místo toho kanály jen pro čtení. Zaškrtnutím této volby se otevře krok přihlášení.",
+          "mbb_eudp_command_optin_vins": "Pouze Volkswagen/Car-Net, EXPERIMENTÁLNÍ. U vozu, jehož seznam služeb pochází z hostitele EU Data Act, zůstávají vzdálené příkazy vyžadující S-PIN ve výchozím stavu zablokované — chybná S-PIN na tomto hostiteli může zamknout PIN vozidla. Zadejte sem VIN svého vlastního vozu (více oddělte mezerami nebo čárkami), abyste pro něj povolili příkazy s S-PIN, a to pouze u vozu, který si dokážete sami ověřit. Příkaz zastavení, který S-PIN nevyžaduje, se nikdy neblokuje a tuto volbu ignoruje. Ponecháním prázdného pole zůstanou příkazy s S-PIN zablokované.",
+          "spritmonitor_setup": "Zapíše každé dokončené nabíjení jako záznam v deníku vašeho vozidla na Spritmonitor.de. Nic se neodesílá, dokud v dalších krocích nevyberete pro auto vozidlo ve Spritmonitoru."
+        }
+      },
+      "add_vwde": {
+        "title": "Web Volkswagen.de (BETA, jen pro čtení)",
+        "description": "**Experimental, opt-in.** Reads your Volkswagen via the volkswagen.de website login instead of the app backend. Volkswagen only, read-only (no remote commands). Sign in with your Volkswagen ID email and password. If your account uses email verification you will be asked for the code next. **Předpoklad:** tvé Volkswagen ID musí být hlavním uživatelem vozidla — jednou potvrď totožnost na volkswagen.de (myVolkswagen → tvé vozidlo). Bez toho web nevrací žádná data.",
+        "data": {
+          "username": "E-mailová adresa",
+          "password": "Heslo",
+          "scan_interval": "Interval aktualizace"
+        },
+        "data_description": {
+          "username": "E-mail vašeho účtu Volkswagen ID / myVolkswagen.",
+          "password": "Heslo k vašemu Volkswagen ID.",
+          "scan_interval": "Jak často se stahují data (v minutách). Minimum: 5."
+        }
+      },
+      "add_vwde_otp": {
+        "title": "Ověřovací kód z e-mailu",
+        "description": "Na e-mail pro **{username}** byl odeslán ověřovací kód.\n\nZadejte kód a dokončete přihlášení ke kanálu webu Volkswagen.de (beta).",
+        "data": {
+          "mfa_code": "Ověřovací kód"
+        },
+        "data_description": {
+          "mfa_code": "Kód z vaší e-mailové schránky — platný několik minut."
+        }
+      },
+      "add_portal": {
+        "title": "Portál EU Data Act — čtecí kanál",
+        "description": "Přihlas se k portálu EU Data Act (e-mail + heslo) pro přidání SoC, nabíjení, kilometrů a servisu, sloučených s hlavním kanálem.",
+        "data": {
+          "username": "E-mail",
+          "password": "Heslo"
+        }
+      },
+      "add_tibber": {
+        "title": "Tibber — čtecí kanál pro elektromobil (OAuth2)",
+        "description": "Přidej data o nabíjení svého elektromobilu z oficiálního Data API Tibberu jako zdroj jen pro čtení s nejnižší prioritou — pouze doplňuje mezery, které vlastní kanály tvého vozu nechají prázdné, a nikdy nepřepisuje čerstvější data. Jednorázové nastavení:\n\n1. Otevři {manage_url} a vytvoř OAuth2 klienta.\n2. Nastav jeho redirect URI přesně na `{redirect_uri}`.\n3. Uděl oprávnění pro čtení (user, homes, vehicles).\n4. Níže vlož client ID a client secret.\n\nJen pro čtení — Tibber tvé auto ovládat nemůže. Tvé auto už musí být spárované v aplikaci Tibber.",
+        "data": {
+          "tibber_client_id": "Client ID Tibberu",
+          "tibber_client_secret": "Client secret Tibberu"
+        }
+      },
+      "tibber_authorize": {
+        "title": "Tibber — autorizace přístupu",
+        "description": "Otevři tuto URL v prohlížeči, přihlas se k Tibberu a povol přístup:\n\n{authorize_url}\n\nJakmile přístup povolíš, prohlížeč tě přesměruje na stránku my.home-assistant.io. Zkopíruj CELOU adresu z adresního řádku (obsahuje ?code=…) a vlož ji níže.",
+        "data": {
+          "tibber_auth_response": "Přesměrovaná URL (nebo kód)"
+        }
+      },
+      "link_obd_source": {
+        "title": "Propojení vozu s místním zdrojem OBD",
+        "description": "Propojte jeden ze svých vozů s místním zařízením OBD, aktuálně z integrace DrivePulse. Jeho hodnoty jen doplňují chybějící údaje (hladina paliva, stav baterie, dojezd, baterie 12V) a mohou nahradit starší hodnotu paliva z portálu EU Data Act. Zařízení nezná váš VIN, proto vůz musíte vybrat sami. Pokud vyberete špatný vůz, zobrazí hodnoty jiného auta.",
+        "data": {
+          "vehicle": "Vůz",
+          "obd_device": "Zařízení OBD"
+        }
+      },
+      "add_vweu_twoway": {
+        "title": "VW EU Two-Way (příkazy + živé čtení dat, BETA)",
+        "description": "**Experimentální, dobrovolné — pouze Volkswagen.** Přidává obousměrné ovládání (zamknout/odemknout, klimatizace, nabíjení) a živé čtení dat z CARIAD po přihlášení pomocí vašeho Volkswagen ID. Protože Volkswagen na této cestě vydává pouze hodinový token, vaše heslo se **uloží**, aby jej integrace mohla automaticky obnovovat. Odesílá se výhradně na přihlašovací server samotného Volkswagenu a nikdy se nezapisuje do logů ani diagnostiky. Nechcete heslo ukládat? Použijte místo toho kanály jen pro čtení. **Předpoklad:** vaše Volkswagen ID musí být hlavním uživatelem vozidla.",
+        "data": {
+          "username": "E-mailová adresa",
+          "password": "Heslo"
+        },
+        "data_description": {
+          "username": "E-mail vašeho účtu Volkswagen ID / myVolkswagen.",
+          "password": "Heslo k vašemu Volkswagen ID. Používá se pouze k obnovení hodinového přístupového tokenu vůči přihlašovacímu serveru Volkswagenu; nikdy se neloguje a z diagnostiky je odstraněno."
+        }
+      },
+      "switch_vwde_only": {
+        "title": "Přepnout jen na Volkswagen.de",
+        "description": "Tento záznam bude číst pouze z volkswagen.de s uloženým přihlášením k volkswagen.de. Ostatní kanály, například portál EU Data Act, se vypnou. Záznam bude jen pro čtení: vzdálené příkazy už nebudou dostupné. Vozidla a entity zůstanou stejné.\n\nZde to nejde vrátit zpět. Chcete-li se vrátit, znovu přidejte kanál portálu nebo záznam nastavte znovu. Tuto změnu zde nelze vrátit: pro návrat k portálu EU Data Act jako hlavnímu kanálu je třeba záznam přidat znovu."
+      },
+      "spritmonitor": {
+        "title": "Deník nabíjení na Spritmonitor.de",
+        "description": "Zadejte API token ze Spritmonitor.de (Change password → API Access Tokens → Create new token). Ponechte prázdné, chcete-li odesílání ukončit pro všechna auta.\n\nOdesílá se za každé dokončené nabíjení: datum, stav tachometru, energie v kWh, stav nabití na konci, doba nabíjení a AC/DC. Žádná poloha a žádný VIN.",
+        "data": {
+          "spritmonitor_token": "API token"
+        }
+      },
+      "spritmonitor_vehicle": {
+        "title": "Deník nabíjení na Spritmonitor.de: vozidlo",
+        "description": "Vyberte auto a vozidlo ve Spritmonitoru, do kterého se zapisuje jeho nabíjení. Odesílání začne dalším nabíjením; dřívější se neodesílají. Pro další auto otevřete tento krok znovu.",
+        "data": {
+          "vehicle": "Auto",
+          "spritmonitor_send": "Odesílat nabíjení tohoto auta",
+          "spritmonitor_vehicle": "Vozidlo ve Spritmonitoru"
+        },
+        "data_description": {
+          "spritmonitor_vehicle": "Zobrazují se jen vozidla s elektrickou nádrží. Nastavte kapacitu baterie vozidla na Spritmonitor.de (Edit vehicle → Battery capacity), jinak se nabíjení uloží bez stavu nabití."
+        }
+      },
+      "companion_pair": {
+        "title": "Spárování doprovodného telefonu",
+        "description": "Zadejte šestimístný párovací kód z obrazovky bezdrátového ladění telefonu. Pokud doplněk vidí více než jeden telefon, zadejte také zobrazenou párovací adresu ve tvaru IP:port. Po odeslání sledujte průběh na senzoru stavu doplňku. Kód se použije jednou a nikdy se neukládá.",
+        "data": {
+          "pairing_code": "Párovací kód (šest číslic)",
+          "pairing_address": "Párovací adresa (IP:port, volitelné)"
+        }
+      }
+    },
+    "error": {
+      "no_obd_source": "Nebylo nalezeno žádné zařízení z integrace DrivePulse. Nejprve nastavte DrivePulse a zkuste to znovu.",
+      "obd_device_in_use": "Toto zařízení je už propojené s jiným vozem. Nejprve to propojení odeberte, nebo vyberte jiné zařízení.",
+      "abrp_credentials_required": "Pro povolení ABRP musíte zadat jak api_key, tak token vozidla.",
+      "invalid_auth": "Přihlášení selhalo. Zkontrolujte e-mail a heslo svého Volkswagen ID.",
+      "cannot_connect": "Volkswagen se nepodařilo kontaktovat. Zkuste to prosím znovu.",
+      "invalid_credentials": "Nesprávná e-mailová adresa nebo heslo.",
+      "vweu_mfa_unsupported": "Tento účet vyžaduje kód z e-mailu nebo z ověřovací aplikace, který VW EU Two-Way zatím neumí zpracovat. Použijte místo toho kanály jen pro čtení.",
+      "vweu_no_bff_data": "Přihlášení proběhlo, ale Volkswagen pro tento vůz na moderním backendu zatím nevrátil žádná živá data, takže VW EU Two-Way nebyl zapnut a váš stávající kanál zůstává beze změny. Zkuste to prosím později, nebo sdílejte diagnostiku, abychom se na to mohli podívat.",
+      "terms_and_conditions": "Je nutné přijmout obchodní podmínky. Přihlaste se v aplikaci.",
+      "website_login_failed": "Tvůj e-mail a heslo nejsou problém — přihlášení na volkswagen.de je prošlo a selhalo až v pozdějším kroku (například vypršelá session, smyčka přesměrování nebo nerozpoznaná stránka). Důvod je v logu Home Assistanta. Změna hesla nepomůže; pokud se to opakuje, založ issue a přilož tento řádek logu.",
+      "website_consent_required": "Přihlášení na volkswagen.de se zastavilo u dotazu na souhlas ve tvém účtu Volkswagen. Tvůj e-mail a heslo nejsou problém. Přihlas se jednou na volkswagen.de v běžném prohlížeči, odpověz tam na otázku a pak to zkus znovu tady.",
+      "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
+      "brand_not_dag_eligible": "Vybraná značka nepodporuje přihlášení přes prohlížeč. Použijte místo toho přihlášení e-mailem + heslem.",
+      "eu_signin_attestation": "Váš e-mail i heslo jsou v pořádku — samotné přihlášení proběhlo a autorizační kód se vrátil. Volkswagen nyní odmítá poslední krok, výměnu tohoto kódu za token, protože vyžaduje Googlem podepsané ověření zařízení (Play Integrity), které dokáže vytvořit jen oficiální aplikace na skutečném telefonu. Opětovné zadání hesla nepomůže a další pokus také ne. Portál EU Data Act určený jen pro čtení, který v takovém případě obvykle převezme data, také nic nedodal — a toto hlášení nedokáže říct proč. Otevřete portál v prohlížeči: pokud se načte, zkontrolujte, že je pro váš vůz zapnuté sdílení dat. Pokud se nenačte, je mimo provoz sám portál a na vaší straně není potřeba nic měnit. (Sledováno: #1712.) Audi: zvolte Opravit a vyberte přihlášení v prohlížeči přes myAudi — to tuto bariéru obejde.",
+      "invalid_otp": "Tento kód z e-mailu nebyl přijat. Heslem to není — to už bylo ověřeno, proto kód vůbec přišel. Vyžádej nový kód a zkus to znovu; pokud to selže dál, přihlas se jednou přímo na volkswagen.de v prohlížeči a potom kanál přidej znovu.",
+      "marketing_consent": "Vyžadován nový souhlas. Aplikace → Profil → Souhlasy.",
+      "na_signin_attestation": "Vaše e-mailová adresa a heslo jsou v pořádku — Volkswagen Severní Amerika nyní blokuje toto přihlášení kontrolou atestace zařízení od Googlu (Play Integrity), kterou dokáže projít pouze oficiální aplikace na opravdovém telefonu. Opětovné zadání hesla nepomůže; jde o zámek na straně serveru VW, nikoli o problém s přihlašovacími údaji. (Sledováno: #1165.)",
+      "porsche_login_wall": "Tvůj e-mail a heslo jsou v pořádku — přihlášení prošlo krokem s heslem, ale poté skončilo na obrazovce captcha/souhlasu Porsche (pozorováno u některých účtů na my.porsche.com), kterou automatické přihlášení nedokáže překonat. Opětovné zadání hesla nepomůže; jde o překážku na straně Porsche, ne o problém s přihlašovacími údaji. Zkus to nejvýše jednou — opakované pokusy vedly k zablokování účtů Porsche. (Sledováno: #1337.)",
+      "portal_interaction_required": "Portál EU Data Act vyžaduje jednorázovou akci ve vašem prohlížeči nebo aplikaci značky (např. přijmout podmínky, potvrdit souhlas, dokončit onboarding/výběr regionu), než začne fungovat bezhlavý přístup. Toto NENÍ problém se špatným heslem — otevřete portál jednou v prohlížeči, dokončete výzvu a zkuste to znovu.",
+      "too_many_requests": "Účet dočasně zablokován. Počkejte 15 minut.",
+      "two_factor_required": "Vyžadováno dvoufázové ověření. Přihlaste se ručně v aplikaci.",
+      "upstream_unavailable": "Backend VW dočasně nedostupný. Toto je problém na straně serveru VW, NIKOLI chyba přihlášení. Počkejte 5–15 minut a zkuste to znovu. Integraci znovu NEKONFIGURUJTE.",
+      "spritmonitor_token_refused": "Spritmonitor.de tento API token nepřijal.",
+      "spritmonitor_app_refused": "Spritmonitor.de tuto verzi VW Group Connect odmítl. Aktualizujte prosím integraci.",
+      "spritmonitor_no_tank": "Váš účet na Spritmonitor.de nemá žádné vozidlo s elektrickou nádrží. Nejprve tam vozidlo přidejte s palivem Electricity.",
+      "spritmonitor_unreachable": "Spritmonitor.de není dostupný. Zkuste to prosím znovu.",
+      "companion_pair_code_invalid": "Párovací kód musí mít přesně šest číslic.",
+      "companion_pair_address_invalid": "Párovací adresa musí být adresa IPv4 s portem, například 192.168.1.9:37215.",
+      "companion_pair_failed": "Párování se nezdařilo. Zkontrolujte, že je na telefonu otevřená obrazovka párování s novým kódem, že není již připojen žádný telefon a že je doplněk ADB Bridge aktuální. Více ukazuje senzor stavu doplňku."
+    },
+    "abort": {
+      "not_volkswagen": "Tento kanál je dostupný pouze pro Volkswagen.",
+      "vweu_twoway_vw_disabled": "Volkswagen dne 18. 8. 2026 vypnul přihlášení, které tento kanál používal, takže jej už nelze nastavit. Živé čtení dat dál funguje přes portál EU Data Act a trvalý příkazový kanál přes klasický backend Car-Net je v betě — viz issue #584.",
+      "vwde_only_switch_unavailable": "Tento záznam nelze přepnout: potřebuje uložený čtecí kanál Volkswagen.de."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "fuel_level": {
+        "name": "Hladina paliva"
+      },
+      "battery_soc": {
+        "name": "Stav baterie"
+      },
+      "range_km": {
+        "name": "Dojezd"
+      },
+      "electric_range_km": {
+        "name": "Elektrický dojezd"
+      },
+      "combustion_range_km": {
+        "name": "Dojezd na palivo"
+      },
+      "total_range_km": {
+        "name": "Celkový dojezd"
+      },
+      "odometer_km": {
+        "name": "Nájezd"
+      },
+      "charging_state": {
+        "name": "Stav nabíjení"
+      },
+      "plug_state": {
+        "name": "Nabíjecí konektor",
+        "state": {
+          "connected": "Připojeno",
+          "disconnected": "Odpojeno"
+        }
+      },
+      "portal_health": {
+        "name": "Stav kanálu portálu",
+        "state": {
+          "ok": "Živě",
+          "waiting_for_portal_data": "Čekání na data z portálu",
+          "empty_snapshots": "Prázdné snímky",
+          "delivery_not_ready": "Doručení není připraveno",
+          "portal_error": "Chyba portálu",
+          "stale": "Zastaralé"
+        }
+      },
+      "minutes_since_last_snapshot": {
+        "name": "Minuty od posledního snímku"
+      },
+      "historical_export_state": {
+        "name": "Historický export",
+        "state": {
+          "pending": "Vyžádáno — připravuje se",
+          "done": "Doručeno",
+          "timed_out": "Vypršel časový limit"
+        }
+      },
+      "target_soc": {
+        "name": "Cíl nabíjení"
+      },
+      "charging_power_kw": {
+        "name": "Výkon nabíjení"
+      },
+      "charging_rate_kmh": {
+        "name": "Rychlost nabíjení"
+      },
+      "charge_complete_eta": {
+        "name": "Konec nabíjení"
+      },
+      "charging_type": {
+        "name": "Typ nabíjení"
+      },
+      "climatisation_state": {
+        "name": "Klimatizace"
+      },
+      "target_temperature": {
+        "name": "Cílová teplota"
+      },
+      "outside_temp": {
+        "name": "Venkovní teplota"
+      },
+      "service_km": {
+        "name": "Příští servisní prohlídka"
+      },
+      "service_due_at": {
+        "name": "Datum servisní prohlídky"
+      },
+      "service_due_in_days": {
+        "name": "Servis za"
+      },
+      "oil_service_km": {
+        "name": "Příští výměna oleje"
+      },
+      "oil_service_at": {
+        "name": "Datum výměny oleje"
+      },
+      "oil_service_due_in_days": {
+        "name": "Výměna oleje za"
+      },
+      "lights_count": {
+        "name": "Rozsvícená světla (počet)"
+      },
+      "max_charge_current_a": {
+        "name": "Max. nabíjecí proud"
+      },
+      "vehicle_state": {
+        "name": "Stav vozu"
+      },
+      "connection_state": {
+        "name": "Stav připojení"
+      },
+      "parking_address": {
+        "name": "Zaparkováno"
+      },
+      "parking_city": {
+        "name": "Město"
+      },
+      "battery_temp": {
+        "name": "Teplota baterie"
+      },
+      "voltage_12v": {
+        "name": "Baterie 12V"
+      },
+      "battery_12v_soc_pct": {
+        "name": "Nabití 12V baterie"
+      },
+      "battery_12v_temperature_c": {
+        "name": "Teplota 12V baterie"
+      },
+      "battery_12v_health_pct": {
+        "name": "Stav 12V baterie"
+      },
+      "battery_12v_current_a": {
+        "name": "Proud 12V baterie"
+      },
+      "battery_12v_resistance_mohm": {
+        "name": "Vnitřní odpor 12V baterie"
+      },
+      "battery_12v_resistance_reference_mohm": {
+        "name": "Referenční vnitřní odpor 12V baterie"
+      },
+      "battery_12v_power_health_pct": {
+        "name": "Výkonové zdraví 12V baterie"
+      },
+      "battery_12v_taught_capacity_ah": {
+        "name": "Naučená kapacita 12V baterie"
+      },
+      "outside_humidity_pct": {
+        "name": "Vnější vlhkost"
+      },
+      "outside_dew_point_c": {
+        "name": "Vnější rosný bod"
+      },
+      "hv_cell_voltage_max_mv": {
+        "name": "Napětí článku (max)"
+      },
+      "hv_cell_voltage_min_mv": {
+        "name": "Napětí článku (min)"
+      },
+      "hv_battery_coolant_return_temp_c": {
+        "name": "Teplota zpátečky chladiva baterie"
+      },
+      "hv_battery_capacity_ah": {
+        "name": "Kapacita baterie"
+      },
+      "hv_battery_recuperation_kwh": {
+        "name": "Rekuperovaná energie"
+      },
+      "hv_battery_pack_voltage_v": {
+        "name": "Napětí baterie"
+      },
+      "hv_battery_current_a": {
+        "name": "Proud HV baterie"
+      },
+      "hv_battery_consumption_kwh": {
+        "name": "Odebraná energie HV baterie"
+      },
+      "hv_battery_coolant_feed_temp_c": {
+        "name": "Teplota přívodu chladiva HV baterie"
+      },
+      "hv_coolant_temp_c": {
+        "name": "Teplota chladiva HV"
+      },
+      "hv_sac_temperature_c": {
+        "name": "Teplota SAC HV"
+      },
+      "hv_coolant_pump_flow_lpm": {
+        "name": "Průtok pumpy chladiva HV"
+      },
+      "climate_blower_target_v": {
+        "name": "Cílové napětí ventilátoru klimatizace"
+      },
+      "hv_battery_valve_1_state": {
+        "name": "Ventil chladiva HV baterie 1"
+      },
+      "hv_battery_valve_2_state": {
+        "name": "Ventil chladiva HV baterie 2"
+      },
+      "hv_cell_voltage_max_location": {
+        "name": "Pozice článku s nejvyšším napětím"
+      },
+      "hv_cell_voltage_min_location": {
+        "name": "Pozice článku s nejnižším napětím"
+      },
+      "hv_battery_temp_max_location": {
+        "name": "Pozice nejteplejšího snímače"
+      },
+      "hv_battery_temp_min_location": {
+        "name": "Pozice nejchladnějšího snímače"
+      },
+      "climate_heatpump_state": {
+        "name": "Stav klimatizace a tepelného čerpadla"
+      },
+      "wake_count_today": {
+        "name": "Probuzení dnes"
+      },
+      "last_trip_distance_km": {
+        "name": "Poslední Jízda — Vzdálenost"
+      },
+      "last_trip_avg_speed_kmh": {
+        "name": "Poslední Jízda — Prům. Rychlost"
+      },
+      "last_trip_duration_min": {
+        "name": "Poslední Jízda — Doba jízdy"
+      },
+      "last_trip_avg_fuel_consumption_l_100km": {
+        "name": "Poslední Jízda — Prům. Spotřeba Paliva"
+      },
+      "last_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Poslední Jízda — Prům. Spotřeba Elektřiny"
+      },
+      "companion_long_trip_distance_km": {
+        "name": "Poslední Dlouhá Jízda — Vzdálenost"
+      },
+      "companion_long_trip_duration_min": {
+        "name": "Poslední Dlouhá Jízda — Doba jízdy"
+      },
+      "companion_long_trip_avg_speed_kmh": {
+        "name": "Poslední Dlouhá Jízda — Prům. Rychlost"
+      },
+      "companion_long_trip_avg_fuel_consumption_l_100km": {
+        "name": "Poslední Dlouhá Jízda — Prům. Spotřeba Paliva"
+      },
+      "companion_long_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Poslední Dlouhá Jízda — Prům. Spotřeba Elektřiny"
+      },
+      "software_version": {
+        "name": "Verze Softwaru"
+      },
+      "total_charged_energy_kwh": {
+        "name": "Celkem Nabitá Energie"
+      },
+      "last_charging_session_kwh": {
+        "name": "Poslední Relace — Energie"
+      },
+      "last_charging_session_duration_min": {
+        "name": "Poslední Relace — Doba"
+      },
+      "last_charging_session_start": {
+        "name": "Poslední nabíjení, začátek"
+      },
+      "last_charging_session_current_type": {
+        "name": "Poslední nabíjení, typ proudu"
+      },
+      "last_charging_power_curve_points": {
+        "name": "Poslední nabíjení, body křivky výkonu"
+      },
+      "active_charging_profile_name": {
+        "name": "Aktivní Profil Nabíjení"
+      },
+      "active_charging_profile_target_soc_pct": {
+        "name": "Aktivní Profil — Cílové Nabití"
+      },
+      "next_charging_time": {
+        "name": "Další Nabíjení"
+      },
+      "eu_data_act_profile_current": {
+        "name": "Nabíjecí proud profilů (EU Data Act)"
+      },
+      "eu_data_act_profiles": {
+        "name": "Podrobnosti nabíjecích profilů (EU Data Act)"
+      },
+      "eu_data_act_timer_slots": {
+        "name": "Hlášené časovače a nabíjecí okna (EU Data Act)"
+      },
+      "eu_data_act_profile_soc": {
+        "name": "Hlášené nabíjecí profily (EU Data Act)"
+      },
+      "charging_profiles_count": {
+        "name": "Počet Profilů"
+      },
+      "battery_care_target_soc_pct": {
+        "name": "Péče o Baterii — Cílové Nabití"
+      },
+      "driving_score": {
+        "name": "Skóre Jízdy"
+      },
+      "driving_score_class": {
+        "name": "Třída Skóre Jízdy"
+      },
+      "departure_timer_1_time": {
+        "name": "Časovač odjezdu 1"
+      },
+      "departure_timer_2_time": {
+        "name": "Časovač odjezdu 2"
+      },
+      "departure_timer_3_time": {
+        "name": "Časovač odjezdu 3"
+      },
+      "departure_timer_1_weekdays": {
+        "name": "Časovač odjezdu 1 dny v týdnu"
+      },
+      "departure_timer_2_weekdays": {
+        "name": "Časovač odjezdu 2 dny v týdnu"
+      },
+      "departure_timer_3_weekdays": {
+        "name": "Časovač odjezdu 3 dny v týdnu"
+      },
+      "last_updated_at": {
+        "name": "Naposledy aktualizováno"
+      },
+      "last_seen_at": {
+        "name": "Vozidlo naposledy nahlášeno"
+      },
+      "last_vehicle_sync": {
+        "name": "Poslední synchronizace vozidla"
+      },
+      "app_request_status": {
+        "name": "Stav požadavků aplikace",
+        "state": {
+          "available": "Dostupné",
+          "restricted": "Omezené"
+        }
+      },
+      "adblue_range_km": {
+        "name": "Dojezd AdBlue"
+      },
+      "api_observer_findings": {
+        "name": "Pozorovatel API"
+      },
+      "raw_api_fields": {
+        "name": "Nezpracovaná pole API"
+      },
+      "data_source_channel": {
+        "name": "Kanál zdroje dat"
+      },
+      "error_reporter_count": {
+        "name": "Hlásič chyb"
+      },
+      "requests_remaining_today": {
+        "name": "Zbývající API požadavky"
+      },
+      "license_plate": {
+        "name": "Registrační značka"
+      },
+      "equipment_count": {
+        "name": "Počet výbavy"
+      },
+      "secondary_engine_range_km": {
+        "name": "Dojezd sekundárního motoru"
+      },
+      "secondary_engine_type": {
+        "name": "Typ sekundárního motoru"
+      },
+      "secondary_engine_fuel_level_pct": {
+        "name": "Hladina paliva sekundárního motoru"
+      },
+      "subscription_expiry_at": {
+        "name": "Předplatné vyprší"
+      },
+      "subscription_days_remaining": {
+        "name": "Předplatné zbývá dní"
+      },
+      "battery_temp_max": {
+        "name": "Teplota baterie (Max)"
+      },
+      "departure_timer_enabled_count": {
+        "name": "Aktivované odjezdové časovače"
+      },
+      "fuel_tank_capacity_liters": {
+        "name": "Objem nádrže"
+      },
+      "fuel_level_liters": {
+        "name": "Množství paliva (l)"
+      },
+      "climate_running_requests_count": {
+        "name": "Čekající klima-požadavky"
+      },
+      "active_warning_lights_count": {
+        "name": "Aktivní výstražné kontrolky"
+      },
+      "last_lock_action": {
+        "name": "Poslední akce zamčení"
+      },
+      "last_lock_action_at": {
+        "name": "Čas poslední akce zamčení"
+      },
+      "maintenance_report_captured_at": {
+        "name": "Servisní zpráva aktualizována"
+      },
+      "primary_engine_fuel_level_pct": {
+        "name": "Hladina paliva (primární)"
+      },
+      "car_type": {
+        "name": "Typ vozidla"
+      },
+      "climate_timer_enabled_count": {
+        "name": "Aktivované klima-časovače"
+      },
+      "primary_engine_type": {
+        "name": "Typ primárního motoru"
+      },
+      "steering_wheel_position": {
+        "name": "Pozice volantu"
+      },
+      "primary_engine_soc_pct": {
+        "name": "Nabití baterie 12V"
+      },
+      "next_charging_timer_id": {
+        "name": "Další časovač (ID)"
+      },
+      "next_charging_timer_target_soc_reachable": {
+        "name": "Další časovač — Cílové nabití dosažitelné"
+      },
+      "capabilities_count": {
+        "name": "Počet funkcí"
+      },
+      "tire_pressure_front_left_bar": {
+        "name": "Tlak Pneumatik Přední Levá"
+      },
+      "tire_pressure_front_right_bar": {
+        "name": "Tlak Pneumatik Přední Pravá"
+      },
+      "tire_pressure_rear_left_bar": {
+        "name": "Tlak Pneumatik Zadní Levá"
+      },
+      "tire_pressure_rear_right_bar": {
+        "name": "Tlak Pneumatik Zadní Pravá"
+      },
+      "lifetime_distance_km": {
+        "name": "Celková Vzdálenost"
+      },
+      "lifetime_avg_fuel_consumption_l_100km": {
+        "name": "Průměrná Spotřeba Paliva (Celkem)"
+      },
+      "lifetime_avg_electric_consumption_kwh_100km": {
+        "name": "Průměrná Spotřeba Energie (Celkem)"
+      },
+      "last_alarm_at": {
+        "name": "Poslední Alarm"
+      },
+      "heater_source": {
+        "name": "Zdroj Topení"
+      },
+      "climate_ready_at": {
+        "name": "Klima Připravená Do"
+      },
+      "warning_messages": {
+        "name": "Varování vozidla"
+      },
+      "service_campaigns": {
+        "name": "Servisní akce"
+      },
+      "auxiliary_heating_remaining_min": {
+        "name": "Nezávislé topení, zbývající čas"
+      },
+      "auxiliary_heating_status": {
+        "name": "Stav nezávislého topení"
+      },
+      "brake_fluid_change_due_at": {
+        "name": "Výměna brzdové kapaliny"
+      },
+      "brake_pads_front_inspection_due_at": {
+        "name": "Kontrola předních brzdových destiček"
+      },
+      "brake_pads_rear_inspection_due_at": {
+        "name": "Kontrola zadních brzdových destiček"
+      },
+      "preferred_workshop_address": {
+        "name": "Adresa preferovaného servisu"
+      },
+      "preferred_workshop_name": {
+        "name": "Preferovaný servis"
+      },
+      "preferred_workshop_phone": {
+        "name": "Telefon preferovaného servisu"
+      },
+      "adblue_level_pct": {
+        "name": "Hladina AdBlue"
+      },
+      "cng_level_pct": {
+        "name": "Hladina nádrže CNG"
+      },
+      "cng_range_km": {
+        "name": "Dojezd na CNG"
+      },
+      "primary_engine_range_km": {
+        "name": "Dojezd hlavního motoru"
+      },
+      "charging_preferred_mode": {
+        "name": "Preferovaný režim nabíjení"
+      },
+      "pending_action_id": {
+        "name": "ID čekající akce"
+      },
+      "pending_action_type": {
+        "name": "Typ čekající akce"
+      },
+      "pending_action_status": {
+        "name": "Stav čekající akce"
+      },
+      "refuel_trip_distance_km": {
+        "name": "Vzdálenost od tankování"
+      },
+      "refuel_trip_duration_min": {
+        "name": "Doba jízdy od tankování"
+      },
+      "refuel_trip_avg_speed_kmh": {
+        "name": "Prům. rychlost od tankování"
+      },
+      "refuel_trip_avg_fuel_consumption_l_100km": {
+        "name": "Prům. spotřeba paliva od tankování"
+      },
+      "refuel_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Prům. spotřeba energie od tankování"
+      },
+      "refuel_trip_total_fuel_consumption_l": {
+        "name": "Celkové palivo od tankování"
+      },
+      "refuel_trip_total_electric_consumption_kwh": {
+        "name": "Celková energie od nabíjení"
+      },
+      "refuel_trip_recuperation_kwh": {
+        "name": "Rekuperace od nabíjení"
+      },
+      "refuel_trip_timestamp": {
+        "name": "Začátek cyklu tankování"
+      },
+      "actual_charge_rate_kw": {
+        "name": "Aktuální nabíjecí výkon"
+      },
+      "hv_battery_min_temperature_c": {
+        "name": "Teplota HV baterie (min.)"
+      },
+      "hv_battery_max_temperature_c": {
+        "name": "Teplota HV baterie (max.)"
+      },
+      "charge_max_ac_setting": {
+        "name": "Max. AC proud (nastavení)"
+      },
+      "charge_max_ac_ampere": {
+        "name": "Max. AC proud (dodávaný)"
+      },
+      "auto_release_ac_connector_state": {
+        "name": "Stav automatického uvolnění konektoru"
+      },
+      "active_ventilation_state": {
+        "name": "Aktivní větrání"
+      },
+      "active_ventilation_remaining_time_min": {
+        "name": "Zbývající aktivní větrání"
+      },
+      "battery_support_state": {
+        "name": "Podpora 12V baterie"
+      },
+      "evcc_charge_status": {
+        "name": "evcc stav nabíjení"
+      },
+      "connection_state_battery_power_level": {
+        "name": "Úroveň nabití baterie 12V"
+      },
+      "last_trip_total_fuel_consumption_l": {
+        "name": "Poslední jízda, celkové palivo"
+      },
+      "last_trip_total_electric_consumption_kwh": {
+        "name": "Poslední jízda, celková energie"
+      },
+      "notifications_count": {
+        "name": "Počet oznámení"
+      },
+      "last_notification_subject": {
+        "name": "Poslední oznámení, předmět"
+      },
+      "last_notification_severity": {
+        "name": "Poslední oznámení, závažnost"
+      },
+      "engine_oil_temperature_c": {
+        "name": "Teplota motorového oleje"
+      },
+      "engine_coolant_temperature_c": {
+        "name": "Teplota chladicí kapaliny"
+      },
+      "last_trip_reset_at": {
+        "name": "Poslední vynulování jízdy"
+      },
+      "battery_temp_c": {
+        "name": "Teplota baterie"
+      },
+      "charging_settings_pending": {
+        "name": "Nastavení nabíjení čeká"
+      },
+      "charging_status_pending": {
+        "name": "Příkazy nabíjení čekají"
+      },
+      "charging_mode_pending": {
+        "name": "Změny režimu nabíjení čekají"
+      },
+      "charging_care_pending": {
+        "name": "Změny péče o baterii čekají"
+      },
+      "climate_remaining_time_min": {
+        "name": "Klimatizace – zbývající čas"
+      },
+      "climate_without_external_power": {
+        "name": "Klimatizace bez externího napájení"
+      },
+      "climate_zone_front_left": {
+        "name": "Klimatická zóna vpředu vlevo"
+      },
+      "climate_zone_front_right": {
+        "name": "Klimatická zóna vpředu vpravo"
+      },
+      "climate_zone_rear_left": {
+        "name": "Klimatická zóna vzadu vlevo"
+      },
+      "climate_zone_rear_right": {
+        "name": "Klimatická zóna vzadu vpravo"
+      },
+      "climatisation_settings_pending": {
+        "name": "Nastavení klimatizace čeká"
+      },
+      "climatisation_status_pending": {
+        "name": "Příkazy klimatizace čekají"
+      },
+      "connection_active": {
+        "name": "Připojení aktivní"
+      },
+      "connection_battery_power_level": {
+        "name": "Úroveň baterie (připojení)"
+      },
+      "daily_power_budget_warning": {
+        "name": "Varování denního energetického limitu"
+      },
+      "insufficient_battery_level_warning": {
+        "name": "Varování nedostatečné úrovně baterie"
+      },
+      "nav_target_soc_pct": {
+        "name": "Cílová úroveň nabití (navigace)"
+      },
+      "parking_map_url_dark": {
+        "name": "URL mapy parkování (tmavá)"
+      },
+      "parking_map_url_light": {
+        "name": "URL mapy parkování (světlá)"
+      },
+      "charge_power_limitation_reason": {
+        "name": "Důvod omezení nabíjecího výkonu"
+      },
+      "plug_led_color": {
+        "name": "Barva LED konektoru"
+      },
+      "remaining_charge_time_nav_min": {
+        "name": "Zbývající čas nabíjení (navigace)"
+      },
+      "vehicle_nickname": {
+        "name": "Přezdívka vozidla"
+      },
+      "lifetime_avg_speed_kmh": {
+        "name": "Průměrná rychlost (celkem)"
+      },
+      "lifetime_travel_time_min": {
+        "name": "Doba jízdy (celkem)"
+      },
+      "monthly_mileage_km": {
+        "name": "Měsíční nájezd"
+      },
+      "remaining_charge_time_min": {
+        "name": "Zbývající čas nabíjení"
+      },
+      "charging_scenario": {
+        "name": "Scénář nabíjení"
+      },
+      "immediate_charge_action_state": {
+        "name": "Stav okamžitého nabíjení"
+      },
+      "profile_charge_reason": {
+        "name": "Důvod nabíjení"
+      },
+      "charge_session_energy_kwh": {
+        "name": "Nabitá energie"
+      },
+      "remaining_charge_time_bulk_min": {
+        "name": "Zbývající čas do 80 % (rychlé nabíjení)"
+      },
+      "odometer_state": {
+        "name": "Stav tachometru"
+      },
+      "instrument_cluster_time": {
+        "name": "Hodiny vozidla"
+      },
+      "hv_battery_state": {
+        "name": "Stav VN baterie"
+      },
+      "data_error_detail": {
+        "name": "Chyba dat"
+      },
+      "error_reason": {
+        "name": "Kód důvodu chyby"
+      },
+      "external_power_supply_state": {
+        "name": "Externí napájení"
+      },
+      "charging_reason": {
+        "name": "Důvod nabíjení"
+      },
+      "charging_error_code": {
+        "name": "Kód chyby nabíjení"
+      },
+      "remaining_time_target_soc": {
+        "name": "Cíl nabití (zbývající čas)"
+      },
+      "charge_led_color": {
+        "name": "Barva LED nabíjecího portu"
+      },
+      "charge_led_pattern": {
+        "name": "Vzor LED nabíjecího portu"
+      },
+      "last_report_id": {
+        "name": "ID hlášení"
+      },
+      "climate_energy_consumption_kwh": {
+        "name": "Spotřeba klimatizace"
+      },
+      "residual_energy_consumption_kwh": {
+        "name": "Spotřeba palubní sítě"
+      },
+      "battery_climatization_energy_kwh": {
+        "name": "Energie klimatizace baterie"
+      },
+      "last_trip_avg_recuperation_kwh_100km": {
+        "name": "Rekuperace jízdy (prům.)"
+      },
+      "lifetime_avg_recuperation_kwh_100km": {
+        "name": "Rekuperace celkem (prům.)"
+      },
+      "last_trip_avg_aux_consumption_kwh_100km": {
+        "name": "Spotřeba pomocných spotřebičů poslední jízda (prům.)"
+      },
+      "lifetime_avg_aux_consumption_kwh_100km": {
+        "name": "Spotřeba pomocných spotřebičů celkem (prům.)"
+      },
+      "lifetime_avg_gas_consumption_kg_100km": {
+        "name": "Spotřeba plynu celkem (prům.)"
+      },
+      "lifetime_range_gain_km": {
+        "name": "Získaný dojezd celkem"
+      },
+      "lifetime_zero_emission_km": {
+        "name": "Bezemisní vzdálenost celkem"
+      },
+      "last_trip_avg_gas_consumption_kg_100km": {
+        "name": "Spotřeba plynu poslední jízda (prům.)"
+      },
+      "last_trip_range_gain_km": {
+        "name": "Získaný dojezd poslední jízda"
+      },
+      "last_trip_zero_emission_km": {
+        "name": "Bezemisní vzdálenost poslední jízda"
+      },
+      "charger_update_trigger": {
+        "name": "Spouštěč aktualizace nabíječky"
+      },
+      "report_trigger": {
+        "name": "Spouštěč hlášení"
+      },
+      "portal_delivery_trigger": {
+        "name": "Spouštěč doručení dat"
+      },
+      "climate_mode": {
+        "name": "Režim klimatizace"
+      },
+      "climate_start_mode": {
+        "name": "Režim spuštění klimatizace",
+        "state": {
+          "air_conditioning": "Klimatizace",
+          "window_heating": "Vyhřívání oken"
+        }
+      },
+      "active_target_soc": {
+        "name": "Aktivní cíl nabíjení"
+      },
+      "charge_time_display": {
+        "name": "Detaily doby nabíjení"
+      },
+      "eu_data_act_cruising_ranges": {
+        "name": "Hlášené dojezdy motorů (EU Data Act)"
+      },
+      "eu_data_act_plug_details": {
+        "name": "Hlášené stavy nabíjecích konektorů (EU Data Act)"
+      },
+      "eu_data_act_consumption_values": {
+        "name": "Hlášené hodnoty spotřeby (EU Data Act)"
+      },
+      "charging_plug1_flap_lock_state": {
+        "name": "Zámek dvířek nabíjení 1"
+      },
+      "charging_plug1_flap_state": {
+        "name": "Dvířka nabíjení 1"
+      },
+      "charging_plug1_infrastructure_state": {
+        "name": "Stav nabíjecího bodu 1"
+      },
+      "charging_plug1_lock_state": {
+        "name": "Zámek konektoru nabíjení 1"
+      },
+      "flap_state": {
+        "name": "Klapka nádrže/nabíjení"
+      },
+      "flap_lock_state": {
+        "name": "Zámek klapky"
+      },
+      "flap_error_state": {
+        "name": "Chybový stav klapky"
+      },
+      "plug_lock_state": {
+        "name": "Zámek nabíjecí zástrčky"
+      },
+      "charging_plug2_connectionstate": {
+        "name": "Připojení nabíjecího portu 2"
+      },
+      "charging_plug2_flap_lock_state": {
+        "name": "Zámek dvířek nabíjení 2"
+      },
+      "charging_plug2_flap_state": {
+        "name": "Dvířka nabíjení 2"
+      },
+      "charging_plug2_infrastructure_state": {
+        "name": "Stav nabíjecího bodu 2"
+      },
+      "charging_plug2_lock_state": {
+        "name": "Zámek konektoru nabíjení 2"
+      },
+      "battery_available_kwh": {
+        "name": "Dostupná energie baterie"
+      },
+      "battery_cap_kwh": {
+        "name": "Kapacita baterie (energie)"
+      },
+      "battery_soh_pct": {
+        "name": "Kondice baterie (State of Health)"
+      },
+      "trip_total_cost": {
+        "name": "Celkové náklady jízdy"
+      },
+      "trip_fuel_cost": {
+        "name": "Náklady na palivo jízdy"
+      },
+      "trip_electricity_cost": {
+        "name": "Náklady na elektřinu jízdy"
+      },
+      "trip_cng_cost": {
+        "name": "Náklady na CNG jízdy"
+      },
+      "oil_level_pct": {
+        "name": "Stav oleje (procenta)"
+      },
+      "dataset_key": {
+        "name": "Klíč datové sady"
+      },
+      "charge_mode_selection": {
+        "name": "Zvolený režim nabíjení"
+      },
+      "max_charge_current_ac": {
+        "name": "Max. nabíjecí proud AC"
+      },
+      "auto_unlock_charge_port": {
+        "name": "Auto-odemknutí nabíjecího portu"
+      },
+      "charge_bulk_threshold_pct": {
+        "name": "Práh rychlonabíjení"
+      },
+      "charge_rate_unit": {
+        "name": "Jednotka rychlosti nabíjení"
+      },
+      "lifetime_trip_distance_km": {
+        "name": "Vzdálenost dlouhodobé jízdy"
+      },
+      "lifetime_trip_start_odometer_km": {
+        "name": "Stav tachometru na začátku (dlouhodobě)"
+      },
+      "lifetime_trip_total_electric_consumption_kwh": {
+        "name": "Celková spotřeba elektřiny (dlouhodobá jízda)"
+      },
+      "lifetime_trip_total_fuel_consumption_l": {
+        "name": "Celková spotřeba paliva (dlouhodobá jízda)"
+      },
+      "last_trip_start_odometer_km": {
+        "name": "Stav tachometru na začátku poslední jízdy"
+      },
+      "oil_level_liters": {
+        "name": "Hladina oleje (litry)"
+      },
+      "oil_level_additional_pct": {
+        "name": "Dodatečná hladina oleje"
+      },
+      "tyre_pressure_diff_fl": {
+        "name": "Odchylka tlaku pneu přední levá"
+      },
+      "tyre_pressure_diff_fr": {
+        "name": "Odchylka tlaku pneu přední pravá"
+      },
+      "tyre_pressure_diff_rl": {
+        "name": "Odchylka tlaku pneu zadní levá"
+      },
+      "tyre_pressure_diff_rr": {
+        "name": "Odchylka tlaku pneu zadní pravá"
+      },
+      "tyre_pressure_diff_spare": {
+        "name": "Odchylka tlaku rezervního kola"
+      },
+      "tyre_pressure_actual_fl": {
+        "name": "Tlak v pneumatice vpředu vlevo"
+      },
+      "tyre_pressure_actual_fr": {
+        "name": "Tlak v pneumatice vpředu vpravo"
+      },
+      "tyre_pressure_actual_rl": {
+        "name": "Tlak v pneumatice vzadu vlevo (skutečný)"
+      },
+      "tyre_pressure_actual_rr": {
+        "name": "Tlak v pneumatice vzadu vpravo (skutečný)"
+      },
+      "tyre_pressure_actual_spare": {
+        "name": "Tlak v rezervním kole (skutečný)"
+      },
+      "tyre_pressure_required_fl": {
+        "name": "Tlak v pneumatice vpředu vlevo (cílový)"
+      },
+      "tyre_pressure_required_fr": {
+        "name": "Tlak v pneumatice vpředu vpravo (cílový)"
+      },
+      "tyre_pressure_required_rl": {
+        "name": "Tlak v pneumatice vzadu vlevo (cílový)"
+      },
+      "tyre_pressure_required_rr": {
+        "name": "Tlak v pneumatice vzadu vpravo (cílový)"
+      },
+      "tyre_pressure_required_spare": {
+        "name": "Tlak v rezervním kole (cílový)"
+      },
+      "parking_lights_state": {
+        "name": "Parkovací světla"
+      },
+      "aux_battery_energy_pct": {
+        "name": "Úroveň pomocné baterie"
+      },
+      "aux_battery_bem_alert_at": {
+        "name": "Čas výstrahy pomocné baterie"
+      },
+      "current_speed_kmh": {
+        "name": "Rychlost"
+      },
+      "ignition_state": {
+        "name": "Zapalování"
+      },
+      "brake_pressure_indication": {
+        "name": "Indikace tlaku brzd"
+      },
+      "dashboard_warnings_raw": {
+        "name": "Výstražné kontrolky (surová data)"
+      },
+      "dashboard_warnings_last_at": {
+        "name": "Kontrolky naposledy zaznamenány"
+      },
+      "climate_error_code": {
+        "name": "Chybový kód klimatizace"
+      },
+      "window_heating_error_code": {
+        "name": "Chybový kód vyhřívání oken"
+      },
+      "lpg_range_km": {
+        "name": "Dojezd LPG"
+      },
+      "engine_status": {
+        "name": "Stav motoru"
+      },
+      "trip_avg_aux_consumption_kwh": {
+        "name": "Prům. vedlejší spotřeba"
+      },
+      "departure_charge_kwh": {
+        "name": "Nabití do odjezdu"
+      },
+      "tire_pressure_fl_state": {
+        "name": "Stav pneumatiky vlevo vpředu"
+      },
+      "tire_pressure_fl_errorcode": {
+        "name": "Chybový kód pneumatiky vlevo vpředu"
+      },
+      "tire_pressure_fr_state": {
+        "name": "Stav pneumatiky vpravo vpředu"
+      },
+      "tire_pressure_fr_errorcode": {
+        "name": "Chybový kód pneumatiky vpravo vpředu"
+      },
+      "tire_pressure_rl_state": {
+        "name": "Stav pneumatiky vlevo vzadu"
+      },
+      "tire_pressure_rl_errorcode": {
+        "name": "Chybový kód pneumatiky vlevo vzadu"
+      },
+      "tire_pressure_rr_state": {
+        "name": "Stav pneumatiky vpravo vzadu"
+      },
+      "tire_pressure_rr_errorcode": {
+        "name": "Chybový kód pneumatiky vpravo vzadu"
+      },
+      "next_charge_timer_start_at": {
+        "name": "Příští začátek nabíjení"
+      },
+      "next_charge_timer_finish_at": {
+        "name": "Příští konec nabíjení"
+      },
+      "next_charge_target_reachability": {
+        "name": "Dosažitelnost cíle nabíjení"
+      },
+      "next_charge_timer_number": {
+        "name": "Číslo dalšího časovače nabíjení"
+      },
+      "ascent_slope_consumption": {
+        "name": "Spotřeba ve stoupání (do kopce)"
+      },
+      "descent_slope_consumption": {
+        "name": "Spotřeba ve stoupání (z kopce)"
+      },
+      "report_type": {
+        "name": "Typ zprávy"
+      },
+      "result_app": {
+        "name": "Výsledek dat aplikace"
+      },
+      "result_master": {
+        "name": "Výsledek kmenových dat"
+      },
+      "update_reason": {
+        "name": "Důvod poslední aktualizace"
+      },
+      "start_stop_action": {
+        "name": "Akce spuštění/zastavení nabíjení"
+      },
+      "start_stop_modification": {
+        "name": "Úprava start/stop"
+      },
+      "bidi_max_charge_level_pct": {
+        "name": "Obousměrné nabíjení max. úroveň nabití"
+      },
+      "bidi_min_charge_level_pct": {
+        "name": "Obousměrné nabíjení min. úroveň nabití"
+      },
+      "bidi_energy_used": {
+        "name": "Spotřebovaná energie obousměrného nabíjení"
+      },
+      "bidi_energy_used_threshold": {
+        "name": "Limit spotřebované energie obousměrného nabíjení"
+      },
+      "bidi_cycles": {
+        "name": "Cykly obousměrného nabíjení"
+      },
+      "bidi_cycles_threshold": {
+        "name": "Limit cyklů obousměrného nabíjení"
+      },
+      "bidi_operating_hours": {
+        "name": "Provozní hodiny obousměrného nabíjení"
+      },
+      "bidi_operating_hours_threshold": {
+        "name": "Limit provozních hodin obousměrného nabíjení"
+      },
+      "bidi_quota": {
+        "name": "Kvóta obousměrného nabíjení"
+      },
+      "bidi_quota_threshold": {
+        "name": "Limit kvóty obousměrného nabíjení"
+      },
+      "sunroof_position_pct": {
+        "name": "Poloha střešního okna"
+      },
+      "spoiler_position_pct": {
+        "name": "Poloha spoileru"
+      },
+      "battery_care_score": {
+        "name": "Skóre šetření baterie"
+      },
+      "battery_care_score_threshold": {
+        "name": "Prahové skóre šetření baterie"
+      },
+      "cyclic_trip_distance_km": {
+        "name": "Vzdálenost od posledního tankování"
+      },
+      "cyclic_trip_avg_speed_kmh": {
+        "name": "Prům. rychlost od posledního tankování"
+      },
+      "cyclic_trip_duration_min": {
+        "name": "Doba jízdy od posledního tankování"
+      },
+      "cyclic_trip_start_mileage_km": {
+        "name": "Stav tachometru při tankování"
+      },
+      "cyclic_trip_avg_fuel_consumption_l_100km": {
+        "name": "Prům. spotřeba paliva od posledního tankování"
+      },
+      "cyclic_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Prům. spotřeba elektřiny od posledního tankování"
+      },
+      "cyclic_trip_avg_aux_consumption_kwh_100km": {
+        "name": "Prům. spotřeba pomocných spotřebičů od posledního tankování"
+      },
+      "cyclic_trip_avg_gas_consumption_kg_100km": {
+        "name": "Prům. spotřeba plynu od posledního tankování"
+      },
+      "cyclic_trip_avg_recuperation_kwh_100km": {
+        "name": "Prům. rekuperace od posledního tankování"
+      },
+      "cyclic_trip_range_gain_km": {
+        "name": "Získaný dojezd od posledního tankování"
+      },
+      "cyclic_trip_zero_emission_km": {
+        "name": "Bezemisní vzdálenost od posledního tankování"
+      },
+      "terminal_state": {
+        "name": "Stav svorek"
+      },
+      "terminal_15_state": {
+        "name": "Svorka 15 (zapalování)"
+      },
+      "terminal_s_state": {
+        "name": "Svorka S (příslušenství)"
+      },
+      "climatisation_duration_raw": {
+        "name": "Doba klimatizace (nezpracovaná)"
+      },
+      "battery_care_notification": {
+        "name": "Upozornění péče o baterii"
+      },
+      "cabin_temp": {
+        "name": "Teplota v kabině"
+      },
+      "charge_target_time": {
+        "name": "Čas dosažení cíle nabíjení"
+      },
+      "max_number_users": {
+        "name": "Maximální počet uživatelů"
+      },
+      "charging_profiles_pending": {
+        "name": "Změny profilu nabíjení čekají"
+      },
+      "climatisation_timers_pending": {
+        "name": "Změny časovače klimatizace čekají"
+      },
+      "calibration_need_detected": {
+        "name": "Nutná kalibrace baterie"
+      },
+      "calibration_request_initial": {
+        "name": "Žádost o kalibraci"
+      },
+      "calibration_request_escalation_1": {
+        "name": "Připomenutí kalibrace"
+      },
+      "calibration_request_escalation_2": {
+        "name": "Poslední připomenutí kalibrace"
+      },
+      "calibration_request_method": {
+        "name": "Metoda kalibrace"
+      },
+      "calibration_failure": {
+        "name": "Chyba kalibrace"
+      },
+      "calibration_failure_reason": {
+        "name": "Důvod chyby kalibrace"
+      },
+      "preferred_charge_mode": {
+        "name": "Preferovaný režim nabíjení"
+      },
+      "last_refuel_quantity": {
+        "name": "Množství posledního tankování"
+      },
+      "last_refuel_cost": {
+        "name": "Cena posledního tankování"
+      },
+      "last_refuel_currency": {
+        "name": "Měna posledního tankování"
+      },
+      "last_refuel_fuel_type": {
+        "name": "Poslední palivo"
+      },
+      "last_refuel_station": {
+        "name": "Poslední čerpací stanice"
+      },
+      "last_refuel_at": {
+        "name": "Čas posledního tankování"
+      },
+      "parking_location": {
+        "name": "Místo parkování"
+      },
+      "parking_cost": {
+        "name": "Cena parkování"
+      },
+      "parking_currency": {
+        "name": "Měna parkování"
+      },
+      "parking_started_at": {
+        "name": "Začátek parkování"
+      },
+      "parking_ended_at": {
+        "name": "Konec parkování"
+      },
+      "reminder_technical_inspection": {
+        "name": "Připomínka technické prohlídky"
+      },
+      "reminder_seasonal_tyre_change": {
+        "name": "Připomínka přezutí pneumatik"
+      },
+      "reminder_first_aid_kit": {
+        "name": "Připomínka lékárničky"
+      },
+      "reminder_tyre_repair_kit": {
+        "name": "Připomínka opravné sady"
+      },
+      "brake_pads_prediction": {
+        "name": "Předpověď opotřebení brzdových destiček"
+      },
+      "exterior_color": {
+        "name": "Barva karoserie"
+      },
+      "engine_power": {
+        "name": "Výkon motoru"
+      },
+      "engine_torque_nm": {
+        "name": "Točivý moment"
+      },
+      "engine_cylinders": {
+        "name": "Válce"
+      },
+      "engine_displacement_ccm": {
+        "name": "Zdvihový objem"
+      },
+      "engine_code": {
+        "name": "Kód motoru"
+      },
+      "fuel_type": {
+        "name": "Typ paliva"
+      },
+      "data_captured_at": {
+        "name": "Stav dat"
+      },
+      "window_position_front_left": {
+        "name": "Poloha okna vlevo vpředu"
+      },
+      "window_position_front_right": {
+        "name": "Poloha okna vpravo vpředu"
+      },
+      "window_position_rear_left": {
+        "name": "Poloha okna vlevo vzadu"
+      },
+      "window_position_rear_right": {
+        "name": "Poloha okna vpravo vzadu"
+      },
+      "transmission": {
+        "name": "Převodovka"
+      },
+      "interior_color": {
+        "name": "Barva interiéru"
+      },
+      "drive_train": {
+        "name": "Pohon"
+      },
+      "csid": {
+        "name": "ID zákaznického servisu"
+      },
+      "parked_since": {
+        "name": "Zaparkováno od"
+      },
+      "cloud_service_end_date": {
+        "name": "Datum ukončení cloudové služby"
+      },
+      "last_trip_eco_score": {
+        "name": "EcoSkóre poslední jízdy"
+      },
+      "last_trip_intake_air_temp_c": {
+        "name": "Teplota nasávaného vzduchu poslední jízdy"
+      },
+      "trip_count": {
+        "name": "Zaznamenané jízdy"
+      },
+      "score_points_total": {
+        "name": "Body skóre řidiče"
+      },
+      "last_refuel_liters_added": {
+        "name": "Natankováno"
+      },
+      "last_refuel_tank_before_l": {
+        "name": "Nádrž před tankováním"
+      },
+      "last_refuel_tank_after_l": {
+        "name": "Nádrž po tankování"
+      },
+      "last_refuel_odometer_km": {
+        "name": "Stav tachometru při tankování"
+      },
+      "data_request_created_at": {
+        "name": "Datový požadavek vytvořen"
+      },
+      "last_snapshot_at": {
+        "name": "Poslední snímek přijat"
+      },
+      "last_dataset_created_at": {
+        "name": "Soubor portálu vytvořen"
+      },
+      "newer_empty_portal_files": {
+        "name": "Novější prázdné soubory portálu"
+      },
+      "last_no_data_at": {
+        "name": "Poslední dotaz bez dat"
+      },
+      "no_data_count": {
+        "name": "Dotazy bez dat"
+      },
+      "tpms_status": {
+        "name": "Kontrola tlaku v pneumatikách",
+        "state": {
+          "measured": "Měřeno (na kolo)",
+          "indirect": "Nepřímé (bez hodnot tlaku)"
+        }
+      },
+      "readiness_software_update_status": {
+        "name": "Stav aktualizace softwaru"
+      },
+      "connectivity_sunset_impact": {
+        "name": "Dopad vypnutí sítí 2G/3G"
+      },
+      "battery_capacity_spec_kwh": {
+        "name": "Kapacita baterie (specifikace)"
+      },
+      "max_charging_power_kw": {
+        "name": "Maximální nabíjecí výkon"
+      },
+      "short_term_avg_electric_consumption_kwh_100km": {
+        "name": "Krátkodobá průměrná spotřeba elektřiny"
+      },
+      "engine_starts_count": {
+        "name": "Starty motoru"
+      },
+      "short_term_avg_fuel_consumption_l_100km": {
+        "name": "Krátkodobá průměrná spotřeba paliva"
+      },
+      "heading": {
+        "name": "Směr jízdy"
+      },
+      "battery_soc_charge_report": {
+        "name": "Stav baterie (poslední zpráva o nabíjení)"
+      },
+      "alarm_reason": {
+        "name": "Důvod alarmu"
+      },
+      "companion_charge_mode": {
+        "name": "Režim nabíjení",
+        "state": {
+          "manual": "Ruční",
+          "timer": "Časovač",
+          "preferred_charging_times": "Preferované časy nabíjení",
+          "only_own_current": "Pouze vlastní energie",
+          "immediate_discharging": "Vybít nyní",
+          "timer_charging_climatization": "Časované nabíjení s klimatizací"
+        }
+      },
+      "charging_location_count": {
+        "name": "Počet nabíjecích míst"
+      },
+      "charging_location_current": {
+        "name": "Aktuální nabíjecí místo",
+        "state": {
+          "none": "Žádné"
+        }
+      },
+      "charging_location_1_name": {
+        "name": "Nabíjecí místo 1"
+      },
+      "charging_location_1_active_timers": {
+        "name": "Nabíjecí místo 1 aktivní časovače"
+      },
+      "charging_location_1_timer_1_time": {
+        "name": "Nabíjecí místo 1 časovač 1 čas"
+      },
+      "charging_location_1_timer_1_weekdays": {
+        "name": "Nabíjecí místo 1 časovač 1 dny v týdnu"
+      },
+      "charging_location_1_timer_2_time": {
+        "name": "Nabíjecí místo 1 časovač 2 čas"
+      },
+      "charging_location_1_timer_2_weekdays": {
+        "name": "Nabíjecí místo 1 časovač 2 dny v týdnu"
+      },
+      "charging_location_1_timer_3_time": {
+        "name": "Nabíjecí místo 1 časovač 3 čas"
+      },
+      "charging_location_1_timer_3_weekdays": {
+        "name": "Nabíjecí místo 1 časovač 3 dny v týdnu"
+      },
+      "charging_location_2_name": {
+        "name": "Nabíjecí místo 2"
+      },
+      "charging_location_2_active_timers": {
+        "name": "Nabíjecí místo 2 aktivní časovače"
+      },
+      "charging_location_2_timer_1_time": {
+        "name": "Nabíjecí místo 2 časovač 1 čas"
+      },
+      "charging_location_2_timer_1_weekdays": {
+        "name": "Nabíjecí místo 2 časovač 1 dny v týdnu"
+      },
+      "charging_location_2_timer_2_time": {
+        "name": "Nabíjecí místo 2 časovač 2 čas"
+      },
+      "charging_location_2_timer_2_weekdays": {
+        "name": "Nabíjecí místo 2 časovač 2 dny v týdnu"
+      },
+      "charging_location_2_timer_3_time": {
+        "name": "Nabíjecí místo 2 časovač 3 čas"
+      },
+      "charging_location_2_timer_3_weekdays": {
+        "name": "Nabíjecí místo 2 časovač 3 dny v týdnu"
+      },
+      "charging_location_3_name": {
+        "name": "Nabíjecí místo 3"
+      },
+      "charging_location_3_active_timers": {
+        "name": "Nabíjecí místo 3 aktivní časovače"
+      },
+      "charging_location_3_timer_1_time": {
+        "name": "Nabíjecí místo 3 časovač 1 čas"
+      },
+      "charging_location_3_timer_1_weekdays": {
+        "name": "Nabíjecí místo 3 časovač 1 dny v týdnu"
+      },
+      "charging_location_3_timer_2_time": {
+        "name": "Nabíjecí místo 3 časovač 2 čas"
+      },
+      "charging_location_3_timer_2_weekdays": {
+        "name": "Nabíjecí místo 3 časovač 2 dny v týdnu"
+      },
+      "charging_location_3_timer_3_time": {
+        "name": "Nabíjecí místo 3 časovač 3 čas"
+      },
+      "charging_location_3_timer_3_weekdays": {
+        "name": "Nabíjecí místo 3 časovač 3 dny v týdnu"
+      },
+      "charging_location_4_name": {
+        "name": "Nabíjecí místo 4"
+      },
+      "charging_location_4_active_timers": {
+        "name": "Nabíjecí místo 4 aktivní časovače"
+      },
+      "charging_location_4_timer_1_time": {
+        "name": "Nabíjecí místo 4 časovač 1 čas"
+      },
+      "charging_location_4_timer_1_weekdays": {
+        "name": "Nabíjecí místo 4 časovač 1 dny v týdnu"
+      },
+      "charging_location_4_timer_2_time": {
+        "name": "Nabíjecí místo 4 časovač 2 čas"
+      },
+      "charging_location_4_timer_2_weekdays": {
+        "name": "Nabíjecí místo 4 časovač 2 dny v týdnu"
+      },
+      "charging_location_4_timer_3_time": {
+        "name": "Nabíjecí místo 4 časovač 3 čas"
+      },
+      "charging_location_4_timer_3_weekdays": {
+        "name": "Nabíjecí místo 4 časovač 3 dny v týdnu"
+      },
+      "charging_location_5_name": {
+        "name": "Nabíjecí místo 5"
+      },
+      "charging_location_5_active_timers": {
+        "name": "Nabíjecí místo 5 aktivní časovače"
+      },
+      "charging_location_5_timer_1_time": {
+        "name": "Nabíjecí místo 5 časovač 1 čas"
+      },
+      "charging_location_5_timer_1_weekdays": {
+        "name": "Nabíjecí místo 5 časovač 1 dny v týdnu"
+      },
+      "charging_location_5_timer_2_time": {
+        "name": "Nabíjecí místo 5 časovač 2 čas"
+      },
+      "charging_location_5_timer_2_weekdays": {
+        "name": "Nabíjecí místo 5 časovač 2 dny v týdnu"
+      },
+      "charging_location_5_timer_3_time": {
+        "name": "Nabíjecí místo 5 časovač 3 čas"
+      },
+      "charging_location_5_timer_3_weekdays": {
+        "name": "Nabíjecí místo 5 časovač 3 dny v týdnu"
+      },
+      "tyre_sensor_life_fl": {
+        "name": "Životnost snímače tlaku vpředu vlevo"
+      },
+      "tyre_sensor_life_fr": {
+        "name": "Životnost snímače tlaku vpředu vpravo"
+      },
+      "tyre_sensor_life_rl": {
+        "name": "Životnost snímače tlaku vzadu vlevo"
+      },
+      "tyre_sensor_life_rr": {
+        "name": "Životnost snímače tlaku vzadu vpravo"
+      },
+      "climate_humidity_pct": {
+        "name": "Vlhkost snímače klimatizace"
+      },
+      "climate_power_w": {
+        "name": "Výkon klimatizace"
+      },
+      "hv_dc_charging_profile": {
+        "name": "Profil nabíjení DC"
+      },
+      "hv_battery_warning": {
+        "name": "Výstraha HV baterie"
+      },
+      "hv_charging_signal_active": {
+        "name": "Signál nabíjení HV"
+      },
+      "outside_temp_sensor_status": {
+        "name": "Stav snímače venkovní teploty"
+      },
+      "companion_addon_status": {
+        "name": "Stav doplňku ADB Bridge",
+        "state": {
+          "connected": "Telefon připojen",
+          "pairing": "Párování",
+          "needs_address": "Vyžaduje adresu pro párování",
+          "pairing_failed": "Párování selhalo",
+          "starting": "Spouštění",
+          "adb_error": "Chyba ADB",
+          "waiting_for_phone": "Čeká na telefon",
+          "unreachable": "Doplněk nedostupný"
+        }
+      }
+    },
+    "binary_sensor": {
+      "mbb_two_way_available": {
+        "name": "MBB obousměrný dostupný"
+      },
+      "doors_locked": {
+        "name": "Dveře zamčeny"
+      },
+      "doors_open": {
+        "name": "Dveře otevřeny"
+      },
+      "driver_braking_active": {
+        "name": "Řidič brzdí"
+      },
+      "windows_open": {
+        "name": "Okna otevřena"
+      },
+      "plug_connected": {
+        "name": "Nabíjecí kabel připojen"
+      },
+      "is_charging": {
+        "name": "Nabíjí se"
+      },
+      "climatisation_active": {
+        "name": "Klimatizace aktivní"
+      },
+      "is_driving": {
+        "name": "Na cestě"
+      },
+      "is_online": {
+        "name": "Vůz dostupný"
+      },
+      "connector_locked": {
+        "name": "Konektor uzamčen"
+      },
+      "trunk_locked": {
+        "name": "Zavazadlový prostor zamčen"
+      },
+      "sunroof_open": {
+        "name": "Střešní okno"
+      },
+      "window_heating_front": {
+        "name": "Vyhřívání čelního skla"
+      },
+      "window_heating_back": {
+        "name": "Vyhřívání zadního skla"
+      },
+      "lights_on": {
+        "name": "Světla rozsvícena"
+      },
+      "warning_active": {
+        "name": "Aktivní varování vozidla"
+      },
+      "warning_engine": {
+        "name": "Varování motoru"
+      },
+      "warning_oil": {
+        "name": "Varování hladiny oleje"
+      },
+      "warning_tyre": {
+        "name": "Varování tlaku pneumatik"
+      },
+      "warning_brakes": {
+        "name": "Varování brzd"
+      },
+      "warning_12v_low": {
+        "name": "Slabá baterie 12V"
+      },
+      "ota_update_available": {
+        "name": "Dostupná aktualizace softwaru"
+      },
+      "battery_care_enabled": {
+        "name": "Péče o Baterii Aktivní"
+      },
+      "auto_unlock_when_charged": {
+        "name": "Automatické odemknutí po nabití"
+      },
+      "climate_at_unlock": {
+        "name": "Klimatizace při odemknutí"
+      },
+      "window_heating_enabled": {
+        "name": "Vyhřívání oken zapnuto"
+      },
+      "air_conditioning_without_external_power": {
+        "name": "Klimatizace bez externího napájení"
+      },
+      "subscription_active": {
+        "name": "Předplatné aktivní"
+      },
+      "ignition_on": {
+        "name": "Zapalování"
+      },
+      "daily_power_budget_available": {
+        "name": "Denní rozpočet energie dostupný"
+      },
+      "vehicle_at_saved_location": {
+        "name": "Na uloženém místě"
+      },
+      "battery_protection_limit_on": {
+        "name": "Ochrana 12V baterie"
+      },
+      "tire_pressure_warning": {
+        "name": "Varování Tlaku Pneumatik"
+      },
+      "departure_timer_1_enabled": {
+        "name": "Časovač Odjezdu 1 Aktivní"
+      },
+      "departure_timer_2_enabled": {
+        "name": "Časovač Odjezdu 2 Aktivní"
+      },
+      "departure_timer_3_enabled": {
+        "name": "Časovač Odjezdu 3 Aktivní"
+      },
+      "departure_timer_1_repeat": {
+        "name": "Časovač odjezdu 1 opakovat"
+      },
+      "departure_timer_2_repeat": {
+        "name": "Časovač odjezdu 2 opakovat"
+      },
+      "departure_timer_3_repeat": {
+        "name": "Časovač odjezdu 3 opakovat"
+      },
+      "alarm_active": {
+        "name": "Alarm Aktivní"
+      },
+      "siren_active": {
+        "name": "Siréna Aktivní"
+      },
+      "camping_mode": {
+        "name": "Režim kempování"
+      },
+      "oil_level_warning": {
+        "name": "Stav oleje"
+      },
+      "brake_fluid_warning": {
+        "name": "Brzdová kapalina"
+      },
+      "hibernation_mode": {
+        "name": "Režim hibernace"
+      },
+      "hv_battery_consumption_overflow": {
+        "name": "Čítač spotřeby přetekl"
+      },
+      "safelock_active": {
+        "name": "Safelock aktivní"
+      },
+      "hv_battery_recuperation_overflow": {
+        "name": "Čítač rekuperace přetekl"
+      },
+      "seat_heating": {
+        "name": "Vyhřívání sedadel"
+      },
+      "parking_light": {
+        "name": "Parkovací světlo"
+      },
+      "external_power": {
+        "name": "Externí napájení dostupné"
+      },
+      "battery_care": {
+        "name": "Režim šetření baterie"
+      },
+      "energy_flow": {
+        "name": "Tok energie aktivní"
+      },
+      "area_alarm": {
+        "name": "Alarm geofence"
+      },
+      "auto_release_ac_connector": {
+        "name": "Automatické uvolnění AC konektoru"
+      },
+      "optimised_battery_use": {
+        "name": "Optimalizované využití baterie"
+      },
+      "sunroof_rear_closed": {
+        "name": "Zadní střešní okno"
+      },
+      "roof_cover_closed": {
+        "name": "Střecha kabrioletu"
+      },
+      "permission_is_owner": {
+        "name": "Účet je hlavní vlastník"
+      },
+      "permission_can_command": {
+        "name": "Účet může odesílat příkazy"
+      },
+      "external_power_available": {
+        "name": "Externí napájení k dispozici"
+      },
+      "hood_open": {
+        "name": "Kapota otevřená"
+      },
+      "trunk_open": {
+        "name": "Kufr otevřený"
+      },
+      "warning_inspection": {
+        "name": "Nutná prohlídka"
+      },
+      "parking_brake_engaged": {
+        "name": "Parkovací brzda"
+      },
+      "parking_light_left": {
+        "name": "Parkovací světlo (levé)"
+      },
+      "parking_light_right": {
+        "name": "Parkovací světlo (pravé)"
+      },
+      "energy_flow_active": {
+        "name": "Tok energie"
+      },
+      "battery_care_mode_active": {
+        "name": "Režim šetření baterie"
+      },
+      "bonnet_locked": {
+        "name": "Kapota zamčena"
+      },
+      "closures_secured": {
+        "name": "Všechny otvory zajištěny"
+      },
+      "service_hatch_open": {
+        "name": "Servisní dvířka otevřena"
+      },
+      "spoiler_open": {
+        "name": "Spoiler vysunut"
+      },
+      "oil_dipstick_active": {
+        "name": "Olejová měrka aktivní"
+      },
+      "fuel_level_estimated": {
+        "name": "Hladina paliva odhadnuta"
+      },
+      "climatisation_at_unlock": {
+        "name": "Klimatizace při odemknutí"
+      },
+      "mirror_heating_enabled": {
+        "name": "Vyhřívání zrcátek"
+      },
+      "climate_zone_front_left_enabled": {
+        "name": "Klimatická zóna vpředu vlevo"
+      },
+      "climate_zone_front_right_enabled": {
+        "name": "Klimatická zóna vpředu vpravo"
+      },
+      "mirror_heating_active": {
+        "name": "Vyhřívání zrcátek aktivní"
+      },
+      "climate_zone_active_front_left": {
+        "name": "Klimatická zóna vpředu vlevo aktivní"
+      },
+      "climate_zone_active_front_right": {
+        "name": "Klimatická zóna vpředu vpravo aktivní"
+      },
+      "climate_zone_active_rear_left": {
+        "name": "Klimatická zóna vzadu vlevo aktivní"
+      },
+      "climate_zone_active_rear_right": {
+        "name": "Klimatická zóna vzadu vpravo aktivní"
+      },
+      "abrp_data_changed": {
+        "name": "Data ABRP změněna"
+      },
+      "climatisation_without_hv_power": {
+        "name": "Klimatizace bez externího napájení"
+      },
+      "door_front_left": {
+        "name": "Dveře přední levé"
+      },
+      "door_front_right": {
+        "name": "Dveře přední pravé"
+      },
+      "door_rear_left": {
+        "name": "Dveře zadní levé"
+      },
+      "door_rear_right": {
+        "name": "Dveře zadní pravé"
+      },
+      "door_trunk": {
+        "name": "Kufr"
+      },
+      "door_bonnet": {
+        "name": "Kapota"
+      },
+      "light_left": {
+        "name": "Světlo vlevo"
+      },
+      "light_right": {
+        "name": "Světlo vpravo"
+      },
+      "window_front_left": {
+        "name": "Okno přední levé"
+      },
+      "window_front_right": {
+        "name": "Okno přední pravé"
+      },
+      "window_rear_left": {
+        "name": "Okno zadní levé"
+      },
+      "window_rear_right": {
+        "name": "Okno zadní pravé"
+      },
+      "climate_zone_front_left": {
+        "name": "Klimatická zóna vpředu vlevo"
+      },
+      "climate_zone_front_right": {
+        "name": "Klimatická zóna vpředu vpravo"
+      },
+      "climate_zone_rear_left": {
+        "name": "Klimatická zóna vzadu vlevo"
+      },
+      "climate_zone_rear_right": {
+        "name": "Klimatická zóna vzadu vpravo"
+      },
+      "climate_without_external_power": {
+        "name": "Klimatizace bez externího napájení"
+      },
+      "connection_active": {
+        "name": "Připojení aktivní"
+      },
+      "daily_power_budget_warning": {
+        "name": "Varování denního energetického limitu"
+      },
+      "insufficient_battery_level_warning": {
+        "name": "Varování nedostatečné úrovně baterie"
+      },
+      "mandatory_consent_given": {
+        "name": "Povinný souhlas udělen"
+      },
+      "marketing_consent_given": {
+        "name": "Marketingový souhlas udělen"
+      },
+      "workshop_mode": {
+        "name": "Servisní režim"
+      },
+      "data_source": {
+        "name": "Zdroj: {source}"
+      },
+      "data_stale": {
+        "name": "Data zastaralá"
+      },
+      "connect_contract_active": {
+        "name": "Smlouva Connect aktivní"
+      },
+      "charging_location_1_active": {
+        "name": "Nabíjecí místo 1 aktivní"
+      },
+      "charging_location_1_reduced_ac_current": {
+        "name": "Nabíjecí místo 1 snížený nabíjecí proud AC"
+      },
+      "charging_location_1_auto_release_connector": {
+        "name": "Nabíjecí místo 1 automatické uvolnění konektoru AC"
+      },
+      "charging_location_1_timer_1_enabled": {
+        "name": "Nabíjecí místo 1 časovač 1 zapnutý"
+      },
+      "charging_location_1_timer_2_enabled": {
+        "name": "Nabíjecí místo 1 časovač 2 zapnutý"
+      },
+      "charging_location_1_timer_3_enabled": {
+        "name": "Nabíjecí místo 1 časovač 3 zapnutý"
+      },
+      "charging_location_2_active": {
+        "name": "Nabíjecí místo 2 aktivní"
+      },
+      "charging_location_2_reduced_ac_current": {
+        "name": "Nabíjecí místo 2 snížený nabíjecí proud AC"
+      },
+      "charging_location_2_auto_release_connector": {
+        "name": "Nabíjecí místo 2 automatické uvolnění konektoru AC"
+      },
+      "charging_location_2_timer_1_enabled": {
+        "name": "Nabíjecí místo 2 časovač 1 zapnutý"
+      },
+      "charging_location_2_timer_2_enabled": {
+        "name": "Nabíjecí místo 2 časovač 2 zapnutý"
+      },
+      "charging_location_2_timer_3_enabled": {
+        "name": "Nabíjecí místo 2 časovač 3 zapnutý"
+      },
+      "charging_location_3_active": {
+        "name": "Nabíjecí místo 3 aktivní"
+      },
+      "charging_location_3_reduced_ac_current": {
+        "name": "Nabíjecí místo 3 snížený nabíjecí proud AC"
+      },
+      "charging_location_3_auto_release_connector": {
+        "name": "Nabíjecí místo 3 automatické uvolnění konektoru AC"
+      },
+      "charging_location_3_timer_1_enabled": {
+        "name": "Nabíjecí místo 3 časovač 1 zapnutý"
+      },
+      "charging_location_3_timer_2_enabled": {
+        "name": "Nabíjecí místo 3 časovač 2 zapnutý"
+      },
+      "charging_location_3_timer_3_enabled": {
+        "name": "Nabíjecí místo 3 časovač 3 zapnutý"
+      },
+      "charging_location_4_active": {
+        "name": "Nabíjecí místo 4 aktivní"
+      },
+      "charging_location_4_reduced_ac_current": {
+        "name": "Nabíjecí místo 4 snížený nabíjecí proud AC"
+      },
+      "charging_location_4_auto_release_connector": {
+        "name": "Nabíjecí místo 4 automatické uvolnění konektoru AC"
+      },
+      "charging_location_4_timer_1_enabled": {
+        "name": "Nabíjecí místo 4 časovač 1 zapnutý"
+      },
+      "charging_location_4_timer_2_enabled": {
+        "name": "Nabíjecí místo 4 časovač 2 zapnutý"
+      },
+      "charging_location_4_timer_3_enabled": {
+        "name": "Nabíjecí místo 4 časovač 3 zapnutý"
+      },
+      "charging_location_5_active": {
+        "name": "Nabíjecí místo 5 aktivní"
+      },
+      "charging_location_5_reduced_ac_current": {
+        "name": "Nabíjecí místo 5 snížený nabíjecí proud AC"
+      },
+      "charging_location_5_auto_release_connector": {
+        "name": "Nabíjecí místo 5 automatické uvolnění konektoru AC"
+      },
+      "charging_location_5_timer_1_enabled": {
+        "name": "Nabíjecí místo 5 časovač 1 zapnutý"
+      },
+      "charging_location_5_timer_2_enabled": {
+        "name": "Nabíjecí místo 5 časovač 2 zapnutý"
+      },
+      "charging_location_5_timer_3_enabled": {
+        "name": "Nabíjecí místo 5 časovač 3 zapnutý"
+      },
+      "trailer_connected": {
+        "name": "Přívěs připojen"
+      }
+    },
+    "switch": {
+      "lock_switch": {
+        "name": "Zámek dveří"
+      },
+      "climatisation_switch": {
+        "name": "Klimatizace"
+      },
+      "climate_seat_fl": {
+        "name": "Přední levé sedadlo"
+      },
+      "climate_seat_fr": {
+        "name": "Přední pravé sedadlo"
+      },
+      "climate_seat_rl": {
+        "name": "Zadní levé sedadlo"
+      },
+      "climate_seat_rr": {
+        "name": "Zadní pravé sedadlo"
+      },
+      "charging_switch": {
+        "name": "Nabíjení"
+      },
+      "window_heating_switch": {
+        "name": "Vyhřívání skel"
+      },
+      "ventilation_switch": {
+        "name": "Ventilace Kabiny"
+      },
+      "aux_heating_switch": {
+        "name": "Nezávislé Topení (Webasto)"
+      },
+      "departure_timer_1_switch": {
+        "name": "Časovač odjezdu 1"
+      },
+      "departure_timer_2_switch": {
+        "name": "Časovač odjezdu 2"
+      },
+      "departure_timer_3_switch": {
+        "name": "Časovač odjezdu 3"
+      },
+      "battery_care_switch": {
+        "name": "Ochrana baterie"
+      },
+      "camping_switch": {
+        "name": "Režim kempování"
+      },
+      "auto_unlock_plug_switch": {
+        "name": "Automatické odemknutí nabíjecí zástrčky"
+      },
+      "climate_at_unlock_switch": {
+        "name": "Klimatizace při odemknutí"
+      },
+      "window_heating_auto_switch": {
+        "name": "Automatické vyhřívání oken"
+      },
+      "climate_zone_front_left_switch": {
+        "name": "Klimatická zóna vpředu vlevo"
+      },
+      "climate_zone_front_right_switch": {
+        "name": "Klimatická zóna vpředu vpravo"
+      },
+      "active_ventilation_switch": {
+        "name": "Aktivní větrání"
+      },
+      "companion_read_charge_detail": {
+        "name": "Číst detail nabíjení"
+      },
+      "companion_read_vehicle_health": {
+        "name": "Číst stav vozidla a nastavení"
+      },
+      "companion_read_climate_detail": {
+        "name": "Číst detail klimatizace"
+      },
+      "companion_read_climate_settings": {
+        "name": "Číst nastavení klimatizace"
+      },
+      "companion_read_departure_times": {
+        "name": "Číst časy odjezdu"
+      },
+      "companion_read_driving_data": {
+        "name": "Číst jízdní data"
+      },
+      "companion_read_parking_position": {
+        "name": "Číst parkovací polohu"
+      },
+      "companion_read_charging_locations": {
+        "name": "Číst nabíjecí místa"
+      }
+    },
+    "number": {
+      "target_soc_number": {
+        "name": "Cíl nabíjení"
+      },
+      "climate_temp_number": {
+        "name": "Teplota klimatizace"
+      },
+      "target_soc": {
+        "name": "Cíl nabíjení"
+      },
+      "target_temperature": {
+        "name": "Teplota klimatizace"
+      },
+      "min_soc": {
+        "name": "Minimální nabití (PHEV)"
+      },
+      "max_charge_current": {
+        "name": "Max. nabíjecí proud"
+      },
+      "auxheat_duration": {
+        "name": "Doba nezávislého topení"
+      },
+      "auxheat_target_temp": {
+        "name": "Cílová teplota nezávislého topení"
+      },
+      "battery_care_target": {
+        "name": "Cíl ochrany baterie"
+      },
+      "scan_interval": {
+        "name": "Interval dotazování"
+      },
+      "app_sync_interval": {
+        "name": "Interval synchronizace vozidla (probouzí vozidlo)",
+        "state_attributes": {
+          "note": {
+            "name": "Poznámka",
+            "state": {
+              "battery_protection": "Ve výchozím nastavení vypnuto. Každá synchronizace probudí vozidlo a čerpá jeho limit požadavků. Příliš častá synchronizace může aktivovat ochranu baterie vozidla a aplikace pak zůstane v nouzovém režimu až do příštího nastartování vozidla. Nejkratší interval je 60 min; nastavením na 0 synchronizaci vypnete."
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "flash_button": {
+        "name": "Blikání světel"
+      },
+      "refresh_button": {
+        "name": "Aktualizovat data"
+      },
+      "wake_button": {
+        "name": "Probudit vozidlo"
+      },
+      "data_act_request_button": {
+        "name": "Vytvořit žádost o data EU Data Act"
+      },
+      "historical_export_button": {
+        "name": "Vyžádat historický export"
+      },
+      "companion_refresh_button": {
+        "name": "Obnovit data z obrazovky aplikace"
+      },
+      "companion_reset_button": {
+        "name": "Resetovat spojení companion"
+      },
+      "companion_force_refresh_button": {
+        "name": "Obnovit data vozidla"
+      }
+    },
+    "climate": {
+      "climate": {
+        "name": "Klimatizace",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "air_conditioning": "Klimatizace",
+              "window_heating": "Pouze vyhřívání oken"
+            }
+          }
+        }
+      }
+    },
+    "device_tracker": {
+      "position": {
+        "name": "Poloha"
+      }
+    },
+    "select": {
+      "charge_mode_select": {
+        "name": "Režim nabíjení",
+        "state": {
+          "manual": "Ruční",
+          "timer": "Časovač",
+          "preferred_charging_times": "Preferované časy nabíjení",
+          "only_own_current": "Pouze vlastní energie",
+          "immediate_discharging": "Vybít nyní",
+          "timer_charging_climatization": "Časované nabíjení s klimatizací"
+        }
+      },
+      "skoda_charge_current_select": {
+        "name": "Max. nabíjecí proud",
+        "state": {
+          "maximum": "Maximální",
+          "reduced": "Snížený"
+        }
+      },
+      "companion_climate_start_mode": {
+        "name": "Požadovaný režim spuštění klimatizace",
+        "state": {
+          "air_conditioning": "Klimatizace",
+          "window_heating": "Pouze vyhřívání oken"
+        }
+      }
+    },
+    "time": {
+      "departure_timer_1_time_set": {
+        "name": "Časovač Odjezdu 1 — Čas"
+      },
+      "departure_timer_2_time_set": {
+        "name": "Časovač Odjezdu 2 — Čas"
+      },
+      "departure_timer_3_time_set": {
+        "name": "Časovač Odjezdu 3 — Čas"
+      }
+    },
+    "image": {
+      "render_icon": {
+        "name": "Pohled 3/4 (ikona)"
+      },
+      "render_small": {
+        "name": "Pohled 3/4 (malý)"
+      },
+      "render_medium": {
+        "name": "Pohled 3/4 (střední)"
+      },
+      "render_side_sm": {
+        "name": "Boční pohled (malý)"
+      },
+      "render_side_lg": {
+        "name": "Boční pohled (velký)"
+      },
+      "render_angle_hd": {
+        "name": "Pohled 3/4 (HD)"
+      },
+      "render_angle_lg": {
+        "name": "Pohled 3/4 (velký)"
+      },
+      "vehicle_render": {
+        "name": "Vyobrazení vozidla"
+      }
+    },
+    "lock": {
+      "door_lock": {
+        "name": "Zámek dveří"
+      }
+    },
+    "event": {
+      "push_event": {
+        "name": "Push událost",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "operation-request": "Požadavek operace",
+              "service-event": "Servisní událost",
+              "account-event": "Událost účtu",
+              "vehicle-event": "Událost vozidla",
+              "alarm": "Alarm",
+              "other": "Ostatní",
+              "lock_state": "Stav zamčení",
+              "charging_state": "Stav nabíjení",
+              "climate_state": "Stav klimatizace"
+            }
+          }
+        }
+      }
+    },
+    "update": {
+      "software_update": {
+        "name": "Aktualizace softwaru"
+      }
+    },
+    "calendar": {
+      "charging_schedule": {
+        "name": "Plán nabíjení"
+      },
+      "service": {
+        "name": "Plán servisu"
+      }
+    }
+  },
+  "issues": {
+    "skoda_official_manual_key": {
+      "title": "Oficiální API Škoda — přidejte svůj API klíč",
+      "fix_flow": {
+        "step": {
+          "enter_key": {
+            "title": "Přidat API klíč MyŠkoda",
+            "description": "Home Assistant nedokázal pro toto auto automaticky vytvořit oficiální API klíč Škoda. Vytvořte jej v aplikaci MyŠkoda, poté vyberte vozidlo a vložte klíč sem. Automatické vytváření zkouší dál na pozadí — toto je jen ruční záložní možnost.",
+            "data": {
+              "vin": "Vozidlo",
+              "api_key": "API klíč MyŠkoda (začíná na msk_)"
+            }
+          }
+        },
+        "error": {
+          "key_required": "Vložte prosím svůj API klíč MyŠkoda."
+        },
+        "abort": {
+          "entry_gone": "Tento záznam integrace již neexistuje."
+        }
+      }
+    },
+    "invalid_credentials": {
+      "title": "Přihlášení selhalo — {brand}",
+      "description": "Home Assistant se nemohl přihlásit k účtu {brand} — obvykle nesprávné nebo změněné heslo, ale dočasné zablokování může vypadat stejně.\n\nNastavení → Zařízení a služby → VW Group Connect → ⋮ → Překonfigurovat a znovu zadat přihlašovací údaje."
+    },
+    "vweu_twoway_disabled": {
+      "title": "VW EU Two-Way: vypnuto Volkswagenem",
+      "description": "Dne 18. 8. 2026 Volkswagen vypnul přihlášení, které kanál VW EU Two-Way (moderní backend CARIAD) používal, takže jeho hodinový token už nelze obnovit a obousměrné příkazy přes tento kanál přestaly fungovat. Jde o změnu na straně Volkswagenu — na vaší straně není nic špatně nastaveno a váš účet není ohrožen (selhání nastává ještě předtím, než se odešle jakékoli heslo).\n\n**Vaše živé čtení dat funguje dál** přes portál EU Data Act, takže vaše senzory to nijak neovlivní.\n\n**Pro obousměrné příkazy (zamknout/odemknout, klimatizace, nabíjení):** trvalá náhrada přes klasický backend Car-Net (MBB) — který Volkswagen NEVYPNUL — je nyní v betě. Postup, jak ji zapnout a otestovat, najdete v issue #584.\n\nNyní neaktivní kanál můžete kdykoli odebrat v nastavení integrace (VW EU Two-Way → odebrat). Tato zpráva je pouze informativní; integrace běží dál přes vaše čtecí kanály.\n\n**Tip:** pro daný vůz mějte současně zapnutou vždy jen JEDNU obousměrnou integraci. VW omezuje počet požadavků a může dočasně zablokovat účet, na který několik aplikací útočí najednou — když k tomu dojde, nedokáže vůz ovládat ani oficiální aplikace VW, což je signál, že jde o zablokování účtu, nikoli o chybu této integrace."
+    },
+    "two_factor_required": {
+      "title": "Vyžadováno dvoufázové ověření — {brand}",
+      "description": "Váš účet {brand} ({username}) vyžaduje e-mailový ověřovací kód.\n\n**Jednorázová oprava:**\n1. Otevřete v telefonu aplikaci **{brand}**\n2. Přihlaste se ručně\n3. Potvrďte kód zaslaný e-mailem\n4. Restartujte Home Assistant\n\nPo tomto jednorázovém kroku si integrace uloží přihlašovací token — už to nebudete muset opakovat."
+    },
+    "email_two_factor_required": {
+      "title": "E-mailové 2FA — zkontrolujte schránku",
+      "description": "Váš účet {brand} ({username}) vyžaduje **e-mailový ověřovací kód**.\n\n**Jednorázová oprava:**\n1. **Zkontrolujte e-mail** (i spam) — 6místný kód od VAG IDP\n2. Otevřete aplikaci **{brand}**\n3. Přihlaste se ručně a zadejte kód\n4. Restartujte Home Assistant"
+    },
+    "terms_and_conditions": {
+      "title": "Přijmout podmínky — {brand}",
+      "description": "Pro účet {username} značky {brand} je třeba přijmout podmínky. V aplikaci a na datovém portálu se potvrzují zvlášť.\n\n1. Otevřete aplikaci {brand}, přihlaste se a přijměte podmínky, pokud se zobrazí.\n2. V prohlížeči se přihlaste ke stejnému účtu na datovém portálu a přijměte podmínky i tam. Portál je může vyžadovat, i když už aplikace nic nezobrazuje.\n3. Znovu načtěte integraci."
+    },
+    "marketing_consent": {
+      "title": "Vyžadován souhlas — {brand}",
+      "description": "Pro účet {brand} ({username}) je vyžadován nový souhlas se zpracováním údajů.\n\nAplikace → Profil → Souhlasy → potvrdit → restartovat HA."
+    },
+    "too_many_requests": {
+      "title": "Účet dočasně zablokován — {brand}",
+      "description": "Účet {brand} ({username}) je dočasně zablokován kvůli příliš mnoha požadavkům.\n\n**Počkejte 15 minut** a restartujte Home Assistant.\nTip: Zvyšte interval aktualizace alespoň na 15 minut."
+    },
+    "auth_failed": {
+      "title": "Přihlášení selhalo — {brand}",
+      "description": "Připojení k účtu {brand} ({username}) selhalo.\n\nNastavení → Zařízení a služby → VW Group Connect → ⋮ → Znovu nakonfigurovat."
+    },
+    "vehicle_data_scout_findings": {
+      "title": "Pozorovatel API — {count} nových polí v {brand}",
+      "description": "Pozorovatel API našel **{count}** nových polí v odpovědi API {brand}, která VW Group Connect zatím nečte.\n\nObvykle to znamená, že vaše vozidlo má funkci nebo verzi firmwaru, kterou jsme ještě nepřiřadili — a **přeposlání tohoto hlášení je přesně to, co nám umožní přidat pro ni podporu**, pro vaše auto i pro všechny se stejným modelem.\n\n**Hlášení jedním kliknutím:** klikněte níže na **Více informací** a otevřete předvyplněný GitHub issue.\n\n**Ještě užitečnější:** přiložte diagnostiku — Nastavení → Zařízení a služby → VW Group Connect → ⋮ → **Stáhnout diagnostiku**. Nově obsahuje kompletní odpověď API s novými poli v kontextu, což je přesně to, co potřebujeme k jejich převedení na entity.\n\n_5.2.1+: VINy maskované, GPS odstraněno, tokeny, ID uživatelů, e-maily a registrační značky odstraněny. Nic se nikdy nesdílí, dokud to sami nepřiložíte._"
+    },
+    "error_reporter_findings": {
+      "title": "Hlásič chyb — {count} nedávných chyb v {brand}",
+      "description": "Hlásič chyb zachytil **{count}** nedávných chyb integrace s {brand}.\n\nNahlášení nám pomáhá najít chyby, které se objevují pouze u konkrétních vozidel nebo verzí firmwaru.\n\n**Hlášení jedním kliknutím:**\n📤 Klikněte níže na **Více informací** a otevřete předvyplněný GitHub issue.\n\n**Pro Facebook / fórum:** Nastavení → Zařízení → VW Group Connect → Diagnostika → Stáhnout — zpráva je obsažena, VINy a tokeny maskované.\n\n_Soukromí: VINy maskované, tokeny Bearer/JWT/UUID/e-mail odstraněny ze zpráv a tracebacků. Žádná přihlašovací data._"
+    },
+    "quota_low": {
+      "title": "Nízká kvóta API — dnes zbývá {remaining} požadavků",
+      "description": "Váš účet VAG se blíží dennímu limitu požadavků API (zbývá {remaining} z {limit}, {pct} %).\n\nAby nedošlo k zablokování kvůli vyčerpané kvótě (backend výrobce může účet dočasně pozastavit při dosažení denního limitu), zvažte:\n\n1. **Zvýšit interval aktualizace** — Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat → Interval aktualizace (aktuálně obvykle 5–10 min)\n2. **Omezit další integrace VAG** běžící na stejném účtu (každá se započítává do stejné kvóty)\n3. **Počkat na denní reset** — obvykle kolem půlnoci v domácím časovém pásmu výrobce\n\nToto varování automaticky zmizí, jakmile se počet zbývajících požadavků obnoví."
+    },
+    "quota_critical": {
+      "title": "KRITICKÁ kvóta API — dnes zbývá {remaining} požadavků",
+      "description": "Vašemu účtu VAG dnes zbývá méně než 25 požadavků API ({remaining} z {limit}, {pct} %). Backend výrobce může účet dočasně pozastavit, pokud rozpočet vyčerpáte.\n\n**Okamžitá akce:**\n1. **Pozastavte dotazování** — Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat → Interval aktualizace → nastavte na 30 min nebo více\n2. Vyhněte se ručním aktualizacím / probouzení vozidla, dokud se rozpočet neobnoví\n\nToto varování automaticky zmizí, jakmile se počet zbývajících požadavků obnoví."
+    },
+    "account_locked": {
+      "title": "Účet {brand} je zřejmě dočasně zablokován",
+      "description": "Backend značky vrátil za posledních 30 minut **3 autentizační odpovědi třídy „zablokováno“** (naposledy HTTP {last_status}). To obvykle znamená, že VW dočasně zablokoval příslušný účet značky po příliš mnoha neúspěšných pokusech o obnovení tokenu.\n\nZablokování obvykle pomine během **několika hodin až 24 hodin**. Integrace přestala opakovat pokusy, aby se doba blokace neprodlužovala.\n\n**Zatímco čekáte**:\n\n1. **Nepřihlašujte se** opakovaně do aplikace výrobce a neodhlašujte se z ní — prodlužuje to blokaci.\n2. Počkejte alespoň 1–2 hodiny, poté otevřete oficiální aplikaci výrobce v telefonu. Pokud vás aplikace bez problémů přihlásí, backend váš účet odblokoval.\n3. Po odblokování zvyšte `scan_interval` v Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat na 15–30 minut, abyste snížili budoucí zátěž.\n4. Volitelně: aktivujte režim portálu EU Data Act jen pro čtení přes OptionsFlow, aby během budoucích incidentů dál proudila alespoň nějaká data.\n\nToto varování automaticky zmizí, jakmile poprvé úspěšně proběhne další obnovení tokenu."
+    },
+    "data_act_no_data": {
+      "title": "Portál EU Data Act: zatím žádná data vozidla ({cars})",
+      "description": "Portál EU Data Act se přihlásil pro {brand}, ale zatím nevrací žádná data vozidla.\n\nIntegrace se za vás pokouší souvislý požadavek na data vytvořit automaticky, ale u některých účtů portál ponechá relaci prohlížeče anonymní — a pak se automatický požadavek (a tlačítko „Vytvořit požadavek na data podle EU Data Act\" v aplikaci) nemůže dokončit, takže si musíte požadavek v portálu vytvořit sami. Obvyklé příčiny prázdného přísunu dat:\n\n1. **Vlastnictví/užívání není pro toto vozidlo potvrzeno.** Portál musí u vašeho vozidla zobrazovat vlastnictví (nebo užívání) jako potvrzené. Pokud tomu tak není, potvrďte je tam nejdřív — nutné, i když samo o sobě ne vždy dostačující.\n2. **Souhlas se sdílením dat není pro toto vozidlo udělen.** Souhlas se sdílením dat podle EU Data Act udělujete pro každé vozidlo jednou. Dokud to neuděláte, požadavek zůstane prázdný.\n3. **Zatím neexistuje žádný souvislý požadavek.** Pokud automatické vytvoření neproběhlo, vytvořte jej sami: v portálu přidejte Vlastní požadavek na data (Custom Data Request) se všemi skupinami zaškrtnutými a s frekvencí 15 minut. **Nejprve smažte jakýkoli starší požadavek pro právě toto vozidlo** — portál povoluje jen jeden aktivní požadavek na vozidlo, takže starší (například měsíční) požadavek pro toto vozidlo blokuje nový. Nemažte požadavek jiného vozidla: u smíšeného účtu s osobními i užitkovými vozy si každé vozidlo zachovává svůj vlastní požadavek ve své vlastní sekci (osobní vozy pod Volkswagen Personenkraftwagen, dodávky pod Volkswagen Nutzfahrzeuge). Integrace jej převezme při dalším dotazu — restart není potřeba.\n4. **Vozidlo zatím neodeslalo nic nového.** Nová datová sada se zveřejní až poté, co bylo vozidlo řízeno, nabito nebo zamčeno/odemčeno, takže než se nový požadavek začne plnit, může to trvat 15–60 minut (nebo krátkou jízdu).\n5. **Výpadek na straně VW.** VW ohlásil výpadek portálu EU Data Act pro všechny značky od konce května 2026; dokud trvá, portál vrací prázdná data pro každý nástroj a zotavuje se značka po značce.\n6. **Nebo přidejte čtecí kanál webu volkswagen.de.** V možnostech integrace můžete jako alternativní zdroj přidat čtecí (read-only) kanál webu volkswagen.de: přihlásí se na webu volkswagen.de (ne do backendu aplikace, který blokuje bezhlavé přihlášení) a u některých vozidel vrací pole, která přísun z portálu nevrací. Vyžaduje, aby vaše Volkswagen ID bylo potvrzeným hlavním uživatelem vozidla.\n\n**Nejrychlejší kontrola:** otevřete `eu-data-act.vwgroup-datahub.com`, přihlaste se a ověřte, že (a) je potvrzeno vlastnictví/užívání, (b) je pro toto vozidlo udělen souhlas se sdílením dat a (c) existuje aktivní souvislý (15minutový) požadavek na data se všemi skupinami zaškrtnutými — pokud žádný neexistuje, vytvořte jej sami. Pokud ani tam nevidíte žádná data, je to na straně VW — tato integrace s tím nic nezmůže, dokud to VW neobnoví.\n\nToto je beta verze portálu jen pro čtení — jakmile data dorazí, upozornění samo zmizí."
+    },
+    "data_act_browser_missing": {
+      "description": "Zapnul jsi zálohu přes headless prohlížeč pro portál EU Data Act, ale balíček Pythonu `playwright` není v tvém kontejneru Home Assistant nainstalovaný.\n\n**Instalace:** otevři shell kontejneru HA (Doplňky → Terminal & SSH, nebo `docker exec` pro ruční instalaci) a spusť:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nStahování chromia je velké (kolem 100 MB), proto je tato závislost volitelná a není součástí integrace. Po instalaci restartuj Home Assistant.\n\nPřípadně vypni přepínač v Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat → 'Portál EU Data Act: záloha přes headless prohlížeč'.",
+      "title": "Portál EU Data Act: chybí volitelný balíček 'playwright'"
+    },
+    "data_act_session_expired": {
+      "description": "Portál {brand} na adrese `eu-data-act.vwgroup-datahub.com` vrátil na volání API Custom Data Request chybu HTTP 401, což znamená, že vypršela platnost relačních cookies. Portál nepodporuje obnovu tokenu na pozadí, takže Home Assistant to nedokáže opravit automaticky.\n\n**Co dělat:** Nastavení → Zařízení a služby → VW Group Connect → nabídka se 3 tečkami → Překonfigurovat → znovu zadej přihlašovací údaje. Další konfigurační cyklus znovu otevře relaci portálu a integrace obnoví dotazování na aktivní Custom Data Request.\n\nToto upozornění zmizí samo, jakmile další volání API portálu uspěje.",
+      "title": "Relace portálu EU Data Act vypršela – přihlas se znovu"
+    },
+    "ola_headers_outdated": {
+      "description": "Backend online služeb VW Group (OLA) odmítl **{count}** požadavků za sebou pro {brand} s chybou HTTP 403 Forbidden.\n\nJde o **blokaci na straně serveru VW** — neopraví to aktualizace, změna hlavičky ani opětovné přihlášení. VW nyní vyžaduje token atestace zařízení podepsaný Googlem (Firebase App Check / Play Integrity) plus token aplikačního firewallu na backendu SEAT/CUPRA — oficiální aplikace je generuje z zpevněného, Googlem podepsaného buildu, který open-source klient nedokáže napodobit. Vzdálené **příkazy** pro {brand} (a SEAT) se proto pravděpodobně nevrátí.\n\n**Data** vozidla stále chodí přes portál EU Data Act (jen pro čtení), kde jsou dostupná — to je cesta vpřed pro tyto značky. Je to zcela na straně VW; na vaší straně není co opravovat. (Sledováno: #464.)",
+      "title": "Příkazy {brand} zablokovány VW (atestace zařízení) — {count} po sobě jdoucích chyb 403"
+    },
+    "vw_na_data_forbidden": {
+      "title": "Volkswagen US/CA: data vozidla zablokována (HTTP 403)",
+      "description": "Vaše konto Volkswagen se přihlásilo a vaše garáž byla načtena, ale požadavky na data jednotlivých vozidel (stav, nabíjení, klimatizace) jsou odmítány s chybou HTTP 403 Forbidden.\n\nČastou příčinou je neaktivní předplatné Car-Net / VW Connect. Stává se to ale i v případě, že je předplatné aktivní a aplikace MyVW zobrazuje aktuální data. V takovém případě VW tomuto klientovi třetí strany jednoduše nepovoluje čtení vozidla a na vaší straně není co měnit.\n\n**Co dělat:**\n\n1. Otevřete oficiální aplikaci MyVW a ověřte, že vaše předplatné Remote Access / Car-Net je pro toto auto aktivní.\n2. Pokud vypršelo, obnovte ho u VW a pak počkejte na další dotaz.\n\nIntegrace dál zobrazuje poslední data uložená v mezipaměti. Toto upozornění zmizí samo, jakmile požadavek na data opět uspěje."
+    },
+    "vw_na_data_forbidden_attestation": {
+      "title": "Volkswagen US/CA: data vozidla zablokována ze strany VW (atestace zařízení)",
+      "description": "Vaše konto Volkswagen se přihlásilo a vaše garáž byla načtena, ale požadavky na data jednotlivých vozidel (stav, nabíjení, klimatizace) jsou odmítány s chybou HTTP 403 Forbidden a odpověď nese značku **atestace zařízení**.\n\nJde o **uzamčení na straně serveru ze strany VW**, nikoli o problém s předplatným ani o něco, co by vyřešilo opětovné přihlášení — obnovení Car-Net tedy nepomůže. VW nyní vyžaduje token atestace zařízení podepsaný Googlem (Firebase App Check / Play Integrity), který oficiální aplikace vytváří ze zpevněného sestavení a který open-source klient nedokáže napodobit.\n\nIntegrace dál zobrazuje poslední data uložená v mezipaměti. Toto upozornění zmizí samo, pokud VW datovou vrstvu opět zpřístupní."
+    },
+    "supplementary_reauth": {
+      "title": "Čtecí kanál Volkswagen.de vyžaduje nové přihlášení — {car}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Znovu připojit kanál Volkswagen.de",
+            "description": "Čtecí kanál volkswagen.de nemohl obnovit sezení — Volkswagen znovu vyžaduje jednorázový kód z e-mailu. Hlavní data vozidla to neovlivní. Pokračujte a dostanete se přímo k přihlášení pro toto vozidlo; nastavení integrace nemusíte hledat sami."
+          },
+          "credentials": {
+            "title": "Web Volkswagen.de (BETA, jen pro čtení)",
+            "data": {
+              "username": "E-mailová adresa",
+              "password": "Heslo",
+              "scan_interval": "Interval aktualizace"
+            },
+            "data_description": {
+              "username": "E-mail vašeho účtu Volkswagen ID / myVolkswagen.",
+              "password": "Heslo k vašemu Volkswagen ID.",
+              "scan_interval": "Jak často se stahují data (v minutách). Minimum: 5."
+            }
+          },
+          "otp": {
+            "title": "Ověřovací kód z e-mailu",
+            "description": "Na e-mail pro **{username}** byl odeslán ověřovací kód.\n\nZadejte kód a dokončete přihlášení ke kanálu webu Volkswagen.de (beta).",
+            "data": {
+              "mfa_code": "Ověřovací kód"
+            },
+            "data_description": {
+              "mfa_code": "Kód z vaší e-mailové schránky — platný několik minut."
+            }
+          }
+        },
+        "error": {
+          "invalid_credentials": "Nesprávná e-mailová adresa nebo heslo.",
+          "cannot_connect": "Volkswagen se nepodařilo kontaktovat. Zkuste to prosím znovu.",
+          "website_login_failed": "Tvůj e-mail a heslo nejsou problém — přihlášení na volkswagen.de je prošlo a selhalo až v pozdějším kroku (například vypršelá session, smyčka přesměrování nebo nerozpoznaná stránka). Důvod je v logu Home Assistanta. Změna hesla nepomůže; pokud se to opakuje, založ issue a přilož tento řádek logu.",
+          "website_consent_required": "Přihlášení na volkswagen.de se zastavilo u dotazu na souhlas ve tvém účtu Volkswagen. Tvůj e-mail a heslo nejsou problém. Přihlas se jednou na volkswagen.de v běžném prohlížeči, odpověz tam na otázku a pak to zkus znovu tady.",
+          "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
+          "invalid_otp": "Tento kód z e-mailu nebyl přijat. Heslem to není — to už bylo ověřeno, proto kód vůbec přišel. Vyžádej nový kód a zkus to znovu; pokud to selže dál, přihlas se jednou přímo na volkswagen.de v prohlížeči a potom kanál přidej znovu.",
+          "upstream_unavailable": "Backend VW dočasně nedostupný. Toto je problém na straně serveru VW, NIKOLI chyba přihlášení. Počkejte 5–15 minut a zkuste to znovu. Integraci znovu NEKONFIGURUJTE."
+        },
+        "abort": {
+          "entry_gone": "Tento záznam integrace již neexistuje."
+        }
+      }
+    },
+    "meb_commands_unavailable": {
+      "title": "Vzdálené příkazy nejsou pro toto auto k dispozici ({brand})",
+      "description": "Při nastavování {brand} jste zapnuli vzdálené příkazy MBB, ale trvalé přihlášení Car-Net u tohoto auta odpovědělo „Unknown user“, takže zamykání, klimatizaci ani nabíjení přes něj poslat nelze.\n\nTa odpověď znamená, že auto není registrováno ve starém systému Car-Net od VW. Je to očekávaná odpověď u modelů ID a MEB, které tam nikdy registrované nebyly, a je to také to, co odpoví starší auto, jakmile ho značka z tohoto systému vyřadila. Samotná odpověď neříká, který z obou případů je ten váš.\n\nPoložka zůstala **jen pro čtení**: data vozidla dál přicházejí přes portál EU Data Act, chybí jen entity příkazů. Toto upozornění můžete zavřít."
+    },
+    "mbb_mint_failed": {
+      "title": "Vzdálené příkazy nejsou pro toto auto k dispozici ({brand})",
+      "description": "Při nastavování {brand} jste zapnuli vzdálené příkazy MBB, ale trvalé přihlášení Car-Net se nepodařilo dokončit a backend neuvedl důvod.\n\nNa rozdíl od případu „Unknown user“ to **neznamená**, že vaše auto není registrováno — může jít o dočasnou poruchu backendu. Zkusit nastavení později znovu se vyplatí.\n\nDo té doby zůstala položka **jen pro čtení**: data vozidla dál přicházejí přes portál EU Data Act, chybí jen entity příkazů. Toto upozornění můžete zavřít."
+    },
+    "refresh_interval_too_frequent": {
+      "title": "{brand}: příliš častý interval aktualizace",
+      "description": "{brand} vydává krátce platné přístupové tokeny, takže při vašem aktuálním intervalu aktualizace **{current} minut** musí token obnovit téměř každé dotazování. To spustí ochranu proti návalu obnovení (refresh-storm) — limit toho, jak často smí integrace obnovovat token, který má zabránit zablokování účtu značky — a data se přestanou aktualizovat, dokud se ochrana neresetuje.\n\nJde o problém s frekvencí dotazování, ne o problém s přihlášením: opětovné ověření to nevyřeší.\n\n**Řešení:** zvyšte interval aktualizace na **{recommended} minut** nebo více v Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat. Tím udržíte obnovování tokenů pod limitem a data budou dál proudit.\n\nToto varování automaticky zmizí, jakmile obnovení tokenu opět proběhne úspěšně."
+    },
+    "mandatory_consent_missing": {
+      "title": "Škoda: povinný souhlas nebyl přijat",
+      "description": "Váš účet {brand} nepřijal povinný servisní souhlas, takže některá data nebo funkce nemusí být dostupné. Otevřete aplikaci MyŠkoda a přijměte požadovaný souhlas — toto upozornění poté samo zmizí."
+    },
+    "test_cohort_share_request": {
+      "title": "Pomozte potvrdit novou funkci — podělíte se o výsledek testu?",
+      "description": "Děkujeme, že jste se přidali do dobrovolné testovací skupiny. Váš vůz je zařazen do jednoho či více experimentů — například do pokusu získat polohu GPS nebo kondici baterie (State of Health) u vozů Volkswagen v EU přes kanál volkswagen.de, nebo do zachycení toho, jak přesně backend vašeho vozu odpovídá na příkaz. Abychom výsledek mohli potvrdit napříč různými modely a platformami, moc by nám pomohlo, kdybyste sdíleli diagnostický soubor: otevřete zařízení vašeho vlastního vozu (Settings → Devices & Services → VW Group Connect → zařízení pojmenované podle vašeho auta — ne „VW Group Connect Settings“, které obsahuje jen konfiguraci a žádná data vozidla) → nabídka se třemi tečkami → Stáhnout diagnostiku a ten soubor pak připojte k propojenému sledovacímu issue níže (#923).\n\nExport se automaticky anonymizuje ještě předtím, než si ho stáhnete — neobsahuje VIN, GPS, tokeny ani e-mail —, takže ho můžete klidně zveřejnit. Tuto zprávu vidíte jen proto, že jste se sami přihlásili; můžete ji zavřít a vypnutím testovací skupiny v nastavení integrace tato upozornění úplně zastavíte. Děkujeme, že pomáháte odemykat funkce pro všechny, kdo jezdí stejným modelem jako vy."
+    },
+    "stale_data": {
+      "title": "{car}: data vozidla se neaktualizovala {age} h",
+      "description": "Poslední data, která vaše auto nahlásilo, byla zaznamenána zhruba **před {age} hodinami**, přestože samotné dotazování stále probíhá úspěšně. Toto stáří vychází z času zaznamenání údaje `{field}` (zdroj: {source}). Můžou za tím být dvě věci: auto je nejspíš jen zaparkované a spí (normální stav — není třeba nic dělat), nebo zdroj, ze kterého se čte, přestal dodávat čerstvé hodnoty.\n\nHodnoty, které teď vidíš, jsou poslední známé, ne aktuální.\n\n**Pokud se toto auto čte přes portál EU Data Act** (řekne ti to senzor zdroje dat), běžná příčina je vypršený datový tok: otevři `eu-data-act.vwgroup-datahub.com` a zkontroluj, že průběžný 15minutový požadavek pro *toto* auto tam pořád je. Nový zakládej jen tehdy, když zmizel — fungujicí požadavek nech být.\n\n**Pokud se čte přes značkový kanál**, není co přidávat: auto samo se od té doby neozvalo.\n\nToto upozornění zmizí samo ve chvíli, kdy dorazí čerstvější údaj."
+    },
+    "stale_data_signin": {
+      "title": "{car}: data vozidla se neaktualizovala {age} h",
+      "description": "Poslední data tvého vozidla byla zaznamenána přibližně před **{age} hodinami**, přestože integrace stále úspěšně načítá data. Toto stáří vychází z času zaznamenání údaje `{field}` (zdroj: {source}).\n\nIntegrace se naposledy přihlásila k tvému účtu přes záložní přihlášení, protože primární přihlášení selhalo (stav HTTP: {status}). Hodnoty, které vidíš, jsou poslední známé, nikoli aktuální.\n\nZaparkované vozidlo také nehlásí nic nového, což je normální. Co můžeš zkusit: znovu načíst záznam integrace a v aplikaci značky zkontrolovat, zda na tvé schválení nečekají podmínky nebo souhlasy. Pokud přihlášení stále selhává, založ issue a přilož ladicí protokol.\n\nToto upozornění zmizí samo, jakmile dorazí novější údaj."
+    },
+    "historical_timeout": {
+      "title": "{vin}: jednorázový historický export nebyl dokončen",
+      "description": "Jednorázový historický export vyžádaný pro toto auto nevytvořil soubor ve stanovené lhůtě. Portál VW pro tento požadavek nevrací žádný konečný stav, takže mohl být tiše zahozen. Požadavek byl vymazán — můžete jej vyžádat znovu nebo se podívat přímo do portálu."
+    },
+    "skoda_official_enrolled": {
+      "title": "Oficiální API Škoda — nyní jste automaticky zaregistrováni",
+      "description": "Dobrá zpráva: pomocí tvého stávajícího přihlášení Škoda jsme pro tvoje auto vytvořili oficiální klíč k API Škoda, takže ho Home Assistant teď může číst přes vlastní oficiální a trvalý kanál Škody. Čte se při každé běžné aktualizaci vedle tvého normálního připojení a jeho údaje od výrobce doplňují a opravují to, co hlásí ono — a pokud normální připojení vypadne, převezme to sám. Protože oficiální kanál dovoluje jen malý počet požadavků za hodinu, integrace si rozpočet rozvrhne a vynechá ho, když ho ubývá, takže nic nezpomaluje. Z tvojí strany není co dělat; je to jen informace, kterou můžeš zavřít."
+    },
+    "skoda_official_quota_full": {
+      "title": "Oficiální API Škoda — dosažen limit klíčů",
+      "description": "Pokusili jsme se pro vaše auto automaticky nastavit oficiální API Škoda, ale váš účet už má pro toto vozidlo maximum 5 API klíčů. Chcete-li ho používat, uvolněte v aplikaci MyŠkoda jedno místo (Nastavení → API klíče → smažte nepoužívaný) a znovu načtěte integraci, nebo v možnostech integrace ručně vložte existující klíč. Vše ostatní funguje dál jako dosud."
+    },
+    "skoda_official_multi_integration": {
+      "title": "Oficiální API Škody — používá ho i jiná integrace",
+      "description": "Na vašem účtu Škoda jsme našli víc klíčů k oficiálnímu API, než kolik jich vytvořila tato integrace — obvykle to znamená, že oficiální API Škody čte i druhá integrace nebo aplikace. To vůbec nevadí, jenže si dělí stejný malý limit požadavků na jedno auto, takže společný provoz může narazit na limit Škody dřív a v nejhorším případě může být účet dočasně — a časem i trvale — zablokován. Pokud obě nepotřebujete, odeberte v aplikaci MyŠkoda ten klíč k oficiálnímu API, který nepoužíváte (Nastavení → API klíče). Toto upozornění můžete zavřít."
+    },
+    "device_login_expired": {
+      "title": "Přihlaste se znovu a obnovte {brand}",
+      "description": "The sign-in session for this entry has expired and could not be renewed on its own.\n\nThis entry was set up by scanning the sign-in code, so there are no stored credentials to retry with and nothing to correct. Choose **Reauthenticate** on the integration and scan the code again; the vehicle data returns as soon as the new session is in.\n\nUntil then the entities stay unavailable. This is not a wrong-password problem and it is nothing you did wrong."
+    },
+    "device_login_grant_retired": {
+      "title": "Obnovit {brand} pomocí e-mailu a hesla",
+      "description": "The sign-in session for this entry has expired and cannot be renewed.\n\nThis entry was set up with the code sign-in, and that route is closed: the manufacturer switched off the app sign-in this brand used, so a new code can no longer be requested. This is not a wrong-password problem and it is nothing you did wrong.\n\nChoose **Repair** and sign in with your email and password. The entry keeps its history, its settings and its entity names, so nothing has to be removed and added again.\n\nUntil then the entities stay unavailable."
+    },
+    "eu_signin_attestation": {
+      "title": "Volkswagen blokuje přihlášení pro {brand}",
+      "description": "Váš e-mail i heslo jsou v pořádku — samotné přihlášení proběhlo a autorizační kód se vrátil. Volkswagen nyní odmítá poslední krok, výměnu tohoto kódu za token, protože vyžaduje Googlem podepsané ověření zařízení (Play Integrity), které dokáže vytvořit jen oficiální aplikace na skutečném telefonu. Opětovné zadání hesla nepomůže a další pokus také ne. Portál EU Data Act určený jen pro čtení, který v takovém případě obvykle převezme data, také nic nedodal — a toto hlášení nedokáže říct proč. Otevřete portál v prohlížeči: pokud se načte, zkontrolujte, že je pro váš vůz zapnuté sdílení dat. Pokud se nenačte, je mimo provoz sám portál a na vaší straně není potřeba nic měnit. (Sledováno: #1712.) Audi: zvolte Opravit a vyberte přihlášení v prohlížeči přes myAudi — to tuto bariéru obejde."
+    },
+    "portal_fallback": {
+      "title": "Portál EU Data Act převzal čtení pro {brand}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Povolit trvalý požadavek na data?",
+            "description": "Váš záznam {brand} byl nastaven s vlastním přihlášením. To přestalo fungovat, a tak portál EU Data Act převzal čtení jako poslední možnost. Portál je jen pro čtení: poskytuje data vozidla, ale žádné příkazy (zamykání, klimatizace, nabíjení). Data chodí po dávkách a mohou být několik hodin stará.\n\nPortál posílá data jen tehdy, když na vašem účtu existuje trvalý požadavek na data („Custom Data Request“). Portál jste si pro tento záznam nevybrali, proto Home Assistant žádný nevytvořil a vytvoří ho jen s vaším svolením.\n\nHome Assistant vytvoří na vašem účtu v portálu EU Data Act průběžný požadavek na data, aby portál mohl posílat data tohoto vozidla. Bez něj portál nedodává nic. Požadavek můžete v portálu kdykoli smazat. Potvrďte pro povolení, nebo toto okno zavřete a nic se nezmění."
+          }
+        },
+        "abort": {
+          "entry_gone": "Tento záznam integrace již neexistuje."
+        }
+      }
+    },
+    "maintainer_notice": {
+      "title": "{title}",
+      "description": "{description}"
+    }
+  },
+  "services": {
+    "unlock_trunk": {
+      "name": "Odemknout kufr (Porsche, experimentální)",
+      "description": "Odemkne pouze páté dveře uvedeného Porsche — dveře zůstanou zamčené. Pouze Porsche; ostatní značky volání odmítnou. Vyžaduje S-PIN. Experimentální: odvozeno z aplikace My Porsche a zatím neověřeno na skutečném voze.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN vozidla."
+        }
+      }
+    },
+    "start_climate_control": {
+      "name": "Spustit klimatizaci (rozšířené)",
+      "description": "Spustí předtemperování s jednotlivými vyhříváními sedadel, vyhříváním skel, režimem klimatizace a chováním při odemčení. Platí pouze pro Audi a VW EU (CARIAD BFF). U ostatních značek se použije základní služba `start_climatisation`. Všechna pole payloadu kromě `device_id` jsou volitelná – vynechaná pole zachovají výchozí nastavení značky.",
+      "fields": {
+        "device_id": {
+          "name": "Vozidlo",
+          "description": "Vozidlo, které obdrží příkaz k předtemperování."
+        },
+        "temp_c": {
+          "name": "Cílová teplota (°C)",
+          "description": "Cílová teplota kabiny ve stupních Celsia (15 až 30, krok 0,5)."
+        },
+        "glass_heating": {
+          "name": "Vyhřívání skel",
+          "description": "Zapne vyhřívání čelního a zadního skla spolu s předtemperováním kabiny."
+        },
+        "seat_fl": {
+          "name": "Vyhřívání levého předního sedadla",
+          "description": "Zapne vyhřívání levého předního sedadla."
+        },
+        "seat_fr": {
+          "name": "Vyhřívání pravého předního sedadla",
+          "description": "Zapne vyhřívání pravého předního sedadla."
+        },
+        "seat_rl": {
+          "name": "Vyhřívání levého zadního sedadla",
+          "description": "Zapne vyhřívání levého zadního sedadla."
+        },
+        "seat_rr": {
+          "name": "Vyhřívání pravého zadního sedadla",
+          "description": "Zapne vyhřívání pravého zadního sedadla."
+        },
+        "climatisation_at_unlock": {
+          "name": "Pokračovat v klimatizaci po odemčení",
+          "description": "Ponechá předtemperování zapnuté i po odemčení vozidla."
+        },
+        "climatisation_mode": {
+          "name": "Režim klimatizace",
+          "description": "Komfortní (plný výkon) nebo úsporný (snížený výkon, delší doba běhu)."
+        }
+      }
+    },
+    "update_charging_settings": {
+      "name": "Aktualizovat nastavení nabíjení (SEAT/CUPRA)",
+      "description": "Aktualizuje plán nabíjení SEAT/CUPRA v jednom volání. Nastaví libovolnou kombinaci cílového stavu nabití, maximálního nabíjecího proudu AC a příznaku automatického odemčení po nabití. Ostatní značky jsou odmítnuty na úrovni dispečinku koordinátoru.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN vozidla, které se má aktualizovat."
+        },
+        "target_soc": {
+          "name": "Cílový stav nabití (%)",
+          "description": "Cílový stav nabití mezi 20 a 100 procenty."
+        },
+        "max_charge_current": {
+          "name": "Maximální nabíjecí proud AC",
+          "description": "Enum backendu, maximum nebo snížený."
+        },
+        "auto_unlock_charge": {
+          "name": "Automatické odemčení konektoru po plném nabití",
+          "description": "Pokud je zapnuto, konektor se po dokončení nabíjení sám odemkne."
+        }
+      }
+    },
+    "execute_vehicle_action": {
+      "name": "Provést akci vozidla",
+      "description": "Jednotná služba, která odešle akci vozidla vybranou z rozbalovací nabídky. Odpovídá volání samostatné služby stejného názvu, ale snáze se hledá ve výběru služeb v Home Assistant Lovelace. Všechny stávající samostatné služby (mycupra_connect.lock, mycupra_connect.start_climatisation atd.) fungují beze změny dál.",
+      "fields": {
+        "device_id": {
+          "name": "Vozidlo",
+          "description": "Zařízení vozidla, na kterém se má akce provést."
+        },
+        "action": {
+          "name": "Akce",
+          "description": "Kterou akci odeslat."
+        }
+      }
+    },
+    "open_app": {
+      "description": "Spustí událost `mycupra_connect_open_app` na sběrnici událostí HA s poli payloadu `vin`, `brand`, `deeplink_url` a `action`, aby karta Lovelace mohla otevřít nativní mobilní aplikaci značky (myAudi, WeConnect, MyŠkoda, MySEAT, MyCUPRA, My Porsche nebo VW US) na zařízení, které ji volá. Integrace sama o sobě nedokáže otevřít URL na telefonu; za navigaci `window.location.href = deeplink_url` v iOS / Android odpovídá karta dashboardu.",
+      "fields": {
+        "action": {
+          "description": "Volitelný segment cesty připojený k deeplinku, aby aplikace značky přešla přímo do sekce. Výchozí `open` otevře aplikaci na domovské obrazovce.",
+          "name": "Akce aplikace"
+        },
+        "vin": {
+          "description": "VIN vozidla, jehož aplikace značky se má otevřít.",
+          "name": "VIN"
+        }
+      },
+      "name": "Otevřít nativní aplikaci značky (deeplink)"
+    },
+    "abrp_send": {
+      "name": "Odeslat telemetrii do ABRP",
+      "description": "Sestaví a odešle aktuální telemetrii vozidla do A Better Routeplanner.",
+      "fields": {
+        "device_id": {
+          "name": "Vozidlo",
+          "description": "Vozidlo k odeslání (nebo použijte VIN)."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN vozidla (alternativa k zařízení)."
+        },
+        "api_key": {
+          "name": "Přepsat api_key",
+          "description": "Volitelné. Přepíše uložený vývojářský klíč. Nikdy se neloguje."
+        },
+        "token": {
+          "name": "Přepsat token",
+          "description": "Volitelné. Přepíše uložený token vozidla. Nikdy se neloguje."
+        }
+      }
+    },
+    "set_location_target_soc": {
+      "name": "Nastavit cílové nabití podle polohy",
+      "description": "Nastaví cílové nabití konkrétního nabíjecího profilu (Škoda, podle polohy).",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN vozidla."
+        },
+        "profile_id": {
+          "name": "ID profilu",
+          "description": "ID nabíjecího profilu (ze senzoru nabíjecích profilů)."
+        },
+        "target": {
+          "name": "Cílové nabití (%)",
+          "description": "Cílové nabití mezi 20 a 100 procenty."
+        }
+      }
+    },
+    "set_seat_heating": {
+      "name": "Nastavit vyhřívání sedadel",
+      "description": "Zapne vyhřívání jednotlivých sedadel (Škoda). Změní se jen zadaná sedadla.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN vozidla."
+        },
+        "front_left": {
+          "name": "Přední levé"
+        },
+        "front_right": {
+          "name": "Přední pravé"
+        },
+        "rear_left": {
+          "name": "Zadní levé"
+        },
+        "rear_right": {
+          "name": "Zadní pravé"
+        }
+      }
+    },
+    "ask_assistant": {
+      "name": "Zeptat se AI asistenta Škoda (Laura)",
+      "description": "Odešle textový prompt AI asistentovi MyŠkoda „Laura\" (jen Škoda) a vrátí odpověď přes response_variable (summary = text odpovědi, session_id pro navazující dotazy). Pouze poradní — plánování tras + dotazy na produkt, žádné ovládání vozidla.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN z účtu."
+        },
+        "prompt": {
+          "name": "Dotaz / prompt",
+          "description": "Volný text pro asistenta."
+        },
+        "timezone": {
+          "name": "Časové pásmo",
+          "description": "Volitelné (IANA, např. Europe/Zurich). Výchozí = časové pásmo systému HA."
+        },
+        "session_id": {
+          "name": "ID relace",
+          "description": "Volitelné. Z předchozí odpovědi, pro pokračování ve stejném kontextu."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "companion_limit_language_unavailable": {
+      "message": "Zápis a synchronizace jsou zakázány: překladové prostředky aplikace nejsou k dispozici a nelze ověřit, zda je aktuální jazyk uživatelského rozhraní angličtina, němčina nebo španělština. Čtení dat nadále funguje."
+    },
+    "companion_sync_refused": {
+      "message": "Aplikace vozidlo nesynchronizovala. Každá synchronizace probouzí vozidlo, proto je odmítnuta, když jsou příkazy pozastaveny nebo příliš brzy po posledním příkazu. Zkontrolujte senzor Stav požadavků aplikace."
+    },
+    "companion_app_version_unverified": {
+      "message": "Příkazy jsou vypnuté: aplikace v telefonu má verzi {version}, která zatím nebyla ověřena pro příkazy. Příkazy, ukládání a synchronizace zůstanou vypnuté, dokud nebude tato verze ověřena. Data vozidla se dál aktualizují."
+    },
+    "vehicle_not_found": {
+      "message": "Vozidlo s VIN {vin} nebylo nalezeno."
+    },
+    "spin_required": {
+      "message": "Pro tuto akci je vyžadován S-PIN. Nastavte ho v Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat."
+    },
+    "feature_not_supported": {
+      "message": "Funkce {feature} není podporována vaším vozidlem nebo aktuálním API klientem. Akce nebyla odeslána."
+    },
+    "wake_budget_exhausted": {
+      "message": "Vyčerpán denní limit probuzení ({count}/{budget}). K ochraně 12V baterie nebudou do půlnoci UTC odesílána žádná další probuzení. Viz sensor.wake_count_today."
+    },
+    "wake_cooldown_active": {
+      "message": "Cooldown probuzení aktivní (zbývá {remaining_s}s). K ochraně 12V baterie jsou probuzení omezena na jedno každých {cooldown_min} minut na vozidlo."
+    },
+    "read_only_mode_active": {
+      "message": "Režim jen pro čtení je povolen v možnostech integrace. Vypněte jej v Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat, abyste mohli odesílat příkazy do vozidla."
+    },
+    "read_only_portal_active": {
+      "message": "Toto vozidlo se připojuje přes portál EU Data Act od VW určený jen pro čtení, takže vzdálené příkazy (zamykání, klimatizace, nabíjení) pro něj nejsou dostupné. Není to nastavení, které byste mohli přepnout — kanál portálu nemá žádnou cestu pro příkazy."
+    },
+    "read_only_attestation_blocked": {
+      "message": "VW blokuje vzdálené příkazy pro SEAT/CUPRA za ověřením zařízení od Googlu (Play Integrity / App Check), kterým projde jen oficiální aplikace na skutečném telefonu. Zamýkání, klimatizaci ani nabíjení proto odsud nelze odeslat. Jde o trvalé serverové omezení ze strany VW, nikoli o přepínatelné nastavení. Data vozidla se dál aktualizují přes portál EU Data Act."
+    },
+    "departure_timer_enabled_required": {
+      "message": "Nastavte 'enabled' pro časovač odjezdu tohoto vozidla: jeho připojení to vyžaduje. Vynechat to může jen kanál companion (ADB)."
+    },
+    "export_file_not_allowed": {
+      "message": "Home Assistant nemá povoleno číst {path}. Umístěte soubor s exportem do konfigurační složky (nebo do složky uvedené v allowlist_external_dirs) a zadejte cestu znovu."
+    },
+    "export_file_not_found": {
+      "message": "V umístění {path} nebyl nalezen žádný soubor. Zkontrolujte cestu. Relativní název se hledá v konfigurační složce."
+    },
+    "export_file_no_data": {
+      "message": "Soubor neobsahoval čitelnou datovou sadu EU Data Act. Ujistěte se, že jde o .zip stažený z datového portálu VW pro toto vozidlo."
+    },
+    "portal_request_requires_cookie_login": {
+      "message": "Toto připojení používá přihlášení pomocí kódu zařízení. Průběžné žádosti o data a historické exporty vytvářejte přímo na portálu EU Data Act; jejich vytvoření zde vyžaduje přihlášení k portálu pomocí cookies."
+    },
+    "historical_portal_not_ready": {
+      "message": "Portál EU Data Act ještě není připraven. Počkejte, až integrace po nastavení jednou provede dotaz, a poté zkuste historický export znovu."
+    },
+    "historical_export_empty": {
+      "message": "Nic se neimportovalo: portál EU Data Act nyní nemá pro toto vozidlo žádný jednorázový historický export ({reason}). Pokud je uvedeno no_request, export zatím nebyl v portálu vyžádán, nebo ten vyžádaný už vypršel. Pokud je uvedeno empty nebo no_content, portál požadavek přijal, ale soubor zatím nevytvořil – to může trvat několik hodin."
+    },
+    "data_act_request_refused": {
+      "message": "Portál EU Data Act odmítl vytvořit datový požadavek ({reason}). Nic nebylo vytvořeno. Zkontrolujte v portálu, že je u tohoto vozidla potvrzeno vlastnictví nebo užívání a udělen souhlas se sdílením dat; pokud pro vůz již existuje aktivní požadavek, portál povoluje jen jeden."
+    },
+    "historical_export_refused": {
+      "message": "Portál EU Data Act nepřijal požadavek na jednorázový historický export, nic tedy nebylo vyžádáno. Portál obvykle odmítá druhý požadavek, dokud je u vozidla jeden nevyřízený – zkontrolujte portál a zkuste to znovu."
+    },
+    "portal_session_expired": {
+      "message": "Portál EU Data Act odmítl relaci, nic tedy nebylo vyžádáno. Přihlaste se znovu: Nastavení → Zařízení a služby → VW Group Connect → nabídka se třemi tečkami → Překonfigurovat."
+    },
+    "historical_disabled": {
+      "message": "Jednorázový historický export je momentálně vypnutý."
+    },
+    "historical_wedge_blocked": {
+      "message": "Pro toto auto už probíhá jednorázový export historie. Portál zpracovává vždy jen jeden takový požadavek, takže než si vyžádáte další, počkejte, až se ten aktuální dokončí (nebo vyprší)."
+    },
+    "hvac_mode_not_supported": {
+      "message": "Režim HVAC {hvac_mode} není podporován; použijte jeden z: {modes}. Nic nebylo odesláno."
+    },
+    "climate_preset_while_running": {
+      "message": "Nejprve zastavte klimatizaci: režim nelze měnit, když běží. Nic nebylo odesláno."
+    },
+    "climate_preset_not_supported": {
+      "message": "Režim {preset} není podporován; použijte jeden z: {presets}. Nic nebylo odesláno."
+    }
+  },
+  "selector": {
+    "execute_vehicle_action_options": {
+      "options": {
+        "lock": "Zamknout",
+        "unlock": "Odemknout",
+        "start_climatisation": "Spustit klimatizaci",
+        "stop_climatisation": "Zastavit klimatizaci",
+        "start_charging": "Spustit nabíjení",
+        "stop_charging": "Zastavit nabíjení",
+        "flash_lights": "Bliknout světly",
+        "start_window_heating": "Spustit vyhřívání oken",
+        "stop_window_heating": "Zastavit vyhřívání oken",
+        "wake_vehicle": "Probudit vozidlo",
+        "start_aux_heating": "Spustit nezávislé topení",
+        "stop_aux_heating": "Zastavit nezávislé topení",
+        "start_ventilation": "Spustit větrání",
+        "stop_ventilation": "Zastavit větrání"
+      }
+    },
+    "skoda_official_mode": {
+      "options": {
+        "auto": "Automaticky (oba zdroje, přednost oficiálnímu)",
+        "prefer_official": "Preferovat oficiální API",
+        "failover": "Oficiální API jen jako záloha",
+        "official_only": "Pouze oficiální API",
+        "mysmob_only": "Pouze standardní kanál"
+      }
+    },
+    "read_priority": {
+      "options": {
+        "auto": "Automaticky (doporučeno)",
+        "prefer_website_authproxy": "Upřednostnit živá data z vw.de"
+      }
+    }
+  },
+  "triggers": {
+    "started_charging": {
+      "name": "Vozidlo zahájilo nabíjení",
+      "description": "Spustí se, když vozidlo zahájí nabíjení. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "stopped_charging": {
+      "name": "Vozidlo ukončilo nabíjení",
+      "description": "Spustí se, když vozidlo ukončí nabíjení. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "plugged_in": {
+      "name": "Vozidlo připojeno",
+      "description": "Spustí se, když je připojen nabíjecí kabel vozidla. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "unplugged": {
+      "name": "Vozidlo odpojeno",
+      "description": "Spustí se, když je odpojen nabíjecí kabel vozidla. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "locked": {
+      "name": "Vozidlo uzamčeno",
+      "description": "Spustí se, když se vozidlo uzamkne. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "unlocked": {
+      "name": "Vozidlo odemčeno",
+      "description": "Spustí se, když se vozidlo odemkne. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "started_preconditioning": {
+      "name": "Vozidlo zahájilo předklimatizaci",
+      "description": "Spustí se, když vozidlo zahájí předklimatizaci. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "stopped_preconditioning": {
+      "name": "Vozidlo ukončilo předklimatizaci",
+      "description": "Spustí se, když vozidlo ukončí předklimatizaci. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "charge_target_reached": {
+      "name": "Vozidlo dosáhlo cíle nabití",
+      "description": "Spustí se, když úroveň nabití vozidla dosáhne cílové hodnoty. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    }
+  },
+  "conditions": {
+    "is_charging": {
+      "name": "Vozidlo nabíjí",
+      "description": "Zjišťuje, zda některé vozidlo právě nabíjí. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "is_plugged_in": {
+      "name": "Vozidlo je připojeno",
+      "description": "Zjišťuje, zda je připojen nabíjecí kabel některého vozidla. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "is_locked": {
+      "name": "Vozidlo je uzamčeno",
+      "description": "Zjišťuje, zda je některé vozidlo uzamčeno. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "is_preconditioning": {
+      "name": "Vozidlo předklimatizuje",
+      "description": "Zjišťuje, zda některé vozidlo právě předklimatizuje. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    },
+    "is_charge_target_reached": {
+      "name": "Vozidlo dosáhlo cíle nabití",
+      "description": "Zjišťuje, zda úroveň nabití některého vozidla dosáhla cílové hodnoty nebo ji překročila. Volitelně lze omezit na jedno vozidlo pomocí volby vin nebo cílového zařízení."
+    }
+  }
+}

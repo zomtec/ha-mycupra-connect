@@ -25,10 +25,10 @@ from __future__ import annotations
 
 import re
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     map_fuel_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 # @fschulte2812 / @realynot — the list form, verbatim shape
 LIST_BODY = {"data": [
@@ -168,7 +168,7 @@ def test_the_capture_timestamp_advances_last_seen():
 def test_the_url_mirrors_the_maintenance_recipe():
     """Both reporters specified realm vw-de + gdc + the live VCF host — i.e. the
     maintenance read's recipe, which is why it rides a session that works."""
-    from custom_components.vag_connect.cariad._authproxy import (
+    from custom_components.mycupra_connect.cariad._authproxy import (
         build_fuel_url,
         build_maintenance_url,
     )
@@ -183,7 +183,7 @@ def test_the_read_is_wired_with_its_own_wall_guard():
     """A wall on this read must not cost the two reads that already succeeded."""
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _website_authproxy as wap
+    from custom_components.mycupra_connect.cariad.auth import _website_authproxy as wap
 
     src = inspect.getsource(wap)
     assert 'record_as="vwde_fuel"' in src

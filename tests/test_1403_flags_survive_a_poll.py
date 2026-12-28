@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad.vehicle_cache import (
+from custom_components.mycupra_connect.cariad.vehicle_cache import (
     CARRY_FORWARD_FIELDS,
     reconcile,
 )

@@ -27,7 +27,7 @@ import pytest
 
 
 def _vw_eu():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     client = VWEUClient.__new__(VWEUClient)
     client._vehicle_metadata = {}
@@ -84,13 +84,13 @@ class Test12VBattery:
         assert d.voltage_12v == 12.5
 
     def test_lvbattery_in_selectivestatus_jobs(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import (
+        from custom_components.mycupra_connect.cariad.api.vw_eu import (
             _SELECTIVE_STATUS_JOBS,
         )
         assert "lvBattery" in _SELECTIVE_STATUS_JOBS
 
     def test_voltage_sensor_registered(self):
-        from custom_components.vag_connect.sensor import (
+        from custom_components.mycupra_connect.sensor import (
             SENSOR_DESCRIPTIONS, _DATA_PRESENT_REQUIRED,
         )
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
@@ -98,7 +98,7 @@ class Test12VBattery:
         assert "voltage_12v" in _DATA_PRESENT_REQUIRED
 
     def test_warning_binary_sensor_registered(self):
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             BINARY_DESCRIPTIONS, _DATA_PRESENT_REQUIRED,
         )
         keys = {d.key for d in BINARY_DESCRIPTIONS}
@@ -113,7 +113,7 @@ class Test12VBattery:
 
 class TestPerLightSensors:
     def test_setup_creates_one_entity_per_light(self):
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             VagLightSensor, _async_setup_light_sensors,
         )
 
@@ -130,7 +130,7 @@ class TestPerLightSensors:
 
     def test_no_lights_individual_creates_no_entities(self):
         """Phantom protection: empty dict → no per-light entities."""
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _async_setup_light_sensors,
         )
         coord = MagicMock()
@@ -142,7 +142,7 @@ class TestPerLightSensors:
         assert entities == []
 
     def test_light_sensor_is_on_reads_individual_dict(self):
-        from custom_components.vag_connect.binary_sensor import VagLightSensor
+        from custom_components.mycupra_connect.binary_sensor import VagLightSensor
 
         coord = MagicMock()
         coord.data = {"VINX": {"lights_individual": {"frontLeft": True, "rearLeft": False}}}
@@ -167,7 +167,7 @@ class TestPerLightSensors:
 
 
 def _coord_with_vehicle():
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
@@ -204,7 +204,7 @@ class TestSmartWakeCounter:
 
     def test_wake_budget_exhausted_raises(self):
         from homeassistant.exceptions import ServiceValidationError
-        from custom_components.vag_connect.coordinator import _WAKE_BUDGET_PER_DAY
+        from custom_components.mycupra_connect.coordinator import _WAKE_BUDGET_PER_DAY
 
         coord = _coord_with_vehicle()
         # Fill the budget
@@ -227,7 +227,7 @@ class TestSmartWakeCounter:
     def test_daily_reset_at_new_date(self):
         coord = _coord_with_vehicle()
         # Pre-populate yesterday's count at the budget
-        from custom_components.vag_connect.coordinator import _WAKE_BUDGET_PER_DAY
+        from custom_components.mycupra_connect.coordinator import _WAKE_BUDGET_PER_DAY
         yesterday = (datetime.now(tz=timezone.utc) - timedelta(days=1)).date()
         coord._wake_counts = {"VINX": (yesterday, _WAKE_BUDGET_PER_DAY)}
         # Today should reset and proceed
@@ -236,7 +236,7 @@ class TestSmartWakeCounter:
         assert coord._wake_counts["VINX"] == (today, 1)
 
     def test_wake_count_today_sensor_registered(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert "wake_count_today" in keys
@@ -249,7 +249,7 @@ class TestSmartWakeCounter:
 
 class TestWriteableMaxChargeCurrent:
     def test_command_set_max_charge_current_uses_correct_payload(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
         client = VWEUClient.__new__(VWEUClient)
         client._vehicle_bases = {}
@@ -278,13 +278,13 @@ class TestWriteableMaxChargeCurrent:
         )
 
     def test_number_entity_registered(self):
-        from custom_components.vag_connect.number import NUMBER_DESCRIPTIONS
+        from custom_components.mycupra_connect.number import NUMBER_DESCRIPTIONS
 
         keys = {d.key for d in NUMBER_DESCRIPTIONS}
         assert "max_charge_current" in keys
 
     def test_number_entity_has_ampere_unit_and_electric_condition(self):
-        from custom_components.vag_connect.number import NUMBER_DESCRIPTIONS
+        from custom_components.mycupra_connect.number import NUMBER_DESCRIPTIONS
         from homeassistant.const import UnitOfElectricCurrent
 
         desc = next(d for d in NUMBER_DESCRIPTIONS if d.key == "max_charge_current")
@@ -300,7 +300,7 @@ class TestWriteableMaxChargeCurrent:
 
 
 def _coord_with_read_only(read_only: bool):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
@@ -319,7 +319,7 @@ def _coord_with_read_only(read_only: bool):
 
 class TestReadOnlyMode:
     def test_helper_reads_options_first(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
@@ -328,7 +328,7 @@ class TestReadOnlyMode:
         assert coord.is_read_only() is True
 
     def test_helper_falls_back_to_data(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
@@ -337,7 +337,7 @@ class TestReadOnlyMode:
         assert coord.is_read_only() is True
 
     def test_helper_default_false(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
@@ -346,7 +346,7 @@ class TestReadOnlyMode:
         assert coord.is_read_only() is False
 
     def test_lock_setup_skipped_when_read_only(self):
-        from custom_components.vag_connect.lock import async_setup_entry as lock_setup
+        from custom_components.mycupra_connect.lock import async_setup_entry as lock_setup
 
         coord = _coord_with_read_only(True)
         entry = MagicMock()
@@ -359,7 +359,7 @@ class TestReadOnlyMode:
         assert added == []
 
     def test_climate_setup_skipped_when_read_only(self):
-        from custom_components.vag_connect.climate import async_setup_entry
+        from custom_components.mycupra_connect.climate import async_setup_entry
 
         coord = _coord_with_read_only(True)
         entry = MagicMock()
@@ -374,7 +374,7 @@ class TestReadOnlyMode:
         # v2.23.0 (#847) — the COMMAND sliders stay skipped in read-only mode,
         # but the account-scoped poll-interval number is created for EVERY entry
         # (portal / read-only users want to tune polling too).
-        from custom_components.vag_connect.number import (
+        from custom_components.mycupra_connect.number import (
             VagConnectScanIntervalNumber,
             async_setup_entry,
         )
@@ -391,7 +391,7 @@ class TestReadOnlyMode:
 
     def test_normal_mode_creates_entities(self):
         """Read-only=False → entities ARE created."""
-        from custom_components.vag_connect.lock import async_setup_entry as lock_setup
+        from custom_components.mycupra_connect.lock import async_setup_entry as lock_setup
 
         coord = _coord_with_read_only(False)
         entry = MagicMock()
@@ -417,7 +417,7 @@ class TestReadOnlyOptionsPrecedence543:
 
     @staticmethod
     def _coord(options, data):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()

@@ -48,8 +48,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect import config_flow as cf
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect import config_flow as cf
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_PASSWORD,
     CONF_SPIN,
@@ -109,7 +109,7 @@ def _stub_validate(monkeypatch: pytest.MonkeyPatch) -> None:
 def _dead_code_signin(monkeypatch: pytest.MonkeyPatch) -> None:
     """Pin the routing input, so these tests state their own precondition
     instead of inheriting whichever brands are retired today."""
-    import custom_components.vag_connect.cariad.auth._device_grant as dg
+    import custom_components.mycupra_connect.cariad.auth._device_grant as dg
 
     monkeypatch.setattr(dg, "qr_signin_live", lambda brand, strategy: False)
 

@@ -23,8 +23,8 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.api.vw_na import BRAND_VW_NA
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.api.vw_na import BRAND_VW_NA
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
 
 _US_TOKEN_URL = "https://b-h-s.spr.us00.p.con-veh.net/oidc/v1/token"
 _NON_CONVEH_URL = "https://emea.bff.cariad.digital/oidc/v1/token"

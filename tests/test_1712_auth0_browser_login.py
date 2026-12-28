@@ -39,18 +39,18 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-from custom_components.vag_connect import config_flow as cf
-from custom_components.vag_connect.cariad.api import base as _base
-from custom_components.vag_connect.cariad.api.audi import AudiClient
-from custom_components.vag_connect.cariad.auth import _auth0 as a0
-from custom_components.vag_connect.cariad.auth import _device_grant as dg
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect import config_flow as cf
+from custom_components.mycupra_connect.cariad.api import base as _base
+from custom_components.mycupra_connect.cariad.api.audi import AudiClient
+from custom_components.mycupra_connect.cariad.auth import _auth0 as a0
+from custom_components.mycupra_connect.cariad.auth import _device_grant as dg
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     DeviceLoginExpiredError,
     TokenRefreshRetryError,
 )
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_PASSWORD,
     CONF_SCAN_INTERVAL,
@@ -148,9 +148,9 @@ def test_authorize_url_carries_what_the_tenant_expects() -> None:
 def test_client_id_resolves_from_market_config_then_the_literal(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from custom_components.vag_connect.cariad.auth import _audi_market_config as mc
+    from custom_components.mycupra_connect.cariad.auth import _audi_market_config as mc
 
-    from custom_components.vag_connect.cariad.models import BRAND_AUDI
+    from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
 
     monkeypatch.setattr(mc, "cached_audi_market_config", lambda: {})
     assert a0.resolve_client_id("audi") == BRAND_AUDI.client_id
@@ -429,7 +429,7 @@ def test_auth0_images_try_the_azs_exchange_with_the_id_token(
             return {"VIN1": SimpleNamespace()}
 
     c._exchange_azs_token = _azs  # type: ignore[method-assign]
-    import custom_components.vag_connect.cariad.api.audi as audi_mod
+    import custom_components.mycupra_connect.cariad.api.audi as audi_mod
 
     orig = audi_mod.VehicleImageFetcher
     audi_mod.VehicleImageFetcher = _Fetcher  # type: ignore[misc]
@@ -476,7 +476,7 @@ def test_auth0_images_fall_back_to_the_model_name_when_the_id_token_is_refused(
 
     c._exchange_azs_token = _azs  # type: ignore[method-assign]
     c._mbb_country_from_id_token = lambda: "DE"  # type: ignore[method-assign]
-    import custom_components.vag_connect.cariad.api.audi as audi_mod
+    import custom_components.mycupra_connect.cariad.api.audi as audi_mod
 
     orig = audi_mod.VehicleImageFetcher
     audi_mod.VehicleImageFetcher = _Fetcher  # type: ignore[misc]
@@ -519,7 +519,7 @@ def test_auth0_model_name_falls_back_to_empty_when_backend_returns_no_media() ->
             return {}
 
     c._mbb_country_from_id_token = lambda: "DE"  # type: ignore[method-assign]
-    import custom_components.vag_connect.cariad.api.audi as audi_mod
+    import custom_components.mycupra_connect.cariad.api.audi as audi_mod
 
     orig = audi_mod.VehicleImageFetcher
     audi_mod.VehicleImageFetcher = _EmptyFetcher  # type: ignore[misc]
@@ -577,7 +577,7 @@ def _no_real_store(monkeypatch: pytest.MonkeyPatch) -> None:
     """Token persistence is HA storage; capture it instead."""
     import homeassistant.helpers.storage as ha_storage
 
-    import custom_components.vag_connect.cariad.auth._token_storage as ts
+    import custom_components.mycupra_connect.cariad.auth._token_storage as ts
 
     class _FakeStore:
         def __init__(self, hass: Any, version: int, key: str, **kw: Any) -> None:
@@ -902,7 +902,7 @@ def test_refresh_tolerates_a_nonnumeric_expires_in() -> None:
 def _coord(strategy: str, *, brand: str = "audi", data: dict[str, Any] | None = None,
            mbb_armed: bool = False) -> Any:
     """A bare coordinator wired only with what is_read_only reads."""
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     entry_data: dict[str, Any] = {"brand": brand}
     if data:

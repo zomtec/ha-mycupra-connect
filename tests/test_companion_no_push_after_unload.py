@@ -14,8 +14,8 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
-from custom_components.vag_connect.entity_base import register_dynamic_spawner
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.entity_base import register_dynamic_spawner
 
 
 class _Ent:
@@ -68,7 +68,7 @@ async def test_a_poll_finishing_during_shutdown_pushes_nothing() -> None:
 
 def test_the_unload_guard_tolerates_a_core_without_the_state(monkeypatch) -> None:
     # hacs.json allows cores older than ConfigEntryState.UNLOAD_IN_PROGRESS.
-    from custom_components.vag_connect import entity_base
+    from custom_components.mycupra_connect import entity_base
 
     monkeypatch.setattr(entity_base, "_UNLOAD_IN_PROGRESS", None)
     entry, coordinator, listeners, added = _spawner(ConfigEntryState.LOADED)

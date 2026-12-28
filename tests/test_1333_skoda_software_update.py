@@ -10,7 +10,7 @@ call-site (mirrors the is_driving pattern) so it can't regress back inline.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.skoda import (
+from custom_components.mycupra_connect.cariad.api.skoda import (
     _software_update_from_readiness,
 )
 
@@ -43,7 +43,7 @@ def test_none_for_non_dict() -> None:
 def test_get_status_routes_through_the_helper() -> None:
     import inspect
 
-    from custom_components.vag_connect.cariad.api import skoda as skoda_mod
+    from custom_components.mycupra_connect.cariad.api import skoda as skoda_mod
 
     src = inspect.getsource(skoda_mod.SkodaClient.get_status)
     # the assignment must route through the helper (may wrap across lines for

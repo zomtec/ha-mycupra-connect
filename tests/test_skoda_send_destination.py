@@ -13,7 +13,7 @@ import asyncio
 import uuid
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
 
 def _client() -> SkodaClient:

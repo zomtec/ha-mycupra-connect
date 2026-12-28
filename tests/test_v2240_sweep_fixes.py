@@ -73,8 +73,8 @@ _PASSWORD_PAGE_HTML = '<script>var cfg = {"hmac":"deadbeef"};</script>'
 
 
 def _idk(session: _Session):
-    from custom_components.vag_connect.cariad.api.vw_na import BRAND_VW_NA
-    from custom_components.vag_connect.cariad.auth.idk import IDKAuth
+    from custom_components.mycupra_connect.cariad.api.vw_na import BRAND_VW_NA
+    from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
 
     return IDKAuth(session, BRAND_VW_NA)
 
@@ -88,7 +88,7 @@ def _login(session: _Session):
 
 
 def test_915_password_post_500_is_upstream_not_auth() -> None:
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         AuthenticationError,
         UpstreamUnavailableError,
     )
@@ -102,7 +102,7 @@ def test_915_password_post_500_is_upstream_not_auth() -> None:
 
 
 def test_915_upstream_message_blames_the_manufacturer() -> None:
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         UpstreamUnavailableError,
     )
 
@@ -115,7 +115,7 @@ def test_915_upstream_message_blames_the_manufacturer() -> None:
 
 
 def test_915_password_post_401_is_still_an_auth_error() -> None:
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         AuthenticationError,
         UpstreamUnavailableError,
     )
@@ -127,7 +127,7 @@ def test_915_password_post_401_is_still_an_auth_error() -> None:
 
 
 def test_915_password_post_429_is_still_rate_limited() -> None:
-    from custom_components.vag_connect.cariad.exceptions import RateLimitError
+    from custom_components.mycupra_connect.cariad.exceptions import RateLimitError
 
     session = _Session(_Resp(200, _PASSWORD_PAGE_HTML), _Resp(429, ""))
     with pytest.raises(RateLimitError):
@@ -136,7 +136,7 @@ def test_915_password_post_429_is_still_rate_limited() -> None:
 
 def test_915_email_post_500_is_upstream_too() -> None:
     """Same host, one step earlier — the identifier POST must classify alike."""
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         UpstreamUnavailableError,
     )
 
@@ -147,7 +147,7 @@ def test_915_email_post_500_is_upstream_too() -> None:
 
 def test_915_config_flow_maps_upstream_to_retryable_key() -> None:
     """The config flow must offer a retryable message, never invalid_credentials."""
-    from custom_components.vag_connect.config_flow import _map_error
+    from custom_components.mycupra_connect.config_flow import _map_error
 
     assert _map_error("upstream_unavailable") == "upstream_unavailable"
     assert _map_error("upstream_unavailable") != "invalid_credentials"
@@ -156,8 +156,8 @@ def test_915_config_flow_maps_upstream_to_retryable_key() -> None:
 # ── #912: the climate SERVICE honours force_ppe_climate ─────────────────────
 
 def _coordinator(brand: str = "audi", *, ppe: bool = False):
-    from custom_components.vag_connect.const import CONF_BRAND, CONF_FORCE_PPE_CLIMATE
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.const import CONF_BRAND, CONF_FORCE_PPE_CLIMATE
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
@@ -186,7 +186,7 @@ def test_912_climate_control_service_omits_ppe_when_option_off() -> None:
 
 
 def test_912_ppe_option_read_from_options_side_too() -> None:
-    from custom_components.vag_connect.const import CONF_FORCE_PPE_CLIMATE
+    from custom_components.mycupra_connect.const import CONF_FORCE_PPE_CLIMATE
 
     coord = _coordinator(ppe=False)
     coord.entry.options = {CONF_FORCE_PPE_CLIMATE: True}
@@ -207,8 +207,8 @@ def test_912_non_cariad_brand_never_gets_ppe_mode() -> None:
 
 
 def _vw_eu_client():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.models import TokenSet
 
     client = VWEUClient(MagicMock(), "u@t.de", "pw")
     client._tokens = TokenSet("acc", "ref", "id")
@@ -239,10 +239,10 @@ def test_912_non_ppe_body_keeps_target_temperature() -> None:
 # ── #931: charge-rate scaling + unit honesty ────────────────────────────────
 
 def _map(fields: dict[str, str]):
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         map_dataset_to_vehicle_data,
     )
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.models import VehicleData
 
     return map_dataset_to_vehicle_data(fields, VehicleData(vin="X"))
 
@@ -295,8 +295,8 @@ def test_931_bff_camelcase_alias_stays_unscaled() -> None:
 # ── #909: MBB operationList negative cache ──────────────────────────────────
 
 def _oplist_client():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.models import TokenSet
 
     client = VWEUClient(MagicMock(), "u@t.de", "pw")
     client._tokens = TokenSet("acc", "ref", "id")
@@ -304,7 +304,7 @@ def _oplist_client():
 
 
 def _denied_get():
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     return AsyncMock(
         side_effect=APIError(
@@ -359,7 +359,7 @@ def test_909_denial_logged_once_at_warning_then_debug(caplog) -> None:
 
 def test_909_acl_403_is_negative_cached_too() -> None:
     """The rolesandrights ACL rejection is just as final as the gateway one."""
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     client = _oplist_client()
     client._mbb_get = AsyncMock(
@@ -375,7 +375,7 @@ def test_909_acl_403_is_negative_cached_too() -> None:
 
 def test_909_other_statuses_are_not_negative_cached() -> None:
     """A 500 is transient — it must keep being retried."""
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     client = _oplist_client()
     client._mbb_get = AsyncMock(
@@ -388,7 +388,7 @@ def test_909_other_statuses_are_not_negative_cached() -> None:
 
 def test_909_hard_auth_setup_error_asks_for_reauth() -> None:
     """A stop that only a human can clear must not loop ConfigEntryNotReady."""
-    from custom_components.vag_connect import _HARD_AUTH_SETUP_ERRORS
+    from custom_components.mycupra_connect import _HARD_AUTH_SETUP_ERRORS
 
     for reason in (
         "invalid_credentials", "two_factor_required", "email_two_factor_required",
@@ -402,8 +402,8 @@ def test_909_hard_auth_setup_error_asks_for_reauth() -> None:
 # ── #933: our own rate-limit cooldown is self-healing ───────────────────────
 
 def test_933_synthetic_cooldown_is_selfhealing() -> None:
-    from custom_components.vag_connect.cariad.exceptions import APIError
-    from custom_components.vag_connect.coordinator import _is_selfhealing_poll_error
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.coordinator import _is_selfhealing_poll_error
 
     err = APIError(
         429, "https://emea.bff.cariad.digital/x",
@@ -413,15 +413,15 @@ def test_933_synthetic_cooldown_is_selfhealing() -> None:
 
 
 def test_933_backend_throttle_is_selfhealing_too() -> None:
-    from custom_components.vag_connect.cariad.exceptions import APIError
-    from custom_components.vag_connect.coordinator import _is_selfhealing_poll_error
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.coordinator import _is_selfhealing_poll_error
 
     assert _is_selfhealing_poll_error(APIError(429, "u", "Too Many Requests")) is True
 
 
 def test_933_real_failures_still_escalate() -> None:
-    from custom_components.vag_connect.cariad.exceptions import APIError
-    from custom_components.vag_connect.coordinator import _is_selfhealing_poll_error
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.coordinator import _is_selfhealing_poll_error
 
     assert _is_selfhealing_poll_error(APIError(403, "u", "not_entitled")) is False
     assert _is_selfhealing_poll_error(APIError(404, "u", "")) is False
@@ -453,7 +453,7 @@ def test_923_real_parking_data_still_parsed() -> None:
 
 
 def test_923_previous_position_carried_over_empty_poll() -> None:
-    from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+    from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
     previous = {"latitude": 48.1, "longitude": 11.5}
     merged, _notes = reconcile(previous, {"latitude": None, "longitude": None})
@@ -462,7 +462,7 @@ def test_923_previous_position_carried_over_empty_poll() -> None:
 
 
 def test_923_fresh_position_still_wins() -> None:
-    from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+    from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
     previous = {"latitude": 48.1, "longitude": 11.5}
     merged, _notes = reconcile(previous, {"latitude": 52.5, "longitude": 13.4})

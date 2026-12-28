@@ -1,0 +1,3340 @@
+{
+  "config": {
+    "step": {
+      "reauth_confirm": {
+        "title": "Erneut anmelden — {brand}",
+        "description": "Die Sitzung für **{username}** ist abgelaufen.\n\nBitte gib die Angaben unten erneut ein. Falls eine E-Mail-Adresse verlangt wird: dieser Eintrag speichert eine interne Konto-Kennung und nicht deine Adresse, deshalb wird sie nicht vorausgefüllt.",
+        "data": {
+          "username": "E-Mail-Adresse",
+          "password": "Passwort",
+          "spin": "S-PIN (optional, für Türverriegelung)"
+        }
+      },
+      "reconfigure": {
+        "title": "VW Group Connect neu konfigurieren",
+        "description": "Ändere Zugangsdaten oder Einstellungen ohne die Integration zu entfernen.",
+        "data": {
+          "brand": "Fahrzeugmarke",
+          "username": "E-Mail-Adresse",
+          "password": "Passwort",
+          "spin": "S-PIN (optional, für Türverriegelung)",
+          "country": "Region (nur Volkswagen US/Kanada)",
+          "scan_interval": "Aktualisierungsintervall (Minuten)",
+          "enable_mbb_commands": "Dauerhafte Zwei-Wege-Befehle (MBB) aktivieren — Car-Net Volkswagen / ältere Audi"
+        }
+      },
+      "mfa": {
+        "title": "Zwei-Faktor-Bestätigung",
+        "description": "Ein Bestätigungscode wurde an **{username}** gesendet.\n\nGib den Code aus deiner E-Mail oder Authenticator-App ein.",
+        "data": {
+          "mfa_code": "MFA-Code"
+        },
+        "data_description": {
+          "mfa_code": "6-stelliger Code aus E-Mail oder Authenticator-App"
+        }
+      },
+      "porsche_captcha": {
+        "title": "Captcha erforderlich",
+        "description": "Porsche verlangt die Lösung eines Captchas, um mit der Anmeldung fortzufahren.\n\n{captcha_img}\n\nLöse es einmal mit deiner besten Vermutung — wiederholte Fehlversuche haben bei Porsche schon zu Konto-Sperrungen wegen verdächtiger Aktivität geführt.\n\nDeine Eingabe geht ausschließlich an den Porsche-Anmeldedienst, nie an Dritte oder an dieses Projekt. Wenn das Bild nicht lädt oder du immer wieder Fehler bekommst, kannst du es melden: {report_url}",
+        "data": {
+          "captcha_code": "Captcha-Code"
+        },
+        "data_description": {
+          "captcha_code": "Gib die im Bild oben angezeigten Zeichen ein."
+        }
+      },
+      "email_password": {
+        "title": "Mit E-Mail + Passwort anmelden (Legacy)",
+        "description": "Verbinde dein Fahrzeug mit Home Assistant. Wähle deine Marke und gib die Zugangsdaten aus der jeweiligen App ein.",
+        "data": {
+          "brand": "Fahrzeugmarke",
+          "username": "E-Mail-Adresse",
+          "password": "Passwort",
+          "spin": "S-PIN (optional, für Türverriegelung)",
+          "country": "Region (nur Volkswagen US/Kanada)",
+          "scan_interval": "Aktualisierungsintervall (Minuten)",
+          "enable_mbb_commands": "Dauerhafte Zwei-Wege-Befehle (MBB) aktivieren — Car-Net Volkswagen / ältere Audi"
+        },
+        "data_description": {
+          "spin": "Wird für Türverriegelung und einige andere Aktionen benötigt. Kann leer gelassen werden.",
+          "scan_interval": "Wie oft die API abgefragt wird (Minuten). Standard: 5. Minimum: 3.",
+          "brand": "Wähle deine Marke — myAudi, WeConnect ID, MyŠkoda, SEAT, CUPRA, VW US/CA oder Porsche.",
+          "username": "Deine VAG-Konto E-Mail (myAudi, myŠkoda, We Connect, MyCupra, MySEAT, etc.)",
+          "password": "Dein VAG-Konto Passwort",
+          "enable_mbb_commands": "Der dauerhafte Weg, Fernbefehle (Ver-/Entriegeln, Klima) an einen Volkswagen zu senden — über das ältere Car-Net/MBB-Backend, übersteht Neustarts. Für Car-Net-Fahrzeuge (die meisten PHEV/Verbrenner, vor ID); neuere ID/MEB-Modelle sind nicht berechtigt, dort also auslassen. Daten kommen weiterhin vom Portal oben; dies ergänzt nur den Befehlskanal und eine einmalige Browser-Bestätigung (kein zusätzliches Passwort gespeichert)."
+        }
+      },
+      "user": {
+        "title": "VW Group Connect einrichten",
+        "description": "Wie möchtest du dich anmelden?\n\n**Browser-Login (empfohlen)** — öffne eine URL auf Handy oder Laptop, melde dich mit deinem Brand-ID-Konto an, bestätige das Gerät. Kein Passwort wird in Home Assistant gespeichert. Verfügbar für Audi, SEAT und CUPRA.\n\n**E-Mail + Passwort (Legacy)** — gib deine Brand-ID-Zugangsdaten direkt ein. Erforderlich für Volkswagen EU, Škoda und Porsche.",
+        "menu_options": {
+          "browser_login": "Browser-Login (empfohlen)",
+          "email_password": "E-Mail + Passwort (Legacy)",
+          "website_authproxy": "Volkswagen.de Website (Beta — nur Lesen)",
+          "mbb_login": "Volkswagen EU — Dauerhafter Login (MBB, Zwei-Wege-Beta)"
+        }
+      },
+      "mbb_login": {
+        "title": "Volkswagen EU — Dauerhafter Login (MBB, BETA)",
+        "description": "**Experimentell, freiwillig — nur Volkswagen EU.** Eine Browser-Bestätigung (kein Passwort in Home Assistant) erzeugt über das Legacy-MBB-Backend ein dauerhaftes, erneuerbares Token. Anders als das nur-lesende Portal übersteht dies Neustarts und unterstützt Zwei-Wege-Fernverriegelung. **Trage deine VIN ein** (das MBB-Token kann deine Garage nicht selbst auflisten) und deine S-PIN für Ver-/Entriegeln. Im nächsten Schritt siehst du einen kurzen Code und eine URL für ein beliebiges Gerät.",
+        "data": {
+          "mbb_vins": "VIN (Fahrgestellnummer)",
+          "spin": "S-PIN",
+          "scan_interval": "Aktualisierungsintervall"
+        },
+        "data_description": {
+          "mbb_vins": "Deine 17-stellige VIN (Windschutzscheibe / Fahrzeugausweis). Mehrere Autos: mit Komma trennen. Erforderlich — das dauerhafte MBB-Token funktioniert pro VIN, kann aber die Garage nicht auflisten.",
+          "spin": "Optionale 4-stellige Sicherheits-PIN — erforderlich für Fernver-/entriegelung.",
+          "scan_interval": "Minuten zwischen den Fahrzeug-Abfragen."
+        }
+      },
+      "website_authproxy": {
+        "title": "Volkswagen.de Website (BETA, nur Lesen)",
+        "description": "**Experimentell, freiwillig.** Liest deinen Volkswagen über die Anmeldung auf volkswagen.de statt über das App-Backend. Nur Volkswagen, nur Lesen (keine Fernbefehle). Melde dich mit deiner Volkswagen-ID-E-Mail und deinem Passwort an. Falls dein Konto eine E-Mail-Bestätigung nutzt, wirst du im nächsten Schritt nach dem Code gefragt. **Voraussetzung:** Deine Volkswagen ID muss Hauptnutzer des Fahrzeugs sein — einmalig „Identität bestätigen“ auf volkswagen.de durchführen (myVolkswagen → dein Fahrzeug). Ohne das liefert die Website keine Fahrzeugdaten.",
+        "data": {
+          "username": "E-Mail-Adresse",
+          "password": "Passwort",
+          "scan_interval": "Aktualisierungsintervall"
+        },
+        "data_description": {
+          "username": "Die E-Mail deines Volkswagen-ID- / myVolkswagen-Kontos.",
+          "password": "Dein Volkswagen-ID-Passwort.",
+          "scan_interval": "Wie oft Daten abgerufen werden (Minuten). Minimum: 5."
+        }
+      },
+      "website_authproxy_otp": {
+        "title": "E-Mail-Bestätigungscode",
+        "description": "Ein Bestätigungscode wurde an die E-Mail von **{username}** gesendet.\n\nGib den Code ein, um die Anmeldung am Volkswagen.de-Website-Kanal (Beta) abzuschließen.",
+        "data": {
+          "mfa_code": "Bestätigungscode"
+        },
+        "data_description": {
+          "mfa_code": "Code aus deinem E-Mail-Posteingang — einige Minuten gültig."
+        }
+      },
+      "browser_login": {
+        "title": "Browser-Login — Marke wählen",
+        "description": "Wähle die Marke deines Fahrzeugs. Auf dem nächsten Bildschirm bekommst du einen Kurz-Code und eine URL die du auf jedem Gerät mit Browser aufrufen kannst.",
+        "data": {
+          "brand": "Marke",
+          "spin": "S-PIN",
+          "scan_interval": "Aktualisierungsintervall",
+          "use_browser_auth0": "Experimentell: Browser-Anmeldung (Auth0)"
+        },
+        "data_description": {
+          "brand": "Es werden nur Marken mit Browser-Anmeldung angezeigt. Für Porsche 'E-Mail + Passwort' verwenden.",
+          "scan_interval": "Minuten zwischen den Datenabfragen des Fahrzeugs.",
+          "spin": "Optionale 4-stellige Sicherheits-PIN für Fernaktionen (Verriegeln, Entriegeln, Klima).",
+          "use_browser_auth0": "Nur SEAT und CUPRA: Browser-Anmeldung (Auth0) statt Geräte-Code-Login verwenden. Dieser Weg ist für diese Marken noch nicht verifiziert — Tester, bitte meldet euer Ergebnis. Audi nutzt ihn immer."
+        }
+      },
+      "browser_login_pending": {
+        "title": "Hole Login-Code…",
+        "description": "Fordere einen Einmal-Code vom IDP an."
+      },
+      "browser_login_approve": {
+        "title": "Im Browser bestätigen",
+        "description": "Scanne den QR-Code mit dem Handy, oder öffne die URL auf einem beliebigen Gerät. Mit deinem Brand-ID-Konto anmelden (falls nötig), Code bestätigen, dann unten den Haken setzen und auf Senden klicken.",
+        "data": {
+          "qr_code": "Mit Handy-Kamera scannen um Login-Seite zu öffnen",
+          "verification_url": "Oder diese URL in einem beliebigen Browser öffnen",
+          "user_code": "Code zum Bestätigen im Browser",
+          "approved_in_browser": "Ich habe im Browser bestätigt"
+        },
+        "data_description": {
+          "qr_code": "Handy-Kamera auf den QR-Code halten. Die Login-Seite öffnet sich im Handy-Browser mit dem Code unten vorausgefüllt.",
+          "verification_url": "Falls Scannen nicht klappt: Link kopieren, auf irgendeinem Gerät öffnen, mit Brand-ID-Konto anmelden.",
+          "user_code": "Nach dem Anmelden diesen Code im Browser bestätigen um Home Assistant freizugeben.",
+          "approved_in_browser": "Haken gesetzt lassen. Erst auf Senden klicken nachdem du im Browser angemeldet und den Code bestätigt hast."
+        }
+      },
+      "companion_adb": {
+        "title": "Begleit-Smartphone (ADB) — experimentell",
+        "description": "Lies dein Auto aus und steuere es, indem die offizielle App auf einem zweiten Android-Smartphone per ADB ferngesteuert wird. Das ist EXPERIMENTELL und muss aktiv aktiviert werden. Du brauchst ein zweites Smartphone, das dauerhaft in der Marken-App angemeldet bleibt und bei dem ADB über Wi-Fi aktiviert ist. Ein älteres Smartphone (Android 10 oder älter) verbindet sich hier direkt; ein neueres Smartphone (Android 11+, drahtloses Debugging) benötigt das Add-on „VW Group App ADB Bridge\", auf das du dies dann verweisen lässt. Volkswagen ist verifiziert; die übrigen Marken sind vorerst nur lesend, bis eine Bildschirmzuordnung von einem echten Gerät bestätigt ist. Nichts wird gerootet und es werden keine App-Tokens ausgelesen — die Integration liest nur den Bildschirm aus und tippt auf Schaltflächen.",
+        "data": {
+          "brand": "Fahrzeugmarke",
+          "adb_host": "IP-Adresse des Smartphones",
+          "adb_port": "ADB-Port",
+          "vin": "VIN (das in der App angezeigte Auto)",
+          "spin": "S-PIN (optional)",
+          "companion_use_addon": "Über das ADB-Bridge-Add-on verbinden",
+          "companion_addon_token": "Add-on-Token",
+          "companion_use_relay": "Companion-Agent-App verwenden (das Handy ruft Home Assistant)",
+          "companion_agent_token": "Agent-Token"
+        },
+        "data_description": {
+          "adb_host": "Die Adresse des Smartphones in deinem Netzwerk, z. B. 192.168.1.42.",
+          "adb_port": "Normalerweise 5555 für ADB über Wi-Fi.",
+          "vin": "Die 17-stellige VIN des in der App angezeigten Autos.",
+          "spin": "Wird nur verwendet, wenn du das Verriegeln in den Optionen erlaubst. ⚠️ Sie wird im Klartext in der Konfiguration und den Backups von Home Assistant gespeichert, und das Auto lässt sich dann aus Home Assistant ohne Code entriegeln. Leer lassen, um jedes Mal gefragt zu werden.",
+          "companion_use_addon": "Aktiviere dies für ein Smartphone mit Android 11 oder neuer, das nur drahtloses Debugging bietet. Gib dann oben die Adresse des ADD-ONS statt die des Smartphones ein.",
+          "companion_addon_token": "Required for new add-on connections. Set the same api_token in the add-on. The bridge uses plain HTTP; use a trusted network.",
+          "companion_use_relay": "Aktivieren, wenn auf dem Handy die Companion-Agent-App läuft. Das Handy ruft dann Home Assistant an: kein ADB, kein Wireless Debugging und keine feste Handy-IP nötig — Adressfeld leer lassen.",
+          "companion_agent_token": "A random token is generated for you. Copy it into the agent app; use a different token for every vehicle. Custom tokens need at least 32 characters and 16 distinct characters, with no character making up more than half."
+        }
+      },
+      "audi_mbb_fallback": {
+        "title": "Audi — Fernbefehle absichern (Reserve-Verbindung)",
+        "description": "Das richtet eine Reserve-Verbindung ein, damit die Fernbefehle deines Audi — Ver-/Entriegeln, Klima und Laden — weiterlaufen, falls Audi je ändert, wie sich die App anmeldet. Im Alltag ändert sich nichts: dein Audi nutzt seine normale Verbindung, die Reserve springt nur ein, wenn die normale keine Befehle mehr annimmt. Die Einrichtung braucht eine kurze Browser-Bestätigung (kein Passwort wird gespeichert). Wähle den Audi, den du schon per QR-/App-Login hinzugefügt hast. Funktioniert bei den meisten Benzin-, Diesel- und Plug-in-Hybrid-Audis; einige der neuesten reinen Elektromodelle werden nicht unterstützt und automatisch abgelehnt.",
+        "data": {
+          "entry_id": "Welcher Audi",
+          "mbb_vins": "Fahrzeug-ID (VIN) — meist leer lassen",
+          "spin": "S-PIN (nur für Ver-/Entriegeln nötig)"
+        },
+        "data_description": {
+          "mbb_vins": "Leer lassen, außer die Einrichtung fragt danach.",
+          "spin": "Deine Audi-S-PIN — der Code fürs Fern-Ver-/Entriegeln."
+        }
+      },
+      "auth0": {
+        "title": "Im Browser bei {brand} anmelden",
+        "description": "{note}Diese Integration kann sich nicht mehr allein mit E-Mail und Passwort bei {brand} anmelden — der letzte Schritt verlangt jetzt eine Geräteprüfung, die nur die offizielle App besteht. Die eigene Anmeldeseite der Marke funktioniert weiterhin:\n\n1. Öffne diesen Link, am besten in einem privaten Browserfenster: [{authorization_url}]({authorization_url})\n2. Melde dich mit deinem {brand}-Konto an.\n3. Dein Browser wird danach auf eine Callback-Adresse weitergeleitet, die sich nicht laden lässt. **Dieser Verbindungsfehler ist erwartet.**\n4. Kopiere die vollständige Adresse aus der Adressleiste des Browsers — oder, falls der Browser keine anzeigt, den code-Wert daraus — und füge es unten ein.\n\nDer Link gilt nur für diesen Versuch; schlägt er fehl, wird ein neuer angezeigt.",
+        "data": {
+          "callback_url": "Adresse aus dem Browser oder der code-Wert"
+        },
+        "data_description": {
+          "callback_url": "Enthält code= und state=."
+        }
+      },
+      "reauth_auth0": {
+        "title": "Erneut im Browser bei {brand} anmelden",
+        "description": "{note}Diese Integration kann sich nicht mehr allein mit E-Mail und Passwort bei {brand} anmelden — der letzte Schritt verlangt jetzt eine Geräteprüfung, die nur die offizielle App besteht. Die eigene Anmeldeseite der Marke funktioniert weiterhin:\n\n1. Öffne diesen Link, am besten in einem privaten Browserfenster: [{authorization_url}]({authorization_url})\n2. Melde dich mit deinem {brand}-Konto an.\n3. Dein Browser wird danach auf eine Callback-Adresse weitergeleitet, die sich nicht laden lässt. **Dieser Verbindungsfehler ist erwartet.**\n4. Kopiere die vollständige Adresse aus der Adressleiste des Browsers — oder, falls der Browser keine anzeigt, den code-Wert daraus — und füge es unten ein.\n\nDer Link gilt nur für diesen Versuch; schlägt er fehl, wird ein neuer angezeigt.",
+        "data": {
+          "callback_url": "Adresse aus dem Browser oder der code-Wert"
+        },
+        "data_description": {
+          "callback_url": "Enthält code= und state=."
+        }
+      },
+      "reauth_auth0_menu": {
+        "title": "Erneut anmelden",
+        "description": "Die Anmeldung mit E-Mail + Passwort funktioniert für diese Marke nicht mehr (Geräteprüfung). Die Anmeldung über die eigene Anmeldeseite der Marke im Browser funktioniert weiterhin. Wie möchtest du dich erneut anmelden?",
+        "menu_options": {
+          "reauth_auth0": "Über den Browser anmelden (empfohlen)",
+          "reauth_credentials": "E-Mail + Passwort eingeben (nur EU-Data-Act-Portal)"
+        }
+      },
+      "audi_headless": {
+        "title": "Bei {brand} anmelden",
+        "description": "Gib die E-Mail-Adresse und das Passwort deines {brand}-Kontos ein. Die Anmeldung läuft direkt — es öffnet sich kein Browserfenster und du musst keine Adresse einfügen. Zeigt {brand} ein Captcha oder einen zusätzlichen Sicherheitsschritt, wirst du automatisch zur Anmeldung im Browser weitergeleitet. Dein Passwort wird nur für diese Anmeldung verwendet und nicht gespeichert.",
+        "data": {
+          "username": "E-Mail-Adresse",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "username": "Die E-Mail-Adresse deines {brand}-Kontos."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen. Zugangsdaten und Internetverbindung prüfen.",
+      "unknown": "Unbekannter Fehler. Bitte die Logs prüfen.",
+      "terms_and_conditions": "Nutzungsbedingungen müssen akzeptiert werden. Einmal in der App anmelden und bestätigen.",
+      "marketing_consent": "Neue Datenschutzzustimmung erforderlich. App öffnen: Profil → Einwilligungen.",
+      "two_factor_required": "Zwei-Faktor-Bestätigung nötig. Einmal manuell in der App anmelden und den Code per E-Mail bestätigen.",
+      "email_two_factor_required": "E-Mail-2FA nötig. Postfach (und Spam) auf 6-stelligen Code von VAG IDP prüfen, dann einmal manuell in der Marken-App anmelden.",
+      "too_many_requests": "Account vorübergehend gesperrt (zu viele Anmeldeversuche). Bitte 15 Minuten warten.",
+      "invalid_credentials": "E-Mail-Adresse oder Passwort falsch.",
+      "invalid_otp": "Dieser E-Mail-Code wurde nicht akzeptiert. An deinem Passwort liegt es nicht — das wurde schon geprüft, deshalb kam überhaupt ein Code. Fordere einen neuen Code an und versuch es noch einmal; wenn es weiter fehlschlägt, melde dich einmal direkt auf volkswagen.de im Browser an und füge den Kanal danach erneut hinzu.",
+      "website_login_failed": "Deine E-Mail-Adresse und dein Passwort sind nicht das Problem — die Anmeldung bei volkswagen.de ist daran vorbeigekommen und erst in einem späteren Schritt gescheitert (zum Beispiel abgelaufene Sitzung, Weiterleitungsschleife oder eine Seite, die nicht erkannt wurde). Der Grund steht im Home-Assistant-Protokoll. Ein neues Passwort hilft hier nicht; wenn es weiter auftritt, erstelle bitte ein Issue und füge diese Protokollzeile bei.",
+      "website_consent_required": "Die Anmeldung bei volkswagen.de ist bei einer Einwilligungsfrage deines Volkswagen-Kontos stehen geblieben. Deine E-Mail-Adresse und dein Passwort sind nicht das Problem. Melde dich einmal in einem normalen Browser bei volkswagen.de an, beantworte dort die Frage und versuche es dann hier erneut.",
+      "portal_interaction_required": "Das EU-Data-Act-Portal benötigt eine einmalige Aktion in deinem Browser oder der Marken-App (z. B. AGB akzeptieren, Einwilligung bestätigen, Onboarding/Region-Auswahl abschließen), bevor der headless-Zugriff funktioniert. Das ist KEIN Passwort-Problem — öffne das Portal einmal im Browser, schließe die Abfrage ab und versuche es erneut.",
+      "upstream_unavailable": "VW-Backend vorübergehend nicht erreichbar. Das ist ein Server-Problem bei VW, KEIN Anmeldefehler. Bitte 5–15 Minuten warten und nochmal versuchen. Die Integration NICHT neu konfigurieren.",
+      "authproxy_refused": "volkswagen.de hat den Schritt mit dem E-Mail-Code abgewiesen. Das ist nicht dein Code und nicht dein Passwort — der Code wird erst verschickt, nachdem das Passwort akzeptiert wurde, und anders als bei einer Serverstörung geht es nicht zwangsläufig von selbst weg. Versuch zuerst das: melde dich auf volkswagen.de im Browser vom selben Rechner an und räume weg, was die Seite dir vorlegt — eine Zustimmungs- oder Werbeabfrage zählt dazu, und Ablehnen genügt. Ein Melder hat festgestellt, dass die Integration sich danach wieder anmelden kann, und die Seite sagt uns nicht, wenn sie darauf wartet. Scheitert es danach weiter, hilft: der Status aus der Logzeile neben dieser Meldung und ob die Browser-Anmeldung funktioniert hat.",
+      "na_signin_attestation": "Deine E-Mail-Adresse und dein Passwort sind in Ordnung — Volkswagen North America blockiert diese Anmeldung inzwischen hinter einer Google-Geräte-Attestierung (Play Integrity), die nur die offizielle App auf einem echten Smartphone bestehen kann. Das Passwort erneut einzugeben hilft nicht; das ist eine serverseitige Sperre von VW, kein Problem mit deinen Zugangsdaten. (Verfolgt unter #1165.)",
+      "porsche_login_wall": "Deine E-Mail-Adresse und dein Passwort sind in Ordnung — die Anmeldung kam am Passwort-Schritt vorbei, landete danach aber auf einem Porsche-Captcha-/Zustimmungs-Bildschirm (bei manchen Konten auf my.porsche.com), den eine automatische Anmeldung nicht überwinden kann. Das Passwort erneut einzugeben hilft nicht; das ist eine Porsche-seitige Sperre, kein Problem mit deinen Zugangsdaten. Höchstens einmal versuchen — wiederholte Versuche haben schon zu Porsche-Konto-Sperrungen geführt. (Verfolgt unter #1337.)",
+      "brand_not_dag_eligible": "Diese Marke unterstützt kein Browser-Login. Nutze stattdessen E-Mail + Passwort.",
+      "skoda_qr_retired": "Škodas passwortloser (QR-)Login wurde von Volkswagen abgeschaltet und funktioniert nicht mehr. Geh zurück und wähle „E-Mail + Passwort (Legacy)“, dort dann Škoda auswählen und mit deiner MyŠkoda-E-Mail und deinem Passwort anmelden.",
+      "device_grant_retired": "Der App-Geräte-Login dieser Marke wurde vom Hersteller abgeschaltet und lässt sich nicht mehr automatisch abschließen — er verlangt jetzt eine On-Device-App-Verifizierung. Audi: Geh zurück und wähle „E-Mail + Passwort“, und richte dann das schreibgeschützte EU-Data-Act-Portal ein, das weiterhin funktioniert. Porsche: Es gibt noch keinen schreibgeschützten Fallback (verfolgt in #1337).",
+      "still_waiting_browser": "Warte noch auf die Browser-Bestätigung. Öffne die URL oben, melde dich an, bestätige den Code und klick dann nochmal auf Senden.",
+      "companion_cannot_connect": "Das Smartphone konnte per ADB nicht erreicht werden. Prüfe, ob es sich im Netzwerk befindet, ob ADB über Wi-Fi aktiviert ist und ob du die Debugging-Aufforderung bestätigt hast.",
+      "companion_needs_addon": "Das sieht nach einem Android-11+-Telefon mit kabellosem Debugging aus, das die direkte Verbindung hier nicht nutzen kann (sie läuft über TLS + Pairing). Installiere das Add-on 'VW Group App ADB Bridge' (github.com/its-me-prash/vwgroup-app-adb-bridge) und verweise den Companion darauf. Ältere Telefone (Android 10 oder älter) verbinden sich hier direkt.",
+      "companion_app_not_found": "Verbindung zum Smartphone hergestellt, aber die Marken-App ist darauf nicht installiert.",
+      "companion_unknown_brand": "Für diese Marke gibt es noch keine Begleit-Voreinstellung.",
+      "companion_agent_token_too_short": "The agent token is too short. Use a random token with at least 32 characters, such as the generated token.",
+      "companion_host_required": "Bitte die IP-Adresse des Handys eingeben — oder die Companion-Agent-Option aktivieren, wenn das Handy Home Assistant anruft.",
+      "missing_captcha": "Bitte gib die im Bild oben gezeigten Zeichen ein.",
+      "captcha_retry": "Bitte löse das oben gezeigte Captcha, um fortzufahren.",
+      "companion_addon_token_required": "An add-on token is required for new connections. Set api_token in the ADB Bridge add-on and enter the same token here.",
+      "companion_agent_token_weak": "The agent token is too predictable. Use the generated random token or a random token with at least 32 characters and 16 distinct characters, with no character making up more than half.",
+      "eu_signin_attestation": "Deine E-Mail-Adresse und dein Passwort sind in Ordnung — die Anmeldung selbst hat funktioniert und der Autorisierungscode kam zurück. Volkswagen verweigert jetzt den letzten Schritt, das Eintauschen dieses Codes gegen ein Token, weil dafür ein von Google signierter Geräte-Nachweis (Play Integrity) verlangt wird, den nur die offizielle App auf einem echten Telefon erzeugen kann. Das Passwort erneut einzugeben hilft nicht, ein weiterer Versuch auch nicht. Das nur lesende EU-Data-Act-Portal, das in diesem Fall normalerweise übernimmt, hat ebenfalls nichts geliefert — warum, kann dieser Hinweis nicht sagen. Öffne das Portal im Browser: lädt es, dann prüfe, ob die Datenfreigabe für dein Auto aktiv ist. Lädt es nicht, ist das Portal selbst ausgefallen und auf deiner Seite muss nichts geändert werden. (Verfolgt: #1712.) Audi: wähle Reparieren und dann die Browser-Anmeldung mit myAudi — sie kommt an dieser Sperre vorbei.",
+      "invalid_auth0_callback": "Das ist nicht die Adresse aus diesem Anmeldeversuch. Füge die vollständige localhost:8080/myaudi-callback-Adresse aus der Adressleiste ein, nachdem du dich über den Link oben angemeldet hast.",
+      "auth0_denied": "Die Anmeldung wurde auf Audis Seite abgebrochen oder abgelehnt. Öffne den Link erneut und melde dich an.",
+      "auth0_auth_failed": "Audi hat den Anmeldecode abgelehnt — ein Code kann nur einmal verwendet werden. Öffne den neuen Link oben und melde dich erneut an."
+    },
+    "abort": {
+      "already_configured": "Dieses Konto ist bereits eingerichtet.",
+      "reauth_successful": "Erneute Anmeldung erfolgreich.",
+      "reconfigure_successful": "Konfiguration erfolgreich aktualisiert.",
+      "mbb_not_eligible": "Dein Fahrzeug kann die dauerhafte MBB-Anmeldung nicht nutzen: das Backend hat \"Unknown user\" geantwortet, das Auto ist im alten Car-Net/MBB-System also nicht registriert. Bei ID- und MEB-Modellen ist das der erwartete Fall, dasselbe antwortet aber auch ein älteres Auto, das die Marke aus diesem System herausgenommen hat. Die Antwort sagt damit nichts über die Modellklasse. Nutze für diese Fahrzeuge das EU-Data-Act-Portal (oder die Anmeldung mit E-Mail und Passwort).",
+      "mbb_fallback_armed": "Reserve-Verbindung eingerichtet. Falls die normale Verbindung deines Audi je keine Fernbefehle mehr annimmt, wechseln Ver-/Entriegeln, Klima und Laden automatisch auf die Reserve. Im Alltag ändert sich nichts.",
+      "no_devicegrant_audi": "Kein passender Audi gefunden. Diese Reserve gilt nur für einen Audi, den du per QR-/App-Login hinzugefügt hast und der sie noch nicht hat. Füge deinen Audi zuerst so hinzu, dann komm hierher zurück.",
+      "porsche_login_wall": "Deine Zugangsdaten sind in Ordnung — die Anmeldung kam am Passwort-Schritt vorbei, blieb dann aber an einem Porsche-Captcha-/Zustimmungs-Bildschirm hängen, den sie nicht automatisch abschließen kann (auf my.porsche.com beobachtet). Das ist eine Porsche-seitige Sperre (verfolgt unter #1337), kein falsches Passwort. Nicht in einer Schleife wiederholen — wiederholte Versuche haben schon zu Porsche-Konto-Sperrungen geführt. Wenn möglich, melde es bitte, damit wir es beheben können (Diagnose anhängen): {report_url}",
+      "porsche_portal_step": "Porsche hat diese Anmeldung an sein Web-Portal (my.porsche.com) weitergeleitet, für einen einmaligen Schritt, den die Integration nicht selbst abschließen kann. Öffne {portal_url} in einem normalen Browser — am besten im selben Netzwerk wie Home Assistant — melde dich mit demselben Konto an, erledige, was dort angezeigt wird (Zustimmung, AGB, Cookie-Hinweis), und versuche es danach hier erneut. Nicht in einer Schleife wiederholen: wiederholte Fehlversuche haben schon zu Porsche-Konto-Sperrungen geführt. Klappt es immer noch nicht? Melde es hier: {report_url}",
+      "porsche_captcha_failed": "Das Captcha konnte nicht bestätigt werden und ist jetzt verbraucht. Bitte schließe diesen Dialog und starte die Porsche-Anmeldung neu, um ein frisches zu erhalten. Wenn möglich, melde es bitte, damit wir es beheben können (Diagnose anhängen): {report_url}",
+      "porsche_captcha_credentials": "Porsche hat die Anmeldung in diesem Schritt abgelehnt, damit ist das Captcha verbraucht — es war aber nicht das Problem: E-Mail oder Passwort wurden nicht akzeptiert. Prüfe beides und starte die Porsche-Anmeldung neu. Nicht in einer Schleife wiederholen: wiederholte Fehlversuche haben schon zu gesperrten Porsche-Konten geführt. Wenn die Zugangsdaten sicher stimmen, melde es bitte, damit wir es beheben können (Diagnose anhängen): {report_url}",
+      "porsche_captcha_cooldown": "Zu viele Captcha-Versuche. Wiederholte Versuche können dazu führen, dass Porsche das Konto vorübergehend sperrt oder dein Netzwerk markiert – daher wurde hier gestoppt, um dein Konto zu schützen. Warte ein paar Minuten, bevor du es erneut versuchst. Wenn möglich, melde es bitte, damit wir es beheben können (Diagnose anhängen): {report_url}",
+      "reconfigure_failed": "Neukonfiguration fehlgeschlagen: Der Konfigurationseintrag wurde nicht gefunden. Bitte versuche es erneut.",
+      "reauth_failed": "Erneute Anmeldung fehlgeschlagen: Der Konfigurationseintrag wurde nicht gefunden. Bitte versuche es erneut."
+    },
+    "progress": {
+      "awaiting_browser_login": "Öffne {verification_uri} in einem Browser, melde dich mit deinem Brand-ID-Konto an und bestätige den Code {user_code}.",
+      "requesting_device_code": "Hole einen Einmal-Login-Code vom IDP…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "VW Group Connect — Einstellungen",
+        "data": {
+          "scan_interval": "Aktualisierungsintervall (Minuten)",
+          "spin": "S-PIN",
+          "battery_nominal_kwh": "Netto-Nennkapazität der Batterie (kWh, für Batteriezustand)",
+          "fuel_tank_capacity": "Tankgröße (Liter, für Tankfüllung %)",
+          "stale_threshold_hours": "Daten veraltet nach (Stunden)",
+          "confirm_timeout_s": "Zeitlimit für Befehlsbestätigung (Sekunden)",
+          "enable_reverse_geocoding": "Adress-Auflösung (Parkposition)",
+          "force_ppe_climate": "Audi PPE/PPC Klima-Body (Q6/A6 e-tron, RS e-tron GT Facelift, A3 2024+ PHEV)",
+          "enable_push_mqtt": "Skoda Push-Updates (MQTT, EXPERIMENTELL)",
+          "enable_push_fcm": "CUPRA/SEAT Push-Updates (FCM, EXPERIMENTELL)",
+          "enable_push_audi_vw": "Audi/VW Push-Updates (Cariad FCM, EXPERIMENTELL)",
+          "read_only_mode": "Nur-Lesen-Modus",
+          "companion_wake_sleep": "Companion: Display zum Abfragen wecken, danach schlafen",
+          "companion_close_app": "Companion: Auto-App nach jedem Lesen schließen",
+          "companion_allow_lock": "Companion: Ver- und Entriegeln erlauben (EXPERIMENTELL)",
+          "client_id_override": "OAuth client_id Override (Power-User)",
+          "eu_data_act_auto_kickoff": "EU Data Act: Custom Data Request automatisch anlegen",
+          "supplementary_authproxy": "Volkswagen.de-Lesekanal hinzufügen oder aktualisieren (Daten zusammenführen)",
+          "hide_empty_entities": "Entitäten ohne Daten ausblenden",
+          "supplementary_eu_portal": "EU-Data-Act-Portal-Lesekanal hinzufügen oder aktualisieren",
+          "remove_supplementary_authproxy": "vw.de-Lesekanal entfernen",
+          "remove_supplementary_eu_portal": "EU-Data-Act-Portal-Lesekanal entfernen",
+          "supplementary_tibber": "Tibber-Lesekanal hinzufügen oder aktualisieren (E-Auto-Ladedaten)",
+          "remove_supplementary_tibber": "Tibber-Lesekanal entfernen",
+          "link_obd_source": "Auto mit lokaler OBD-Quelle verknüpfen (DrivePulse)",
+          "remove_obd_source": "Alle Verknüpfungen mit lokalen OBD-Quellen entfernen",
+          "abrp_enable": "ABRP-Telemetrie senden",
+          "abrp_api_key": "ABRP-api_key (Entwicklerschlüssel)",
+          "abrp_user_token": "ABRP-Token (pro Fahrzeug)",
+          "keep_raw_datasets": "Rohe EU-Data-Act-Datensätze behalten (Diagnose)",
+          "cache_render_images": "Kopien der Fahrzeugbilder für Dashboard-Karten speichern (/local/vehicles)",
+          "show_maintainer_notices": "Hinweise des Projekts anzeigen",
+          "auto_utility_meters": "Monatliche Zähler automatisch anlegen (geladene Energie, Kilometer)",
+          "test_cohort": "Hilf mit, VW Group Connect zu verbessern (freiwillige Testgruppe)",
+          "vwde_cred_relogin": "Volkswagen.de: bei totgelaufener Web-Sitzung mit gespeichertem Passwort neu anmelden",
+          "vweu_device_grant": "VW EU Two-Way hinzufügen — Befehle + Live-Daten (BETA)",
+          "mbb_eudp_command_optin_vins": "VIN für MBB-Fernbefehle freischalten (EXPERIMENTELL)",
+          "remove_vweu_twoway": "VW EU Two-Way entfernen (zurück zum vorherigen Kanal)",
+          "skoda_official_api_key": "Offizieller Škoda-API-Schlüssel — nutzt die offizielle Hersteller-API als Live-Datenquelle (und Failover)",
+          "clear_skoda_official_key": "Gespeicherten offiziellen Škoda-API-Schlüssel löschen (ein neuer wird automatisch erstellt, falls dein Login das unterstützt)",
+          "skoda_official_mode": "Škoda Offizielle-API-Quellenmodus",
+          "switch_vwde_only": "Diesen Eintrag nur auf Volkswagen.de umstellen (nicht umkehrbar, nur lesen)",
+          "spritmonitor_setup": "Ladelog auf Spritmonitor.de einrichten",
+          "companion_pair": "Companion-Telefon mit dem Add-on koppeln"
+        },
+        "data_description": {
+          "stale_threshold_hours": "Wie alt der Erfassungszeitpunkt des Fahrzeugs werden darf, bevor \"Daten veraltet\" und der Portal-Zustand \"Veraltet\" anspringen. Standard 24 Stunden, Bereich 1 bis 168. Nie weniger als 8 Aktualisierungsintervalle. Die Reparatur-Meldung zu veralteten Daten behält ihre eigene Untergrenze von 72 Stunden, ein kleinerer Wert löst sie also nicht früher aus.",
+          "confirm_timeout_s": "Wie lange auf die Bestätigung eines Sperr-, Entsperr-, Klima- oder Ladebefehls durch das Fahrzeug gewartet wird, bevor er als unbestätigt gemeldet wird. Standard 30 Sekunden, Bereich 15 bis 300. Der Befehl kehrt weiterhin sofort zurück, sobald das Fahrzeug ihn bestätigt oder ablehnt, und wird nie erneut gesendet. Ein höherer Wert verlängert nur die Wartezeit bei einem Fahrzeug, das langsam aufwacht.",
+          "enable_reverse_geocoding": "Sendet GPS der Parkposition an OpenStreetMap Nominatim, um Straße/Stadt zu ermitteln. Standard: aus (Datenschutz).",
+          "force_ppe_climate": "Nur für Audi relevant. Erzwingt das neue PPE/PPC Body-Format beim Klima-Start. Nur aktivieren wenn du einen Q6 e-tron, A6 e-tron, RS e-tron GT Facelift oder A3 2024+ PHEV besitzt — sonst antwortet die API mit 400. Integration nach Aktivierung neu laden.",
+          "enable_push_mqtt": "EXPERIMENTELL: Nur für Skoda. Aktiviert MQTT-basierte Echtzeit-Updates vom Skoda mysmob Backend (benötigt aiomqtt + firebase-messaging Python-Pakete — derzeit lazy-imported, nicht vorinstalliert). Foundation-Phase in v1.18.0; Live-Aktivierung wartet auf Validierung durch Community-Tester. Wenn Push nicht verfügbar ist, fällt die Integration still auf Polling zurück. Integration nach Aktivierung neu laden.",
+          "enable_push_fcm": "EXPERIMENTELL: Nur für CUPRA/SEAT. Aktiviert Echtzeit-Updates per Firebase Cloud Messaging vom OLA Backend (benötigt firebase-messaging Python-Paket — gleicher Lazy-Import wie v1.18.0 Skoda MQTT). Foundation-Phase in v1.19.0; Live-Aktivierung wartet auf Validierung durch Community-Tester. Wenn Push nicht verfügbar ist, fällt die Integration still auf Polling zurück. Integration nach Aktivierung neu laden.",
+          "enable_push_audi_vw": "EXPERIMENTELL: Nur für Audi/VW. Aktiviert Echtzeit-Push vom Cariad FCM-Channel (gleicher den auch die myAudi/WeConnect Apps nutzen — covers Lock-Result, Charging-State, Climate, Alarm). Benötigt firebase-messaging (gleicher Lazy-Import wie v1.18.0 Skoda + v1.19.0 CUPRA/SEAT). Foundation-Phase in v1.23.0; Live-Aktivierung wartet auf Community-Tester. Wenn Push nicht verfügbar ist, fällt die Integration still auf Polling zurück. Integration nach Aktivierung neu laden.",
+          "scan_interval": "Polling-Intervall in Minuten (5–60). Niedrige Werte bringen die Daten schneller, fressen aber das tägliche API-Quota schneller (~1.500 Calls/Tag bei MyCupra/MySEAT).",
+          "spin": "Optionale 4-stellige Sicherheits-PIN für privilegierte Kommandos (Lock/Unlock bei manchen Marken). Leer lassen wenn nicht benötigt.",
+          "read_only_mode": "Wenn aktiv: nur Status-Sensoren werden erstellt, keine Schalter/Buttons/Schlösser/Climate die Befehle senden würden. Schützt vor versehentlicher Auslösung und Subscription-zählenden Kommandos.",
+          "companion_wake_sleep": "Nur Companion (ADB). Weckt das Display vor jeder Abfrage und legt es danach wieder schlafen, damit ein gesperrtes/schlafendes Handy die App während des Lesens zeigt, ohne den Bildschirm dauerhaft an zu lassen. Standard aus. Nach Änderung neu laden.",
+          "companion_close_app": "Nur Companion (ADB). Beendet (schließt) die Auto-App nach jeder Abfrage per Force-Stop, damit der nächste Lesevorgang sie frisch startet, statt einen zwischengespeicherten Screen abzugreifen. Hilft auf Geräten, wo die App ihre Werte zwischen den Lesevorgängen einfriert. Standard aus — ein Kaltstart ist langsamer. Nach Änderung neu laden.",
+          "companion_allow_lock": "Nur Companion (ADB), VW-App 4.12.3 auf Englisch. Standardmäßig aus. Fügt ein Schloss hinzu, das deine S-PIN in die App eintippt. ⚠️ Ist im Feld oben eine S-PIN gespeichert, kann jeder und alles mit Zugriff auf Home Assistant (Personen, Automationen, Sprachassistenten) das Auto ohne Code entriegeln, und die S-PIN steht im Klartext in der Konfiguration und den Backups von Home Assistant. Lass das Feld leer, um jedes Mal gefragt zu werden; die Datenbank von Home Assistant zeichnet den eingetippten Code dann trotzdem auf. Eine abgelehnte S-PIN wird nie erneut eingetippt, weil Volkswagen sie nach mehreren Fehlversuchen sperrt. Nach dem Einschalten neu laden. Das Ausschalten wirkt sofort.",
+          "client_id_override": "Power-User Eskapeluke wenn die Community einen frischen OAuth client_id in einer neuen VW Group APK entdeckt bevor unser täglicher Atlas-Builder ihn findet. Paste den vollen UUID@apps_vw-dilab_com String hier rein, dann probiert der Resolver ihn ZUERST bei jedem authenticate, mit allen bestehenden client_ids weiter als Fallback in der Chain. Leer lassen für Default-Verhalten. Format: 8-4-4-4-12 hex Zeichen gefolgt von @apps_vw-dilab_com. Ungültige Werte werden stillschweigend ignoriert.",
+          "eu_data_act_auto_kickoff": "Nur relevant wenn die Integration im Read-only EU Data Act Portal-Modus läuft (die Live BFF Strategien sind gescheitert). Wenn AN, prüft der Coordinator beim Start ob pro VIN ein aktiver 15-min Custom Data Request existiert und legt einen an wenn nicht. Der Kickoff impliziert ein 1-Monats Daten-Abo auf deinem Account beim Portal, deshalb hier abschaltbar. Das Portal akzeptiert HÖCHSTENS EINEN aktiven Custom Request pro VIN gleichzeitig. Standard: an — nur abschalten, wenn du den Request lieber selbst im Portal verwaltest.",
+          "abrp_enable": "Live-Telemetrie an A Better Routeplanner senden. Benötigt api_key und einen Token pro Fahrzeug. Aus = keine ausgehenden Aufrufe.",
+          "abrp_api_key": "Ein Entwickler-/Partnerschlüssel, den du bei iternio registrierst (wir liefern keinen). Identifiziert die Integration. Wird nie protokolliert.",
+          "abrp_user_token": "Der 'Generic'-Token aus der ABRP-App: Einstellungen -> dein Auto -> Live Data. Wird nie protokolliert.",
+          "keep_raw_datasets": "Nur auf dem EU-Data-Act-Portal-Kanal sinnvoll. Wenn aktiv, werden die letzten paar rohen Datensatz-ZIPs des Portals auf der Festplatte behalten (unter .storage, pro Fahrzeug und größenbegrenzt), damit sich ein falscher oder fehlender Wert aus genau den Bytes reproduzieren lässt, die dein Auto gesendet hat. Diese Dateien enthalten GPS, VIN und Telemetrie, deshalb ist die Option standardmäßig aus – schalte sie nur zur Fehlersuche ein.",
+          "cache_render_images": "Standardmäßig aus. Wenn aktiv, werden Kopien der Fahrzeugbilder im Ordner www/vehicles deines Home Assistant gespeichert, damit deine eigenen Dashboard-Karten sie unter /local/vehicles/ anzeigen können. Home Assistant liefert diesen Ordner ohne Anmeldung aus, jeder, der deinen Home Assistant erreichen kann, kann diese Dateien also öffnen. Die Bild-Entitäten brauchen die Kopien nicht und funktionieren in beiden Fällen. Wenn aus, wird nichts gespeichert, und von dieser Integration früher gespeicherte Kopien werden entfernt. Eine Änderung greift nach dem Neuladen der Integration oder einem Neustart von Home Assistant.",
+          "show_maintainer_notices": "Zeigt Hinweise des Projekts als Reparatur-Meldungen an, zum Beispiel wenn ein Update ein Anmeldeproblem behebt. Die signierte Liste lädt die Integration etwa zweimal am Tag aus dem GitHub-Repository des Projekts, außerdem nach dem Start von Home Assistant und wenn du diese Einstellung einschaltest, die Fahrzeugmarke eines Eintrags änderst oder einen Eintrag hinzufügst, entfernst, aktivierst oder deaktivierst. Aus der Integration werden keine Daten mitgeschickt; GitHub sieht deine IP-Adresse und die Uhrzeit. Schaltest du das bei einem Eintrag aus, ist es für alle Einträge aus.",
+          "auto_utility_meters": "Standardmäßig aus. Wenn aktiviert, legt die Integration Home-Assistant-utility_meter-Helfer an, die geladene Energie und Kilometer pro Kalendermonat summieren – je einer pro Fahrzeug. Die Option erscheint nur, wenn ein passender Quellsensor bereits vorhanden ist. Es sind dauerhafte Helfer: Beim Wiederausschalten werden keine neuen mehr erstellt, bereits angelegte bleiben aber bestehen – entferne diese unter Einstellungen → Geräte & Dienste → Helfer.",
+          "test_cohort": "Standardmäßig aus. Wenn du das einschaltest, darf die Integration experimentelle Abfragen an deinem Auto ausprobieren — etwa den laufenden Versuch, den GPS-Standort für Volkswagen-EU-Fahrzeuge auszulesen — und dir hin und wieder eine wegklickbare Benachrichtigung zeigen, die dich bittet, eine Diagnosedatei zu teilen, damit eine neue Funktion für dein Modell bestätigt werden kann. 5.2.1+: Weder VIN noch GPS, Tokens oder E-Mail sind je enthalten. Ältere Versionen haben die volkswagen.de-Session-Cookies und die Konto-Tokens nicht herausgefiltert, bitte vor dem Anhängen einer Datei aktualisieren. So werden neue Funktionen für dein Auto und für alle freigeschaltet, die dasselbe Modell fahren — und du kannst es jederzeit wieder ausschalten.",
+          "vwde_cred_relogin": "Standardmäßig aus. Betrifft nur den Volkswagen.de-Lesekanal. Wenn die stille Sitzungs-Wiederherstellung fehlschlägt, meldet sich die Integration mit dem bereits gespeicherten Passwort neu an, statt dich zu bitten, den Kanal neu hinzuzufügen. Das kann dazu führen, dass Volkswagen höchstens alle 15 Minuten einen E-Mail-Code schickt; wird ein Code verlangt, kann er nicht automatisch eingegeben werden, und du wirst gebeten, den Kanal neu hinzuzufügen.",
+          "vweu_device_grant": "Nur Volkswagen, BETA. Fügt Zwei-Wege-Steuerung (Ver-/Entriegeln, Klima, Laden) und Live-CARIAD-Daten hinzu, indem du dich mit deiner Volkswagen ID anmeldest. Volkswagen stellt hier nur ein 1-Stunden-Token aus, deshalb wird dein Passwort gespeichert, um es automatisch zu erneuern — es wird nur an Volkswagens eigenen Login-Server gesendet und nie in Logs oder Diagnose geschrieben. Wenn du lieber kein Passwort speichern möchtest, nutze stattdessen die nur-lesenden Kanäle. Das Anhaken öffnet den Anmeldeschritt.",
+          "mbb_eudp_command_optin_vins": "Nur Volkswagen/Car-Net, EXPERIMENTELL. Bei einem Auto, dessen Dienstliste vom EU-Data-Act-Host kommt, bleiben Fernbefehle, die die S-PIN brauchen, standardmäßig gesperrt — eine falsche S-PIN auf diesem Host kann die Fahrzeug-PIN sperren. Trag hier die VIN deines eigenen Autos ein (mehrere durch Leerzeichen oder Komma getrennt), um S-PIN-Befehle dafür zu erlauben, und nur für ein Auto, das du selbst bestätigen kannst. Das Stoppen ohne S-PIN (Standheizung) ist immer erlaubt und ignoriert dies. Leer lassen, um S-PIN-Befehle gesperrt zu halten.",
+          "spritmonitor_setup": "Trägt jeden abgeschlossenen Ladevorgang als Eintrag bei deinem Fahrzeug auf Spritmonitor.de ein. Gesendet wird erst, wenn du in den nächsten Schritten einem Auto ein Spritmonitor-Fahrzeug zuordnest."
+        }
+      },
+      "add_vwde": {
+        "title": "Volkswagen.de Website (BETA, nur Lesen)",
+        "description": "**Experimentell, freiwillig.** Liest deinen Volkswagen über die Anmeldung auf volkswagen.de statt über das App-Backend. Nur Volkswagen, nur Lesen (keine Fernbefehle). Melde dich mit deiner Volkswagen-ID-E-Mail und deinem Passwort an. Falls dein Konto eine E-Mail-Bestätigung nutzt, wirst du im nächsten Schritt nach dem Code gefragt. **Voraussetzung:** Deine Volkswagen ID muss Hauptnutzer des Fahrzeugs sein — einmalig „Identität bestätigen“ auf volkswagen.de durchführen (myVolkswagen → dein Fahrzeug). Ohne das liefert die Website keine Fahrzeugdaten.",
+        "data": {
+          "username": "E-Mail-Adresse",
+          "password": "Passwort",
+          "scan_interval": "Aktualisierungsintervall"
+        },
+        "data_description": {
+          "username": "Die E-Mail deines Volkswagen-ID- / myVolkswagen-Kontos.",
+          "password": "Dein Volkswagen-ID-Passwort.",
+          "scan_interval": "Wie oft Daten abgerufen werden (Minuten). Minimum: 5."
+        }
+      },
+      "add_vwde_otp": {
+        "title": "E-Mail-Bestätigungscode",
+        "description": "Ein Bestätigungscode wurde an die E-Mail von **{username}** gesendet.\n\nGib den Code ein, um die Anmeldung am Volkswagen.de-Website-Kanal (Beta) abzuschließen.",
+        "data": {
+          "mfa_code": "Bestätigungscode"
+        },
+        "data_description": {
+          "mfa_code": "Code aus deinem E-Mail-Posteingang — einige Minuten gültig."
+        }
+      },
+      "add_portal": {
+        "title": "EU-Data-Act-Portal — Lesekanal",
+        "description": "Beim EU-Data-Act-Portal anmelden (E-Mail + Passwort), um SoC, Laden, Kilometerstand und Service als Reads hinzuzufügen — gemergt auf deinen Primär-Kanal.",
+        "data": {
+          "username": "E-Mail",
+          "password": "Passwort"
+        }
+      },
+      "add_tibber": {
+        "title": "Tibber — E-Auto-Lesekanal (OAuth2)",
+        "description": "Fügt die Ladedaten deines E-Autos aus Tibbers offizieller Data-API als nur-lesende Quelle mit niedrigster Priorität hinzu — sie füllt nur Lücken, die die eigenen Kanäle deines Autos leer lassen, und überschreibt nie aktuellere Daten. Einmalige Einrichtung:\n\n1. Öffne {manage_url} und erstelle einen OAuth2-Client.\n2. Setze dessen Redirect-URI exakt auf `{redirect_uri}`.\n3. Erteile die Lese-Scopes (user, homes, vehicles).\n4. Füge unten die Client-ID und das Client-Secret ein.\n\nNur Lesen — Tibber kann dein Auto nicht steuern. Dein Auto muss bereits in der Tibber-App gekoppelt sein.",
+        "data": {
+          "tibber_client_id": "Tibber Client-ID",
+          "tibber_client_secret": "Tibber Client-Secret"
+        }
+      },
+      "tibber_authorize": {
+        "title": "Tibber — Zugriff autorisieren",
+        "description": "Öffne diese URL in einem Browser, melde dich bei Tibber an und erlaube den Zugriff:\n\n{authorize_url}\n\nNach der Freigabe wird dein Browser auf eine my.home-assistant.io-Seite weitergeleitet. Kopiere die VOLLSTÄNDIGE Adresse aus der Adresszeile (sie enthält ?code=…) und füge sie unten ein.",
+        "data": {
+          "tibber_auth_response": "Weitergeleitete URL (oder der Code)"
+        }
+      },
+      "link_obd_source": {
+        "title": "Auto mit lokaler OBD-Quelle verknüpfen",
+        "description": "Verknüpfe eines deiner Autos mit einem lokalen OBD-Gerät, derzeit aus der DrivePulse-Integration. Die Werte füllen nur Lücken (Tankfüllstand, Ladezustand, Reichweite, 12V-Batterie) und können einen älteren Tankfüllstand aus dem EU-Data-Act-Portal ersetzen. Das Gerät kennt deine VIN nicht, daher musst du das Auto selbst auswählen. Wählst du das falsche Auto, zeigt es die Werte eines anderen Autos an.",
+        "data": {
+          "vehicle": "Auto",
+          "obd_device": "OBD-Gerät"
+        }
+      },
+      "add_vweu_twoway": {
+        "title": "VW EU Two-Way (Befehle + Live-Daten, BETA)",
+        "description": "**Experimentell, freiwillig — nur Volkswagen.** Fügt Zwei-Wege-Steuerung (Ver-/Entriegeln, Klima, Laden) und Live-CARIAD-Daten hinzu, indem du dich mit deiner Volkswagen ID anmeldest. Da Volkswagen auf diesem Weg nur ein 1-Stunden-Token ausstellt, wird dein Passwort **gespeichert**, damit die Integration es automatisch erneuern kann. Es wird nur an Volkswagens eigenen Login-Server gesendet und nie in Logs oder Diagnose geschrieben. Du möchtest kein Passwort speichern? Nutze stattdessen die nur-lesenden Kanäle. **Voraussetzung:** Deine Volkswagen ID muss Hauptnutzer des Fahrzeugs sein.",
+        "data": {
+          "username": "E-Mail-Adresse",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "username": "Die E-Mail deines Volkswagen-ID- / myVolkswagen-Kontos.",
+          "password": "Dein Volkswagen-ID-Passwort. Wird nur verwendet, um das 1-Stunden-Zugriffstoken gegen Volkswagens Login-Server zu erneuern; wird nie protokolliert und aus Diagnosen entfernt."
+        }
+      },
+      "switch_vwde_only": {
+        "title": "Nur noch Volkswagen.de verwenden",
+        "description": "Dieser Eintrag liest danach nur noch von volkswagen.de, mit dem gespeicherten volkswagen.de-Login. Die anderen Kanäle, zum Beispiel das EU-Data-Act-Portal, werden abgeschaltet. Der Eintrag ist dann schreibgeschützt: Fernbefehle sind nicht mehr verfügbar. Fahrzeuge und Entitäten bleiben gleich.\n\nHier lässt sich das nicht rückgängig machen. Um zurückzugehen, fügst du den Portal-Kanal erneut hinzu oder richtest den Eintrag neu ein. Das lässt sich hier nicht rückgängig machen: Um wieder das EU-Data-Act-Portal als Hauptkanal zu nutzen, füge den Eintrag neu hinzu."
+      },
+      "spritmonitor": {
+        "title": "Ladelog auf Spritmonitor.de",
+        "description": "Gib einen API-Token von Spritmonitor.de ein (Passwort ändern → API Zugriffstokens → Neuen Token erzeugen). Leer lassen, um das Senden für alle Autos zu beenden.\n\nGesendet wird je abgeschlossenem Ladevorgang: Datum, Kilometerstand, Energie in kWh, Ladestand am Ende, Ladedauer und AC/DC. Kein Standort und keine FIN.",
+        "data": {
+          "spritmonitor_token": "API-Token"
+        }
+      },
+      "spritmonitor_vehicle": {
+        "title": "Ladelog auf Spritmonitor.de: Fahrzeug",
+        "description": "Wähle ein Auto und das Spritmonitor-Fahrzeug, in das seine Ladevorgänge eingetragen werden. Gesendet wird ab dem nächsten Ladevorgang; frühere werden nicht nachgetragen. Für ein weiteres Auto diesen Schritt erneut öffnen.",
+        "data": {
+          "vehicle": "Auto",
+          "spritmonitor_send": "Ladevorgänge dieses Autos senden",
+          "spritmonitor_vehicle": "Spritmonitor-Fahrzeug"
+        },
+        "data_description": {
+          "spritmonitor_vehicle": "Es werden nur Fahrzeuge mit Stromtank angezeigt. Trage auf Spritmonitor.de die Batteriekapazität des Fahrzeugs ein (Fahrzeug bearbeiten → Batteriekapazität), sonst werden Ladevorgänge ohne Ladestand gespeichert."
+        }
+      },
+      "companion_pair": {
+        "title": "Companion-Telefon koppeln",
+        "description": "Gib den sechsstelligen Kopplungscode vom Telefon ein (Entwickleroptionen → Drahtloses Debugging → Gerät mit Kopplungscode koppeln). Wenn das Add-on mehr als ein Telefon kennt, gib zusätzlich die dort angezeigte Kopplungsadresse als IP:Port an. Nach dem Absenden zeigt der Status-Sensor des Add-ons den Fortschritt. Der Code wird einmal verwendet und nie gespeichert.",
+        "data": {
+          "pairing_code": "Kopplungscode (sechsstellig)",
+          "pairing_address": "Kopplungsadresse (IP:Port, optional)"
+        }
+      }
+    },
+    "error": {
+      "no_obd_source": "Es wurde kein Gerät der DrivePulse-Integration gefunden. Richte zuerst DrivePulse ein und versuche es dann erneut.",
+      "obd_device_in_use": "Dieses Gerät ist bereits mit einem anderen Auto verknüpft. Entferne zuerst diese Verknüpfung oder wähle ein anderes Gerät.",
+      "abrp_credentials_required": "Zum Aktivieren von ABRP musst du sowohl den api_key als auch den Fahrzeug-Token eingeben.",
+      "invalid_auth": "Anmeldung fehlgeschlagen. Prüfe E-Mail-Adresse und Passwort deiner Volkswagen ID.",
+      "cannot_connect": "Volkswagen konnte nicht erreicht werden. Bitte erneut versuchen.",
+      "invalid_credentials": "E-Mail-Adresse oder Passwort falsch.",
+      "vweu_mfa_unsupported": "Dieses Konto benötigt einen E-Mail- oder Authenticator-Code, den VW EU Two-Way noch nicht verarbeiten kann. Nutze stattdessen die nur-lesenden Kanäle.",
+      "vweu_no_bff_data": "Angemeldet, aber Volkswagen hat für dieses Auto auf dem modernen Backend noch keine Live-Daten geliefert. VW EU Two-Way wurde daher nicht aktiviert und dein aktueller Kanal bleibt unverändert. Bitte versuche es später erneut oder teile eine Diagnose, damit wir uns das ansehen können.",
+      "terms_and_conditions": "Nutzungsbedingungen müssen akzeptiert werden. Einmal in der App anmelden und bestätigen.",
+      "website_login_failed": "Deine E-Mail-Adresse und dein Passwort sind nicht das Problem — die Anmeldung bei volkswagen.de ist daran vorbeigekommen und erst in einem späteren Schritt gescheitert (zum Beispiel abgelaufene Sitzung, Weiterleitungsschleife oder eine Seite, die nicht erkannt wurde). Der Grund steht im Home-Assistant-Protokoll. Ein neues Passwort hilft hier nicht; wenn es weiter auftritt, erstelle bitte ein Issue und füge diese Protokollzeile bei.",
+      "website_consent_required": "Die Anmeldung bei volkswagen.de ist bei einer Einwilligungsfrage deines Volkswagen-Kontos stehen geblieben. Deine E-Mail-Adresse und dein Passwort sind nicht das Problem. Melde dich einmal in einem normalen Browser bei volkswagen.de an, beantworte dort die Frage und versuche es dann hier erneut.",
+      "authproxy_refused": "volkswagen.de hat den Schritt mit dem E-Mail-Code abgewiesen. Das ist nicht dein Code und nicht dein Passwort — der Code wird erst verschickt, nachdem das Passwort akzeptiert wurde, und anders als bei einer Serverstörung geht es nicht zwangsläufig von selbst weg. Versuch zuerst das: melde dich auf volkswagen.de im Browser vom selben Rechner an und räume weg, was die Seite dir vorlegt — eine Zustimmungs- oder Werbeabfrage zählt dazu, und Ablehnen genügt. Ein Melder hat festgestellt, dass die Integration sich danach wieder anmelden kann, und die Seite sagt uns nicht, wenn sie darauf wartet. Scheitert es danach weiter, hilft: der Status aus der Logzeile neben dieser Meldung und ob die Browser-Anmeldung funktioniert hat.",
+      "brand_not_dag_eligible": "Diese Marke unterstützt kein Browser-Login. Nutze stattdessen E-Mail + Passwort.",
+      "eu_signin_attestation": "Deine E-Mail-Adresse und dein Passwort sind in Ordnung — die Anmeldung selbst hat funktioniert und der Autorisierungscode kam zurück. Volkswagen verweigert jetzt den letzten Schritt, das Eintauschen dieses Codes gegen ein Token, weil dafür ein von Google signierter Geräte-Nachweis (Play Integrity) verlangt wird, den nur die offizielle App auf einem echten Telefon erzeugen kann. Das Passwort erneut einzugeben hilft nicht, ein weiterer Versuch auch nicht. Das nur lesende EU-Data-Act-Portal, das in diesem Fall normalerweise übernimmt, hat ebenfalls nichts geliefert — warum, kann dieser Hinweis nicht sagen. Öffne das Portal im Browser: lädt es, dann prüfe, ob die Datenfreigabe für dein Auto aktiv ist. Lädt es nicht, ist das Portal selbst ausgefallen und auf deiner Seite muss nichts geändert werden. (Verfolgt: #1712.) Audi: wähle Reparieren und dann die Browser-Anmeldung mit myAudi — sie kommt an dieser Sperre vorbei.",
+      "invalid_otp": "Dieser E-Mail-Code wurde nicht akzeptiert. An deinem Passwort liegt es nicht — das wurde schon geprüft, deshalb kam überhaupt ein Code. Fordere einen neuen Code an und versuch es noch einmal; wenn es weiter fehlschlägt, melde dich einmal direkt auf volkswagen.de im Browser an und füge den Kanal danach erneut hinzu.",
+      "marketing_consent": "Neue Datenschutzzustimmung erforderlich. App öffnen: Profil → Einwilligungen.",
+      "na_signin_attestation": "Deine E-Mail-Adresse und dein Passwort sind in Ordnung — Volkswagen North America blockiert diese Anmeldung inzwischen hinter einer Google-Geräte-Attestierung (Play Integrity), die nur die offizielle App auf einem echten Smartphone bestehen kann. Das Passwort erneut einzugeben hilft nicht; das ist eine serverseitige Sperre von VW, kein Problem mit deinen Zugangsdaten. (Verfolgt unter #1165.)",
+      "porsche_login_wall": "Deine E-Mail-Adresse und dein Passwort sind in Ordnung — die Anmeldung kam am Passwort-Schritt vorbei, landete danach aber auf einem Porsche-Captcha-/Zustimmungs-Bildschirm (bei manchen Konten auf my.porsche.com), den eine automatische Anmeldung nicht überwinden kann. Das Passwort erneut einzugeben hilft nicht; das ist eine Porsche-seitige Sperre, kein Problem mit deinen Zugangsdaten. Höchstens einmal versuchen — wiederholte Versuche haben schon zu Porsche-Konto-Sperrungen geführt. (Verfolgt unter #1337.)",
+      "portal_interaction_required": "Das EU-Data-Act-Portal benötigt eine einmalige Aktion in deinem Browser oder der Marken-App (z. B. AGB akzeptieren, Einwilligung bestätigen, Onboarding/Region-Auswahl abschließen), bevor der headless-Zugriff funktioniert. Das ist KEIN Passwort-Problem — öffne das Portal einmal im Browser, schließe die Abfrage ab und versuche es erneut.",
+      "too_many_requests": "Account vorübergehend gesperrt (zu viele Anmeldeversuche). Bitte 15 Minuten warten.",
+      "two_factor_required": "Zwei-Faktor-Bestätigung nötig. Einmal manuell in der App anmelden und den Code per E-Mail bestätigen.",
+      "upstream_unavailable": "VW-Backend vorübergehend nicht erreichbar. Das ist ein Server-Problem bei VW, KEIN Anmeldefehler. Bitte 5–15 Minuten warten und nochmal versuchen. Die Integration NICHT neu konfigurieren.",
+      "spritmonitor_token_refused": "Spritmonitor.de hat diesen API-Token nicht angenommen.",
+      "spritmonitor_app_refused": "Spritmonitor.de hat diese Version von VW Group Connect abgelehnt. Bitte die Integration aktualisieren.",
+      "spritmonitor_no_tank": "Dein Spritmonitor.de-Konto hat kein Fahrzeug mit Stromtank. Lege das Fahrzeug dort zuerst mit der Kraftstoffart Strom an.",
+      "spritmonitor_unreachable": "Spritmonitor.de konnte nicht erreicht werden. Bitte erneut versuchen.",
+      "companion_pair_code_invalid": "Der Kopplungscode muss genau sechs Ziffern haben.",
+      "companion_pair_address_invalid": "Die Kopplungsadresse muss eine IPv4-Adresse mit Port sein, zum Beispiel 192.168.1.9:37215.",
+      "companion_pair_failed": "Die Kopplung ist fehlgeschlagen. Stelle sicher, dass der Kopplungsbildschirm des Telefons mit einem neuen Code offen ist, dass kein Telefon bereits verbunden ist und dass das ADB-Bridge-Add-on aktuell ist. Mehr dazu zeigt der Status-Sensor des Add-ons."
+    },
+    "abort": {
+      "not_volkswagen": "Dieser Kanal ist nur für Volkswagen verfügbar.",
+      "vweu_twoway_vw_disabled": "Volkswagen hat den Login, den dieser Kanal nutzte, am 18.08.2026 abgeschaltet — er kann daher nicht mehr eingerichtet werden. Live-Daten laufen weiter über das EU-Data-Act-Portal, und ein dauerhafter Befehlskanal über das klassische Car-Net-Backend ist in der Beta — siehe Issue #584.",
+      "vwde_only_switch_unavailable": "Dieser Eintrag lässt sich nicht umstellen: Er braucht einen gespeicherten Volkswagen.de-Lesekanal."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "fuel_level": {
+        "name": "Tankstand"
+      },
+      "battery_soc": {
+        "name": "Akkustand"
+      },
+      "range_km": {
+        "name": "Reichweite"
+      },
+      "electric_range_km": {
+        "name": "Elektrische Reichweite"
+      },
+      "combustion_range_km": {
+        "name": "Kraftstoff-Reichweite"
+      },
+      "total_range_km": {
+        "name": "Gesamtreichweite"
+      },
+      "odometer_km": {
+        "name": "Kilometerstand"
+      },
+      "charging_state": {
+        "name": "Ladestatus"
+      },
+      "plug_state": {
+        "name": "Ladeanschluss",
+        "state": {
+          "connected": "Verbunden",
+          "disconnected": "Getrennt"
+        }
+      },
+      "portal_health": {
+        "name": "Portal-Feed-Zustand",
+        "state": {
+          "ok": "Live",
+          "waiting_for_portal_data": "Warte auf Portaldaten",
+          "empty_snapshots": "Leere Snapshots",
+          "delivery_not_ready": "Lieferung nicht bereit",
+          "portal_error": "Portal-Fehler",
+          "stale": "Veraltet"
+        }
+      },
+      "minutes_since_last_snapshot": {
+        "name": "Minuten seit letztem Snapshot"
+      },
+      "historical_export_state": {
+        "name": "Historischer Export",
+        "state": {
+          "pending": "Angefragt — wird erstellt",
+          "done": "Geliefert",
+          "timed_out": "Zeitüberschreitung"
+        }
+      },
+      "target_soc": {
+        "name": "Ladeziel"
+      },
+      "charging_power_kw": {
+        "name": "Ladeleistung"
+      },
+      "charging_rate_kmh": {
+        "name": "Ladegeschwindigkeit"
+      },
+      "charge_complete_eta": {
+        "name": "Laden fertig um"
+      },
+      "charging_type": {
+        "name": "Ladeart"
+      },
+      "climatisation_state": {
+        "name": "Klimaanlage"
+      },
+      "auxiliary_heating_status": {
+        "name": "Standheizungs-Status"
+      },
+      "auxiliary_heating_remaining_min": {
+        "name": "Standheizung Restlaufzeit"
+      },
+      "target_temperature": {
+        "name": "Zieltemperatur"
+      },
+      "outside_temp": {
+        "name": "Außentemperatur"
+      },
+      "service_km": {
+        "name": "Nächste Inspektion"
+      },
+      "service_due_at": {
+        "name": "Inspektionsdatum"
+      },
+      "service_due_in_days": {
+        "name": "Inspektion in"
+      },
+      "oil_service_km": {
+        "name": "Nächster Ölwechsel"
+      },
+      "oil_service_at": {
+        "name": "Ölwechseldatum"
+      },
+      "oil_service_due_in_days": {
+        "name": "Ölwechsel in"
+      },
+      "lights_count": {
+        "name": "Aktive Lichter"
+      },
+      "max_charge_current_a": {
+        "name": "Max. Ladestrom"
+      },
+      "vehicle_state": {
+        "name": "Auto-Status"
+      },
+      "connection_state": {
+        "name": "Verbindungsstatus"
+      },
+      "parking_address": {
+        "name": "Parkposition"
+      },
+      "parking_city": {
+        "name": "Parkort"
+      },
+      "battery_temp": {
+        "name": "Akkutemperatur"
+      },
+      "voltage_12v": {
+        "name": "12V-Batterie"
+      },
+      "battery_12v_soc_pct": {
+        "name": "12V-Batterie Ladezustand"
+      },
+      "battery_12v_temperature_c": {
+        "name": "12V-Batterie Temperatur"
+      },
+      "battery_12v_health_pct": {
+        "name": "12V-Batterie Zustand"
+      },
+      "battery_12v_current_a": {
+        "name": "12V-Batterie Strom"
+      },
+      "battery_12v_resistance_mohm": {
+        "name": "12V-Batterie Innenwiderstand"
+      },
+      "battery_12v_resistance_reference_mohm": {
+        "name": "12V-Batterie Innenwiderstand Referenzwert"
+      },
+      "battery_12v_power_health_pct": {
+        "name": "12V-Batterie Leistungszustand"
+      },
+      "battery_12v_taught_capacity_ah": {
+        "name": "12V-Batterie angelernte Kapazität"
+      },
+      "outside_humidity_pct": {
+        "name": "Außenluftfeuchte"
+      },
+      "outside_dew_point_c": {
+        "name": "Außen-Taupunkt"
+      },
+      "hv_cell_voltage_max_mv": {
+        "name": "Zellspannung (Max)"
+      },
+      "hv_cell_voltage_min_mv": {
+        "name": "Zellspannung (Min)"
+      },
+      "hv_battery_coolant_return_temp_c": {
+        "name": "Batteriekühlmittel-Rücklauftemperatur"
+      },
+      "hv_battery_capacity_ah": {
+        "name": "Batteriekapazität"
+      },
+      "hv_battery_recuperation_kwh": {
+        "name": "Rekuperierte Energie"
+      },
+      "hv_battery_pack_voltage_v": {
+        "name": "Batteriespannung"
+      },
+      "hv_battery_current_a": {
+        "name": "Antriebsbatterie Strom"
+      },
+      "hv_battery_consumption_kwh": {
+        "name": "Entnommene Energie"
+      },
+      "hv_battery_coolant_feed_temp_c": {
+        "name": "Batteriekühlmittel-Vorlauftemperatur"
+      },
+      "hv_coolant_temp_c": {
+        "name": "Kühlmitteltemperatur Antriebskomponenten"
+      },
+      "hv_sac_temperature_c": {
+        "name": "SAC-Temperatur"
+      },
+      "hv_coolant_pump_flow_lpm": {
+        "name": "Kühlmittelpumpe Volumenstrom"
+      },
+      "climate_blower_target_v": {
+        "name": "Klimagebläse Sollspannung"
+      },
+      "hv_battery_valve_1_state": {
+        "name": "Batteriekühlmittel-Ventil 1"
+      },
+      "hv_battery_valve_2_state": {
+        "name": "Batteriekühlmittel-Ventil 2"
+      },
+      "hv_cell_voltage_max_location": {
+        "name": "Position der höchsten Zellspannung"
+      },
+      "hv_cell_voltage_min_location": {
+        "name": "Position der niedrigsten Zellspannung"
+      },
+      "hv_battery_temp_max_location": {
+        "name": "Position des wärmsten Sensors"
+      },
+      "hv_battery_temp_min_location": {
+        "name": "Position des kältesten Sensors"
+      },
+      "climate_heatpump_state": {
+        "name": "Klimatisierung und Wärmepumpe"
+      },
+      "wake_count_today": {
+        "name": "Wake-Ups heute"
+      },
+      "requests_remaining_today": {
+        "name": "API-Anfragen verbleibend"
+      },
+      "license_plate": {
+        "name": "Kennzeichen"
+      },
+      "equipment_count": {
+        "name": "Ausstattungs-Anzahl"
+      },
+      "last_trip_distance_km": {
+        "name": "Letzte Fahrt — Strecke"
+      },
+      "last_trip_avg_speed_kmh": {
+        "name": "Letzte Fahrt — Ø Geschwindigkeit"
+      },
+      "last_trip_duration_min": {
+        "name": "Letzte Fahrt — Fahrzeit"
+      },
+      "last_trip_avg_fuel_consumption_l_100km": {
+        "name": "Letzte Fahrt — Ø Kraftstoffverbrauch"
+      },
+      "last_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Letzte Fahrt — Ø Stromverbrauch"
+      },
+      "companion_long_trip_distance_km": {
+        "name": "Letzte Langstrecke — Strecke"
+      },
+      "companion_long_trip_duration_min": {
+        "name": "Letzte Langstrecke — Fahrzeit"
+      },
+      "companion_long_trip_avg_speed_kmh": {
+        "name": "Letzte Langstrecke — Ø Geschwindigkeit"
+      },
+      "companion_long_trip_avg_fuel_consumption_l_100km": {
+        "name": "Letzte Langstrecke — Ø Kraftstoffverbrauch"
+      },
+      "companion_long_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Letzte Langstrecke — Ø Stromverbrauch"
+      },
+      "software_version": {
+        "name": "Software-Version"
+      },
+      "total_charged_energy_kwh": {
+        "name": "Geladene Energie Gesamt"
+      },
+      "last_charging_session_kwh": {
+        "name": "Letzte Ladesitzung — Energie"
+      },
+      "last_charging_session_duration_min": {
+        "name": "Letzte Ladesitzung — Dauer"
+      },
+      "last_charging_session_start": {
+        "name": "Letzte Ladesitzung, Start"
+      },
+      "last_charging_session_current_type": {
+        "name": "Letzte Ladesitzung, Stromart"
+      },
+      "last_charging_power_curve_points": {
+        "name": "Letzte Ladesitzung, Leistungskurve"
+      },
+      "active_charging_profile_name": {
+        "name": "Aktives Ladeprofil"
+      },
+      "active_charging_profile_target_soc_pct": {
+        "name": "Aktives Profil — Ladeziel"
+      },
+      "next_charging_time": {
+        "name": "Nächste Ladezeit"
+      },
+      "eu_data_act_profile_current": {
+        "name": "Ladestrommodus der Profile (EU Data Act)"
+      },
+      "eu_data_act_profiles": {
+        "name": "Ladeprofildetails (EU Data Act)"
+      },
+      "eu_data_act_timer_slots": {
+        "name": "Gemeldete Timer und Ladezeitfenster (EU Data Act)"
+      },
+      "eu_data_act_profile_soc": {
+        "name": "Gemeldete Ladeprofile (EU Data Act)"
+      },
+      "charging_profiles_count": {
+        "name": "Anzahl Ladeprofile"
+      },
+      "battery_care_target_soc_pct": {
+        "name": "Batterie-Schutz — Ladeziel"
+      },
+      "driving_score": {
+        "name": "Fahrwertung"
+      },
+      "driving_score_class": {
+        "name": "Fahrwertungs-Klasse"
+      },
+      "departure_timer_1_time": {
+        "name": "Abfahrtstimer 1"
+      },
+      "departure_timer_2_time": {
+        "name": "Abfahrtstimer 2"
+      },
+      "departure_timer_3_time": {
+        "name": "Abfahrtstimer 3"
+      },
+      "departure_timer_1_weekdays": {
+        "name": "Abfahrtszeit 1 Wochentage"
+      },
+      "departure_timer_2_weekdays": {
+        "name": "Abfahrtszeit 2 Wochentage"
+      },
+      "departure_timer_3_weekdays": {
+        "name": "Abfahrtszeit 3 Wochentage"
+      },
+      "last_updated_at": {
+        "name": "Letzte Aktualisierung"
+      },
+      "last_seen_at": {
+        "name": "Fahrzeug zuletzt gemeldet"
+      },
+      "last_vehicle_sync": {
+        "name": "Letzte Fahrzeugsynchronisierung"
+      },
+      "app_request_status": {
+        "name": "App-Anfragestatus",
+        "state": {
+          "available": "Verfügbar",
+          "restricted": "Eingeschränkt"
+        }
+      },
+      "adblue_range_km": {
+        "name": "AdBlue Reichweite"
+      },
+      "api_observer_findings": {
+        "name": "API-Beobachter"
+      },
+      "raw_api_fields": {
+        "name": "Rohe API-Felder"
+      },
+      "data_source_channel": {
+        "name": "Datenquelle (Kanal)"
+      },
+      "error_reporter_count": {
+        "name": "Fehler-Berichter"
+      },
+      "secondary_engine_range_km": {
+        "name": "Reichweite Verbrenner (sekundär)"
+      },
+      "secondary_engine_type": {
+        "name": "Motortyp (sekundär)"
+      },
+      "secondary_engine_fuel_level_pct": {
+        "name": "Tankfüllstand (sekundär)"
+      },
+      "subscription_expiry_at": {
+        "name": "Abonnement läuft ab"
+      },
+      "subscription_days_remaining": {
+        "name": "Abonnement Restlaufzeit"
+      },
+      "battery_temp_max": {
+        "name": "Akku-Temperatur (max)"
+      },
+      "departure_timer_enabled_count": {
+        "name": "Abfahrtstimer aktiviert"
+      },
+      "fuel_tank_capacity_liters": {
+        "name": "Tankvolumen"
+      },
+      "fuel_level_liters": {
+        "name": "Tankfüllung (Liter)"
+      },
+      "climate_running_requests_count": {
+        "name": "Klima-Anfragen offen"
+      },
+      "active_warning_lights_count": {
+        "name": "Aktive Warnleuchten"
+      },
+      "last_lock_action": {
+        "name": "Letzte Verriegelungsaktion"
+      },
+      "last_lock_action_at": {
+        "name": "Zeitpunkt letzte Verriegelung"
+      },
+      "maintenance_report_captured_at": {
+        "name": "Wartungs-Report aktualisiert"
+      },
+      "brake_fluid_change_due_at": {
+        "name": "Bremsflüssigkeitswechsel fällig"
+      },
+      "brake_pads_front_inspection_due_at": {
+        "name": "Bremsbeläge vorne prüfen"
+      },
+      "brake_pads_rear_inspection_due_at": {
+        "name": "Bremsbeläge hinten prüfen"
+      },
+      "preferred_workshop_name": {
+        "name": "Bevorzugte Werkstatt"
+      },
+      "preferred_workshop_address": {
+        "name": "Werkstatt-Adresse"
+      },
+      "preferred_workshop_phone": {
+        "name": "Werkstatt-Telefon"
+      },
+      "primary_engine_fuel_level_pct": {
+        "name": "Tankfüllstand (primär)"
+      },
+      "car_type": {
+        "name": "Fahrzeugtyp"
+      },
+      "climate_timer_enabled_count": {
+        "name": "Klima-Timer aktiviert"
+      },
+      "primary_engine_type": {
+        "name": "Motortyp (primär)"
+      },
+      "steering_wheel_position": {
+        "name": "Lenkradposition"
+      },
+      "primary_engine_soc_pct": {
+        "name": "12V-Batterie Ladestand"
+      },
+      "next_charging_timer_id": {
+        "name": "Nächster Lade-Timer (ID)"
+      },
+      "next_charging_timer_target_soc_reachable": {
+        "name": "Nächster Lade-Timer — Ladeziel erreichbar"
+      },
+      "capabilities_count": {
+        "name": "Fähigkeiten-Anzahl"
+      },
+      "tire_pressure_front_left_bar": {
+        "name": "Reifendruck Vorne Links"
+      },
+      "tire_pressure_front_right_bar": {
+        "name": "Reifendruck Vorne Rechts"
+      },
+      "tire_pressure_rear_left_bar": {
+        "name": "Reifendruck Hinten Links"
+      },
+      "tire_pressure_rear_right_bar": {
+        "name": "Reifendruck Hinten Rechts"
+      },
+      "lifetime_distance_km": {
+        "name": "Lebensdauer-Distanz"
+      },
+      "lifetime_avg_fuel_consumption_l_100km": {
+        "name": "Durchschnittsverbrauch (Lebensdauer)"
+      },
+      "lifetime_avg_electric_consumption_kwh_100km": {
+        "name": "Durchschnitts-Stromverbrauch (Lebensdauer)"
+      },
+      "last_alarm_at": {
+        "name": "Letzter Alarm"
+      },
+      "heater_source": {
+        "name": "Heizquelle"
+      },
+      "climate_ready_at": {
+        "name": "Klima fertig um"
+      },
+      "warning_messages": {
+        "name": "Fahrzeug-Warnungen"
+      },
+      "service_campaigns": {
+        "name": "Serviceaktionen"
+      },
+      "adblue_level_pct": {
+        "name": "AdBlue-Füllstand"
+      },
+      "cng_level_pct": {
+        "name": "CNG-Tankfüllstand"
+      },
+      "cng_range_km": {
+        "name": "CNG-Reichweite"
+      },
+      "primary_engine_range_km": {
+        "name": "Primärantrieb Reichweite"
+      },
+      "charging_preferred_mode": {
+        "name": "Bevorzugter Lademodus"
+      },
+      "pending_action_id": {
+        "name": "Ausstehende Aktion ID"
+      },
+      "pending_action_type": {
+        "name": "Ausstehende Aktion Typ"
+      },
+      "pending_action_status": {
+        "name": "Ausstehende Aktion Status"
+      },
+      "refuel_trip_distance_km": {
+        "name": "Strecke seit Tanken"
+      },
+      "refuel_trip_duration_min": {
+        "name": "Fahrzeit seit Tanken"
+      },
+      "refuel_trip_avg_speed_kmh": {
+        "name": "Schnitt seit Tanken"
+      },
+      "refuel_trip_avg_fuel_consumption_l_100km": {
+        "name": "Schnittverbrauch Sprit"
+      },
+      "refuel_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Schnittverbrauch Strom"
+      },
+      "refuel_trip_total_fuel_consumption_l": {
+        "name": "Gesamtverbrauch Sprit"
+      },
+      "refuel_trip_total_electric_consumption_kwh": {
+        "name": "Gesamtverbrauch Strom"
+      },
+      "refuel_trip_recuperation_kwh": {
+        "name": "Rekuperation seit Laden"
+      },
+      "refuel_trip_timestamp": {
+        "name": "Tank-Zyklus Start"
+      },
+      "actual_charge_rate_kw": {
+        "name": "Aktuelle Ladeleistung"
+      },
+      "hv_battery_min_temperature_c": {
+        "name": "Antriebsbatterie Temperatur (Min)"
+      },
+      "hv_battery_max_temperature_c": {
+        "name": "Antriebsbatterie Temperatur (Max)"
+      },
+      "charge_max_ac_setting": {
+        "name": "Max AC-Strom (Einstellung)"
+      },
+      "charge_max_ac_ampere": {
+        "name": "Max AC-Strom (Lieferbar)"
+      },
+      "auto_release_ac_connector_state": {
+        "name": "Auto-Entriegelung Steckerstatus"
+      },
+      "active_ventilation_state": {
+        "name": "Aktive Belüftung"
+      },
+      "active_ventilation_remaining_time_min": {
+        "name": "Aktive Belüftung Restzeit"
+      },
+      "battery_support_state": {
+        "name": "12V-Batterie-Unterstützung"
+      },
+      "evcc_charge_status": {
+        "name": "evcc-Ladestatus"
+      },
+      "connection_state_battery_power_level": {
+        "name": "12V-Batterie Ladezustand"
+      },
+      "last_trip_total_fuel_consumption_l": {
+        "name": "Letzte Fahrt Kraftstoff gesamt"
+      },
+      "last_trip_total_electric_consumption_kwh": {
+        "name": "Letzte Fahrt Energie gesamt"
+      },
+      "notifications_count": {
+        "name": "Anzahl Benachrichtigungen"
+      },
+      "last_notification_subject": {
+        "name": "Letzte Benachrichtigung Betreff"
+      },
+      "last_notification_severity": {
+        "name": "Letzte Benachrichtigung Stufe"
+      },
+      "engine_oil_temperature_c": {
+        "name": "Motoröltemperatur"
+      },
+      "engine_coolant_temperature_c": {
+        "name": "Kühlmitteltemperatur"
+      },
+      "last_trip_reset_at": {
+        "name": "Letzter Trip-Reset"
+      },
+      "battery_temp_c": {
+        "name": "Batterietemperatur"
+      },
+      "charging_settings_pending": {
+        "name": "Ladeeinstellungen ausstehend"
+      },
+      "charging_status_pending": {
+        "name": "Ladebefehle ausstehend"
+      },
+      "charging_mode_pending": {
+        "name": "Lademodus-Änderungen ausstehend"
+      },
+      "charging_care_pending": {
+        "name": "Batterie-Schutz-Änderungen ausstehend"
+      },
+      "climate_remaining_time_min": {
+        "name": "Klima-Restzeit"
+      },
+      "climate_without_external_power": {
+        "name": "Klima ohne externe Stromversorgung"
+      },
+      "climate_zone_front_left": {
+        "name": "Klimazone vorne links"
+      },
+      "climate_zone_front_right": {
+        "name": "Klimazone vorne rechts"
+      },
+      "climate_zone_rear_left": {
+        "name": "Klimazone hinten links"
+      },
+      "climate_zone_rear_right": {
+        "name": "Klimazone hinten rechts"
+      },
+      "climatisation_settings_pending": {
+        "name": "Klima-Einstellungen ausstehend"
+      },
+      "climatisation_status_pending": {
+        "name": "Klima-Befehle ausstehend"
+      },
+      "connection_active": {
+        "name": "Verbindung aktiv"
+      },
+      "connection_battery_power_level": {
+        "name": "Batterieladestand (Verbindung)"
+      },
+      "daily_power_budget_warning": {
+        "name": "Warnung: tägliches Strombudget"
+      },
+      "insufficient_battery_level_warning": {
+        "name": "Warnung: Batteriestand zu niedrig"
+      },
+      "nav_target_soc_pct": {
+        "name": "Ziel-Ladestand (Navigation)"
+      },
+      "parking_map_url_dark": {
+        "name": "Parkkarten-URL (dunkel)"
+      },
+      "parking_map_url_light": {
+        "name": "Parkkarten-URL (hell)"
+      },
+      "charge_power_limitation_reason": {
+        "name": "Grund der Ladeleistungsbegrenzung"
+      },
+      "plug_led_color": {
+        "name": "Ladestecker-LED-Farbe"
+      },
+      "remaining_charge_time_nav_min": {
+        "name": "Lade-Restzeit (Navigation)"
+      },
+      "vehicle_nickname": {
+        "name": "Fahrzeug-Spitzname"
+      },
+      "lifetime_avg_speed_kmh": {
+        "name": "Ø-Geschwindigkeit gesamt"
+      },
+      "lifetime_travel_time_min": {
+        "name": "Fahrzeit gesamt"
+      },
+      "monthly_mileage_km": {
+        "name": "Monatliche Laufleistung"
+      },
+      "remaining_charge_time_min": {
+        "name": "Restladezeit"
+      },
+      "charging_scenario": {
+        "name": "Ladeszenario"
+      },
+      "immediate_charge_action_state": {
+        "name": "Sofort-Ladevorgang Status"
+      },
+      "profile_charge_reason": {
+        "name": "Ladegrund"
+      },
+      "charge_session_energy_kwh": {
+        "name": "Geladene Energie"
+      },
+      "remaining_charge_time_bulk_min": {
+        "name": "Restzeit bis 80 % (Bulk)"
+      },
+      "odometer_state": {
+        "name": "Kilometerstand-Status"
+      },
+      "instrument_cluster_time": {
+        "name": "Fahrzeuguhr"
+      },
+      "hv_battery_state": {
+        "name": "Akkustatus"
+      },
+      "data_error_detail": {
+        "name": "Datenfehler"
+      },
+      "error_reason": {
+        "name": "Fehlergrund (Code)"
+      },
+      "external_power_supply_state": {
+        "name": "Externe Stromversorgung"
+      },
+      "charging_reason": {
+        "name": "Ladegrund"
+      },
+      "charging_error_code": {
+        "name": "Ladefehlercode"
+      },
+      "remaining_time_target_soc": {
+        "name": "Restzeit-Ladeziel"
+      },
+      "charge_led_color": {
+        "name": "Ladeanschluss-LED-Farbe"
+      },
+      "charge_led_pattern": {
+        "name": "Ladeanschluss-LED-Muster"
+      },
+      "last_report_id": {
+        "name": "Bericht-ID"
+      },
+      "climate_energy_consumption_kwh": {
+        "name": "Klima-Energieverbrauch"
+      },
+      "residual_energy_consumption_kwh": {
+        "name": "Verbrauch Bordnetz"
+      },
+      "battery_climatization_energy_kwh": {
+        "name": "Energie Batterieklimatisierung"
+      },
+      "last_trip_avg_recuperation_kwh_100km": {
+        "name": "Rekuperation Fahrt (Ø)"
+      },
+      "lifetime_avg_recuperation_kwh_100km": {
+        "name": "Rekuperation gesamt (Ø)"
+      },
+      "last_trip_avg_aux_consumption_kwh_100km": {
+        "name": "Letzte Fahrt Nebenverbraucher (Ø)"
+      },
+      "lifetime_avg_aux_consumption_kwh_100km": {
+        "name": "Nebenverbraucher gesamt (Ø)"
+      },
+      "lifetime_avg_gas_consumption_kg_100km": {
+        "name": "Gasverbrauch gesamt (Ø)"
+      },
+      "lifetime_range_gain_km": {
+        "name": "Reichweitengewinn gesamt"
+      },
+      "lifetime_zero_emission_km": {
+        "name": "Emissionsfreie Strecke gesamt"
+      },
+      "last_trip_avg_gas_consumption_kg_100km": {
+        "name": "Letzte Fahrt Gasverbrauch (Ø)"
+      },
+      "last_trip_range_gain_km": {
+        "name": "Letzte Fahrt Reichweitengewinn"
+      },
+      "last_trip_zero_emission_km": {
+        "name": "Letzte Fahrt emissionsfreie Strecke"
+      },
+      "charger_update_trigger": {
+        "name": "Auslöser Ladegerät-Update"
+      },
+      "report_trigger": {
+        "name": "Report-Auslöser"
+      },
+      "portal_delivery_trigger": {
+        "name": "Auslöser der Datenlieferung"
+      },
+      "climate_mode": {
+        "name": "Klimamodus"
+      },
+      "climate_start_mode": {
+        "name": "Klimatisierung Startmodus",
+        "state": {
+          "air_conditioning": "Klimatisierung",
+          "window_heating": "Scheibenheizung"
+        }
+      },
+      "active_target_soc": {
+        "name": "Aktives Ladeziel"
+      },
+      "charge_time_display": {
+        "name": "Ladezeit-Details"
+      },
+      "eu_data_act_cruising_ranges": {
+        "name": "Gemeldete Motorreichweiten (EU Data Act)"
+      },
+      "eu_data_act_plug_details": {
+        "name": "Gemeldete Ladeanschlussdetails (EU Data Act)"
+      },
+      "eu_data_act_consumption_values": {
+        "name": "Gemeldete Verbrauchswerte (EU Data Act)"
+      },
+      "charging_plug1_flap_lock_state": {
+        "name": "Ladeklappe 1 Verriegelung"
+      },
+      "charging_plug1_flap_state": {
+        "name": "Ladeklappe 1"
+      },
+      "charging_plug1_infrastructure_state": {
+        "name": "Ladepunkt 1 Status"
+      },
+      "charging_plug1_lock_state": {
+        "name": "Ladestecker 1 Verriegelung"
+      },
+      "flap_state": {
+        "name": "Tank-/Ladeklappe"
+      },
+      "flap_lock_state": {
+        "name": "Klappenverriegelung"
+      },
+      "flap_error_state": {
+        "name": "Klappen-Fehlerstatus"
+      },
+      "plug_lock_state": {
+        "name": "Ladestecker-Verriegelung"
+      },
+      "charging_plug2_connectionstate": {
+        "name": "Ladeanschluss 2 Verbindung"
+      },
+      "charging_plug2_flap_lock_state": {
+        "name": "Ladeklappe 2 Verriegelung"
+      },
+      "charging_plug2_flap_state": {
+        "name": "Ladeklappe 2"
+      },
+      "charging_plug2_infrastructure_state": {
+        "name": "Ladepunkt 2 Status"
+      },
+      "charging_plug2_lock_state": {
+        "name": "Ladestecker 2 Verriegelung"
+      },
+      "battery_available_kwh": {
+        "name": "Verfügbare Batterieenergie"
+      },
+      "battery_cap_kwh": {
+        "name": "Batteriekapazität (Energie)"
+      },
+      "battery_soh_pct": {
+        "name": "Batteriezustand (SoH)"
+      },
+      "trip_total_cost": {
+        "name": "Fahrtkosten gesamt"
+      },
+      "trip_fuel_cost": {
+        "name": "Fahrtkosten Kraftstoff"
+      },
+      "trip_electricity_cost": {
+        "name": "Fahrtkosten Strom"
+      },
+      "trip_cng_cost": {
+        "name": "Fahrtkosten Erdgas"
+      },
+      "oil_level_pct": {
+        "name": "Ölstand (Prozent)"
+      },
+      "dataset_key": {
+        "name": "Datensatz-Schlüssel"
+      },
+      "charge_mode_selection": {
+        "name": "Gewählter Lademodus"
+      },
+      "max_charge_current_ac": {
+        "name": "Max. AC-Ladestrom"
+      },
+      "auto_unlock_charge_port": {
+        "name": "Ladeklappe automatisch entriegeln"
+      },
+      "charge_bulk_threshold_pct": {
+        "name": "Schnellladegrenze"
+      },
+      "charge_rate_unit": {
+        "name": "Einheit Ladegeschwindigkeit"
+      },
+      "lifetime_trip_distance_km": {
+        "name": "Langzeit-Fahrtstrecke"
+      },
+      "lifetime_trip_start_odometer_km": {
+        "name": "Langzeit-Start-Kilometerstand"
+      },
+      "lifetime_trip_total_electric_consumption_kwh": {
+        "name": "Langzeit-Fahrt Stromverbrauch gesamt"
+      },
+      "lifetime_trip_total_fuel_consumption_l": {
+        "name": "Langzeit-Fahrt Kraftstoffverbrauch gesamt"
+      },
+      "last_trip_start_odometer_km": {
+        "name": "Letzte-Fahrt-Start-Kilometerstand"
+      },
+      "oil_level_liters": {
+        "name": "Ölstand (Liter)"
+      },
+      "oil_level_additional_pct": {
+        "name": "Zusätzlicher Ölstand"
+      },
+      "tyre_pressure_diff_fl": {
+        "name": "Reifendruck-Abweichung vorne links"
+      },
+      "tyre_pressure_diff_fr": {
+        "name": "Reifendruck-Abweichung vorne rechts"
+      },
+      "tyre_pressure_diff_rl": {
+        "name": "Reifendruck-Abweichung hinten links"
+      },
+      "tyre_pressure_diff_rr": {
+        "name": "Reifendruck-Abweichung hinten rechts"
+      },
+      "tyre_pressure_diff_spare": {
+        "name": "Reifendruck-Abweichung Reserverad"
+      },
+      "tyre_pressure_actual_fl": {
+        "name": "Reifendruck vorne links"
+      },
+      "tyre_pressure_actual_fr": {
+        "name": "Reifendruck vorne rechts"
+      },
+      "tyre_pressure_actual_rl": {
+        "name": "Reifendruck hinten links (Ist)"
+      },
+      "tyre_pressure_actual_rr": {
+        "name": "Reifendruck hinten rechts (Ist)"
+      },
+      "tyre_pressure_actual_spare": {
+        "name": "Reifendruck Reserverad (Ist)"
+      },
+      "tyre_pressure_required_fl": {
+        "name": "Reifendruck vorne links (Soll)"
+      },
+      "tyre_pressure_required_fr": {
+        "name": "Reifendruck vorne rechts (Soll)"
+      },
+      "tyre_pressure_required_rl": {
+        "name": "Reifendruck hinten links (Soll)"
+      },
+      "tyre_pressure_required_rr": {
+        "name": "Reifendruck hinten rechts (Soll)"
+      },
+      "tyre_pressure_required_spare": {
+        "name": "Reifendruck Reserverad (Soll)"
+      },
+      "parking_lights_state": {
+        "name": "Standlicht"
+      },
+      "aux_battery_energy_pct": {
+        "name": "Zusatzbatterie-Ladestand"
+      },
+      "aux_battery_bem_alert_at": {
+        "name": "Zusatzbatterie-Warnzeit"
+      },
+      "current_speed_kmh": {
+        "name": "Geschwindigkeit"
+      },
+      "ignition_state": {
+        "name": "Zündung"
+      },
+      "brake_pressure_indication": {
+        "name": "Bremsdruck-Anzeige"
+      },
+      "dashboard_warnings_raw": {
+        "name": "Warnleuchten (Rohwert)"
+      },
+      "dashboard_warnings_last_at": {
+        "name": "Warnleuchten zuletzt erfasst"
+      },
+      "climate_error_code": {
+        "name": "Klima-Fehlercode"
+      },
+      "window_heating_error_code": {
+        "name": "Scheibenheizung-Fehlercode"
+      },
+      "lpg_range_km": {
+        "name": "Autogas-Reichweite"
+      },
+      "engine_status": {
+        "name": "Motorstatus"
+      },
+      "trip_avg_aux_consumption_kwh": {
+        "name": "Ø Nebenverbrauch"
+      },
+      "departure_charge_kwh": {
+        "name": "Ladung bis Abfahrt"
+      },
+      "tire_pressure_fl_state": {
+        "name": "Reifenstatus vorne links"
+      },
+      "tire_pressure_fl_errorcode": {
+        "name": "Reifenfehlercode vorne links"
+      },
+      "tire_pressure_fr_state": {
+        "name": "Reifenstatus vorne rechts"
+      },
+      "tire_pressure_fr_errorcode": {
+        "name": "Reifenfehlercode vorne rechts"
+      },
+      "tire_pressure_rl_state": {
+        "name": "Reifenstatus hinten links"
+      },
+      "tire_pressure_rl_errorcode": {
+        "name": "Reifenfehlercode hinten links"
+      },
+      "tire_pressure_rr_state": {
+        "name": "Reifenstatus hinten rechts"
+      },
+      "tire_pressure_rr_errorcode": {
+        "name": "Reifenfehlercode hinten rechts"
+      },
+      "next_charge_timer_start_at": {
+        "name": "Nächster Ladestart"
+      },
+      "next_charge_timer_finish_at": {
+        "name": "Nächstes Ladeende"
+      },
+      "next_charge_target_reachability": {
+        "name": "Ladeziel erreichbar"
+      },
+      "next_charge_timer_number": {
+        "name": "Nächster Lade-Timer (Nummer)"
+      },
+      "ascent_slope_consumption": {
+        "name": "Steigungsverbrauch (bergauf)"
+      },
+      "descent_slope_consumption": {
+        "name": "Gefälleverbrauch (bergab)"
+      },
+      "report_type": {
+        "name": "Berichtstyp"
+      },
+      "result_app": {
+        "name": "App-Daten-Ergebnis"
+      },
+      "result_master": {
+        "name": "Stammdaten-Ergebnis"
+      },
+      "update_reason": {
+        "name": "Letzter Aktualisierungsgrund"
+      },
+      "start_stop_action": {
+        "name": "Lade-Start/Stopp-Aktion"
+      },
+      "start_stop_modification": {
+        "name": "Start/Stopp-Änderung"
+      },
+      "bidi_max_charge_level_pct": {
+        "name": "Bidirektionales Laden max. Ladestand"
+      },
+      "bidi_min_charge_level_pct": {
+        "name": "Bidirektionales Laden min. Ladestand"
+      },
+      "bidi_energy_used": {
+        "name": "Bidirektional genutzte Energie"
+      },
+      "bidi_energy_used_threshold": {
+        "name": "Bidirektional genutzte Energie Limit"
+      },
+      "bidi_cycles": {
+        "name": "Bidirektionale Ladezyklen"
+      },
+      "bidi_cycles_threshold": {
+        "name": "Bidirektionale Ladezyklen Limit"
+      },
+      "bidi_operating_hours": {
+        "name": "Bidirektionale Betriebsstunden"
+      },
+      "bidi_operating_hours_threshold": {
+        "name": "Bidirektionale Betriebsstunden Limit"
+      },
+      "bidi_quota": {
+        "name": "Bidirektionale Ladequote"
+      },
+      "bidi_quota_threshold": {
+        "name": "Bidirektionale Ladequote Limit"
+      },
+      "sunroof_position_pct": {
+        "name": "Schiebedach-Position"
+      },
+      "spoiler_position_pct": {
+        "name": "Spoiler-Position"
+      },
+      "battery_care_score": {
+        "name": "Batterieschonung Punktzahl"
+      },
+      "battery_care_score_threshold": {
+        "name": "Batterieschonung Punktzahl-Schwelle"
+      },
+      "cyclic_trip_distance_km": {
+        "name": "Strecke seit dem Tanken"
+      },
+      "cyclic_trip_avg_speed_kmh": {
+        "name": "Ø Geschwindigkeit seit dem Tanken"
+      },
+      "cyclic_trip_duration_min": {
+        "name": "Fahrzeit seit dem Tanken"
+      },
+      "cyclic_trip_start_mileage_km": {
+        "name": "Kilometerstand beim Tanken"
+      },
+      "cyclic_trip_avg_fuel_consumption_l_100km": {
+        "name": "Ø Kraftstoffverbrauch seit dem Tanken"
+      },
+      "cyclic_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Ø Stromverbrauch seit dem Tanken"
+      },
+      "cyclic_trip_avg_aux_consumption_kwh_100km": {
+        "name": "Ø Nebenverbraucher seit dem Tanken"
+      },
+      "cyclic_trip_avg_gas_consumption_kg_100km": {
+        "name": "Ø Gasverbrauch seit dem Tanken"
+      },
+      "cyclic_trip_avg_recuperation_kwh_100km": {
+        "name": "Ø Rekuperation seit dem Tanken"
+      },
+      "cyclic_trip_range_gain_km": {
+        "name": "Reichweitengewinn seit dem Tanken"
+      },
+      "cyclic_trip_zero_emission_km": {
+        "name": "Emissionsfreie Strecke seit dem Tanken"
+      },
+      "terminal_state": {
+        "name": "Klemmenstatus"
+      },
+      "terminal_15_state": {
+        "name": "Klemme 15 (Zündung)"
+      },
+      "terminal_s_state": {
+        "name": "Klemme S (Zubehör)"
+      },
+      "climatisation_duration_raw": {
+        "name": "Klimatisierungsdauer (Rohwert)"
+      },
+      "battery_care_notification": {
+        "name": "Batteriepflege-Hinweis"
+      },
+      "cabin_temp": {
+        "name": "Innenraumtemperatur"
+      },
+      "charge_target_time": {
+        "name": "Ladeziel-Zeitpunkt"
+      },
+      "max_number_users": {
+        "name": "Max. Anzahl Nutzer"
+      },
+      "charging_profiles_pending": {
+        "name": "Ladeprofil-Änderungen ausstehend"
+      },
+      "climatisation_timers_pending": {
+        "name": "Klima-Timer-Änderungen ausstehend"
+      },
+      "calibration_need_detected": {
+        "name": "Batteriekalibrierung nötig"
+      },
+      "calibration_request_initial": {
+        "name": "Kalibrierungsanfrage"
+      },
+      "calibration_request_escalation_1": {
+        "name": "Kalibrierung Erinnerung"
+      },
+      "calibration_request_escalation_2": {
+        "name": "Kalibrierung letzte Erinnerung"
+      },
+      "calibration_request_method": {
+        "name": "Kalibrierungsmethode"
+      },
+      "calibration_failure": {
+        "name": "Kalibrierungsfehler"
+      },
+      "calibration_failure_reason": {
+        "name": "Grund des Kalibrierungsfehlers"
+      },
+      "preferred_charge_mode": {
+        "name": "Bevorzugter Lademodus"
+      },
+      "last_refuel_quantity": {
+        "name": "Letzte Tankmenge"
+      },
+      "last_refuel_cost": {
+        "name": "Letzte Tankkosten"
+      },
+      "last_refuel_currency": {
+        "name": "Währung (letztes Tanken)"
+      },
+      "last_refuel_fuel_type": {
+        "name": "Letzter Kraftstoff"
+      },
+      "last_refuel_station": {
+        "name": "Letzte Tankstelle"
+      },
+      "last_refuel_at": {
+        "name": "Letztes Tanken (Zeit)"
+      },
+      "parking_location": {
+        "name": "Parkort"
+      },
+      "parking_cost": {
+        "name": "Parkkosten"
+      },
+      "parking_currency": {
+        "name": "Parkwährung"
+      },
+      "parking_started_at": {
+        "name": "Parken gestartet"
+      },
+      "parking_ended_at": {
+        "name": "Parken beendet"
+      },
+      "reminder_technical_inspection": {
+        "name": "Inspektion (Erinnerung)"
+      },
+      "reminder_seasonal_tyre_change": {
+        "name": "Reifenwechsel (Erinnerung)"
+      },
+      "reminder_first_aid_kit": {
+        "name": "Verbandskasten (Erinnerung)"
+      },
+      "reminder_tyre_repair_kit": {
+        "name": "Reifen-Reparaturset (Erinnerung)"
+      },
+      "brake_pads_prediction": {
+        "name": "Bremsbelag-Verschleißprognose"
+      },
+      "exterior_color": {
+        "name": "Außenfarbe"
+      },
+      "engine_power": {
+        "name": "Motorleistung"
+      },
+      "engine_torque_nm": {
+        "name": "Drehmoment"
+      },
+      "engine_cylinders": {
+        "name": "Zylinder"
+      },
+      "engine_displacement_ccm": {
+        "name": "Hubraum"
+      },
+      "engine_code": {
+        "name": "Motorcode"
+      },
+      "fuel_type": {
+        "name": "Kraftstoff"
+      },
+      "data_captured_at": {
+        "name": "Datenstand"
+      },
+      "window_position_front_left": {
+        "name": "Fensterposition vorne links"
+      },
+      "window_position_front_right": {
+        "name": "Fensterposition vorne rechts"
+      },
+      "window_position_rear_left": {
+        "name": "Fensterposition hinten links"
+      },
+      "window_position_rear_right": {
+        "name": "Fensterposition hinten rechts"
+      },
+      "transmission": {
+        "name": "Getriebe"
+      },
+      "interior_color": {
+        "name": "Innenfarbe"
+      },
+      "drive_train": {
+        "name": "Antriebsart"
+      },
+      "csid": {
+        "name": "Kundendienst-ID"
+      },
+      "parked_since": {
+        "name": "Geparkt seit"
+      },
+      "cloud_service_end_date": {
+        "name": "Abschaltdatum Cloud-Dienst"
+      },
+      "last_trip_eco_score": {
+        "name": "EcoScore der letzten Fahrt"
+      },
+      "last_trip_intake_air_temp_c": {
+        "name": "Ansauglufttemperatur der letzten Fahrt"
+      },
+      "trip_count": {
+        "name": "Erfasste Fahrten"
+      },
+      "score_points_total": {
+        "name": "Fahrer-Score-Punkte"
+      },
+      "last_refuel_liters_added": {
+        "name": "Getankte Menge"
+      },
+      "last_refuel_tank_before_l": {
+        "name": "Tank vor Betankung"
+      },
+      "last_refuel_tank_after_l": {
+        "name": "Tank nach Betankung"
+      },
+      "last_refuel_odometer_km": {
+        "name": "Kilometerstand bei Betankung"
+      },
+      "data_request_created_at": {
+        "name": "Datenabruf angelegt"
+      },
+      "last_snapshot_at": {
+        "name": "Letzter Snapshot empfangen"
+      },
+      "last_dataset_created_at": {
+        "name": "Portal-Datei erstellt"
+      },
+      "newer_empty_portal_files": {
+        "name": "Neuere leere Portal-Dateien"
+      },
+      "last_no_data_at": {
+        "name": "Letzte Abfrage ohne Daten"
+      },
+      "no_data_count": {
+        "name": "Abfragen ohne Daten"
+      },
+      "tpms_status": {
+        "name": "Reifendruckkontrolle",
+        "state": {
+          "measured": "Gemessen (pro Rad)",
+          "indirect": "Indirekt (keine Druckwerte)"
+        }
+      },
+      "readiness_software_update_status": {
+        "name": "Software-Update-Status"
+      },
+      "connectivity_sunset_impact": {
+        "name": "Auswirkung der 2G/3G-Abschaltung"
+      },
+      "battery_capacity_spec_kwh": {
+        "name": "Batteriekapazität (Spezifikation)"
+      },
+      "max_charging_power_kw": {
+        "name": "Maximale Ladeleistung"
+      },
+      "short_term_avg_electric_consumption_kwh_100km": {
+        "name": "Kurzzeit-Durchschnittsverbrauch (elektrisch)"
+      },
+      "engine_starts_count": {
+        "name": "Motorstarts"
+      },
+      "short_term_avg_fuel_consumption_l_100km": {
+        "name": "Kurzzeit-Durchschnittsverbrauch Kraftstoff"
+      },
+      "heading": {
+        "name": "Fahrtrichtung"
+      },
+      "battery_soc_charge_report": {
+        "name": "Akkustand (letzter Lade-Report)"
+      },
+      "alarm_reason": {
+        "name": "Alarmgrund"
+      },
+      "companion_charge_mode": {
+        "name": "Lademodus",
+        "state": {
+          "manual": "Manuell",
+          "timer": "Timer",
+          "preferred_charging_times": "Bevorzugte Ladezeiten",
+          "only_own_current": "Nur Eigenstrom",
+          "immediate_discharging": "Sofort entladen",
+          "timer_charging_climatization": "Timer-Laden mit Klimatisierung"
+        }
+      },
+      "charging_location_count": {
+        "name": "Anzahl der Ladeorte"
+      },
+      "charging_location_current": {
+        "name": "Aktueller Ladeort",
+        "state": {
+          "none": "Keiner"
+        }
+      },
+      "charging_location_1_name": {
+        "name": "Ladeort 1"
+      },
+      "charging_location_1_active_timers": {
+        "name": "Ladeort 1 aktive Timer"
+      },
+      "charging_location_1_timer_1_time": {
+        "name": "Ladeort 1 Timer 1 Uhrzeit"
+      },
+      "charging_location_1_timer_1_weekdays": {
+        "name": "Ladeort 1 Timer 1 Wochentage"
+      },
+      "charging_location_1_timer_2_time": {
+        "name": "Ladeort 1 Timer 2 Uhrzeit"
+      },
+      "charging_location_1_timer_2_weekdays": {
+        "name": "Ladeort 1 Timer 2 Wochentage"
+      },
+      "charging_location_1_timer_3_time": {
+        "name": "Ladeort 1 Timer 3 Uhrzeit"
+      },
+      "charging_location_1_timer_3_weekdays": {
+        "name": "Ladeort 1 Timer 3 Wochentage"
+      },
+      "charging_location_2_name": {
+        "name": "Ladeort 2"
+      },
+      "charging_location_2_active_timers": {
+        "name": "Ladeort 2 aktive Timer"
+      },
+      "charging_location_2_timer_1_time": {
+        "name": "Ladeort 2 Timer 1 Uhrzeit"
+      },
+      "charging_location_2_timer_1_weekdays": {
+        "name": "Ladeort 2 Timer 1 Wochentage"
+      },
+      "charging_location_2_timer_2_time": {
+        "name": "Ladeort 2 Timer 2 Uhrzeit"
+      },
+      "charging_location_2_timer_2_weekdays": {
+        "name": "Ladeort 2 Timer 2 Wochentage"
+      },
+      "charging_location_2_timer_3_time": {
+        "name": "Ladeort 2 Timer 3 Uhrzeit"
+      },
+      "charging_location_2_timer_3_weekdays": {
+        "name": "Ladeort 2 Timer 3 Wochentage"
+      },
+      "charging_location_3_name": {
+        "name": "Ladeort 3"
+      },
+      "charging_location_3_active_timers": {
+        "name": "Ladeort 3 aktive Timer"
+      },
+      "charging_location_3_timer_1_time": {
+        "name": "Ladeort 3 Timer 1 Uhrzeit"
+      },
+      "charging_location_3_timer_1_weekdays": {
+        "name": "Ladeort 3 Timer 1 Wochentage"
+      },
+      "charging_location_3_timer_2_time": {
+        "name": "Ladeort 3 Timer 2 Uhrzeit"
+      },
+      "charging_location_3_timer_2_weekdays": {
+        "name": "Ladeort 3 Timer 2 Wochentage"
+      },
+      "charging_location_3_timer_3_time": {
+        "name": "Ladeort 3 Timer 3 Uhrzeit"
+      },
+      "charging_location_3_timer_3_weekdays": {
+        "name": "Ladeort 3 Timer 3 Wochentage"
+      },
+      "charging_location_4_name": {
+        "name": "Ladeort 4"
+      },
+      "charging_location_4_active_timers": {
+        "name": "Ladeort 4 aktive Timer"
+      },
+      "charging_location_4_timer_1_time": {
+        "name": "Ladeort 4 Timer 1 Uhrzeit"
+      },
+      "charging_location_4_timer_1_weekdays": {
+        "name": "Ladeort 4 Timer 1 Wochentage"
+      },
+      "charging_location_4_timer_2_time": {
+        "name": "Ladeort 4 Timer 2 Uhrzeit"
+      },
+      "charging_location_4_timer_2_weekdays": {
+        "name": "Ladeort 4 Timer 2 Wochentage"
+      },
+      "charging_location_4_timer_3_time": {
+        "name": "Ladeort 4 Timer 3 Uhrzeit"
+      },
+      "charging_location_4_timer_3_weekdays": {
+        "name": "Ladeort 4 Timer 3 Wochentage"
+      },
+      "charging_location_5_name": {
+        "name": "Ladeort 5"
+      },
+      "charging_location_5_active_timers": {
+        "name": "Ladeort 5 aktive Timer"
+      },
+      "charging_location_5_timer_1_time": {
+        "name": "Ladeort 5 Timer 1 Uhrzeit"
+      },
+      "charging_location_5_timer_1_weekdays": {
+        "name": "Ladeort 5 Timer 1 Wochentage"
+      },
+      "charging_location_5_timer_2_time": {
+        "name": "Ladeort 5 Timer 2 Uhrzeit"
+      },
+      "charging_location_5_timer_2_weekdays": {
+        "name": "Ladeort 5 Timer 2 Wochentage"
+      },
+      "charging_location_5_timer_3_time": {
+        "name": "Ladeort 5 Timer 3 Uhrzeit"
+      },
+      "charging_location_5_timer_3_weekdays": {
+        "name": "Ladeort 5 Timer 3 Wochentage"
+      },
+      "tyre_sensor_life_fl": {
+        "name": "Reifensensor-Restlaufzeit vorne links"
+      },
+      "tyre_sensor_life_fr": {
+        "name": "Reifensensor-Restlaufzeit vorne rechts"
+      },
+      "tyre_sensor_life_rl": {
+        "name": "Reifensensor-Restlaufzeit hinten links"
+      },
+      "tyre_sensor_life_rr": {
+        "name": "Reifensensor-Restlaufzeit hinten rechts"
+      },
+      "climate_humidity_pct": {
+        "name": "Luftfeuchte Klimasensor"
+      },
+      "climate_power_w": {
+        "name": "Klimaleistung"
+      },
+      "hv_dc_charging_profile": {
+        "name": "DC-Ladeprofil"
+      },
+      "hv_battery_warning": {
+        "name": "Warnung Antriebsbatterie"
+      },
+      "hv_charging_signal_active": {
+        "name": "Ladesignal Antriebsbatterie"
+      },
+      "outside_temp_sensor_status": {
+        "name": "Status Außentemperaturfühler"
+      },
+      "companion_addon_status": {
+        "name": "Status des Companion-Add-ons",
+        "state": {
+          "connected": "Telefon verbunden",
+          "pairing": "Kopplung läuft",
+          "needs_address": "Kopplungsadresse nötig",
+          "pairing_failed": "Kopplung fehlgeschlagen",
+          "starting": "Startet",
+          "adb_error": "ADB-Fehler",
+          "waiting_for_phone": "Wartet auf ein Telefon",
+          "unreachable": "Add-on nicht erreichbar"
+        }
+      }
+    },
+    "binary_sensor": {
+      "mbb_two_way_available": {
+        "name": "MBB Zwei-Wege verfügbar"
+      },
+      "doors_locked": {
+        "name": "Türen verriegelt"
+      },
+      "doors_open": {
+        "name": "Türen offen"
+      },
+      "driver_braking_active": {
+        "name": "Fahrer bremst"
+      },
+      "windows_open": {
+        "name": "Fenster offen"
+      },
+      "plug_connected": {
+        "name": "Ladekabel angeschlossen"
+      },
+      "is_charging": {
+        "name": "Wird geladen"
+      },
+      "climatisation_active": {
+        "name": "Klimaanlage läuft"
+      },
+      "is_driving": {
+        "name": "Unterwegs"
+      },
+      "is_online": {
+        "name": "Fahrzeug erreichbar"
+      },
+      "connector_locked": {
+        "name": "Ladekabel verriegelt"
+      },
+      "trunk_locked": {
+        "name": "Kofferraum verriegelt"
+      },
+      "sunroof_open": {
+        "name": "Schiebedach offen"
+      },
+      "window_heating_front": {
+        "name": "Frontscheibenheizung aktiv"
+      },
+      "window_heating_back": {
+        "name": "Heckscheibenheizung aktiv"
+      },
+      "lights_on": {
+        "name": "Lichter an"
+      },
+      "warning_active": {
+        "name": "Warnung aktiv"
+      },
+      "warning_engine": {
+        "name": "Motorwarnung"
+      },
+      "warning_oil": {
+        "name": "Ölstandwarnung"
+      },
+      "warning_tyre": {
+        "name": "Reifendruckwarnung"
+      },
+      "warning_brakes": {
+        "name": "Bremswarnung"
+      },
+      "oil_level_warning": {
+        "name": "Ölstand"
+      },
+      "brake_fluid_warning": {
+        "name": "Bremsflüssigkeit"
+      },
+      "hibernation_mode": {
+        "name": "Ruhemodus"
+      },
+      "hv_battery_consumption_overflow": {
+        "name": "Verbrauchszähler übergelaufen"
+      },
+      "safelock_active": {
+        "name": "Safelock aktiv"
+      },
+      "hv_battery_recuperation_overflow": {
+        "name": "Rekuperationszähler übergelaufen"
+      },
+      "ota_update_available": {
+        "name": "Software-Update verfügbar"
+      },
+      "battery_care_enabled": {
+        "name": "Batterie-Schutz aktiv"
+      },
+      "warning_12v_low": {
+        "name": "12V Starterbatterie schwach"
+      },
+      "auto_unlock_when_charged": {
+        "name": "Auto-Entriegelung wenn vollgeladen"
+      },
+      "climate_at_unlock": {
+        "name": "Klima beim Entsperren"
+      },
+      "window_heating_enabled": {
+        "name": "Scheibenheizung aktiviert"
+      },
+      "air_conditioning_without_external_power": {
+        "name": "Klima ohne externe Stromversorgung"
+      },
+      "subscription_active": {
+        "name": "Abonnement aktiv"
+      },
+      "ignition_on": {
+        "name": "Zündung"
+      },
+      "daily_power_budget_available": {
+        "name": "Tagesenergiebudget verfügbar"
+      },
+      "vehicle_at_saved_location": {
+        "name": "An gespeichertem Ort"
+      },
+      "battery_protection_limit_on": {
+        "name": "12V-Batterie-Schutz"
+      },
+      "tire_pressure_warning": {
+        "name": "Reifendruck-Warnung"
+      },
+      "departure_timer_1_enabled": {
+        "name": "Abfahrtstimer 1 aktiv"
+      },
+      "departure_timer_2_enabled": {
+        "name": "Abfahrtstimer 2 aktiv"
+      },
+      "departure_timer_3_enabled": {
+        "name": "Abfahrtstimer 3 aktiv"
+      },
+      "departure_timer_1_repeat": {
+        "name": "Abfahrtszeit 1 wiederholen"
+      },
+      "departure_timer_2_repeat": {
+        "name": "Abfahrtszeit 2 wiederholen"
+      },
+      "departure_timer_3_repeat": {
+        "name": "Abfahrtszeit 3 wiederholen"
+      },
+      "alarm_active": {
+        "name": "Alarm aktiv"
+      },
+      "siren_active": {
+        "name": "Sirene aktiv"
+      },
+      "camping_mode": {
+        "name": "Camping-Modus"
+      },
+      "seat_heating": {
+        "name": "Sitzheizung"
+      },
+      "parking_light": {
+        "name": "Parklicht"
+      },
+      "external_power": {
+        "name": "Externe Stromzufuhr"
+      },
+      "battery_care": {
+        "name": "Batterie-Schonmodus"
+      },
+      "energy_flow": {
+        "name": "Energiefluss aktiv"
+      },
+      "area_alarm": {
+        "name": "Geofence-Alarm"
+      },
+      "auto_release_ac_connector": {
+        "name": "AC-Stecker Auto-Entriegelung"
+      },
+      "optimised_battery_use": {
+        "name": "Optimierte Batterienutzung"
+      },
+      "sunroof_rear_closed": {
+        "name": "Schiebedach hinten"
+      },
+      "roof_cover_closed": {
+        "name": "Verdeck"
+      },
+      "permission_is_owner": {
+        "name": "Konto ist Haupteigentümer"
+      },
+      "permission_can_command": {
+        "name": "Konto darf Befehle senden"
+      },
+      "external_power_available": {
+        "name": "Externe Stromversorgung vorhanden"
+      },
+      "hood_open": {
+        "name": "Motorhaube offen"
+      },
+      "trunk_open": {
+        "name": "Kofferraum offen"
+      },
+      "warning_inspection": {
+        "name": "Inspektion fällig"
+      },
+      "parking_brake_engaged": {
+        "name": "Feststellbremse"
+      },
+      "parking_light_left": {
+        "name": "Standlicht (links)"
+      },
+      "parking_light_right": {
+        "name": "Standlicht (rechts)"
+      },
+      "energy_flow_active": {
+        "name": "Energiefluss"
+      },
+      "battery_care_mode_active": {
+        "name": "Batterieschonmodus"
+      },
+      "bonnet_locked": {
+        "name": "Motorhaube verriegelt"
+      },
+      "closures_secured": {
+        "name": "Alle Öffnungen gesichert"
+      },
+      "service_hatch_open": {
+        "name": "Serviceklappe offen"
+      },
+      "spoiler_open": {
+        "name": "Spoiler ausgefahren"
+      },
+      "oil_dipstick_active": {
+        "name": "Ölmessstab aktiv"
+      },
+      "fuel_level_estimated": {
+        "name": "Tankfüllstand geschätzt"
+      },
+      "climatisation_at_unlock": {
+        "name": "Klimatisierung beim Entriegeln"
+      },
+      "mirror_heating_enabled": {
+        "name": "Spiegelheizung"
+      },
+      "climate_zone_front_left_enabled": {
+        "name": "Klimazone vorne links"
+      },
+      "climate_zone_front_right_enabled": {
+        "name": "Klimazone vorne rechts"
+      },
+      "mirror_heating_active": {
+        "name": "Spiegelheizung aktiv"
+      },
+      "climate_zone_active_front_left": {
+        "name": "Klimazone vorne links aktiv"
+      },
+      "climate_zone_active_front_right": {
+        "name": "Klimazone vorne rechts aktiv"
+      },
+      "climate_zone_active_rear_left": {
+        "name": "Klimazone hinten links aktiv"
+      },
+      "climate_zone_active_rear_right": {
+        "name": "Klimazone hinten rechts aktiv"
+      },
+      "abrp_data_changed": {
+        "name": "ABRP-Daten geändert"
+      },
+      "climatisation_without_hv_power": {
+        "name": "Klimatisierung ohne Netzstrom"
+      },
+      "door_front_left": {
+        "name": "Tür vorne links"
+      },
+      "door_front_right": {
+        "name": "Tür vorne rechts"
+      },
+      "door_rear_left": {
+        "name": "Tür hinten links"
+      },
+      "door_rear_right": {
+        "name": "Tür hinten rechts"
+      },
+      "door_trunk": {
+        "name": "Kofferraum"
+      },
+      "door_bonnet": {
+        "name": "Motorhaube"
+      },
+      "light_left": {
+        "name": "Licht links"
+      },
+      "light_right": {
+        "name": "Licht rechts"
+      },
+      "window_front_left": {
+        "name": "Fenster vorne links"
+      },
+      "window_front_right": {
+        "name": "Fenster vorne rechts"
+      },
+      "window_rear_left": {
+        "name": "Fenster hinten links"
+      },
+      "window_rear_right": {
+        "name": "Fenster hinten rechts"
+      },
+      "climate_zone_front_left": {
+        "name": "Klimazone vorne links"
+      },
+      "climate_zone_front_right": {
+        "name": "Klimazone vorne rechts"
+      },
+      "climate_zone_rear_left": {
+        "name": "Klimazone hinten links"
+      },
+      "climate_zone_rear_right": {
+        "name": "Klimazone hinten rechts"
+      },
+      "climate_without_external_power": {
+        "name": "Klima ohne externe Stromversorgung"
+      },
+      "connection_active": {
+        "name": "Verbindung aktiv"
+      },
+      "daily_power_budget_warning": {
+        "name": "Warnung: tägliches Strombudget"
+      },
+      "insufficient_battery_level_warning": {
+        "name": "Warnung: Batteriestand zu niedrig"
+      },
+      "mandatory_consent_given": {
+        "name": "Pflichtzustimmung erteilt"
+      },
+      "marketing_consent_given": {
+        "name": "Marketing-Zustimmung erteilt"
+      },
+      "workshop_mode": {
+        "name": "Werkstattmodus"
+      },
+      "data_source": {
+        "name": "Quelle: {source}"
+      },
+      "data_stale": {
+        "name": "Daten veraltet"
+      },
+      "connect_contract_active": {
+        "name": "Connect-Vertrag aktiv"
+      },
+      "charging_location_1_active": {
+        "name": "Ladeort 1 aktiv"
+      },
+      "charging_location_1_reduced_ac_current": {
+        "name": "Ladeort 1 reduzierter AC-Ladestrom"
+      },
+      "charging_location_1_auto_release_connector": {
+        "name": "Ladeort 1 AC-Ladestecker automatisch entriegeln"
+      },
+      "charging_location_1_timer_1_enabled": {
+        "name": "Ladeort 1 Timer 1 aktiviert"
+      },
+      "charging_location_1_timer_2_enabled": {
+        "name": "Ladeort 1 Timer 2 aktiviert"
+      },
+      "charging_location_1_timer_3_enabled": {
+        "name": "Ladeort 1 Timer 3 aktiviert"
+      },
+      "charging_location_2_active": {
+        "name": "Ladeort 2 aktiv"
+      },
+      "charging_location_2_reduced_ac_current": {
+        "name": "Ladeort 2 reduzierter AC-Ladestrom"
+      },
+      "charging_location_2_auto_release_connector": {
+        "name": "Ladeort 2 AC-Ladestecker automatisch entriegeln"
+      },
+      "charging_location_2_timer_1_enabled": {
+        "name": "Ladeort 2 Timer 1 aktiviert"
+      },
+      "charging_location_2_timer_2_enabled": {
+        "name": "Ladeort 2 Timer 2 aktiviert"
+      },
+      "charging_location_2_timer_3_enabled": {
+        "name": "Ladeort 2 Timer 3 aktiviert"
+      },
+      "charging_location_3_active": {
+        "name": "Ladeort 3 aktiv"
+      },
+      "charging_location_3_reduced_ac_current": {
+        "name": "Ladeort 3 reduzierter AC-Ladestrom"
+      },
+      "charging_location_3_auto_release_connector": {
+        "name": "Ladeort 3 AC-Ladestecker automatisch entriegeln"
+      },
+      "charging_location_3_timer_1_enabled": {
+        "name": "Ladeort 3 Timer 1 aktiviert"
+      },
+      "charging_location_3_timer_2_enabled": {
+        "name": "Ladeort 3 Timer 2 aktiviert"
+      },
+      "charging_location_3_timer_3_enabled": {
+        "name": "Ladeort 3 Timer 3 aktiviert"
+      },
+      "charging_location_4_active": {
+        "name": "Ladeort 4 aktiv"
+      },
+      "charging_location_4_reduced_ac_current": {
+        "name": "Ladeort 4 reduzierter AC-Ladestrom"
+      },
+      "charging_location_4_auto_release_connector": {
+        "name": "Ladeort 4 AC-Ladestecker automatisch entriegeln"
+      },
+      "charging_location_4_timer_1_enabled": {
+        "name": "Ladeort 4 Timer 1 aktiviert"
+      },
+      "charging_location_4_timer_2_enabled": {
+        "name": "Ladeort 4 Timer 2 aktiviert"
+      },
+      "charging_location_4_timer_3_enabled": {
+        "name": "Ladeort 4 Timer 3 aktiviert"
+      },
+      "charging_location_5_active": {
+        "name": "Ladeort 5 aktiv"
+      },
+      "charging_location_5_reduced_ac_current": {
+        "name": "Ladeort 5 reduzierter AC-Ladestrom"
+      },
+      "charging_location_5_auto_release_connector": {
+        "name": "Ladeort 5 AC-Ladestecker automatisch entriegeln"
+      },
+      "charging_location_5_timer_1_enabled": {
+        "name": "Ladeort 5 Timer 1 aktiviert"
+      },
+      "charging_location_5_timer_2_enabled": {
+        "name": "Ladeort 5 Timer 2 aktiviert"
+      },
+      "charging_location_5_timer_3_enabled": {
+        "name": "Ladeort 5 Timer 3 aktiviert"
+      },
+      "trailer_connected": {
+        "name": "Anhänger erkannt"
+      }
+    },
+    "switch": {
+      "lock_switch": {
+        "name": "Zentralverriegelung"
+      },
+      "climatisation_switch": {
+        "name": "Klimaanlage"
+      },
+      "climate_seat_fl": {
+        "name": "Sitz vorne links"
+      },
+      "climate_seat_fr": {
+        "name": "Sitz vorne rechts"
+      },
+      "climate_seat_rl": {
+        "name": "Sitz hinten links"
+      },
+      "climate_seat_rr": {
+        "name": "Sitz hinten rechts"
+      },
+      "charging_switch": {
+        "name": "Ladevorgang"
+      },
+      "window_heating_switch": {
+        "name": "Scheibenheizung"
+      },
+      "ventilation_switch": {
+        "name": "Kabinen-Lüftung"
+      },
+      "aux_heating_switch": {
+        "name": "Standheizung"
+      },
+      "departure_timer_1_switch": {
+        "name": "Abfahrtstimer 1"
+      },
+      "departure_timer_2_switch": {
+        "name": "Abfahrtstimer 2"
+      },
+      "departure_timer_3_switch": {
+        "name": "Abfahrtstimer 3"
+      },
+      "battery_care_switch": {
+        "name": "Batterieschonung"
+      },
+      "camping_switch": {
+        "name": "Camping-Modus"
+      },
+      "auto_unlock_plug_switch": {
+        "name": "Ladestecker automatisch entriegeln"
+      },
+      "climate_at_unlock_switch": {
+        "name": "Klima beim Entsperren"
+      },
+      "window_heating_auto_switch": {
+        "name": "Automatische Scheibenheizung"
+      },
+      "climate_zone_front_left_switch": {
+        "name": "Klimazone vorne links"
+      },
+      "climate_zone_front_right_switch": {
+        "name": "Klimazone vorne rechts"
+      },
+      "active_ventilation_switch": {
+        "name": "Aktive Belüftung"
+      },
+      "companion_read_charge_detail": {
+        "name": "Ladedetails lesen"
+      },
+      "companion_read_vehicle_health": {
+        "name": "Fahrzeugzustand & Einstellungen lesen"
+      },
+      "companion_read_climate_detail": {
+        "name": "Klimadetails lesen"
+      },
+      "companion_read_climate_settings": {
+        "name": "Klimaeinstellungen lesen"
+      },
+      "companion_read_departure_times": {
+        "name": "Abfahrtszeiten lesen"
+      },
+      "companion_read_driving_data": {
+        "name": "Fahrdaten lesen"
+      },
+      "companion_read_parking_position": {
+        "name": "Parkposition lesen"
+      },
+      "companion_read_charging_locations": {
+        "name": "Ladeorte lesen"
+      }
+    },
+    "number": {
+      "target_soc_number": {
+        "name": "Ladeziel"
+      },
+      "climate_temp_number": {
+        "name": "Wunschtemperatur"
+      },
+      "target_soc": {
+        "name": "Ladeziel"
+      },
+      "target_temperature": {
+        "name": "Wunschtemperatur"
+      },
+      "min_soc": {
+        "name": "Mindest-Ladestand (Hybrid)"
+      },
+      "max_charge_current": {
+        "name": "Maximaler Ladestrom"
+      },
+      "auxheat_duration": {
+        "name": "Standheizung-Dauer"
+      },
+      "auxheat_target_temp": {
+        "name": "Standheizung-Zieltemperatur"
+      },
+      "battery_care_target": {
+        "name": "Ziel der Batterieschonung"
+      },
+      "scan_interval": {
+        "name": "Abfrageintervall"
+      },
+      "app_sync_interval": {
+        "name": "Fahrzeug-Synchronisierungsintervall (weckt das Fahrzeug)",
+        "state_attributes": {
+          "note": {
+            "name": "Hinweis",
+            "state": {
+              "battery_protection": "Standardmäßig ausgeschaltet. Jede Synchronisierung weckt das Fahrzeug auf und verbraucht einen Teil seines Anfragekontingents. Zu häufiges Synchronisieren kann den Batterieschutz des Fahrzeugs auslösen. Die App bleibt dann bis zum nächsten Start des Fahrzeugs im Notbetrieb. Das kürzeste Intervall beträgt 60 min; mit 0 wird die Synchronisierung ausgeschaltet."
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "flash_button": {
+        "name": "Lichthupe"
+      },
+      "refresh_button": {
+        "name": "Daten aktualisieren"
+      },
+      "wake_button": {
+        "name": "Auto aufwecken"
+      },
+      "data_act_request_button": {
+        "name": "EU-Data-Act-Datenanfrage erstellen"
+      },
+      "historical_export_button": {
+        "name": "Historischen Export anfragen"
+      },
+      "companion_refresh_button": {
+        "name": "App-Bildschirmdaten aktualisieren"
+      },
+      "companion_reset_button": {
+        "name": "Companion-Verbindung zurücksetzen"
+      },
+      "companion_force_refresh_button": {
+        "name": "Fahrzeugdaten aktualisieren"
+      }
+    },
+    "climate": {
+      "climate": {
+        "name": "Standklimatisierung",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "air_conditioning": "Klimatisierung",
+              "window_heating": "Nur Scheibenheizung"
+            }
+          }
+        }
+      }
+    },
+    "device_tracker": {
+      "position": {
+        "name": "Position"
+      }
+    },
+    "select": {
+      "charge_mode_select": {
+        "name": "Lademodus",
+        "state": {
+          "manual": "Manuell",
+          "timer": "Timer",
+          "preferred_charging_times": "Bevorzugte Ladezeiten",
+          "only_own_current": "Nur Eigenstrom",
+          "immediate_discharging": "Sofort entladen",
+          "timer_charging_climatization": "Timer-Laden mit Klimatisierung"
+        }
+      },
+      "skoda_charge_current_select": {
+        "name": "Max. Ladestrom",
+        "state": {
+          "maximum": "Maximum",
+          "reduced": "Reduziert"
+        }
+      },
+      "companion_climate_start_mode": {
+        "name": "Gewünschter Klima-Startmodus",
+        "state": {
+          "air_conditioning": "Klimatisierung",
+          "window_heating": "Nur Scheibenheizung"
+        }
+      }
+    },
+    "time": {
+      "departure_timer_1_time_set": {
+        "name": "Abfahrtstimer 1 — Zeit"
+      },
+      "departure_timer_2_time_set": {
+        "name": "Abfahrtstimer 2 — Zeit"
+      },
+      "departure_timer_3_time_set": {
+        "name": "Abfahrtstimer 3 — Zeit"
+      }
+    },
+    "image": {
+      "render_icon": {
+        "name": "3/4-Ansicht (Icon)"
+      },
+      "render_small": {
+        "name": "3/4-Ansicht (klein)"
+      },
+      "render_medium": {
+        "name": "3/4-Ansicht (mittel)"
+      },
+      "render_side_sm": {
+        "name": "Seitenansicht (klein)"
+      },
+      "render_side_lg": {
+        "name": "Seitenansicht (groß)"
+      },
+      "render_angle_hd": {
+        "name": "3/4-Ansicht (HD)"
+      },
+      "render_angle_lg": {
+        "name": "3/4-Ansicht (groß)"
+      },
+      "vehicle_render": {
+        "name": "Fahrzeug-Render"
+      }
+    },
+    "lock": {
+      "door_lock": {
+        "name": "Zentralverriegelung"
+      }
+    },
+    "event": {
+      "push_event": {
+        "name": "Push-Ereignis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "operation-request": "Vorgangsanfrage",
+              "service-event": "Serviceereignis",
+              "account-event": "Kontoereignis",
+              "vehicle-event": "Fahrzeugereignis",
+              "alarm": "Alarm",
+              "other": "Sonstiges",
+              "lock_state": "Verriegelungsstatus",
+              "charging_state": "Ladestatus",
+              "climate_state": "Klimastatus"
+            }
+          }
+        }
+      }
+    },
+    "update": {
+      "software_update": {
+        "name": "Software-Update"
+      }
+    },
+    "calendar": {
+      "charging_schedule": {
+        "name": "Ladeplan"
+      },
+      "service": {
+        "name": "Serviceplan"
+      }
+    }
+  },
+  "issues": {
+    "skoda_official_manual_key": {
+      "title": "Škoda offizielle API — API-Schlüssel hinzufügen",
+      "fix_flow": {
+        "step": {
+          "enter_key": {
+            "title": "MyŠkoda API-Schlüssel hinzufügen",
+            "description": "Home Assistant konnte für dieses Auto nicht automatisch einen offiziellen Škoda API-Schlüssel erstellen. Erstelle einen in der MyŠkoda App, wähle dann das Fahrzeug und füge den Schlüssel hier ein. Die automatische Erstellung läuft im Hintergrund weiter — das hier ist nur die manuelle Alternative.",
+            "data": {
+              "vin": "Fahrzeug",
+              "api_key": "MyŠkoda API-Schlüssel (beginnt mit msk_)"
+            }
+          }
+        },
+        "error": {
+          "key_required": "Bitte füge deinen MyŠkoda API-Schlüssel ein."
+        },
+        "abort": {
+          "entry_gone": "Dieser Integrationseintrag existiert nicht mehr."
+        }
+      }
+    },
+    "invalid_credentials": {
+      "title": "Anmeldung fehlgeschlagen — {brand}",
+      "description": "Home Assistant konnte sich nicht bei deinem {brand}-Konto anmelden — meist ein falsches oder geändertes Passwort, aber eine vorübergehende Sperre kann gleich aussehen.\n\nEinstellungen → Geräte & Dienste → VW Group Connect → ⋮ → Neu konfigurieren, um die Zugangsdaten erneut einzugeben."
+    },
+    "vweu_twoway_disabled": {
+      "title": "VW EU Two-Way: von Volkswagen abgeschaltet",
+      "description": "Am 18.08.2026 hat Volkswagen den Login abgeschaltet, den der VW-EU-Two-Way (modernes CARIAD-Backend) nutzte — der 1-Stunden-Token kann nicht mehr erneuert werden, die Befehle über diesen Kanal sind gestoppt. Das ist eine Volkswagen-seitige Änderung — bei dir ist nichts falsch konfiguriert, und dein Konto ist nicht gefährdet (der Fehler passiert, bevor überhaupt ein Passwort gesendet wird).\n\n**Deine Live-Daten laufen weiter** über das EU-Data-Act-Portal, deine Sensoren sind also nicht betroffen.\n\n**Für Zwei-Wege-Befehle (Ver-/Entriegeln, Klima, Laden):** ein dauerhafter Ersatz über das klassische Car-Net-(MBB-)Backend — das Volkswagen NICHT abgeschaltet hat — ist jetzt in der Beta. Wie du ihn aktivierst und testest, steht in Issue #584.\n\nDen inaktiven Kanal kannst du jederzeit in den Integrations-Optionen entfernen (VW EU Two-Way → entfernen). Diese Meldung ist rein informativ; die Integration läuft auf deinen Lese-Kanälen weiter.\n\n**Tipp:** aktiviere pro Auto immer nur EINEN Two-Way-Zugang gleichzeitig. VW drosselt und sperrt Konten zeitweise, wenn mehrere Apps es gleichzeitig bombardieren — dann kann selbst die offizielle VW-App das Auto nicht steuern, und genau das ist das Zeichen für eine Konto-Sperre, nicht die Integration."
+    },
+    "two_factor_required": {
+      "title": "Zwei-Faktor-Anmeldung erforderlich — {brand}",
+      "description": "Dein {brand}-Konto ({username}) verlangt eine Bestätigung per E-Mail-Code.\n\n**Einmalige Lösung:**\n1. Öffne die **{brand}-App** auf deinem Handy\n2. Melde dich dort manuell an\n3. Bestätige den Code, der per E-Mail kommt\n4. Starte Home Assistant neu\n\nNach diesem einmaligen Schritt speichert die Integration das Login-Token — du musst das nicht wiederholen."
+    },
+    "email_two_factor_required": {
+      "title": "E-Mail-2FA — Postfach prüfen",
+      "description": "Dein {brand}-Konto ({username}) erfordert einen **E-Mail-Bestätigungscode**.\n\n**Einmalige Behebung:**\n1. **Postfach prüfen** (und Spam-Ordner) — 6-stelliger Code von VAG IDP\n2. **{brand}-App** auf dem Smartphone öffnen\n3. Manuell anmelden und Code eingeben\n4. Home Assistant neu starten\n\nNach diesem einmaligen Schritt speichert die Integration den Login-Token — du musst es nicht wiederholen."
+    },
+    "terms_and_conditions": {
+      "title": "Nutzungsbedingungen akzeptieren ({brand})",
+      "description": "Für {brand} ({username}) sind Nutzungsbedingungen zu bestätigen. Sie können von zwei Stellen kommen, und eine Zustimmung deckt die andere nicht ab.\n\n1. {brand}-App öffnen, anmelden und dort alles bestätigen\n2. Die Portal-Anmeldung im Browser öffnen, mit DEMSELBEN Konto anmelden und auch dort bestätigen. Das Portal fragt separat, deshalb kann das hier auch erscheinen, wenn die App schon sauber ist.\n3. Integration neu laden"
+    },
+    "marketing_consent": {
+      "title": "Einwilligung nötig — {brand}",
+      "description": "Für {brand} ({username}) liegt eine neue Datenschutzabfrage vor.\n\nApp öffnen → Profil → Einwilligungen → bestätigen → HA neu starten."
+    },
+    "too_many_requests": {
+      "title": "Account vorübergehend gesperrt — {brand}",
+      "description": "Der {brand}-Account ({username}) ist vorübergehend gesperrt, weil zu viele Anfragen gesendet wurden.\n\nBitte **15 Minuten warten** und dann Home Assistant neu starten.\nTipp: Das Aktualisierungsintervall auf mindestens 15 Minuten erhöhen."
+    },
+    "auth_failed": {
+      "title": "Anmeldung fehlgeschlagen — {brand}",
+      "description": "Die Verbindung zu {brand} ({username}) ist fehlgeschlagen.\n\nEinstellungen → Geräte & Dienste → VW Group Connect → ⋮ → Neu konfigurieren."
+    },
+    "vehicle_data_scout_findings": {
+      "title": "API-Beobachter — {count} neue Felder bei {brand}",
+      "description": "Der API-Beobachter hat **{count}** neue Felder in der {brand}-API-Antwort gefunden, die VW Group Connect noch nicht ausliest.\n\nDas heißt meistens: Dein Auto hat eine Funktion oder Firmware, die wir noch nicht zugeordnet haben — und **diesen Bericht weiterzuleiten ist genau das, womit wir die Unterstützung dafür einbauen können**, für dein Auto und für alle mit demselben Modell.\n\n**1-Klick-Bericht:** Klick unten auf **Mehr erfahren**, um ein vorausgefülltes GitHub-Issue zu öffnen.\n\n**Noch hilfreicher:** Häng deine Diagnosedaten an — Einstellungen → Geräte & Dienste → VW Group Connect → ⋮ → **Diagnose herunterladen**. Sie enthalten jetzt die vollständige API-Antwort mit den neuen Feldern im Kontext — genau das, was wir brauchen, um daraus Entitäten zu machen.\n\n_5.2.1+: VINs maskiert, GPS entfernt, Tokens, Benutzer-IDs, E-Mails und Kennzeichen herausgefiltert. Ältere Versionen haben die volkswagen.de-Session-Cookies und die Konto-Tokens nicht herausgefiltert, bitte vor dem Anhängen einer Datei aktualisieren. Nichts wird jemals geteilt, außer du hängst es selbst an._"
+    },
+    "error_reporter_findings": {
+      "title": "Fehler-Berichter — {count} aktuelle Fehler bei {brand}",
+      "description": "Der Fehler-Berichter hat **{count}** aktuelle Fehler in der Integration mit {brand} aufgezeichnet.\n\nDas Melden hilft uns, Fehler zu finden, die nur bei bestimmten Fahrzeugen oder Firmware-Versionen auftreten.\n\n**1-Klick-Bericht:**\n📤 Klicke unten auf **Mehr erfahren**, um ein vorausgefülltes GitHub-Issue zu öffnen.\n\n**Für Facebook / Forum:** Einstellungen → Geräte → VW Group Connect → Diagnose → Herunterladen — der Bericht ist enthalten, VINs und Tokens maskiert.\n\n_Datenschutz: VINs maskiert, Bearer/JWT/UUID/E-Mail-Tokens aus Nachrichten und Tracebacks entfernt. Keine Zugangsdaten enthalten._"
+    },
+    "quota_low": {
+      "title": "API-Quota niedrig — {remaining} Anfragen heute übrig",
+      "description": "Dein VAG-Account nähert sich dem täglichen API-Limit ({remaining} von {limit} übrig, {pct}%).\n\nUm einen Quota-Lockout zu vermeiden (das Hersteller-Backend kann bei Erreichen des Tageslimits den Account temporär sperren), kannst du:\n\n1. **Update-Intervall erhöhen** — Einstellungen → Geräte & Dienste → VW Group Connect → Konfigurieren → Update-Intervall (typisch 5–10 min)\n2. **Andere VAG-Integrationen reduzieren**, die parallel auf dem gleichen Account laufen (jede zählt gegen das gleiche Limit)\n3. **Tägliches Reset abwarten** — meistens um Mitternacht in der Hersteller-Heimatzone\n\nDiese Warnung verschwindet automatisch, sobald sich das Kontingent erholt hat."
+    },
+    "quota_critical": {
+      "title": "API-Quota KRITISCH — {remaining} Anfragen heute übrig",
+      "description": "Dein VAG-Account hat weniger als 25 API-Anfragen heute übrig ({remaining} von {limit}, {pct}%). Das Hersteller-Backend kann den Account temporär sperren wenn das Limit erschöpft wird.\n\n**Sofort-Maßnahmen:**\n1. **Polling pausieren** — Einstellungen → Geräte & Dienste → VW Group Connect → Konfigurieren → Update-Intervall → auf 30 min oder höher setzen\n2. Manuelle Refreshes / Fahrzeug-Wakeups vermeiden bis das Kontingent zurückgesetzt ist\n\nDiese Warnung verschwindet automatisch, sobald sich das Kontingent erholt hat."
+    },
+    "data_act_browser_missing": {
+      "title": "EU Data Act Portal: optionales 'playwright'-Paket fehlt",
+      "description": "Du hast den Headless-Browser-Fallback für das EU Data Act Portal aktiviert, aber das Python-Paket `playwright` ist im Home Assistant Container nicht installiert.\n\n**Installation:** öffne die HA-Container-Shell (Add-ons → Terminal & SSH, oder `docker exec` für eine manuelle Installation) und führe aus:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nDer Chromium-Download ist groß (ca. 100 MB), deswegen ist diese Abhängigkeit Opt-In statt mit der Integration gebündelt. Nach der Installation Home Assistant neu starten.\n\nAlternative: den Schalter unter Einstellungen → Geräte & Dienste → VW Group Connect → Konfigurieren → 'EU Data Act Portal: Headless-Browser-Fallback' deaktivieren."
+    },
+    "account_locked": {
+      "title": "{brand}-Konto scheint vorübergehend gesperrt zu sein",
+      "description": "Das Marken-Backend hat in den letzten 30 Minuten **3 Lock-Antworten** zurückgegeben (zuletzt HTTP {last_status}). Das bedeutet typischerweise, dass VW dein Marken-Konto nach zu vielen fehlgeschlagenen Token-Refreshes vorübergehend gesperrt hat.\n\nDie Sperre wird normalerweise innerhalb von **wenigen Stunden bis 24 Stunden** aufgehoben. Die Integration hat die Versuche eingestellt, damit das Sperrfenster sich nicht verlängert.\n\n**Während du wartest**:\n\n1. **Nicht** wiederholt in der offiziellen App ein- und ausloggen, das verlängert die Sperre.\n2. Mindestens 1-2 Stunden warten, dann die offizielle Hersteller-App auf dem Handy öffnen. Wenn sich die App sauber einloggt, ist dein Konto wieder entsperrt.\n3. Nach dem Entsperren `scan_interval` in Einstellungen → Geräte & Dienste → VW Group Connect → Konfigurieren auf 15-30 Minuten erhöhen, um zukünftigen Druck zu reduzieren.\n4. Optional: Den read-only EU Data Act Portal-Modus via OptionsFlow aktivieren, um bei zukünftigen Vorfällen weiter Daten zu bekommen.\n\nDiese Warnung verschwindet automatisch beim nächsten erfolgreichen Token-Refresh."
+    },
+    "data_act_no_data": {
+      "title": "EU-Data-Act-Portal: noch keine Fahrzeugdaten ({cars})",
+      "description": "Das EU-Data-Act-Portal hat sich für {brand} angemeldet, liefert aber noch keine Fahrzeugdaten.\n\nDie Integration versucht, die fortlaufende Datenanfrage automatisch für dich zu erstellen, aber bei manchen Konten hält das Portal die Browser-Sitzung anonym — und dann kann die automatische Anfrage (und der In-App-Button „EU-Data-Act-Datenanfrage erstellen\") nicht abgeschlossen werden, sodass du die Anfrage selbst im Portal erstellen musst. Die üblichen Ursachen für einen leeren Feed:\n\n1. **Eigentümerschaft/Nutzerschaft für dieses Auto nicht bestätigt.** Das Portal muss die Eigentümerschaft (oder Nutzerschaft) deines Fahrzeugs als bestätigt anzeigen. Falls nicht, bestätige sie dort zuerst — notwendig, aber allein nicht immer ausreichend.\n2. **Einwilligung zur Datenfreigabe für dieses Auto nicht erteilt.** Du erteilst die EU-Data-Act-Einwilligung zur Datenfreigabe einmalig pro Fahrzeug. Bis du das tust, bleibt die Anfrage leer.\n3. **Es existiert noch keine fortlaufende Anfrage.** Falls die automatische Erstellung nicht funktioniert hat, erstelle sie selbst: Füge im Portal eine benutzerdefinierte Datenanfrage (Custom Data Request) mit allen angehakten Clustern und einer Frequenz von 15 Minuten hinzu. **Lösche zuerst jede ältere Anfrage für genau dieses Auto** — das Portal erlaubt nur eine aktive Anfrage pro Fahrzeug, sodass eine ältere (z. B. eine monatliche) für dieses Auto die neue blockiert. Lösche nicht die Anfrage eines anderen Autos: Bei einem gemischten Konto aus Pkw und Nutzfahrzeugen behält jedes Auto seine eigene Anfrage in seinem eigenen Bereich (Pkw unter Volkswagen Personenkraftwagen, Transporter unter Volkswagen Nutzfahrzeuge). Die Integration übernimmt sie beim nächsten Abruf — kein Neustart nötig.\n4. **Das Auto hat noch nichts Neues gesendet.** Ein neuer Datensatz wird erst veröffentlicht, nachdem das Auto gefahren, geladen oder ver-/entriegelt wurde, daher kann es 15-60 Minuten (oder eine kurze Fahrt) dauern, bis sich eine neue Anfrage zu füllen beginnt.\n5. **Eine Störung auf VW-Seite.** VW hat eine markenübergreifende Störung des EU-Data-Act-Portals seit Ende Mai 2026 gemeldet; solange sie anhält, liefert das Portal für jedes Tool leere Daten und erholt sich Marke für Marke.\n6. **Oder füge den Lesekanal der volkswagen.de-Website hinzu.** In den Optionen der Integration kannst du den schreibgeschützten volkswagen.de-Website-Kanal als alternative Quelle hinzufügen: Er meldet sich auf der volkswagen.de-Website an (nicht am App-Backend, das den Headless-Login blockiert) und liefert für manche Autos Felder, die der Portal-Feed nicht hat. Dafür muss deine Volkswagen ID der bestätigte Hauptnutzer des Fahrzeugs sein.\n\n**Schnellste Prüfung:** Öffne `eu-data-act.vwgroup-datahub.com`, melde dich an und stelle sicher, dass (a) die Eigentümerschaft/Nutzerschaft bestätigt ist, (b) die Einwilligung zur Datenfreigabe für dieses Auto erteilt ist und (c) eine aktive fortlaufende (15-Minuten-)Datenanfrage mit allen angehakten Clustern existiert — erstelle sie selbst, falls keine vorhanden ist. Wenn du auch dort keine Daten siehst, liegt es an der VW-Seite — diese Integration kann nichts tun, bis VW es wiederherstellt.\n\nDies ist die schreibgeschützte Portal-Beta — die Warnung verschwindet von selbst, sobald Daten eintreffen."
+    },
+    "data_act_session_expired": {
+      "description": "Das {brand}-Portal unter `eu-data-act.vwgroup-datahub.com` hat einen API-Aufruf für eine Custom Data Request mit HTTP 401 beantwortet – das bedeutet, die Sitzungs-Cookies sind abgelaufen. Das Portal unterstützt keine Token-Aktualisierung im Hintergrund, daher kann Home Assistant das nicht automatisch beheben.\n\n**Was zu tun ist:** Einstellungen → Geräte & Dienste → VW Group Connect → 3-Punkte-Menü → Neu konfigurieren → Zugangsdaten erneut eingeben. Beim nächsten Einrichtungsdurchlauf wird die Portal-Sitzung neu geöffnet und die Integration nimmt das Abfragen der aktiven Custom Data Request wieder auf.\n\nDiese Warnung verschwindet von selbst, sobald der nächste API-Aufruf des Portals erfolgreich ist.",
+      "title": "EU-Data-Act-Portal-Sitzung abgelaufen – neu anmelden"
+    },
+    "ola_headers_outdated": {
+      "description": "VWs Online-Services-Backend (OLA) hat **{count}** Anfragen in Folge für {brand} mit HTTP 403 Forbidden abgelehnt.\n\nDas ist eine **serverseitige Sperre durch VW** — kein Update, Header-Wechsel oder Neu-Login behebt das. VW verlangt jetzt ein Google-signiertes Geräte-Attestierungs-Token (Firebase App Check / Play Integrity) plus ein Web-Application-Firewall-Token auf dem SEAT/CUPRA-Backend — die offizielle App erzeugt die aus einem gehärteten, Google-signierten Build, was ein Open-Source-Client nicht nachbilden kann. **Fernbefehle** für {brand} (und SEAT) kommen daher wahrscheinlich nicht zurück.\n\nFahrzeug-**Daten** laufen wo verfügbar weiter über das read-only EU-Data-Act-Portal — das ist der Weg für diese Marken. Das liegt komplett bei VW; auf deiner Seite nichts zu tun. (Verfolgt: #464.)",
+      "title": "{brand}-Befehle von VW gesperrt (Geräte-Attestierung) — {count} aufeinanderfolgende 403-Fehler"
+    },
+    "vw_na_data_forbidden": {
+      "title": "Volkswagen US/CA: Fahrzeugdaten gesperrt (HTTP 403)",
+      "description": "Dein Volkswagen-Konto hat sich angemeldet und deine Garage wurde gelesen, aber die fahrzeugbezogenen Datenanfragen (Status, Laden, Klima) werden mit HTTP 403 Forbidden abgewiesen.\n\nEine häufige Ursache ist ein inaktives Car-Net-/VW-Connect-Abonnement. Es tritt aber auch auf, wenn das Abonnement aktiv ist und die MyVW-App aktuelle Daten zeigt. In dem Fall autorisiert VW diesen Drittanbieter-Client schlicht nicht zum Auslesen des Fahrzeugs, und auf deiner Seite gibt es nichts zu ändern.\n\n**Was tun:**\n\n1. Öffne die offizielle MyVW-App und prüfe, ob dein Remote-Access-/Car-Net-Abonnement für dieses Auto aktiv ist.\n2. Ist es abgelaufen, erneuere es bei VW und warte dann auf die nächste Abfrage.\n\nDie Integration zeigt weiterhin die zuletzt zwischengespeicherten Daten an. Diese Warnung verschwindet von selbst, sobald eine Datenanfrage wieder erfolgreich ist."
+    },
+    "vw_na_data_forbidden_attestation": {
+      "title": "Volkswagen US/CA: Fahrzeugdaten von VW gesperrt (Geräte-Attestierung)",
+      "description": "Dein Volkswagen-Konto hat sich angemeldet und deine Garage wurde gelesen, aber die fahrzeugbezogenen Datenanfragen (Status, Laden, Klima) werden mit HTTP 403 Forbidden abgewiesen, und die Antwort trägt eine **Geräte-Attestierungs**-Markierung.\n\nDies ist eine **serverseitige Sperre durch VW**, kein Abonnement-Problem und nichts, was eine erneute Anmeldung beheben kann — eine Erneuerung von Car-Net hilft also nicht. VW verlangt jetzt ein Google-signiertes Geräte-Attestierungs-Token (Firebase App Check / Play Integrity), das die offizielle App aus einem gehärteten Build erzeugt und das ein Open-Source-Client nicht nachbilden kann.\n\nDie Integration zeigt weiterhin die zuletzt zwischengespeicherten Daten an. Diese Warnung verschwindet von selbst, falls VW die Datenebene wieder öffnet."
+    },
+    "supplementary_reauth": {
+      "title": "Volkswagen.de-Lesekanal braucht erneute Anmeldung — {car}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Volkswagen.de-Kanal neu verbinden",
+            "description": "Der volkswagen.de-Lesekanal konnte seine Sitzung nicht fortsetzen — Volkswagen verlangt wieder den Einmalcode per E-Mail. Die Hauptdaten deines Fahrzeugs sind nicht betroffen. Weiter, und du landest direkt im Login für dieses Auto; die Einstellungen der Integration musst du nicht selbst suchen."
+          },
+          "credentials": {
+            "title": "Volkswagen.de Website (BETA, nur Lesen)",
+            "data": {
+              "username": "E-Mail-Adresse",
+              "password": "Passwort",
+              "scan_interval": "Aktualisierungsintervall"
+            },
+            "data_description": {
+              "username": "Die E-Mail deines Volkswagen-ID- / myVolkswagen-Kontos.",
+              "password": "Dein Volkswagen-ID-Passwort.",
+              "scan_interval": "Wie oft Daten abgerufen werden (Minuten). Minimum: 5."
+            }
+          },
+          "otp": {
+            "title": "E-Mail-Bestätigungscode",
+            "description": "Ein Bestätigungscode wurde an die E-Mail von **{username}** gesendet.\n\nGib den Code ein, um die Anmeldung am Volkswagen.de-Website-Kanal (Beta) abzuschließen.",
+            "data": {
+              "mfa_code": "Bestätigungscode"
+            },
+            "data_description": {
+              "mfa_code": "Code aus deinem E-Mail-Posteingang — einige Minuten gültig."
+            }
+          }
+        },
+        "error": {
+          "invalid_credentials": "E-Mail-Adresse oder Passwort falsch.",
+          "cannot_connect": "Volkswagen konnte nicht erreicht werden. Bitte erneut versuchen.",
+          "website_login_failed": "Deine E-Mail-Adresse und dein Passwort sind nicht das Problem — die Anmeldung bei volkswagen.de ist daran vorbeigekommen und erst in einem späteren Schritt gescheitert (zum Beispiel abgelaufene Sitzung, Weiterleitungsschleife oder eine Seite, die nicht erkannt wurde). Der Grund steht im Home-Assistant-Protokoll. Ein neues Passwort hilft hier nicht; wenn es weiter auftritt, erstelle bitte ein Issue und füge diese Protokollzeile bei.",
+          "website_consent_required": "Die Anmeldung bei volkswagen.de ist bei einer Einwilligungsfrage deines Volkswagen-Kontos stehen geblieben. Deine E-Mail-Adresse und dein Passwort sind nicht das Problem. Melde dich einmal in einem normalen Browser bei volkswagen.de an, beantworte dort die Frage und versuche es dann hier erneut.",
+          "authproxy_refused": "volkswagen.de hat den Schritt mit dem E-Mail-Code abgewiesen. Das ist nicht dein Code und nicht dein Passwort — der Code wird erst verschickt, nachdem das Passwort akzeptiert wurde, und anders als bei einer Serverstörung geht es nicht zwangsläufig von selbst weg. Versuch zuerst das: melde dich auf volkswagen.de im Browser vom selben Rechner an und räume weg, was die Seite dir vorlegt — eine Zustimmungs- oder Werbeabfrage zählt dazu, und Ablehnen genügt. Ein Melder hat festgestellt, dass die Integration sich danach wieder anmelden kann, und die Seite sagt uns nicht, wenn sie darauf wartet. Scheitert es danach weiter, hilft: der Status aus der Logzeile neben dieser Meldung und ob die Browser-Anmeldung funktioniert hat.",
+          "invalid_otp": "Dieser E-Mail-Code wurde nicht akzeptiert. An deinem Passwort liegt es nicht — das wurde schon geprüft, deshalb kam überhaupt ein Code. Fordere einen neuen Code an und versuch es noch einmal; wenn es weiter fehlschlägt, melde dich einmal direkt auf volkswagen.de im Browser an und füge den Kanal danach erneut hinzu.",
+          "upstream_unavailable": "VW-Backend vorübergehend nicht erreichbar. Das ist ein Server-Problem bei VW, KEIN Anmeldefehler. Bitte 5–15 Minuten warten und nochmal versuchen. Die Integration NICHT neu konfigurieren."
+        },
+        "abort": {
+          "entry_gone": "Dieser Integrationseintrag existiert nicht mehr."
+        }
+      }
+    },
+    "meb_commands_unavailable": {
+      "title": "Fernbefehle sind für dieses Auto nicht verfügbar ({brand})",
+      "description": "Du hast beim Einrichten von {brand} die MBB-Fernbefehle aktiviert, aber die dauerhafte Car-Net-Anmeldung hat für dieses Auto \"Unknown user\" geantwortet. Verriegeln, Klima und Laden lassen sich darüber nicht senden.\n\nDiese Antwort heißt: das Auto ist im alten Car-Net-System nicht registriert. Bei ID- und MEB-Modellen ist das der erwartete Fall, weil sie dort nie registriert waren. Genau dasselbe antwortet aber auch ein älteres Auto, sobald die Marke es aus diesem System herausgenommen hat. Die Antwort allein sagt also nicht, welcher der beiden Fälle vorliegt.\n\nDer Eintrag bleibt **nur lesend**: die Fahrzeugdaten kommen weiter über das EU-Data-Act-Portal, nur die Befehls-Entitäten fehlen. Du kannst diesen Hinweis schließen."
+    },
+    "mbb_mint_failed": {
+      "title": "Fernbefehle sind für dieses Auto nicht verfügbar ({brand})",
+      "description": "Du hast beim Einrichten von {brand} die MBB-Fernbefehle aktiviert, aber die dauerhafte Car-Net-Anmeldung ließ sich nicht abschließen, und das Backend hat keinen Grund genannt.\n\nAnders als beim Fall \"Unknown user\" heißt das **nicht**, dass dein Auto nicht registriert ist — es kann auch eine vorübergehende Störung sein. Ein späterer neuer Versuch lohnt sich.\n\nDer Eintrag bleibt bis dahin **nur lesend**: die Fahrzeugdaten kommen weiter über das EU-Data-Act-Portal, nur die Befehls-Entitäten fehlen. Du kannst diesen Hinweis schließen."
+    },
+    "refresh_interval_too_frequent": {
+      "title": "{brand}: Aktualisierungsintervall zu häufig",
+      "description": "{brand} gibt nur kurzlebige Zugriffstokens aus, sodass bei deinem aktuellen Aktualisierungsintervall von **{current} Minuten** fast jede Abfrage das Token erneuern muss. Das löst den Schutz gegen Erneuerungs-Stürme aus — eine Obergrenze, wie oft die Integration erneuern darf, die verhindert, dass das Markenkonto gesperrt wird — und die Daten werden nicht mehr aktualisiert, bis der Schutz zurückgesetzt ist.\n\nDas ist ein Problem der Abfragehäufigkeit, kein Anmeldeproblem: Eine erneute Authentifizierung behebt es nicht.\n\n**Die Lösung:** Erhöhe das Aktualisierungsintervall auf **{recommended} Minuten** oder mehr unter Einstellungen → Geräte & Dienste → VW Group Connect → Konfigurieren. So bleiben die Token-Erneuerungen unter dem Limit und die Daten fließen weiter.\n\nDiese Warnung verschwindet automatisch, sobald eine Token-Erneuerung wieder erfolgreich ist."
+    },
+    "mandatory_consent_missing": {
+      "title": "Škoda: Pflichtzustimmung nicht akzeptiert",
+      "description": "Dein {brand}-Konto hat eine erforderliche Service-Zustimmung nicht akzeptiert, daher könnten einige Daten oder Funktionen fehlen. Öffne die MyŠkoda-App und akzeptiere die erforderliche Zustimmung — dieser Hinweis verschwindet danach von selbst."
+    },
+    "test_cohort_share_request": {
+      "title": "Hilf mit, eine neue Funktion zu bestätigen — teilst du dein Testergebnis?",
+      "description": "Danke, dass du bei der freiwilligen Test-Kohorte mitmachst. Dein Auto ist Teil eines oder mehrerer Experimente – zum Beispiel das Wiederherstellen der GPS-Position oder des Batterie-Gesundheitszustands (State of Health) für VW-EU-Fahrzeuge über den volkswagen.de-Kanal, oder das Erfassen, wie genau das Backend deines Autos auf einen Befehl antwortet. Um das Ergebnis über verschiedene Modelle und Plattformen hinweg zu bestätigen, würde es wirklich helfen, wenn du eine Diagnosedatei teilst: Öffne das EIGENE Gerät deines Autos (Settings → Devices & Services → VW Group Connect → das Gerät, das nach deinem Auto benannt ist — nicht das Gerät namens VW Group Connect Settings, das nur Konfiguration und keine Fahrzeugdaten enthält) → das Drei-Punkte-Menü → Download diagnostics und häng diese Datei an das unten verlinkte Tracking-Issue an (#923).\n\nDer Export wird vor dem Download automatisch anonymisiert – VIN, GPS, Tokens oder E-Mail sind nicht enthalten – du kannst ihn also bedenkenlos öffentlich posten. Du siehst das nur, weil du dich dafür entschieden hast; du kannst die Meldung ausblenden, und wenn du die Test-Kohorte in den Optionen der Integration wieder deaktivierst, hören diese Benachrichtigungen ganz auf. Danke, dass du mithilfst, Funktionen für alle freizuschalten, die dein Modell fahren."
+    },
+    "stale_data": {
+      "title": "{car}: Fahrzeugdaten seit {age} h nicht mehr aktualisiert",
+      "description": "Die letzten Daten, die dein Auto gemeldet hat, wurden vor etwa **{age} Stunden** erfasst – obwohl die Integration weiterhin erfolgreich abfragt. Dieses Alter ist der Erfassungszeitpunkt von `{field}` (Quelle: {source}). Dafür gibt es zwei mögliche Gründe: Entweder steht das Auto einfach geparkt und im Ruhezustand (völlig normal – da musst du nichts tun), oder die Quelle, aus der es gelesen wird, liefert keine frischen Werte mehr.\n\nDie Werte, die du gerade siehst, sind die zuletzt bekannten — nicht die aktuellen.\n\n**Wenn dieses Auto über das EU-Data-Act-Portal gelesen wird** (der Datenquellen-Sensor sagt es dir), ist ein ausgelaufener Datenstrom die übliche Ursache: öffne `eu-data-act.vwgroup-datahub.com` und prüfe, ob die durchgehende 15-Minuten-Anforderung für *dieses* Auto noch da ist. Neu anlegen nur, wenn sie weg ist — eine funktionierende Anforderung lässt du in Ruhe.\n\n**Wenn es über einen Markenkanal gelesen wird**, gibt es nichts neu hinzuzufügen: dann hat sich das Auto selbst seitdem nicht gemeldet.\n\nDiese Warnung verschwindet automatisch, sobald ein aktuellerer Wert eintrifft."
+    },
+    "stale_data_signin": {
+      "title": "{car}: Fahrzeugdaten seit {age} h nicht mehr aktualisiert",
+      "description": "Die letzten Daten deines Autos wurden vor etwa **{age} Stunden** erfasst, obwohl die Integration weiterhin erfolgreich abfragt. Dieses Alter ist der Erfassungszeitpunkt von `{field}` (Quelle: {source}).\n\nDie Integration hat sich zuletzt über eine Ersatzanmeldung an deinem Konto angemeldet, weil die primäre Anmeldung fehlgeschlagen ist (HTTP-Status: {status}). Die angezeigten Werte sind die zuletzt bekannten, keine Live-Werte.\n\nEin geparktes Auto meldet ebenfalls nichts Neues. Das ist normal. Das kannst du versuchen: den Integrationseintrag neu laden und in der App der Marke prüfen, ob Nutzungsbedingungen oder Einwilligungen auf deine Zustimmung warten. Schlägt die Anmeldung weiterhin fehl, eröffne ein Issue und hänge ein Debug-Protokoll an.\n\nDiese Warnung verschwindet automatisch, sobald ein aktuellerer Wert eintrifft."
+    },
+    "historical_timeout": {
+      "title": "{vin}: Einmaliger historischer Export nicht abgeschlossen",
+      "description": "Der angefragte einmalige historische Export für dieses Auto hat innerhalb der Client-Frist keine Datei erzeugt. Das VW-Portal liefert für diese Anfrage keinen Endzustand, sie wurde also möglicherweise still verworfen. Die Anfrage wurde zurückgesetzt — du kannst sie erneut anfragen oder direkt im Portal nachsehen."
+    },
+    "skoda_official_enrolled": {
+      "title": "Offizielle Škoda-API — du bist jetzt automatisch dabei",
+      "description": "Gute Nachricht: Wir haben mit deinem bestehenden Škoda-Login einen offiziellen Škoda-API-Schlüssel für dein Auto erstellt, sodass Home Assistant es jetzt über Škodas eigenen, offiziellen und dauerhaften Kanal lesen kann. Er wird bei jeder regulären Aktualisierung zusätzlich zu deiner normalen Verbindung gelesen, und seine Werte vom Hersteller ergänzen und korrigieren, was diese Verbindung meldet — und er übernimmt von selbst, falls die normale Verbindung ausfällt. Weil der offizielle Kanal nur wenige Anfragen pro Stunde erlaubt, teilt sich die Integration das Budget ein und lässt ihn aus, wenn es knapp wird; es bremst also nichts. Von deiner Seite ist nichts zu tun; das ist nur ein Hinweis, den du schließen kannst."
+    },
+    "skoda_official_quota_full": {
+      "title": "Offizielle Škoda-API — Schlüssel-Limit erreicht",
+      "description": "Wir wollten Škodas offizielle API für dein Auto automatisch einrichten, aber dein Konto hat für dieses Fahrzeug bereits die maximal 5 API-Schlüssel. Um sie zu nutzen, gib in der MyŠkoda-App einen Platz frei (Einstellungen → API-Schlüssel → einen ungenutzten löschen) und lade die Integration neu — oder trage einen vorhandenen Schlüssel manuell in den Optionen ein. Alles andere läuft weiter wie bisher."
+    },
+    "skoda_official_multi_integration": {
+      "title": "Škoda Offizielle API — eine andere Integration nutzt sie auch",
+      "description": "Wir haben auf deinem Škoda-Konto mehr Offizielle-API-Schlüssel gefunden, als diese Integration erstellt hat — meist ein Zeichen, dass eine zweite Integration oder App ebenfalls die offizielle Škoda-API liest. Das ist grundsätzlich in Ordnung, aber beide teilen sich dasselbe kleine Anfrage-Budget pro Fahrzeug, sodass die kombinierte Nutzung das Rate-Limit von Škoda schneller erreichen und im schlimmsten Fall das Konto vorübergehend — oder irgendwann dauerhaft — sperren kann. Wenn du nicht beide brauchst, entferne den nicht genutzten Offizielle-API-Schlüssel in der MyŠkoda-App (Einstellungen → API-Schlüssel). Du kannst diesen Hinweis schließen."
+    },
+    "device_login_expired": {
+      "title": "Neu anmelden, um {brand} wiederherzustellen",
+      "description": "Die Anmelde-Sitzung dieses Eintrags ist abgelaufen und konnte sich nicht von selbst erneuern.\n\nDieser Eintrag wurde per Anmelde-Code eingerichtet, es sind also keine Zugangsdaten gespeichert, mit denen ein neuer Versuch möglich wäre, und es gibt nichts zu korrigieren. Wähle bei der Integration **Neu authentifizieren** und scanne den Code erneut; die Fahrzeugdaten kommen zurück, sobald die neue Sitzung steht.\n\nBis dahin bleiben die Entitäten nicht verfügbar. Es ist kein Passwort-Problem und du hast nichts falsch gemacht."
+    },
+    "device_login_grant_retired": {
+      "title": "{brand} mit E-Mail und Passwort wiederherstellen",
+      "description": "Die Anmelde-Sitzung dieses Eintrags ist abgelaufen und lässt sich nicht erneuern.\n\nDieser Eintrag wurde über die Code-Anmeldung eingerichtet, und dieser Weg ist zu: Der Hersteller hat die App-Anmeldung dieser Marke abgeschaltet, ein neuer Code kann also nicht mehr angefordert werden. Das ist kein Passwort-Problem und du hast nichts falsch gemacht.\n\nWähle **Reparieren** und melde dich mit E-Mail und Passwort an. Der Eintrag behält seine Historie, seine Einstellungen und seine Entitätsnamen, es muss also nichts gelöscht und neu angelegt werden.\n\nBis dahin bleiben die Entitäten nicht verfügbar."
+    },
+    "eu_signin_attestation": {
+      "title": "Volkswagen blockiert die Anmeldung für {brand}",
+      "description": "Deine E-Mail-Adresse und dein Passwort sind in Ordnung — die Anmeldung selbst hat funktioniert und der Autorisierungscode kam zurück. Volkswagen verweigert jetzt den letzten Schritt, das Eintauschen dieses Codes gegen ein Token, weil dafür ein von Google signierter Geräte-Nachweis (Play Integrity) verlangt wird, den nur die offizielle App auf einem echten Telefon erzeugen kann. Das Passwort erneut einzugeben hilft nicht, ein weiterer Versuch auch nicht. Das nur lesende EU-Data-Act-Portal, das in diesem Fall normalerweise übernimmt, hat ebenfalls nichts geliefert — warum, kann dieser Hinweis nicht sagen. Öffne das Portal im Browser: lädt es, dann prüfe, ob die Datenfreigabe für dein Auto aktiv ist. Lädt es nicht, ist das Portal selbst ausgefallen und auf deiner Seite muss nichts geändert werden. (Verfolgt: #1712.) Audi: wähle Reparieren und dann die Browser-Anmeldung mit myAudi — sie kommt an dieser Sperre vorbei."
+    },
+    "portal_fallback": {
+      "title": "Das EU-Data-Act-Portal ist für {brand} eingesprungen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Laufende Datenanfrage erlauben?",
+            "description": "Dein {brand}-Eintrag wurde mit einer eigenen Anmeldung eingerichtet. Diese Anmeldung funktioniert nicht mehr, deshalb hat das EU-Data-Act-Portal als letzte Möglichkeit übernommen. Das Portal liefert nur Daten zum Lesen: keine Befehle (Verriegeln, Klima, Laden). Die Daten kommen gebündelt und können mehrere Stunden alt sein.\n\nDas Portal schickt nur Daten, solange in deinem dortigen Konto eine laufende Datenanfrage („Custom Data Request“) besteht. Du hast das Portal für diesen Eintrag nicht gewählt. Deshalb hat Home Assistant keine angelegt und tut das nur mit deiner Erlaubnis.\n\nHome Assistant legt in deinem EU-Data-Act-Portal-Konto eine fortlaufende Datenanfrage an, damit das Portal Daten für dieses Fahrzeug schicken kann. Ohne sie liefert das Portal nichts. Du kannst die Anfrage jederzeit im Portal löschen. Bestätige, um sie zu erlauben, oder schließe das Fenster, um alles beim Alten zu lassen."
+          }
+        },
+        "abort": {
+          "entry_gone": "Dieser Integrationseintrag existiert nicht mehr."
+        }
+      }
+    },
+    "maintainer_notice": {
+      "title": "{title}",
+      "description": "{description}"
+    }
+  },
+  "selector": {
+    "execute_vehicle_action_options": {
+      "options": {
+        "lock": "Verriegeln",
+        "unlock": "Entriegeln",
+        "start_climatisation": "Klimatisierung starten",
+        "stop_climatisation": "Klimatisierung stoppen",
+        "start_charging": "Laden starten",
+        "stop_charging": "Laden stoppen",
+        "flash_lights": "Lichthupe",
+        "start_window_heating": "Scheibenheizung starten",
+        "stop_window_heating": "Scheibenheizung stoppen",
+        "wake_vehicle": "Fahrzeug wecken",
+        "start_aux_heating": "Standheizung starten",
+        "stop_aux_heating": "Standheizung stoppen",
+        "start_ventilation": "Lüftung starten",
+        "stop_ventilation": "Lüftung stoppen"
+      }
+    },
+    "skoda_official_mode": {
+      "options": {
+        "auto": "Automatisch (beide, offizielle bevorzugt)",
+        "prefer_official": "Offizielle API bevorzugen",
+        "failover": "Offizielle API nur als Notfall",
+        "official_only": "Nur offizielle API",
+        "mysmob_only": "Nur Standard-Kanal"
+      }
+    },
+    "read_priority": {
+      "options": {
+        "auto": "Automatisch (empfohlen)",
+        "prefer_website_authproxy": "Live-vw.de-Daten bevorzugen"
+      }
+    }
+  },
+  "services": {
+    "unlock_trunk": {
+      "name": "Kofferraum entriegeln (Porsche, experimentell)",
+      "description": "Entriegelt nur die Heckklappe des angegebenen Porsche — die Türen bleiben verriegelt. Nur Porsche; andere Marken lehnen den Aufruf ab. S-PIN erforderlich. Experimentell: aus der My-Porsche-App abgeleitet und noch nicht an einem echten Fahrzeug verifiziert.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "Die VIN des Fahrzeugs."
+        }
+      }
+    },
+    "execute_vehicle_action": {
+      "name": "Fahrzeug-Aktion ausführen",
+      "description": "Vereinheitlichter Service der eine Fahrzeug-Aktion über ein Dropdown-Menü ausführt. Verhält sich identisch zum Aufruf des gleichnamigen Einzel-Services, ist aber in der Home Assistant Lovelace Service-Auswahl viel einfacher zu finden. Alle bestehenden Einzel-Services (mycupra_connect.lock, mycupra_connect.start_climatisation usw.) funktionieren unverändert weiter.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das Fahrzeug-Gerät auf dem die Aktion ausgeführt werden soll."
+        },
+        "action": {
+          "name": "Aktion",
+          "description": "Welche Aktion ausgeführt werden soll."
+        }
+      }
+    },
+    "open_app": {
+      "name": "Marken-App öffnen (Deeplink)",
+      "description": "Sendet das Event `mycupra_connect_open_app` auf dem HA-Eventbus mit den Payload-Feldern `vin`, `brand`, `deeplink_url` und `action`. Eine Lovelace-Karte lauscht auf das Event und öffnet die native Marken-App (myAudi, WeConnect, MyŠkoda, MySEAT, MyCUPRA, My Porsche oder VW US) auf dem aufrufenden Gerät. Die Integration selbst kann keine URLs auf einem Telefon öffnen; die Dashboard-Karte ist für den Aufruf `window.location.href = deeplink_url` auf iOS / Android zuständig.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN des Fahrzeugs dessen Marken-App geöffnet werden soll."
+        },
+        "action": {
+          "name": "App-Aktion",
+          "description": "Optionaler Pfad-Anteil hinter dem Deeplink, damit die Marken-App direkt in den passenden Bereich springt. Standard `open` öffnet die App auf dem Startbildschirm."
+        }
+      }
+    },
+    "start_climate_control": {
+      "name": "Klimatisierung starten (Rich)",
+      "description": "Startet die Vorklimatisierung mit individuellen Sitzheizungen, Scheibenheizung, Klima-Modus und Verhalten beim Entriegeln. Nur für Audi und VW EU (CARIAD BFF). Andere Marken fallen auf den einfachen Dienst `start_climatisation` zurück. Alle Felder außer `device_id` sind optional - weggelassene Felder behalten die Marken-Voreinstellung.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Fahrzeug, das den Vorklimatisierungs-Befehl erhält."
+        },
+        "temp_c": {
+          "name": "Zieltemperatur (°C)",
+          "description": "Innenraum-Zieltemperatur in Grad Celsius (15 bis 30, Schritt 0.5)."
+        },
+        "glass_heating": {
+          "name": "Scheibenheizung",
+          "description": "Windschutzscheiben- und Heckscheibenheizung zusätzlich zur Innenraum-Vorklimatisierung aktivieren."
+        },
+        "seat_fl": {
+          "name": "Sitzheizung vorne links",
+          "description": "Sitzheizung auf dem Fahrersitz aktivieren."
+        },
+        "seat_fr": {
+          "name": "Sitzheizung vorne rechts",
+          "description": "Sitzheizung auf dem Beifahrersitz aktivieren."
+        },
+        "seat_rl": {
+          "name": "Sitzheizung hinten links",
+          "description": "Sitzheizung auf dem hinteren linken Sitz aktivieren."
+        },
+        "seat_rr": {
+          "name": "Sitzheizung hinten rechts",
+          "description": "Sitzheizung auf dem hinteren rechten Sitz aktivieren."
+        },
+        "climatisation_at_unlock": {
+          "name": "Klima nach Entriegeln weiterführen",
+          "description": "Vorklimatisierung nach dem Entriegeln des Fahrzeugs weiterlaufen lassen."
+        },
+        "climatisation_mode": {
+          "name": "Klima-Modus",
+          "description": "Comfort (volle Leistung) oder economy (reduzierte Leistung, längere Laufzeit)."
+        }
+      }
+    },
+    "update_charging_settings": {
+      "name": "Ladeplan aktualisieren (SEAT/CUPRA)",
+      "description": "Aktualisiert den Ladeplan in einem Aufruf. Setzt eine beliebige Kombination aus Ziel-Ladestand, maximalem AC-Ladestrom und der Auto-Entriegeln-bei-vollgeladen-Flag. Andere Marken werden auf Koordinator-Ebene abgelehnt.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN des Fahrzeugs, das aktualisiert werden soll."
+        },
+        "target_soc": {
+          "name": "Ziel-Ladestand (%)",
+          "description": "Ziel-Ladestand zwischen 20 und 100 Prozent."
+        },
+        "max_charge_current": {
+          "name": "Maximaler AC-Ladestrom",
+          "description": "Backend-Enum, maximum oder reduced."
+        },
+        "auto_unlock_charge": {
+          "name": "Stecker bei vollem Akku entriegeln",
+          "description": "Wenn aktiv, entriegelt sich der Stecker selbst nach abgeschlossenem Ladevorgang."
+        }
+      }
+    },
+    "abrp_send": {
+      "name": "Telemetrie an ABRP senden",
+      "description": "Erstellt und sendet die aktuellen Telemetriedaten des Fahrzeugs an A Better Routeplanner.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das hochzuladende Fahrzeug (oder VIN verwenden)."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN des Fahrzeugs (Alternative zum Gerät)."
+        },
+        "api_key": {
+          "name": "api_key überschreiben",
+          "description": "Optional. Überschreibt den gespeicherten Entwicklerschlüssel. Wird nie protokolliert."
+        },
+        "token": {
+          "name": "Token überschreiben",
+          "description": "Optional. Überschreibt den gespeicherten Fahrzeug-Token. Wird nie protokolliert."
+        }
+      }
+    },
+    "set_location_target_soc": {
+      "name": "Standort-Ladeziel setzen",
+      "description": "Setzt das Ladeziel eines bestimmten Lade-Profils (Škoda, standortabhängig).",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN des Fahrzeugs."
+        },
+        "profile_id": {
+          "name": "Profil-ID",
+          "description": "ID des Lade-Profils (aus dem Lade-Profile-Sensor)."
+        },
+        "target": {
+          "name": "Ladeziel (%)",
+          "description": "Ladeziel zwischen 20 und 100 Prozent."
+        }
+      }
+    },
+    "set_seat_heating": {
+      "name": "Sitzheizung setzen",
+      "description": "Schaltet die Sitzheizung pro Sitz (Škoda). Nur angegebene Sitze werden geändert.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN des Fahrzeugs."
+        },
+        "front_left": {
+          "name": "Vorne links"
+        },
+        "front_right": {
+          "name": "Vorne rechts"
+        },
+        "rear_left": {
+          "name": "Hinten links"
+        },
+        "rear_right": {
+          "name": "Hinten rechts"
+        }
+      }
+    },
+    "ask_assistant": {
+      "name": "Škoda AI-Assistenten fragen (Laura)",
+      "description": "Schickt einen Freitext-Prompt an den MyŠkoda AI-Assistenten „Laura\" (nur Škoda) und gibt die Antwort per response_variable zurück (summary = Antworttext, session_id für Folgefragen). Rein beratend — Routenplanung + Produktfragen, keine Fahrzeugsteuerung.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN aus dem Konto."
+        },
+        "prompt": {
+          "name": "Frage / Prompt",
+          "description": "Freitext an den Assistenten."
+        },
+        "timezone": {
+          "name": "Zeitzone",
+          "description": "Optional (IANA, z. B. Europe/Zurich). Standard = HA-Systemzeitzone."
+        },
+        "session_id": {
+          "name": "Session-ID",
+          "description": "Optional. Aus einer vorherigen Antwort, für Folgefragen im selben Kontext."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "companion_limit_language_unavailable": {
+      "message": "Schreibzugriffe und Synchronisierung sind deaktiviert: Die Übersetzungsressourcen der App sind nicht verfügbar, und es lässt sich nicht bestätigen, dass die Benutzeroberfläche derzeit auf Englisch, Deutsch oder Spanisch eingestellt ist. Daten können weiterhin gelesen werden."
+    },
+    "companion_sync_refused": {
+      "message": "Die App hat das Fahrzeug nicht synchronisiert. Jede Synchronisierung weckt das Fahrzeug, daher wird sie abgelehnt, solange Befehle pausiert sind oder der letzte Befehl zu kurz zurückliegt. Siehe den Sensor App-Anfragestatus."
+    },
+    "companion_app_version_unverified": {
+      "message": "Befehle sind aus: Die App auf dem Handy hat die Version {version}, die noch nicht für Befehle geprüft wurde. Befehle, Speichern und Synchronisieren bleiben aus, bis diese Version geprüft ist. Die Fahrzeugdaten werden weiter aktualisiert."
+    },
+    "vehicle_not_found": {
+      "message": "Fahrzeug mit VIN {vin} nicht gefunden. Prüfe ob die Integration gestartet ist."
+    },
+    "spin_required": {
+      "message": "S-PIN ist für diese Aktion erforderlich. Konfiguriere ihn unter Einstellungen → Geräte & Dienste → VW Group Connect → Konfigurieren."
+    },
+    "feature_not_supported": {
+      "message": "Die Funktion {feature} wird vom Fahrzeug oder dem aktuellen API-Client nicht unterstützt. Die Aktion wurde nicht gesendet."
+    },
+    "wake_budget_exhausted": {
+      "message": "Tägliches Wake-Up-Budget erschöpft ({count}/{budget}). Zum Schutz der 12V-Batterie werden bis Mitternacht UTC keine weiteren Wake-Up-Anfragen gesendet. Siehe sensor.wake_count_today."
+    },
+    "wake_cooldown_active": {
+      "message": "Wake-Up-Cooldown aktiv ({remaining_s}s verbleibend). Zum Schutz der 12V-Batterie sind Wake-Ups auf einen alle {cooldown_min} Minuten pro Fahrzeug begrenzt."
+    },
+    "read_only_mode_active": {
+      "message": "Read-only Modus ist in den Integrations-Optionen aktiviert. Deaktiviere ihn unter Einstellungen → Geräte & Dienste → VW Group Connect → Konfigurieren um Fahrzeug-Befehle zu senden."
+    },
+    "read_only_portal_active": {
+      "message": "Dieses Fahrzeug ist über VWs schreibgeschütztes EU-Data-Act-Portal angebunden, deshalb sind Fernbefehle (Verriegeln, Klima, Laden) dafür nicht verfügbar. Das ist keine Einstellung, die du umschalten kannst — der Portal-Kanal hat keinen Befehlsweg."
+    },
+    "read_only_attestation_blocked": {
+      "message": "VW sperrt Fernbefehle für SEAT/CUPRA hinter einer Google-Geräteprüfung (Play Integrity / App Check), die nur die offizielle App auf einem echten Smartphone besteht. Verriegeln, Klima und Laden lassen sich daher von hier nicht senden. Das ist eine dauerhafte serverseitige Sperre von VW, keine umschaltbare Einstellung. Fahrzeugdaten werden weiterhin über das EU-Data-Act-Portal aktualisiert."
+    },
+    "departure_timer_enabled_required": {
+      "message": "Setze 'enabled' für den Abfahrtstimer dieses Fahrzeugs: seine Verbindung braucht es. Nur der Companion-Kanal (ADB) kann es weglassen."
+    },
+    "export_file_not_allowed": {
+      "message": "Home Assistant darf {path} nicht lesen. Lege die Export-Datei in den Konfig-Ordner (oder einen unter allowlist_external_dirs erlaubten Ordner) und gib den Pfad erneut an."
+    },
+    "export_file_not_found": {
+      "message": "Unter {path} wurde keine Datei gefunden. Prüfe den Pfad. Ein relativer Name wird im Konfig-Ordner gesucht."
+    },
+    "export_file_no_data": {
+      "message": "Diese Datei enthielt keinen lesbaren EU-Data-Act-Datensatz. Stelle sicher, dass es die .zip ist, die du für dieses Auto aus dem VW-Datenportal heruntergeladen hast."
+    },
+    "portal_request_requires_cookie_login": {
+      "message": "Diese Verbindung verwendet die Gerätecode-Anmeldung. Erstelle kontinuierliche Datenanfragen und historische Exporte direkt im EU-Data-Act-Portal; dafür ist hier eine Portal-Anmeldung mit Cookies erforderlich."
+    },
+    "historical_portal_not_ready": {
+      "message": "Das EU-Data-Act-Portal ist noch nicht bereit. Warte, bis die Integration nach der Einrichtung einmal abgefragt hat, und versuche den Verlaufsexport dann erneut."
+    },
+    "historical_export_empty": {
+      "message": "Es wurde nichts importiert: Das EU-Data-Act-Portal hat derzeit keinen einmaligen Verlaufsexport für dieses Fahrzeug ({reason}). Steht dort no_request, wurde der Export im Portal noch nicht angefordert oder der angeforderte ist inzwischen abgelaufen. Steht dort empty oder no_content, hat das Portal die Anforderung angenommen, die Datei aber noch nicht erzeugt – das kann mehrere Stunden dauern."
+    },
+    "data_act_request_refused": {
+      "message": "Das EU-Data-Act-Portal hat das Anlegen der Datenanforderung abgelehnt ({reason}). Es wurde nichts angelegt. Prüfe im Portal, ob Eigentum bzw. Nutzung für dieses Fahrzeug bestätigt und die Datenfreigabe erteilt ist; existiert für das Auto bereits eine aktive Anforderung, lässt das Portal nur eine zu."
+    },
+    "historical_export_refused": {
+      "message": "Das EU-Data-Act-Portal hat die Anforderung des einmaligen Verlaufsexports nicht angenommen, es wurde also nichts angefordert. Meist lehnt das Portal eine zweite Anforderung ab, solange für das Fahrzeug noch eine offen ist – schau im Portal nach und versuch es danach erneut."
+    },
+    "portal_session_expired": {
+      "message": "Das EU-Data-Act-Portal hat die Sitzung abgelehnt, es wurde also nichts angefordert. Melde dich neu an: Einstellungen → Geräte & Dienste → VW Group Connect → Drei-Punkte-Menü → Neu konfigurieren."
+    },
+    "historical_disabled": {
+      "message": "Der einmalige historische Export ist derzeit deaktiviert."
+    },
+    "historical_wedge_blocked": {
+      "message": "Für dieses Fahrzeug läuft bereits ein einmaliger Verlaufsexport. Das Portal bearbeitet immer nur eine solche Anfrage gleichzeitig – warte deshalb, bis die aktuelle abgeschlossen ist (oder das Zeitlimit abläuft), bevor du eine neue anforderst."
+    },
+    "hvac_mode_not_supported": {
+      "message": "Der HVAC-Modus {hvac_mode} wird nicht unterstützt; verwende einen von: {modes}. Es wurde nichts gesendet."
+    },
+    "climate_preset_while_running": {
+      "message": "Zuerst die Klimatisierung stoppen: Der Modus kann sich nicht ändern, während sie läuft. Es wurde nichts gesendet."
+    },
+    "climate_preset_not_supported": {
+      "message": "Der Modus {preset} wird nicht unterstützt; verwende einen von: {presets}. Es wurde nichts gesendet."
+    }
+  },
+  "triggers": {
+    "started_charging": {
+      "name": "Fahrzeug hat Ladevorgang gestartet",
+      "description": "Wird ausgelöst, wenn ein Fahrzeug den Ladevorgang startet. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "stopped_charging": {
+      "name": "Fahrzeug hat Ladevorgang beendet",
+      "description": "Wird ausgelöst, wenn ein Fahrzeug den Ladevorgang beendet. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "plugged_in": {
+      "name": "Fahrzeug eingesteckt",
+      "description": "Wird ausgelöst, wenn das Ladekabel eines Fahrzeugs angeschlossen wird. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "unplugged": {
+      "name": "Fahrzeug ausgesteckt",
+      "description": "Wird ausgelöst, wenn das Ladekabel eines Fahrzeugs getrennt wird. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "locked": {
+      "name": "Fahrzeug verriegelt",
+      "description": "Wird ausgelöst, wenn ein Fahrzeug verriegelt wird. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "unlocked": {
+      "name": "Fahrzeug entriegelt",
+      "description": "Wird ausgelöst, wenn ein Fahrzeug entriegelt wird. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "started_preconditioning": {
+      "name": "Fahrzeug-Vorklimatisierung gestartet",
+      "description": "Wird ausgelöst, wenn ein Fahrzeug die Vorklimatisierung startet. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "stopped_preconditioning": {
+      "name": "Fahrzeug-Vorklimatisierung beendet",
+      "description": "Wird ausgelöst, wenn ein Fahrzeug die Vorklimatisierung beendet. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "charge_target_reached": {
+      "name": "Fahrzeug hat Ladeziel erreicht",
+      "description": "Wird ausgelöst, wenn der Ladestand eines Fahrzeugs sein Ziel erreicht. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    }
+  },
+  "conditions": {
+    "is_charging": {
+      "name": "Ein Fahrzeug lädt",
+      "description": "Prüft, ob ein Fahrzeug gerade lädt. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "is_plugged_in": {
+      "name": "Ein Fahrzeug ist eingesteckt",
+      "description": "Prüft, ob das Ladekabel eines Fahrzeugs angeschlossen ist. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "is_locked": {
+      "name": "Ein Fahrzeug ist verriegelt",
+      "description": "Prüft, ob ein Fahrzeug verriegelt ist. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "is_preconditioning": {
+      "name": "Ein Fahrzeug klimatisiert vor",
+      "description": "Prüft, ob ein Fahrzeug gerade vorklimatisiert. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    },
+    "is_charge_target_reached": {
+      "name": "Ein Fahrzeug hat sein Ladeziel erreicht",
+      "description": "Prüft, ob der Ladestand eines Fahrzeugs sein Ziel erreicht hat. Optional über die Option vin oder ein Zielgerät auf ein Fahrzeug einschränken."
+    }
+  }
+}

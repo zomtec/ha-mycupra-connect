@@ -29,7 +29,7 @@ class TestBinarySensorLockInvert:
     """LOCK device-class is_on must invert the doors_locked field."""
 
     def _make_sensor(self, key, device_class, vehicle_data):
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             VagConnectBinarySensor, VagBinarySensorDescription, BINARY_DESCRIPTIONS,
         )
         # Find existing description for the key, or build one inline
@@ -130,7 +130,7 @@ class TestBinarySensorLockInvert:
         is_locked=True when actually locked. Same data field as
         binary_sensor but different entity type. Verify lock entity
         still reads the field correctly."""
-        from custom_components.vag_connect.lock import VagDoorLock
+        from custom_components.mycupra_connect.lock import VagDoorLock
         coordinator = MagicMock()
         coordinator.data = {"V": {"doors_locked": True}}
         # Construct without going through __init__ to skip HA wiring

@@ -22,14 +22,14 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_SKODA_OFFICIAL_API_KEY,
     CONF_SKODA_OFFICIAL_KEYS,
     CONF_SKODA_OFFICIAL_MODE,
 )
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _coord(

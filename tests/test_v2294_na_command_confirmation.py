@@ -20,13 +20,13 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api import vw_na
-from custom_components.vag_connect.cariad.api.vw_na import (
+from custom_components.mycupra_connect.cariad.api import vw_na
+from custom_components.mycupra_connect.cariad.api.vw_na import (
     VWNAClient,
     _na_command_outcome,
     _na_correlation_id,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     VehicleCommandError,
 )

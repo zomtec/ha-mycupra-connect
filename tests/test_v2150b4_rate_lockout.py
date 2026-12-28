@@ -11,10 +11,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.base import _LOCKOUT_429_S, _LOCKOUT_430_S
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import APIError
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.base import _LOCKOUT_429_S, _LOCKOUT_430_S
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 
 def _resp(status: int, text: str = "") -> AsyncMock:
@@ -71,7 +71,7 @@ class TestRequestLockout:
     def test_430_enters_long_lockout(self) -> None:
         c, _session, _ = _client_with([_resp(430, text="locked")])
         with patch(
-            "custom_components.vag_connect.cariad.api.base.asyncio.sleep",
+            "custom_components.mycupra_connect.cariad.api.base.asyncio.sleep",
             new=AsyncMock(return_value=None),
         ), pytest.raises(APIError):
             asyncio.run(c._request("GET", "https://x/y"))
@@ -80,7 +80,7 @@ class TestRequestLockout:
     def test_429_exhausted_enters_lockout(self) -> None:
         c, _session, _ = _client_with([_resp(429) for _ in range(5)])
         with patch(
-            "custom_components.vag_connect.cariad.api.base.asyncio.sleep",
+            "custom_components.mycupra_connect.cariad.api.base.asyncio.sleep",
             new=AsyncMock(return_value=None),
         ), pytest.raises(APIError):
             asyncio.run(c._request("GET", "https://x/y"))

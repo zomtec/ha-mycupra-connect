@@ -49,16 +49,16 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api import base as _base
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.auth import _mbboauth
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.api import base as _base
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.auth import _mbboauth
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     TokenRefreshRetryError,
 )
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
-_MODULE = "custom_components.vag_connect.cariad.api.base"
+_MODULE = "custom_components.mycupra_connect.cariad.api.base"
 
 # The two literals the fallback channels actually install (base.py).
 _PORTAL_SENTINEL = "eu-data-act-portal-cookie-session"

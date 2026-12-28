@@ -16,7 +16,7 @@ VIN = "TMBJJ7NX1M0000001"
 
 
 def _coord(**vehicle_extra):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c.data = {VIN: {"vin": VIN, "has_battery": True, **vehicle_extra}}
@@ -25,13 +25,13 @@ def _coord(**vehicle_extra):
 
 
 def _camping(coord):
-    from custom_components.vag_connect.switch import VagCampingSwitch
+    from custom_components.mycupra_connect.switch import VagCampingSwitch
 
     return VagCampingSwitch(coord, VIN)
 
 
 def _auto_unlock(coord):
-    from custom_components.vag_connect.switch import VagAutoUnlockPlugSwitch
+    from custom_components.mycupra_connect.switch import VagAutoUnlockPlugSwitch
 
     return VagAutoUnlockPlugSwitch(coord, VIN)
 

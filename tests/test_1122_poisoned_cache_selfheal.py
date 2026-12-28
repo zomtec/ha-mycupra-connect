@@ -19,7 +19,7 @@ before either step, so the cache self-heals on the next poll on any channel.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 _SENTINEL = 429_496_729
 

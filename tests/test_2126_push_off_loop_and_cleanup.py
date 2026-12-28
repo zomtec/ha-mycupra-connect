@@ -24,9 +24,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.push.base import PushManagerState
+from custom_components.mycupra_connect.cariad.push.base import PushManagerState
 
-_PUSH = "custom_components.vag_connect.cariad.push"
+_PUSH = "custom_components.mycupra_connect.cariad.push"
 
 # (module, class, extra constructor kwargs, optional libraries it checks)
 _MANAGERS = [

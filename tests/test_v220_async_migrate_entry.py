@@ -26,7 +26,7 @@ class TestAsyncMigrateEntryStub:
 
     @pytest.mark.asyncio
     async def test_stub_returns_true_for_v1(self) -> None:
-        from custom_components.vag_connect import async_migrate_entry
+        from custom_components.mycupra_connect import async_migrate_entry
         hass = MagicMock()
         entry = MagicMock()
         entry.version = 1
@@ -37,7 +37,7 @@ class TestAsyncMigrateEntryStub:
     async def test_stub_returns_true_for_unknown_version(self) -> None:
         """Even if HA inserts a future-version entry (shouldn't happen
         but defensive), the stub doesn't crash."""
-        from custom_components.vag_connect import async_migrate_entry
+        from custom_components.mycupra_connect import async_migrate_entry
         hass = MagicMock()
         entry = MagicMock()
         entry.version = 99
@@ -48,7 +48,7 @@ class TestAsyncMigrateEntryStub:
     async def test_stub_returns_true_when_version_attr_missing(self) -> None:
         """Pre-HA-2024.10 entries may lack ``version`` attribute.
         ``getattr(entry, "version", 1)`` covers this — stub must not crash."""
-        from custom_components.vag_connect import async_migrate_entry
+        from custom_components.mycupra_connect import async_migrate_entry
         hass = MagicMock()
         # MagicMock auto-creates attributes; force missing via spec
         entry = MagicMock(spec=[])
@@ -61,7 +61,7 @@ class TestRuntimeDataLookup:
     (startup race) using ``getattr(..., None)``."""
 
     def test_get_coordinator_skips_entry_without_runtime_data(self) -> None:
-        from custom_components.vag_connect import _get_coordinator
+        from custom_components.mycupra_connect import _get_coordinator
         hass = MagicMock()
         # Entry without runtime_data (e.g. mid-setup)
         loading_entry = MagicMock(spec=[])
@@ -70,7 +70,7 @@ class TestRuntimeDataLookup:
         assert result is None
 
     def test_get_coordinator_returns_match(self) -> None:
-        from custom_components.vag_connect import _get_coordinator
+        from custom_components.mycupra_connect import _get_coordinator
         hass = MagicMock()
         coord = MagicMock()
         coord.vehicles = {"VIN_ALPHA": {}, "VIN_BETA": {}}
@@ -81,7 +81,7 @@ class TestRuntimeDataLookup:
         assert result is coord
 
     def test_get_coordinator_returns_none_when_vin_unknown(self) -> None:
-        from custom_components.vag_connect import _get_coordinator
+        from custom_components.mycupra_connect import _get_coordinator
         hass = MagicMock()
         coord = MagicMock()
         coord.vehicles = {"OTHER_VIN": {}}

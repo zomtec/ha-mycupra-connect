@@ -15,8 +15,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
+from custom_components.mycupra_connect.const import (
     CONF_DRIVEPULSE_LINKS,
     CONF_SCAN_INTERVAL,
     CONF_SUPPLEMENTARY_TIBBER,
@@ -399,7 +399,7 @@ def test_switches_never_saved_as_options() -> None:
 
 
 def test_strings_valid_json_and_complete() -> None:
-    base = Path(__file__).parent.parent / "custom_components" / "vag_connect"
+    base = Path(__file__).parent.parent / "custom_components" / "mycupra_connect"
     for rel in ("strings.json", "translations/en.json"):
         opt = json.loads((base / rel).read_text(encoding="utf-8"))["options"]
         assert "link_obd_source" in opt["step"]["init"]["data"]

@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""#1863 (Scout, @Massen88, VW ID.4 Pro on vag_connect 5.0.0) — six leaves.
+"""#1863 (Scout, @Massen88, VW ID.4 Pro on mycupra_connect 5.0.0) — six leaves.
 
 All six were already in the official dictionary this integration ships, and all
 six carried ``"unit": null, "type": null`` there. The Scout report is what made
@@ -31,11 +31,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 E3 = "_XIX_E3V_VLAN_Connect"
 
@@ -50,7 +50,7 @@ REAL = {
 }
 
 _ROOT = Path(__file__).resolve().parent.parent
-_PKG = _ROOT / "custom_components" / "vag_connect"
+_PKG = _ROOT / "custom_components" / "mycupra_connect"
 _KEYS = (
     "climate_humidity_pct",
     "climate_power_w",

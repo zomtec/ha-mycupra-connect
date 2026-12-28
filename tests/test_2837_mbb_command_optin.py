@@ -26,16 +26,16 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect.cariad._mbb import MBB_COMMANDS
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.cariad._mbb import MBB_COMMANDS
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_MBB_COMMAND_CHANNEL,
     CONF_MBB_EUDP_COMMAND_OPTIN_VINS,
     CONF_SCAN_INTERVAL,
 )
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "WVWZZZ1KZAW000000"
 VIN2 = "WVWZZZ1KZAW999999"

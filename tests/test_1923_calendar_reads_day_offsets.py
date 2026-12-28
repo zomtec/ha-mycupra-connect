@@ -43,7 +43,7 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 from homeassistant.util import dt as dt_util
 
-from custom_components.vag_connect.calendar import _parse_date
+from custom_components.mycupra_connect.calendar import _parse_date
 
 
 # ── the reported case ──────────────────────────────────────────────────────
@@ -158,7 +158,7 @@ def test_no_writer_produces_a_string_for_these_fields() -> None:
     test failing would mean the integer path has stopped being the live shape,
     and the comment explaining the fix would be describing history.
     """
-    import custom_components.vag_connect as pkg
+    import custom_components.mycupra_connect as pkg
 
     root = pathlib.Path(pkg.__file__).parent
     writers: dict[str, list[str]] = {}

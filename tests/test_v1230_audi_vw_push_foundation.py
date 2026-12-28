@@ -43,7 +43,7 @@ def mock_callback():
 
 class TestBrandValidation:
     def test_audi_or_volkswagen_only(self, mock_callback, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
         for brand in ("audi", "volkswagen"):
@@ -66,10 +66,10 @@ class TestBrandValidation:
                 )
 
     def test_initial_state_is_stopped(self, mock_callback, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
         m = AudiVWPushManager(
             mock_callback,
             user_id="u",
@@ -88,10 +88,10 @@ class TestBrandValidation:
 class TestLifecycle:
     @pytest.mark.asyncio
     async def test_no_vins_stays_stopped(self, mock_callback, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
         m = AudiVWPushManager(
             mock_callback,
             user_id="u",
@@ -106,10 +106,10 @@ class TestLifecycle:
     async def test_missing_firebase_messaging_yields_unavailable(
         self, mock_callback, mock_token_provider, monkeypatch,
     ):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
         original = importlib.import_module
         def fake(name, *a, **k):
             if name == "firebase_messaging":
@@ -130,10 +130,10 @@ class TestLifecycle:
     async def test_start_then_stop_cleanup(
         self, mock_callback, mock_token_provider, monkeypatch,
     ):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
         m = AudiVWPushManager(
             mock_callback,
             user_id="u",
@@ -169,7 +169,7 @@ class TestLifecycle:
 
 class TestBackoff:
     def _new_manager(self, brand="audi"):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
         return AudiVWPushManager(
@@ -183,7 +183,7 @@ class TestBackoff:
     def test_backoff_constants_match_other_managers(self):
         """Same backoff bounds as v1.18.0 Skoda + v1.19.0 CUPRA/SEAT
         for behavioural consistency across all 3 push managers."""
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S,
             PUSH_MAX_BACKOFF_S as _MAX_BACKOFF_S,
         )
@@ -197,14 +197,14 @@ class TestBackoff:
         assert m._backoff_seconds > initial
 
     def test_advance_capped(self):
-        from custom_components.vag_connect.cariad.push.base import PUSH_MAX_BACKOFF_S as _MAX_BACKOFF_S
+        from custom_components.mycupra_connect.cariad.push.base import PUSH_MAX_BACKOFF_S as _MAX_BACKOFF_S
         m = self._new_manager()
         for _ in range(50):
             m._advance_backoff()
         assert m._backoff_seconds <= _MAX_BACKOFF_S * 1.15
 
     def test_reset_to_initial(self):
-        from custom_components.vag_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
+        from custom_components.mycupra_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
         m = self._new_manager()
         m._advance_backoff()
         m._reset_backoff()
@@ -219,14 +219,14 @@ class TestBackoff:
 
 class TestConfigFlowOption:
     def test_const_defines_option_key(self):
-        from custom_components.vag_connect.const import CONF_ENABLE_PUSH_AUDI_VW
+        from custom_components.mycupra_connect.const import CONF_ENABLE_PUSH_AUDI_VW
         assert CONF_ENABLE_PUSH_AUDI_VW == "enable_push_audi_vw"
 
     def test_three_push_toggles_coexist(self):
         """All 3 brand-tracks have independent toggles — Skoda MQTT
         (v1.18), CUPRA/SEAT FCM (v1.19), Audi/VW FCM (v1.23). User
         with mixed fleet can opt-in to any combination."""
-        from custom_components.vag_connect import config_flow
+        from custom_components.mycupra_connect import config_flow
         for attr in (
             "CONF_ENABLE_PUSH_MQTT",
             "CONF_ENABLE_PUSH_FCM",
@@ -235,7 +235,7 @@ class TestConfigFlowOption:
             assert hasattr(config_flow, attr), f"missing {attr}"
 
     def test_three_distinct_option_names(self):
-        from custom_components.vag_connect import config_flow
+        from custom_components.mycupra_connect import config_flow
         keys = {
             config_flow.CONF_ENABLE_PUSH_MQTT,
             config_flow.CONF_ENABLE_PUSH_FCM,
@@ -251,26 +251,26 @@ class TestConfigFlowOption:
 
 class TestInheritance:
     def test_extends_pushmanager_base(self):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManager
+        from custom_components.mycupra_connect.cariad.push.base import PushManager
         assert issubclass(AudiVWPushManager, PushManager)
 
     def test_all_three_managers_share_base(self):
         """All 3 brand-track managers inherit from PushManager —
         coordinator can hold any of them via type hint
         ``self._push_manager: PushManager | None``."""
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import (
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import (
             SkodaPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManager
+        from custom_components.mycupra_connect.cariad.push.base import PushManager
         for cls in (AudiVWPushManager, CupraSeatPushManager, SkodaPushManager):
             assert issubclass(cls, PushManager)
 
@@ -324,7 +324,7 @@ def _make_live_manager(callback, token_provider, monkeypatch):
     (CONNECTED, backoff-reset, token-refresh-retry) is exercised end to
     end without touching a broker.
     """
-    from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+    from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
         _FcmCreds,
         AudiVWPushManager,
     )
@@ -362,7 +362,7 @@ class TestLiveSubscriptionSuccess:
     async def test_resolver_success_reaches_connected(
         self, mock_callback, mock_token_provider, monkeypatch,
     ):
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
             PUSH_INITIAL_BACKOFF_S,
         )
@@ -392,7 +392,7 @@ class TestLiveSubscriptionFailureRetry:
     ):
         from unittest.mock import AsyncMock
 
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
 
         # First call returns "" (token refresh just failed), second
         # call returns a real token (refresh succeeded). The outer
@@ -420,10 +420,10 @@ class TestEventDecode:
     """``_decode_fcm_payload`` happy path on a synthetic lockState."""
 
     def test_decodes_lockstate_payload(self):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushUpdateEvent
+        from custom_components.mycupra_connect.cariad.push.base import PushUpdateEvent
 
         payload = {
             "data": {
@@ -444,7 +444,7 @@ class TestEventDecode:
 
     def test_decodes_alarm_payload_with_collapsed_event_type(self):
         """``alarmType`` payload-key collapses to ``alarm`` event_type."""
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
@@ -466,11 +466,11 @@ class TestEventDecodeMalformed:
     def test_non_dict_returns_none(self, caplog):
         import logging as _logging
 
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
-        caplog.set_level(_logging.DEBUG, logger="custom_components.vag_connect.cariad.push.audi_vw_fcm")
+        caplog.set_level(_logging.DEBUG, logger="custom_components.mycupra_connect.cariad.push.audi_vw_fcm")
         assert AudiVWPushManager._decode_fcm_payload("not-a-dict") is None
         assert AudiVWPushManager._decode_fcm_payload(None) is None
         assert AudiVWPushManager._decode_fcm_payload(42) is None
@@ -480,7 +480,7 @@ class TestEventDecodeMalformed:
             assert rec.levelno <= _logging.DEBUG
 
     def test_missing_vin_returns_none(self):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
@@ -492,7 +492,7 @@ class TestEventDecodeMalformed:
         )
 
     def test_unknown_event_keys_returns_none(self):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
@@ -513,7 +513,7 @@ class TestEventDecodeMalformed:
         never raises and never calls ``self.emit``."""
         from unittest.mock import AsyncMock
 
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 

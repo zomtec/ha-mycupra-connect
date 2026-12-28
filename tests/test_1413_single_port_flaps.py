@@ -12,10 +12,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _BARE = ("flap_state", "flap_lock_state", "flap_error_state", "plug_lock_state")
 
@@ -86,7 +86,7 @@ def test_prefixed_reading_wins_over_none_guard() -> None:
     assert d.flap_state == "closed"
 
 
-_COMP = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_COMP = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 _LANGS = ("cs", "da", "de", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "sv")
 
 _EXPECT_EN = {

@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 
 
 def _coord():
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c.vehicle_last_good_at = {}
     return c
@@ -54,7 +54,7 @@ def test_none_saved_at_is_noop() -> None:
 
 
 def test_missing_attr_is_initialised() -> None:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c._seed_last_good_from_snapshot("2026-09-23T06:00:00+00:00", ["VIN_A"])
     assert c.vehicle_last_good_at["VIN_A"].year == 2026

@@ -36,12 +36,12 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad._channel_merge import annotate_provenance
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad._channel_merge import annotate_provenance
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 _COMBINED = "153e8c40-4c6c-3c17-a11b-0ecc35d55b81"   # "cruising_range_combined"
 _PRIMARY = "0ca40e18-0564-3eda-bcc0-7aee9ef44f04"    # "Value of the primary range"

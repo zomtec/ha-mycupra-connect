@@ -24,11 +24,11 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-from custom_components.vag_connect.cariad.vehicle_cache import (
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.vehicle_cache import (
     STATIC_MASTER_FIELDS,
     reconcile,
 )
@@ -153,7 +153,7 @@ async def test_walled_core_read_returns_tail_data_instead_of_reraising(
     conn = WebsiteAuthProxyConnector(session, "u@x.z", "pw")  # type: ignore[arg-type]
     with caplog.at_level(
         logging.INFO,
-        "custom_components.vag_connect.cariad.auth._website_authproxy",
+        "custom_components.mycupra_connect.cariad.auth._website_authproxy",
     ):
         d = await conn.get_vehicle_data(VIN)
 
@@ -242,7 +242,7 @@ async def test_clean_poll_is_unaffected(caplog: pytest.LogCaptureFixture) -> Non
     conn = WebsiteAuthProxyConnector(session, "u@x.z", "pw")  # type: ignore[arg-type]
     with caplog.at_level(
         logging.INFO,
-        "custom_components.vag_connect.cariad.auth._website_authproxy",
+        "custom_components.mycupra_connect.cariad.auth._website_authproxy",
     ):
         d = await conn.get_vehicle_data(VIN)
 

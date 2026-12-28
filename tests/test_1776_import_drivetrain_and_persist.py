@@ -26,7 +26,7 @@ rather than drop it.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._channel_merge import (
+from custom_components.mycupra_connect.cariad._channel_merge import (
     drivetrain_from_evidence,
 )
 
@@ -117,7 +117,7 @@ def test_the_channel_merge_still_uses_this_rule() -> None:
     """
     import inspect
 
-    from custom_components.vag_connect.cariad import _channel_merge
+    from custom_components.mycupra_connect.cariad import _channel_merge
 
     src = inspect.getsource(_channel_merge._merge_drivetrain)
     assert "drivetrain_from_evidence" in src
@@ -132,8 +132,8 @@ from unittest.mock import MagicMock  # noqa: E402
 
 import pytest  # noqa: E402
 
-from custom_components.vag_connect.cariad.models import VehicleData  # noqa: E402
-from custom_components.vag_connect.coordinator import (  # noqa: E402
+from custom_components.mycupra_connect.cariad.models import VehicleData  # noqa: E402
+from custom_components.mycupra_connect.coordinator import (  # noqa: E402
     VagConnectCoordinator,
 )
 

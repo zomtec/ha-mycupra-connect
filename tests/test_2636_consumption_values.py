@@ -6,11 +6,11 @@ decimal string, speed_threshold_index as a string integer that is the SEMANTIC
 index, consumption_value_type as a top-level enum)."""
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
 
 
 def test_consumption_values_keyed_on_threshold_not_array_position() -> None:

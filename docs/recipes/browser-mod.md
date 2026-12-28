@@ -162,7 +162,7 @@ script:
               longitude: "{{ longitude | default(0) }}"
           right_button: "Senden"
           right_button_action:
-            service: vag_connect.send_destination
+            service: mycupra_connect.send_destination
             data:
               vin: "{{ vin }}"
               latitude: "{{ FORM.latitude }}"
@@ -259,6 +259,6 @@ Siehe [browser_mod README §Targeting](https://github.com/thomasloven/hass-brows
 
 ## Cross-Reference
 
-- VAG Connect Services: [`services.yaml`](../../custom_components/vag_connect/services.yaml)
+- VAG Connect Services: [`services.yaml`](../../custom_components/mycupra_connect/services.yaml)
 - VAG Connect Entities: [README §What you get](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/README.md#what-you-get)
 - browser_mod Repo: [thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod)

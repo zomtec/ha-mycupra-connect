@@ -17,8 +17,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.const import (
     CONF_DATA_ACT_IDENTIFIERS,
     CONF_SUPPLEMENTARY_EU_PORTAL,
 )

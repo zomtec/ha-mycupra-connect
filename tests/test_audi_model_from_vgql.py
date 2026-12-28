@@ -11,8 +11,8 @@ and a competing Audi integration already do).
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.graphql import VehicleImageData
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageData
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
 
 def _client(meta: dict, image_data: dict) -> VWEUClient:

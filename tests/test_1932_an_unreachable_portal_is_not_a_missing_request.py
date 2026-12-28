@@ -43,16 +43,16 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import aiohttp
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     UpstreamUnavailableError,
 )
 
 _VIN = "WVWZZZAAAA0000001"
 _IDENT = "aaaaaaaa1111bbbb2222cccc3333dddd"  # 32 hex, as the portal issues them
-_MODULE = "custom_components.vag_connect.cariad.auth._eu_data_act"
+_MODULE = "custom_components.mycupra_connect.cariad.auth._eu_data_act"
 _SLEEP = f"{_MODULE}.asyncio.sleep"
 _HOST = "eu-data-act.portal.invalid"
 
@@ -322,7 +322,7 @@ def _client_whose_strategies_raise(err: BaseException) -> Any:
     which pins the sibling behaviour of this same ``except`` block, so both
     tests exercise the real strategy list rather than a stub of it.
     """
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     c = VWEUClient(MagicMock(), "u@t.de", "pw")
 

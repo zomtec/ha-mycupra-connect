@@ -22,9 +22,9 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
-from custom_components.vag_connect.cariad.exceptions import APIError, SpinError
-from custom_components.vag_connect.const import CONF_MBB_COMMAND_FALLBACK
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.exceptions import APIError, SpinError
+from custom_components.mycupra_connect.const import CONF_MBB_COMMAND_FALLBACK
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _coord(*, flag: bool, primary_error: Exception | None,
@@ -107,12 +107,12 @@ class TestArmMbbFallbackConnector:
     via mbb_fallback_connector()."""
 
     def _tokenset(self):
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         return TokenSet(access_token="mbb-bearer", refresh_token="r",
                         id_token="", expires_at=0.0, strategy="mbb")
 
     def test_fallback_only_uses_separate_slot(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
         c = VWEUClient(MagicMock(), "u@e.com", "pw", "1234")
         ok = asyncio.run(
             c.arm_mbb_command_channel(self._tokenset(), "cid", ["VIN1"],
@@ -125,7 +125,7 @@ class TestArmMbbFallbackConnector:
         assert c.mbb_fallback_connector() is not None
 
     def test_channel_mode_uses_command_slot(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
         c = VWEUClient(MagicMock(), "u@e.com", "pw", "1234")
         ok = asyncio.run(
             c.arm_mbb_command_channel(self._tokenset(), "cid", ["VIN1"])

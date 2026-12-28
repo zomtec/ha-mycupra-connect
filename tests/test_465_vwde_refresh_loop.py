@@ -27,7 +27,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_PASSWORD,
     CONF_SCAN_INTERVAL,
@@ -38,7 +38,7 @@ from custom_components.vag_connect.const import (
 # ── (1) listener: skip our own writes, honour genuine options saves ──────────
 
 def _run_listener(entry, coord):
-    from custom_components.vag_connect import _async_update_listener
+    from custom_components.mycupra_connect import _async_update_listener
 
     entry.runtime_data = coord
     hass = MagicMock()
@@ -58,7 +58,7 @@ def _coord_stub():
 def test_listener_skips_refresh_on_a_coordinator_self_write() -> None:
     """A persistence write whose fingerprint the coordinator recorded is NOT a
     settings change: no reload, no soft-update write, no refresh."""
-    from custom_components.vag_connect.coordinator import entry_settings_fingerprint
+    from custom_components.mycupra_connect.coordinator import entry_settings_fingerprint
 
     data = {
         CONF_BRAND: "volkswagen", CONF_USERNAME: "u", CONF_PASSWORD: "p",
@@ -79,7 +79,7 @@ def test_listener_skips_refresh_on_a_coordinator_self_write() -> None:
 def test_listener_refreshes_on_a_genuine_options_change() -> None:
     """A real options save (scan interval) has a different fingerprint, so the
     soft-update write AND the immediate refresh still run — v4.7.9 behaviour."""
-    from custom_components.vag_connect.coordinator import entry_settings_fingerprint
+    from custom_components.mycupra_connect.coordinator import entry_settings_fingerprint
 
     data = {CONF_BRAND: "volkswagen", CONF_USERNAME: "u", CONF_PASSWORD: "p"}
     entry = SimpleNamespace(
@@ -99,7 +99,7 @@ def test_listener_refreshes_on_a_genuine_options_change() -> None:
 
 def test_listener_reloads_on_a_credential_change() -> None:
     """A password change is a reload key and is never mistaken for a self-write."""
-    from custom_components.vag_connect.coordinator import entry_settings_fingerprint
+    from custom_components.mycupra_connect.coordinator import entry_settings_fingerprint
 
     data = {CONF_BRAND: "volkswagen", CONF_USERNAME: "u", CONF_PASSWORD: "old"}
     entry = SimpleNamespace(
@@ -118,7 +118,7 @@ def test_self_update_entry_records_the_resulting_fingerprint() -> None:
     """``_self_update_entry`` stamps the fingerprint of the state it is about to
     write, so a listener firing afterwards recognises it. Race-free: HA runs the
     listener as a task after the (synchronous) write, observing the final state."""
-    from custom_components.vag_connect.coordinator import (
+    from custom_components.mycupra_connect.coordinator import (
         VagConnectCoordinator,
         entry_settings_fingerprint,
     )
@@ -141,7 +141,7 @@ def test_self_update_entry_records_the_resulting_fingerprint() -> None:
 
 
 def test_fingerprint_is_key_order_independent_and_hashed() -> None:
-    from custom_components.vag_connect.coordinator import entry_settings_fingerprint
+    from custom_components.mycupra_connect.coordinator import entry_settings_fingerprint
 
     a = entry_settings_fingerprint({"x": 1, "y": 2}, {"o": 1})
     b = entry_settings_fingerprint({"y": 2, "x": 1}, {"o": 1})
@@ -154,7 +154,7 @@ def test_fingerprint_is_key_order_independent_and_hashed() -> None:
 # ── (2) one silent-resume GET per cycle ──────────────────────────────────────
 
 def _connector():
-    from custom_components.vag_connect.cariad.auth._website_authproxy import (
+    from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
         WebsiteAuthProxyConnector,
     )
 
@@ -170,7 +170,7 @@ def _connector():
 def test_reactive_refresh_short_circuits_after_a_dead_proactive_roll() -> None:
     """When the proactive roll already latched the SSO dead this cycle, the
     reactive refresh() re-raises the verdict WITHOUT a second network GET."""
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     c = _connector()
     c._resume_dead_this_cycle = True
@@ -193,7 +193,7 @@ def test_reactive_refresh_hits_the_network_when_not_latched() -> None:
 def test_proactive_roll_latches_dead_sso_and_opens_a_fresh_cycle() -> None:
     """maybe_roll clears the latch BEFORE rolling (new cycle) and re-sets it only
     if THIS roll finds a dead SSO."""
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     c = _connector()
     c._resume_dead_this_cycle = True  # stale verdict from a previous cycle
@@ -244,9 +244,9 @@ def test_debounced_roll_keeps_the_dead_latch_sticky() -> None:
 # ── (3) manual refresh recomputes channel_status ─────────────────────────────
 
 def test_manual_refresh_recomputes_channel_status(monkeypatch) -> None:
-    from custom_components.vag_connect import coordinator as coord_mod
-    from custom_components.vag_connect.cariad import vehicle_cache as vc
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect import coordinator as coord_mod
+    from custom_components.mycupra_connect.cariad import vehicle_cache as vc
+    from custom_components.mycupra_connect.cariad.models import VehicleData
 
     c = coord_mod.VagConnectCoordinator.__new__(coord_mod.VagConnectCoordinator)
     c._started = True
@@ -288,9 +288,9 @@ def test_manual_refresh_recomputes_channel_status(monkeypatch) -> None:
 
 def test_manual_refresh_channel_status_is_fail_soft(monkeypatch) -> None:
     """A compute hiccup must never sink the refresh; the snapshot still lands."""
-    from custom_components.vag_connect import coordinator as coord_mod
-    from custom_components.vag_connect.cariad import vehicle_cache as vc
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect import coordinator as coord_mod
+    from custom_components.mycupra_connect.cariad import vehicle_cache as vc
+    from custom_components.mycupra_connect.cariad.models import VehicleData
 
     c = coord_mod.VagConnectCoordinator.__new__(coord_mod.VagConnectCoordinator)
     c._started = True
@@ -329,7 +329,7 @@ def test_manual_refresh_channel_status_is_fail_soft(monkeypatch) -> None:
 # ── (4) provenance falls back to the primary channel ─────────────────────────
 
 def _merge_coord(suppliers):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c._cariad_client = MagicMock()
@@ -341,7 +341,7 @@ def _merge_coord(suppliers):
 
 
 def test_provenance_falls_back_to_primary_when_supplier_contributes_nothing() -> None:
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.models import VehicleData
 
     async def _none_reader():
         return None
@@ -358,7 +358,7 @@ def test_provenance_falls_back_to_primary_when_supplier_contributes_nothing() ->
 
 
 def test_provenance_is_kept_when_the_supplier_does_contribute() -> None:
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.models import VehicleData
 
     async def _reader():
         return VehicleData(vin="WVWZZZ1JZXW000004", odometer_km=12345)

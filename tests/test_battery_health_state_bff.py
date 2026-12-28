@@ -11,7 +11,7 @@ best-effort pattern (a 403/404 never breaks the poll).
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._authproxy import (
+from custom_components.mycupra_connect.cariad._authproxy import (
     parse_battery_health,
     parse_usable_battery_capacity,
 )

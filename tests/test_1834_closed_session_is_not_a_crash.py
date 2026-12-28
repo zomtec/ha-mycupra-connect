@@ -80,7 +80,7 @@ def _no_real_backoff(monkeypatch: pytest.MonkeyPatch) -> list[float]:
 
 
 def _connector(*, closed: bool):
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
 
@@ -106,7 +106,7 @@ def test_a_soft_read_on_a_closed_session_is_just_no_data() -> None:
 def test_a_hard_read_on_a_closed_session_does_not_look_like_bad_credentials() -> None:
     """A hard call must still fail — but not as an auth problem, or the caller
     replays the password against a session that no longer exists."""
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         AuthenticationError,
         CariadError,
     )
@@ -128,7 +128,7 @@ def test_a_closed_session_is_never_retried(
     RED on the parent, which attempts the request and then sleeps its way
     through the full backoff ladder before giving up.
     """
-    from custom_components.vag_connect.cariad.exceptions import CariadError
+    from custom_components.mycupra_connect.cariad.exceptions import CariadError
 
     conn, session = _connector(closed=True)
     if soft:
@@ -145,7 +145,7 @@ def test_the_message_does_not_blame_vw() -> None:
     """UpstreamUnavailableError was right there and would have said the wrong
     thing. Whatever the wording becomes, it must not pin this on the backend
     or send the user to their account settings."""
-    from custom_components.vag_connect.cariad.exceptions import CariadError
+    from custom_components.mycupra_connect.cariad.exceptions import CariadError
 
     conn, _ = _connector(closed=True)
     with pytest.raises(CariadError) as excinfo:
@@ -172,7 +172,7 @@ def test_a_session_double_with_no_closed_attribute_still_works() -> None:
     uses getattr(..., False) precisely so none of them change behaviour; this
     pins that, because the obvious ``self._session.closed`` would break 40+
     tests with an AttributeError."""
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
 
@@ -209,7 +209,7 @@ def test_a_magicmock_session_is_not_mistaken_for_a_closed_one() -> None:
     """
     from unittest.mock import MagicMock
 
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
 
@@ -245,7 +245,7 @@ def test_the_whole_poll_makes_no_request_and_never_reaches_the_download() -> Non
     ``test_2208_download_closed_session.py``; this test keeps pinning the
     closed-from-the-start case.
     """
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
 
@@ -329,11 +329,11 @@ def test_a_session_closing_during_the_backoff_sleep_is_caught_too(
     Measured against the pre-fix code: two requests, one 3.0 s sleep, and
     RuntimeError("Session is closed") out of both paths.
     """
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
         _PORTAL_RETRY_DELAYS,
     )
-    from custom_components.vag_connect.cariad.exceptions import CariadError
+    from custom_components.mycupra_connect.cariad.exceptions import CariadError
 
     session = _FiveHundredThenClosed()
     conn = EUDataActConnector(session, brand="volkswagen")  # type: ignore[arg-type]
@@ -371,10 +371,10 @@ def test_the_login_path_does_not_crash_on_a_closed_session() -> None:
     It had been left unguarded deliberately, because nobody had traced whether
     something upstream converted it. The report answers that: nothing does.
     """
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         AuthenticationError,
         CariadError,
     )
@@ -397,7 +397,7 @@ def test_bearer_mode_still_short_circuits_before_the_new_guard() -> None:
     """The device-grant path mints its own token and makes no request, so it
     must keep returning without being told the session is gone. Guards on both
     sides of this would have made a Bearer-mode login fail for no reason."""
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
 

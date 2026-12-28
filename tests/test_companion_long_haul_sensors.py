@@ -5,14 +5,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.resources import read_driving_data
-from custom_components.vag_connect.companion.screen import parse_ui_dump
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
-from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED as SENSOR_REQUIRED
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.resources import read_driving_data
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
+from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED as SENSOR_REQUIRED
 
-ROOT = Path(__file__).parents[1] / "custom_components" / "vag_connect"
+ROOT = Path(__file__).parents[1] / "custom_components" / "mycupra_connect"
 FIXTURES = Path(__file__).parent / "fixtures"
 FIELDS = tuple(f"companion_long_trip_{part}" for part in (
     "distance_km", "duration_min", "avg_speed_kmh",

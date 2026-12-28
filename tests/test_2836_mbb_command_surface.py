@@ -22,8 +22,8 @@ specs in ``_mbb.py`` rather than there (noted in the PR body).
 from __future__ import annotations
 
 
-from custom_components.vag_connect.cariad import _mbb
-from custom_components.vag_connect.cariad._mbb import (
+from custom_components.mycupra_connect.cariad import _mbb
+from custom_components.mycupra_connect.cariad._mbb import (
     MBB_COMMAND_SURFACE,
     MBB_COMMANDS,
     MBB_GROUND_FIXTURE,

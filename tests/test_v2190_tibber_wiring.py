@@ -13,10 +13,10 @@ import hashlib
 
 import pytest
 
-from custom_components.vag_connect import config_flow as cf
-from custom_components.vag_connect.cariad._tibber_source import TibberDataSource
-from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect import config_flow as cf
+from custom_components.mycupra_connect.cariad._tibber_source import TibberDataSource
+from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _VIN = "WVWZZZ1KZAW000000"
 

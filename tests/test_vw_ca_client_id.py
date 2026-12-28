@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.api.vw_na import (
+from custom_components.mycupra_connect.cariad.api.vw_na import (
     BRAND_VW_NA,
     _CA_CLIENT_ID,
     VWNAClient,

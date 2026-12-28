@@ -55,7 +55,7 @@ class _DictStore:
 class TestTokenStorageLoad:
     @pytest.mark.asyncio
     async def test_never_saved_returns_none(self):
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage,
         )
         store = _DictStore(initial=None)
@@ -64,7 +64,7 @@ class TestTokenStorageLoad:
 
     @pytest.mark.asyncio
     async def test_non_dict_returns_none(self):
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage,
         )
         store = _DictStore(initial="garbage")
@@ -73,7 +73,7 @@ class TestTokenStorageLoad:
 
     @pytest.mark.asyncio
     async def test_version_mismatch_returns_none(self):
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage,
         )
         store = _DictStore(initial={
@@ -88,7 +88,7 @@ class TestTokenStorageLoad:
 
     @pytest.mark.asyncio
     async def test_missing_tokens_dict_returns_none(self):
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage, _STORAGE_VERSION,
         )
         store = _DictStore(initial={"version": _STORAGE_VERSION})
@@ -104,7 +104,7 @@ class TestTokenStorageLoad:
         flow and Data Act portal both produce token sets without one).
         Only access_token + id_token are required.
         """
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage, _STORAGE_VERSION,
         )
         # Empty access_token — definitively invalid
@@ -133,7 +133,7 @@ class TestTokenStorageLoad:
         TokenSets with empty refresh_token. Those must load successfully
         — the coordinator handles re-login when the access_token expires.
         """
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage, _STORAGE_VERSION,
         )
         store = _DictStore(initial={
@@ -151,7 +151,7 @@ class TestTokenStorageLoad:
 
     @pytest.mark.asyncio
     async def test_valid_tokens_load_correctly(self):
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage, _STORAGE_VERSION,
         )
         store = _DictStore(initial={
@@ -173,7 +173,7 @@ class TestTokenStorageLoad:
     async def test_load_swallows_storage_errors(self):
         """If the underlying Store helper raises, load() returns None
         instead of propagating — broken storage shouldn't kill setup."""
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage,
         )
         store = MagicMock()
@@ -185,10 +185,10 @@ class TestTokenStorageLoad:
 class TestTokenStorageSave:
     @pytest.mark.asyncio
     async def test_save_then_load_roundtrips(self):
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage,
         )
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         store = _DictStore()
         ts = TokenStorage(store)
         tokens = TokenSet(
@@ -201,10 +201,10 @@ class TestTokenStorageSave:
 
     @pytest.mark.asyncio
     async def test_save_refuses_incomplete_tokens(self):
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage,
         )
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         store = _DictStore()
         ts = TokenStorage(store)
         bad = TokenSet(access_token="", refresh_token="R", id_token="I")
@@ -214,10 +214,10 @@ class TestTokenStorageSave:
 
     @pytest.mark.asyncio
     async def test_save_swallows_storage_errors(self):
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage,
         )
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         store = MagicMock()
         store.async_save = AsyncMock(side_effect=OSError("disk full"))
         ts = TokenStorage(store)
@@ -230,7 +230,7 @@ class TestTokenStorageSave:
 class TestTokenStorageClear:
     @pytest.mark.asyncio
     async def test_clear_idempotent(self):
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage,
         )
         store = _DictStore(initial={"version": 1, "tokens": {}})
@@ -241,7 +241,7 @@ class TestTokenStorageClear:
 
     @pytest.mark.asyncio
     async def test_clear_swallows_errors(self):
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             TokenStorage,
         )
         store = MagicMock()
@@ -252,7 +252,7 @@ class TestTokenStorageClear:
 
 class TestStorageKey:
     def test_per_entry_isolation(self):
-        from custom_components.vag_connect.cariad.auth._token_storage import (
+        from custom_components.mycupra_connect.cariad.auth._token_storage import (
             storage_key_for_entry,
         )
         k1 = storage_key_for_entry("entry_A")
@@ -260,7 +260,7 @@ class TestStorageKey:
         assert k1 != k2
         assert "entry_A" in k1
         assert "entry_B" in k2
-        assert k1.startswith("vag_connect_tokens")
+        assert k1.startswith("mycupra_connect_tokens")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -270,8 +270,8 @@ class TestStorageKey:
 
 class TestSetPersistedTokens:
     def test_valid_tokens_set_internal_state(self):
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         c = CariadBaseClient.__new__(CariadBaseClient)
         c._tokens = None
         c._brand = MagicMock(name="brand")
@@ -281,7 +281,7 @@ class TestSetPersistedTokens:
         assert c._tokens == tok
 
     def test_none_is_noop(self):
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
         c = CariadBaseClient.__new__(CariadBaseClient)
         c._tokens = None
         c._brand = MagicMock()
@@ -289,8 +289,8 @@ class TestSetPersistedTokens:
         assert c._tokens is None
 
     def test_incomplete_tokens_ignored(self):
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         c = CariadBaseClient.__new__(CariadBaseClient)
         c._tokens = None
         c._brand = MagicMock()
@@ -302,8 +302,8 @@ class TestSetPersistedTokens:
 class TestNotifyTokensChanged:
     @pytest.mark.asyncio
     async def test_callback_fires_with_tokens(self):
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         c = CariadBaseClient.__new__(CariadBaseClient)
         c._tokens = TokenSet(access_token="A", refresh_token="R", id_token="I")
         c.on_tokens_changed = AsyncMock()
@@ -312,8 +312,8 @@ class TestNotifyTokensChanged:
 
     @pytest.mark.asyncio
     async def test_no_callback_no_op(self):
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         c = CariadBaseClient.__new__(CariadBaseClient)
         c._tokens = TokenSet(access_token="A", refresh_token="R", id_token="I")
         c.on_tokens_changed = None
@@ -323,7 +323,7 @@ class TestNotifyTokensChanged:
     async def test_no_tokens_no_callback(self):
         """If client has no tokens (e.g. cleared on logout), don't
         spam the callback with None — would write garbage to storage."""
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
         c = CariadBaseClient.__new__(CariadBaseClient)
         c._tokens = None
         c.on_tokens_changed = AsyncMock()
@@ -334,8 +334,8 @@ class TestNotifyTokensChanged:
     async def test_callback_exception_does_not_propagate(self):
         """A failing storage callback must NOT crash auth/refresh —
         runtime tokens are still valid in-memory."""
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         c = CariadBaseClient.__new__(CariadBaseClient)
         c._tokens = TokenSet(access_token="A", refresh_token="R", id_token="I")
         c.on_tokens_changed = AsyncMock(side_effect=OSError("disk full"))

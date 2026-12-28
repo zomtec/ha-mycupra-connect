@@ -38,7 +38,7 @@ from __future__ import annotations
 
 class TestSafeSlug:
     def _slug(self, s):
-        from custom_components.vag_connect.image import _safe_slug
+        from custom_components.mycupra_connect.image import _safe_slug
         return _safe_slug(s)
 
     def test_lowercase_passthrough(self):
@@ -65,7 +65,7 @@ class TestSafeSlug:
 
 class TestHumanize:
     def _h(self, s):
-        from custom_components.vag_connect.image import _humanize
+        from custom_components.mycupra_connect.image import _humanize
         return _humanize(s)
 
     def test_underscore_to_space_titlecase(self):
@@ -80,7 +80,7 @@ class TestHumanize:
 
 class TestSynthesizeMeta:
     def _meta(self, key):
-        from custom_components.vag_connect.image import _synthesize_meta
+        from custom_components.mycupra_connect.image import _synthesize_meta
         return _synthesize_meta(key)
 
     def test_ola_viewpoint_shape(self):
@@ -113,7 +113,7 @@ class TestSynthesizeMeta:
 
 class TestHasImageData:
     def _h(self, vehicle):
-        from custom_components.vag_connect.image import _has_image_data
+        from custom_components.mycupra_connect.image import _has_image_data
         return _has_image_data(vehicle)
 
     def test_image_urls_dict_truthy(self):
@@ -145,7 +145,7 @@ class TestHasImageData:
 def _setup_entities_for(vehicle: dict) -> list:
     """Drive _add_entities_for_vin via async_setup_entry's wrapper."""
     from unittest.mock import MagicMock
-    from custom_components.vag_connect import image as image_mod
+    from custom_components.mycupra_connect import image as image_mod
 
     # Build minimal fakes — we only exercise the closure logic, not HA.
     coordinator = MagicMock()
@@ -155,7 +155,7 @@ def _setup_entities_for(vehicle: dict) -> list:
     # VagRenderImageEntity directly (avoids needing the full HA setup
     # entry machinery). This mirrors what _add_entities_for_vin does
     # internally — the test asserts the *result* shape.
-    from custom_components.vag_connect.cariad.api.graphql import (
+    from custom_components.mycupra_connect.cariad.api.graphql import (
         RENDER_IMAGE_TYPES, RENDER_TYPE_BY_MEDIA,
     )
     image_urls = vehicle.get("image_urls") or {}
@@ -208,8 +208,8 @@ class TestDefaultEnabled:
 
     def _entity(self, suffix: str):
         from unittest.mock import MagicMock
-        from custom_components.vag_connect.image import VagRenderImageEntity
-        from custom_components.vag_connect.cariad.api.graphql import (
+        from custom_components.mycupra_connect.image import VagRenderImageEntity
+        from custom_components.mycupra_connect.cariad.api.graphql import (
             RENDER_IMAGE_TYPES,
         )
         meta = next(
@@ -233,7 +233,7 @@ class TestDefaultEnabled:
         # a CUPRA/SEAT/Skoda viewpoint is the only render that brand has, so it
         # must not be hidden behind the disabled-by-default rule.
         from unittest.mock import MagicMock
-        from custom_components.vag_connect.image import (
+        from custom_components.mycupra_connect.image import (
             VagRenderImageEntity, _synthesize_meta,
         )
         e = VagRenderImageEntity(

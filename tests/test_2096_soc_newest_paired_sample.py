@@ -21,7 +21,7 @@ from __future__ import annotations
 import random
 from datetime import datetime, timedelta, timezone
 
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 from tests.test_2096_pair_capture_times import (
     SOC_STAMP,
     SOC_STATE,
@@ -636,7 +636,7 @@ def test_a_leaf_time_in_the_future_does_not_beat_the_hv_pair() -> None:
 
 
 def test_the_export_import_brings_the_soc_flags_only_with_the_soc() -> None:
-    from custom_components.vag_connect.coordinator import _gap_fill_from_export
+    from custom_components.mycupra_connect.coordinator import _gap_fill_from_export
 
     hist = {"battery_soc": 55, "battery_soc_from_hv": True,
             "battery_soc_ts_paired": True}
@@ -665,7 +665,7 @@ def test_the_export_import_brings_the_soc_flags_only_with_the_soc() -> None:
 def test_an_imported_soc_does_not_lend_its_flags_to_a_later_reading() -> None:
     # the imported SoC is carried while the feed has none; then a feed SoC
     # with an unpaired time arrives: it must not wear the export's pair mark
-    from custom_components.vag_connect.coordinator import _gap_fill_from_export
+    from custom_components.mycupra_connect.coordinator import _gap_fill_from_export
 
     # a car without the HV pair: the export's SoC is a paired leaf reading
     snap = {"battery_soc": None}
@@ -732,7 +732,7 @@ def test_a_paired_time_never_goes_out_with_another_value() -> None:
 def test_an_export_without_the_pair_does_not_clear_the_hv_flag() -> None:
     # the flag is sticky in reconcile (the car sends the pair): an export
     # without the pair can set it but never clear it
-    from custom_components.vag_connect.coordinator import _gap_fill_from_export
+    from custom_components.mycupra_connect.coordinator import _gap_fill_from_export
 
     held = {"battery_soc": 70, "battery_soc_from_hv": True,
             "field_sources": {"battery_soc": "drivepulse"}}

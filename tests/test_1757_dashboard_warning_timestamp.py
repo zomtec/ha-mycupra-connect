@@ -24,12 +24,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
-_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 _LANGS = ("cs", "da", "de", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "sv")
 _HIST = "history_active_warnings_in_instrument_cluster_fff"
 _CONSUMERS = (
@@ -98,11 +98,11 @@ def test_the_0001_variant_is_left_for_discovery() -> None:
 
 
 def test_the_consumer_fields_do_not_raise_the_scout_repair() -> None:
-    from custom_components.vag_connect.cariad._reporter_pipeline import (
+    from custom_components.mycupra_connect.cariad._reporter_pipeline import (
         _SCOUT_REPAIR_SKIP_LEAVES,
         _is_scout_repair_skipped,
     )
-    from custom_components.vag_connect.cariad._unexpected_keys import UnexpectedField
+    from custom_components.mycupra_connect.cariad._unexpected_keys import UnexpectedField
 
     for leaf in _CONSUMERS:
         assert leaf in _SCOUT_REPAIR_SKIP_LEAVES
@@ -115,10 +115,10 @@ def test_the_consumer_fields_do_not_raise_the_scout_repair() -> None:
 
 def test_a_sibling_that_is_not_on_the_list_still_raises_it() -> None:
     """Proves the skip is keyed on those exact leaves and not on the family."""
-    from custom_components.vag_connect.cariad._reporter_pipeline import (
+    from custom_components.mycupra_connect.cariad._reporter_pipeline import (
         _is_scout_repair_skipped,
     )
-    from custom_components.vag_connect.cariad._unexpected_keys import UnexpectedField
+    from custom_components.mycupra_connect.cariad._unexpected_keys import UnexpectedField
 
     field = UnexpectedField(
         path="eu_data_act.fourth_active_consumer_", sample_masked='""',
@@ -143,7 +143,7 @@ def test_the_sensor_is_a_disabled_diagnostic_timestamp() -> None:
     from homeassistant.components.sensor import SensorDeviceClass
     from homeassistant.helpers.entity import EntityCategory
 
-    from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+    from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
     found = [d for d in SENSOR_DESCRIPTIONS if d.key == "dashboard_warnings_last_at"]
     assert len(found) == 1
@@ -156,7 +156,7 @@ def test_the_sensor_is_a_disabled_diagnostic_timestamp() -> None:
 
 def test_the_sensor_cannot_spawn_as_a_phantom() -> None:
     """EU-Data-Act dialect only — every other channel must leave it absent."""
-    from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+    from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
     assert "dashboard_warnings_last_at" in _DATA_PRESENT_REQUIRED
 

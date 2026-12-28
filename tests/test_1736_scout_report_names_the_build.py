@@ -22,9 +22,9 @@ import types
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad._error_reporter import ErrorRingBuffer
-from custom_components.vag_connect.cariad._unexpected_keys import UnexpectedField
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad._error_reporter import ErrorRingBuffer
+from custom_components.mycupra_connect.cariad._unexpected_keys import UnexpectedField
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 _VIN = "WVWZZZ1KZAW000596"
 
@@ -55,7 +55,7 @@ def _coordinator() -> VagConnectCoordinator:
 
 def _capture(coord: VagConnectCoordinator) -> dict[str, dict[str, Any]]:
     """Run the refresh with both pipeline helpers replaced by recorders."""
-    import custom_components.vag_connect.coordinator as mod
+    import custom_components.mycupra_connect.coordinator as mod
 
     seen: dict[str, dict[str, Any]] = {}
 
@@ -113,8 +113,8 @@ def test_the_resolver_stays_synchronous():
     """
     import inspect
 
-    from custom_components.vag_connect import _version as vmod
-    from custom_components.vag_connect import coordinator as mod
+    from custom_components.mycupra_connect import _version as vmod
+    from custom_components.mycupra_connect import coordinator as mod
 
     # The lookup itself moved into _version when the Porsche login report
     # (#1737) needed the same line — so the guard follows it there, and still
@@ -133,7 +133,7 @@ def test_the_resolver_stays_synchronous():
 
 def test_the_version_reaches_the_rendered_report():
     """End to end through the real builder, not a second copy of its format."""
-    from custom_components.vag_connect.cariad._reporter_pipeline import (
+    from custom_components.mycupra_connect.cariad._reporter_pipeline import (
         build_unexpected_keys_report,
     )
 
@@ -148,12 +148,12 @@ def test_the_version_reaches_the_rendered_report():
         integration_version=seen["scout"]["integration_version"],
     )
 
-    assert "**Integration:** `vag_connect 4.11.0`" in body
+    assert "**Integration:** `mycupra_connect 4.11.0`" in body
 
 
 def test_an_empty_version_renders_no_integration_line():
-    """Rather than `vag_connect ` with nothing after it."""
-    from custom_components.vag_connect.cariad._reporter_pipeline import (
+    """Rather than `mycupra_connect ` with nothing after it."""
+    from custom_components.mycupra_connect.cariad._reporter_pipeline import (
         build_unexpected_keys_report,
     )
 

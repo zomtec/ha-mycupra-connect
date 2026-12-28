@@ -27,8 +27,8 @@ import aiohttp
 import pytest
 from aiohttp import ClientConnectorError, ClientPayloadError, ServerDisconnectedError
 
-from custom_components.vag_connect.cariad.api import base
-from custom_components.vag_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.api import base
+from custom_components.mycupra_connect.cariad.exceptions import APIError
 
 _VIN = "TMBZZZ00000000000"
 _URL = f"https://mysmob.api.connect.skoda-auto.cz/api/v2/vehicle-access/{_VIN}/honk-and-flash"
@@ -69,7 +69,7 @@ class _Session:
 
 
 def _client(session: _Session) -> Any:
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient(session, "u@t.invalid", "pw")  # type: ignore[arg-type]
     c._session = session  # type: ignore[assignment]
@@ -292,7 +292,7 @@ def test_skoda_warning_lights_are_sent_once_on_a_5xx(sleeps: list[float]) -> Non
 def test_seat_cupra_command_5xx_through_its_own_request_goes_out_once(
     brand: str, sleeps: list[float]
 ) -> None:
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     session = _Session([503, 200, 200, 200])
     c = SeatCupraClient(MagicMock(), brand, "u@t.invalid", "pw")

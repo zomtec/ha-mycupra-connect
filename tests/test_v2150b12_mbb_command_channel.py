@@ -12,9 +12,9 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _client(strategy: str) -> VWEUClient:
@@ -139,7 +139,7 @@ def test_is_read_only_true_when_flag_set_but_not_armed() -> None:
 # ── v2.20.0 SEAT/CUPRA attestation wall (two-way cut) ─────────────────────────
 
 def _brand_coord(brand: str, *, strategy: str = "ola") -> object:
-    from custom_components.vag_connect.const import CONF_BRAND
+    from custom_components.mycupra_connect.const import CONF_BRAND
 
     stub = type("S", (), {})()
     stub.entry = MagicMock()

@@ -26,9 +26,9 @@ import asyncio
 import threading
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
-_MOD = "custom_components.vag_connect.coordinator"
+_MOD = "custom_components.mycupra_connect.coordinator"
 
 VIN_ACTIVE = "WVWZZZ3CZ9W000000"
 VIN_DISABLED = "WVGZZZE27PP000000"  # e.g. a sold car, device disabled by the user

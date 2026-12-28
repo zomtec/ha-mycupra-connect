@@ -13,11 +13,11 @@ stays as the fallback when no encoding UUID is present.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _NAME = "battery_state_report.charge_rate"
 _FLOAT_UUID = "1efb6000-6b54-366a-9233-d320699687cf"   # "The float value" = km/h

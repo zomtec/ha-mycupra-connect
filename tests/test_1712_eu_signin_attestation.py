@@ -37,15 +37,15 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth.idk import _EU_ATTESTATION_ERROR
-from custom_components.vag_connect.cariad._util import oauth_error_code
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.auth.idk import _EU_ATTESTATION_ERROR
+from custom_components.mycupra_connect.cariad._util import oauth_error_code
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     EuropeAttestationError,
     NorthAmericaAttestationError,
 )
 
-_ROOT = Path(__file__).parents[1] / "custom_components" / "vag_connect"
+_ROOT = Path(__file__).parents[1] / "custom_components" / "mycupra_connect"
 
 # The live rejection, as measured on an Audi account (2026-10-16).
 _WALL_BODY = json.dumps({"error": "invalid assertion headers"})
@@ -135,7 +135,7 @@ _QMS = [("aa" * 16, "qm-current"), ("bb" * 16, "qm-prior")]
 @pytest.fixture
 def _fixed_chain(monkeypatch: pytest.MonkeyPatch) -> None:
     """Pin the candidate chain to 3 client_ids × 2 qmauth pairs."""
-    from custom_components.vag_connect.cariad.auth import _auth_config_resolver as r
+    from custom_components.mycupra_connect.cariad.auth import _auth_config_resolver as r
 
     monkeypatch.setattr(r.AuthConfigResolver, "oauth_client_id_chain", lambda self: list(_CIDS))
     monkeypatch.setattr(r.AuthConfigResolver, "qmauth_chain", lambda self: list(_QMS))
@@ -155,8 +155,8 @@ class TestFailFast:
     def test_the_wall_stops_once_every_qmauth_secret_is_refused(self) -> None:
         import asyncio
 
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
 
         session, posts = _session_answering(400, _WALL_BODY)
         auth = IDKAuth(session, BRAND_AUDI)
@@ -173,8 +173,8 @@ class TestFailFast:
         # secret has not been refused that way, the walk must go on.
         import asyncio
 
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
 
         grant = json.dumps({"error": "invalid_grant"})
         # Order is client_id-major: (a,current) (a,prior) (b,current) …
@@ -191,8 +191,8 @@ class TestFailFast:
         # branch walks its client_id chain whatever the body says.
         import asyncio
 
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_SEAT
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_SEAT
 
         session, posts = _session_answering(400, _WALL_BODY)
         auth = IDKAuth(session, BRAND_SEAT)
@@ -207,8 +207,8 @@ class TestFailFast:
         # chain has to keep working exactly as before.
         import asyncio
 
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
 
         session, posts = _session_answering(400, json.dumps({"error": "invalid_grant"}))
         auth = IDKAuth(session, BRAND_AUDI)
@@ -220,14 +220,14 @@ class TestFailFast:
 
 class TestConfigFlowMapping:
     def test_map_error_keeps_the_key(self) -> None:
-        from custom_components.vag_connect.config_flow import _map_error
+        from custom_components.mycupra_connect.config_flow import _map_error
 
         # Unlisted keys silently become "cannot_connect", which is how a new
         # error reaches the user as a generic one.
         assert _map_error("eu_signin_attestation") == "eu_signin_attestation"
 
     def test_the_na_twin_still_maps(self) -> None:
-        from custom_components.vag_connect.config_flow import _map_error
+        from custom_components.mycupra_connect.config_flow import _map_error
 
         assert _map_error("na_signin_attestation") == "na_signin_attestation"
 
@@ -268,11 +268,11 @@ class TestRuntimePath:
         # that is already right.
         # Since #1848 the reasons come from _auth_refusal_reason; checked on
         # the result rather than on the order of handlers in the source.
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             AuthenticationError,
             EuropeAttestationError,
         )
-        from custom_components.vag_connect.coordinator import (
+        from custom_components.mycupra_connect.coordinator import (
             VagConnectCoordinator,
         )
 
@@ -284,7 +284,7 @@ class TestRuntimePath:
         # The wall does not clear on its own. As a soft ConfigEntryNotReady HA
         # would re-run the whole login on every backoff tick (#909), against a
         # rate-limited endpoint, while the message says retrying cannot help.
-        from custom_components.vag_connect import (
+        from custom_components.mycupra_connect import (
             _HARD_AUTH_SETUP_ERRORS,
             _SETUP_ERRORS,
         )
@@ -326,7 +326,7 @@ def _strategy_client(brand: str = "audi"):
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
 
-    from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+    from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
 
     me = CariadBaseClient.__new__(CariadBaseClient)
     me._brand = SimpleNamespace(name=brand)
@@ -373,7 +373,7 @@ class TestStrategyLoop:
     async def test_a_specific_portal_stop_keeps_precedence(self) -> None:
         # GUARD: a portal stop names an action the user can take; the wall
         # must not hide it.
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             PortalInteractionRequiredError,
         )
 

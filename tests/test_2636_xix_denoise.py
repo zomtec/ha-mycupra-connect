@@ -5,10 +5,10 @@ The 2026-12-15 array dialect mirrors internal ECU mnemonics
 (``<signal>_XIX_<module>_XIX_<platform>``) that each duplicate a value an
 existing sensor already shows. They are consumed so the Vehicle Data Scout
 stops re-filing them; the odometer one is NOT fed into odometer_km."""
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 # Exact field names and sample values from the #2636 report body (volkswagen).
 _REDUNDANT = {

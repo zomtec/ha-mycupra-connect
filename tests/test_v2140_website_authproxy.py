@@ -26,13 +26,13 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
     map_charging_to_vehicle_data,
     map_maintenance_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 # ── charging/status → VehicleData mapping ──────────────────────────────────

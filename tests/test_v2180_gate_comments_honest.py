@@ -26,7 +26,7 @@ import tokenize
 
 import pytest
 
-_ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components/vag_connect"
+_ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
 _GATE = "_DATA_PRESENT_REQUIRED"
 _DESC_CALL_SUFFIX = "Description"
 

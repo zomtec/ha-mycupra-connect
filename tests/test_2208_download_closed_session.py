@@ -79,7 +79,7 @@ def _connector(session: _Session, *, close_on_listing: bool) -> Any:
     Two dataset files are listed, so the download loop has a second candidate
     to move on to after a transient answer.
     """
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
 

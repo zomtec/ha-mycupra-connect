@@ -10,12 +10,12 @@ Evets David + Stuart McBride + Jordan Waeles all chimed in.
 
 The rename is **marketing-only** per user decision in the planning
 phase:
-- The integration ``DOMAIN`` stays ``vag_connect`` (entity-IDs depend
+- The integration ``DOMAIN`` stays ``mycupra_connect`` (entity-IDs depend
   on it; renaming would break every existing user's automations +
   recorder history)
-- The custom-components folder stays ``custom_components/vag_connect/``
-- All service-call prefixes stay ``vag_connect.lock`` etc.
-- The easter-egg service stays ``vag_connect.show_vag`` (Jordan Waeles'
+- The custom-components folder stays ``custom_components/mycupra_connect/``
+- All service-call prefixes stay ``mycupra_connect.lock`` etc.
+- The easter-egg service stays ``mycupra_connect.show_vag`` (Jordan Waeles'
   Pandas-style joke — preserved by design)
 
 What CHANGES:
@@ -38,13 +38,13 @@ import pytest
 
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_MANIFEST = _REPO_ROOT / "custom_components" / "vag_connect" / "manifest.json"
+_MANIFEST = _REPO_ROOT / "custom_components" / "mycupra_connect" / "manifest.json"
 _HACS_JSON = _REPO_ROOT / "hacs.json"
-_STRINGS = _REPO_ROOT / "custom_components" / "vag_connect" / "strings.json"
-_TRANSLATIONS_DIR = _REPO_ROOT / "custom_components" / "vag_connect" / "translations"
-_CONST_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "const.py"
+_STRINGS = _REPO_ROOT / "custom_components" / "mycupra_connect" / "strings.json"
+_TRANSLATIONS_DIR = _REPO_ROOT / "custom_components" / "mycupra_connect" / "translations"
+_CONST_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "const.py"
 _README_MD = _REPO_ROOT / "README.md"
-_SRC_DIR = _REPO_ROOT / "custom_components" / "vag_connect"
+_SRC_DIR = _REPO_ROOT / "custom_components" / "mycupra_connect"
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -63,7 +63,7 @@ class TestDisplayNameRenamed:
         h = json.loads(_HACS_JSON.read_text(encoding="utf-8"))
         assert h["name"] == "VW Group Connect"
 
-    def test_strings_json_no_vag_connect(self) -> None:
+    def test_strings_json_no_old_display_name(self) -> None:
         """strings.json must no longer contain the old display name."""
         text = _STRINGS.read_text(encoding="utf-8")
         # "VAG Connect" (integration name) must be gone.
@@ -74,7 +74,7 @@ class TestDisplayNameRenamed:
         "lang",
         ["de", "en", "fr", "es", "nl", "pl", "cs", "sv"],
     )
-    def test_translation_no_vag_connect(self, lang: str) -> None:
+    def test_translation_no_old_display_name(self, lang: str) -> None:
         text = (_TRANSLATIONS_DIR / f"{lang}.json").read_text(encoding="utf-8")
         assert "VAG Connect" not in text, (
             f"{lang}.json still contains 'VAG Connect' — bulk-replace missed it"
@@ -101,7 +101,7 @@ class TestNoVagConnectInCodeOrRelease:
     """
 
 
-    def test_no_vag_connect_display_name_in_python_source(self) -> None:
+    def test_no_old_display_name_in_python_source(self) -> None:
         offenders: list[str] = []
         for py in _SRC_DIR.rglob("*.py"):
             if "__pycache__" in py.parts:
@@ -166,8 +166,8 @@ class TestRepoUrlRenamed:
 class TestNothingActuallyChanged:
     def test_domain_constant_unchanged(self) -> None:
         text = _CONST_PY.read_text(encoding="utf-8")
-        assert 'DOMAIN = "vag_connect"' in text, (
-            "CRITICAL: DOMAIN was changed from vag_connect — this would "
+        assert 'DOMAIN = "mycupra_connect"' in text, (
+            "CRITICAL: DOMAIN was changed from mycupra_connect — this would "
             "break every existing user's config entries, entity-IDs, "
             "and automations. The marketing-only rename must NOT touch "
             "the DOMAIN. If this is intentional, ship as v4.0.0 MAJOR "
@@ -176,21 +176,21 @@ class TestNothingActuallyChanged:
 
     def test_manifest_domain_unchanged(self) -> None:
         m = json.loads(_MANIFEST.read_text(encoding="utf-8"))
-        assert m["domain"] == "vag_connect"
+        assert m["domain"] == "mycupra_connect"
 
     def test_custom_components_folder_unchanged(self) -> None:
-        assert (_REPO_ROOT / "custom_components" / "vag_connect").is_dir(), (
-            "CRITICAL: custom_components/vag_connect/ was renamed — HACS "
+        assert (_REPO_ROOT / "custom_components" / "mycupra_connect").is_dir(), (
+            "CRITICAL: custom_components/mycupra_connect/ was renamed — HACS "
             "+ HA both bind to this folder name. Renaming would break "
             "every existing install."
         )
 
     def test_easter_egg_service_name_preserved(self) -> None:
-        """show_vag service-ID stays vag_connect.show_vag (Jordan's joke)."""
-        init_py = (_REPO_ROOT / "custom_components" / "vag_connect" / "__init__.py").read_text(
+        """show_vag service-ID stays mycupra_connect.show_vag (Jordan's joke)."""
+        init_py = (_REPO_ROOT / "custom_components" / "mycupra_connect" / "__init__.py").read_text(
             encoding="utf-8"
         )
-        services_yaml = (_REPO_ROOT / "custom_components" / "vag_connect" / "services.yaml").read_text(
+        services_yaml = (_REPO_ROOT / "custom_components" / "mycupra_connect" / "services.yaml").read_text(
             encoding="utf-8"
         )
         assert '"show_vag"' in init_py

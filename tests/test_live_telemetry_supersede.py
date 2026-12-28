@@ -15,12 +15,12 @@ untouched.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._channel_merge import (
+from custom_components.mycupra_connect.cariad._channel_merge import (
     _LIVE_CLOSURE,
     _LIVE_TELEMETRY,
     merge_channels,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _v(**kw) -> VehicleData:

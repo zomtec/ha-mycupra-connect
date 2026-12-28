@@ -19,8 +19,8 @@ nor charged and the app showing 71.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import _walk_fields
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import _walk_fields
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 
 def _log(entries: list[tuple[str, str]]) -> dict:
@@ -136,7 +136,7 @@ class TestClimatisationTimerAlias:
 
     @staticmethod
     def _parse(raw: dict):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
         c = VWEUClient.__new__(VWEUClient)
         return c._parse_status("VIN123", raw, {})

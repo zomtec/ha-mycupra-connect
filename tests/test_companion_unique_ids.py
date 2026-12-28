@@ -12,7 +12,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_STRATEGY,
     STRATEGY_COMPANION_ADB,
     is_companion_entry_data,
@@ -48,7 +48,7 @@ def test_is_companion_entry_data() -> None:
 
 
 def test_companion_entity_does_not_collide_with_cloud_entity() -> None:
-    from custom_components.vag_connect.entity_base import VagConnectEntity
+    from custom_components.mycupra_connect.entity_base import VagConnectEntity
 
     cloud = VagConnectEntity(_coordinator(False), VIN, "battery_soc")
     companion = VagConnectEntity(_coordinator(True), VIN, "battery_soc")
@@ -80,7 +80,7 @@ def _reg(entity_id: str, unique_id: str) -> SimpleNamespace:
 
 
 def test_setup_moves_registered_ids_in_place() -> None:
-    import custom_components.vag_connect as integ
+    import custom_components.mycupra_connect as integ
 
     entries = [
         _reg("sensor.tiguan_adb_charging_speed", f"{VIN}_charging_rate_kmh"),
@@ -109,7 +109,7 @@ def test_setup_moves_registered_ids_in_place() -> None:
 
 
 def test_setup_migration_skips_when_target_id_exists() -> None:
-    import custom_components.vag_connect as integ
+    import custom_components.mycupra_connect as integ
 
     old = _reg("sensor.tiguan_battery_level_2", f"{VIN}_battery_soc")
     taken = _reg("sensor.tiguan_companion_battery", f"{VIN}_companion_battery_soc")
@@ -123,7 +123,7 @@ def test_setup_migration_skips_when_target_id_exists() -> None:
 
 
 def test_utility_meter_probe_follows_the_namespace() -> None:
-    from custom_components.vag_connect import utility_meter
+    from custom_components.mycupra_connect import utility_meter
 
     registry = _FakeRegistry([_reg("sensor.odo", f"{VIN}_companion_odometer_km")])
     with patch.object(utility_meter.er, "async_get", return_value=registry):
@@ -133,11 +133,11 @@ def test_utility_meter_probe_follows_the_namespace() -> None:
 
 def test_no_companion_entity_key_carries_the_infix_again() -> None:
     """The helper adds the infix; a key starting with it would double it."""
-    from custom_components.vag_connect.button import (
+    from custom_components.mycupra_connect.button import (
         VagCompanionForceRefreshButton,
         VagCompanionResetButton,
     )
-    from custom_components.vag_connect.sensor import VagCompanionChargeModeSensor
+    from custom_components.mycupra_connect.sensor import VagCompanionChargeModeSensor
 
     coord = _coordinator(True)
     for cls in (VagCompanionResetButton, VagCompanionForceRefreshButton,
@@ -148,7 +148,7 @@ def test_no_companion_entity_key_carries_the_infix_again() -> None:
 
 
 def test_doubled_ids_from_earlier_fork_builds_are_repaired() -> None:
-    import custom_components.vag_connect as integ
+    import custom_components.mycupra_connect as integ
 
     entries = [
         _reg("button.tiguan_reset", f"{VIN}_companion_companion_reset_button"),
@@ -173,8 +173,8 @@ def test_doubled_ids_from_earlier_fork_builds_are_repaired() -> None:
 def test_migration_runs_once_per_entry_and_version() -> None:
     """The flag, not an id prefix, says the move is done; version 1 entries
     run once more to repair doubled ids."""
-    import custom_components.vag_connect as integ
-    from custom_components.vag_connect.const import CONF_COMPANION_UID_NAMESPACE
+    import custom_components.mycupra_connect as integ
+    from custom_components.mycupra_connect.const import CONF_COMPANION_UID_NAMESPACE
 
     base = {CONF_STRATEGY: STRATEGY_COMPANION_ADB}
     assert integ._companion_uid_migration_due(base)

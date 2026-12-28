@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pathlib
 
-from custom_components.vag_connect.cariad.vehicle_cache import account_identity_hash
+from custom_components.mycupra_connect.cariad.vehicle_cache import account_identity_hash
 
 # ── the pure fingerprint ────────────────────────────────────────────────────
 
@@ -44,7 +44,7 @@ def test_hash_does_not_leak_the_identity() -> None:
 
 _COORD = (
     pathlib.Path(__file__).resolve().parents[1]
-    / "custom_components/vag_connect/coordinator.py"
+    / "custom_components/mycupra_connect/coordinator.py"
 )
 
 

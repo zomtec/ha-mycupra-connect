@@ -9,7 +9,7 @@ the valid case around it would have been rejected too.
 
 The module is loaded from its file, not through the package. That is part of
 what is tested: ``scripts/sign_notices.py`` has to run it on a machine without
-Home Assistant, and importing ``custom_components.vag_connect`` would pull Home
+Home Assistant, and importing ``custom_components.mycupra_connect`` would pull Home
 Assistant in through the package ``__init__``.
 
 Keys are generated per run, and no test depends on which key ids ship. The
@@ -32,7 +32,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 _ROOT = Path(__file__).resolve().parents[1]
-_FEED_FILE = _ROOT / "custom_components" / "vag_connect" / "notices_feed.py"
+_FEED_FILE = _ROOT / "custom_components" / "mycupra_connect" / "notices_feed.py"
 
 
 def _load(name: str, path: Path) -> ModuleType:

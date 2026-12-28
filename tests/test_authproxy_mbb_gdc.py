@@ -23,7 +23,7 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad._authproxy import (
+from custom_components.mycupra_connect.cariad._authproxy import (
     _GDC_MBB,
     _GDC_WCAR,
     build_transactionhistory_url,
@@ -31,10 +31,10 @@ from custom_components.vag_connect.cariad._authproxy import (
     build_warninglights_url,
     gdc_for_backend,
 )
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
 
 # ── pure: gdc_for_backend + builder gdc threading ──────────────────────────

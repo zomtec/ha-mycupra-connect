@@ -11,11 +11,11 @@ import pytest
 import yaml
 
 VIN = "TMBJJ7NX1M0000002"
-_ROOT = Path(__file__).resolve().parents[1] / "custom_components/vag_connect"
+_ROOT = Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
 
 
 def _coord():
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c._cariad_cmd = AsyncMock()

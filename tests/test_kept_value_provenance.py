@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import copy
 
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 _T_OLD = "2026-09-30T06:00:00+00:00"
 _T_NEW = "2026-10-05T06:00:00+00:00"

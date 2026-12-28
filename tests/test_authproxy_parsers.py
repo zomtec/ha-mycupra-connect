@@ -11,8 +11,8 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad import _authproxy as ap
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad import _authproxy as ap
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
 
@@ -361,10 +361,10 @@ class TestMaintenanceRealShape:
     flat fields directly under ``data`` (NOT wrapped in maintenanceStatus.value)."""
 
     def test_flat_golf_shape_maps_odometer_service_and_captured_ts(self) -> None:
-        from custom_components.vag_connect.cariad.auth._website_authproxy import (
+        from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
             map_maintenance_to_vehicle_data,
         )
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         payload = {"data": {
             "carCapturedTimestamp": "2026-06-22T18:20:30Z",

@@ -44,8 +44,8 @@ class TestOpportunisticUpgradeBranches:
     """Three branches of the hybrid_full + opportunistic exchange path."""
 
     def _make_idk(self):
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BrandConfig
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BrandConfig
 
         brand = BrandConfig(
             name="volkswagen",
@@ -70,7 +70,7 @@ class TestOpportunisticUpgradeBranches:
         because those carry a usable refresh_token for the 2h boundary.
         """
         # Importing the module-level TokenSet model
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         upgraded = TokenSet(
             access_token="standard-flow-access",
@@ -107,10 +107,10 @@ class TestOpportunisticUpgradeBranches:
     def test_exchange_fails_with_403_keeps_hybrid_tokens(self) -> None:
         """Wall still enforced: exchange raises -> hybrid tokens kept."""
         import asyncio
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             AuthenticationError,
         )
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         async def decision(hybrid_set, exchange_fn):
             try:
@@ -137,7 +137,7 @@ class TestOpportunisticUpgradeBranches:
     def test_exchange_returns_empty_refresh_keeps_hybrid_tokens(self) -> None:
         """Soft fail: exchange returns no refresh_token -> stay on hybrid."""
         import asyncio
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         async def decision(hybrid_set, exchange_fn):
             try:
@@ -173,7 +173,7 @@ class TestNoRegressionFromV260:
     """
 
     def test_invariant_holds_across_all_three_branches(self) -> None:
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         hybrid = TokenSet(
             access_token="hyb-access",

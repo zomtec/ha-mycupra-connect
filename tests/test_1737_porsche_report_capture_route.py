@@ -22,9 +22,9 @@ import json
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
 
-_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 _LANGS = ("cs", "da", "de", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "sv")
 _URL = VagConnectConfigFlow._porsche_report_url
 
@@ -47,7 +47,7 @@ def test_a_failed_setup_is_never_sent_to_the_three_dots_menu() -> None:
     assert "no entry yet" in body
     # ...and it still offers a way to get the deeper lines
     assert "configuration.yaml" in body
-    assert "custom_components.vag_connect.cariad.auth.porsche: debug" in body
+    assert "custom_components.mycupra_connect.cariad.auth.porsche: debug" in body
 
 
 def test_a_reauth_report_is_asked_for_diagnostics_it_actually_has() -> None:
@@ -110,7 +110,7 @@ def test_a_captcha_report_asks_whether_the_image_rendered() -> None:
 
 def test_the_report_names_our_version_when_it_is_known() -> None:
     body = _body("reauth", "porsche_captcha", version="4.11.1")
-    assert "- Integration: vag_connect 4.11.1" in body
+    assert "- Integration: mycupra_connect 4.11.1" in body
 
 
 def test_an_unknown_version_renders_no_line_at_all() -> None:

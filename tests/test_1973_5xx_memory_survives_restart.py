@@ -30,13 +30,13 @@ import pytest
 
 
 def retry_memory_from_cache(*a: Any) -> Any:
-    from custom_components.vag_connect.cariad import vehicle_cache
+    from custom_components.mycupra_connect.cariad import vehicle_cache
 
     return vehicle_cache.retry_memory_from_cache(*a)
 
 
 def retry_memory_to_cache(*a: Any) -> Any:
-    from custom_components.vag_connect.cariad import vehicle_cache
+    from custom_components.mycupra_connect.cariad import vehicle_cache
 
     return vehicle_cache.retry_memory_to_cache(*a)
 
@@ -84,7 +84,7 @@ class _Session:
 
 
 def _client(session: _Session) -> Any:
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient(session, "u@t.invalid", "pw")  # type: ignore[arg-type]
     c._session = session  # type: ignore[assignment]
@@ -94,7 +94,7 @@ def _client(session: _Session) -> Any:
 
 @pytest.fixture(autouse=True)
 def _no_real_sleeping(monkeypatch: pytest.MonkeyPatch) -> list[float]:
-    from custom_components.vag_connect.cariad.api import base
+    from custom_components.mycupra_connect.cariad.api import base
 
     waits: list[float] = []
 
@@ -106,7 +106,7 @@ def _no_real_sleeping(monkeypatch: pytest.MonkeyPatch) -> list[float]:
 
 
 def _get(c: Any, url: str) -> Any:
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     try:
         return asyncio.new_event_loop().run_until_complete(c._request("GET", url))
@@ -290,7 +290,7 @@ class TestOtherClientsAreUnaffected:
         assert _client(_Session(default=200)).export_5xx_memory() == {}
 
     def test_a_client_built_without_init_still_exports_and_restores(self) -> None:
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
         c = SkodaClient.__new__(SkodaClient)
         assert c.export_5xx_memory() == {}
@@ -300,8 +300,8 @@ class TestOtherClientsAreUnaffected:
         """Every client built on the base gets the same two methods; the ones
         that are not (Porsche, VW NA, companion) are skipped by the coordinator
         through ``getattr``, so a brand without the memory is not touched."""
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-        from custom_components.vag_connect.cariad.api.porsche import PorscheClient
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
 
         assert hasattr(CariadBaseClient, "export_5xx_memory")
         assert not hasattr(PorscheClient, "export_5xx_memory")
@@ -312,7 +312,7 @@ class TestOtherClientsAreUnaffected:
 # --------------------------------------------------------------------------
 
 def _coordinator_src() -> str:
-    path = (Path(__file__).parent.parent / "custom_components" / "vag_connect"
+    path = (Path(__file__).parent.parent / "custom_components" / "mycupra_connect"
             / "coordinator.py")
     return path.read_text(encoding="utf-8")
 
@@ -329,7 +329,7 @@ def test_the_snapshot_key_written_is_the_key_setup_reads() -> None:
 
 
 def test_the_snapshot_helper_survives_a_client_without_the_memory() -> None:
-    from custom_components.vag_connect.coordinator import _retry_5xx_snapshot
+    from custom_components.mycupra_connect.coordinator import _retry_5xx_snapshot
 
     assert _retry_5xx_snapshot(None) == {}
     assert _retry_5xx_snapshot(object()) == {}
@@ -342,7 +342,7 @@ def test_the_snapshot_helper_survives_a_client_without_the_memory() -> None:
 
 
 def test_the_snapshot_helper_passes_the_clients_memory_through() -> None:
-    from custom_components.vag_connect.coordinator import _retry_5xx_snapshot
+    from custom_components.mycupra_connect.coordinator import _retry_5xx_snapshot
 
     c = _client(_Session())
     _get(c, _READINESS)

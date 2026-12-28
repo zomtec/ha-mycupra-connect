@@ -13,8 +13,8 @@ import asyncio
 from types import SimpleNamespace
 from typing import Any
 
-from custom_components.vag_connect import async_remove_config_entry_device
-from custom_components.vag_connect.const import DOMAIN
+from custom_components.mycupra_connect import async_remove_config_entry_device
+from custom_components.mycupra_connect.const import DOMAIN
 
 VIN_LIVE = "WVWLIVE0000000001"
 VIN_GONE = "WVWGONE0000000002"

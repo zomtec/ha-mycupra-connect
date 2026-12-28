@@ -45,11 +45,11 @@ from __future__ import annotations
 import base64
 import json
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 MI = 1.60934
 
@@ -247,7 +247,7 @@ def test_every_converted_attribute_has_a_recorded_source() -> None:
     """
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _eu_data_act as m
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act as m
 
     src = inspect.getsource(m.map_dataset_to_vehicle_data)
     for attr in ("odometer_km", "range_km", "electric_range_km",
@@ -258,7 +258,7 @@ def test_every_converted_attribute_has_a_recorded_source() -> None:
 
 
 def test_the_fixed_km_set_matches_the_catalogue_claim() -> None:
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         _FIXED_KM_LEAVES,
     )
 

@@ -11,10 +11,10 @@ still raises it.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._reporter_pipeline import (
+from custom_components.mycupra_connect.cariad._reporter_pipeline import (
     _is_scout_repair_skipped,
 )
-from custom_components.vag_connect.cariad._unexpected_keys import UnexpectedField
+from custom_components.mycupra_connect.cariad._unexpected_keys import UnexpectedField
 
 
 def _f(path: str, sample: str = "") -> UnexpectedField:
@@ -97,7 +97,7 @@ def test_quoted_single_ownerless_key_is_repair_skipped() -> None:
 def test_a_sample_without_a_readable_annotation_keeps_the_substring_test() -> None:
     """The mask cuts a string at 80 characters, which can cut the annotation;
     then the old substring test still applies."""
-    from custom_components.vag_connect.cariad._unexpected_keys import mask_value
+    from custom_components.mycupra_connect.cariad._unexpected_keys import mask_value
 
     path = "eu_data_act.some_long_field"
     cut = mask_value("x" * 60 + " (uuid c0bb1348, deadbeef)", path_hint=path)
@@ -110,7 +110,7 @@ def test_a_sample_without_a_readable_annotation_keeps_the_substring_test() -> No
 
 def test_the_real_coordinator_sample_of_a_mixed_row_raises_the_repair() -> None:
     """End to end: the masked sample the coordinator builds from a discovery row."""
-    from custom_components.vag_connect.cariad._unexpected_keys import mask_value
+    from custom_components.mycupra_connect.cariad._unexpected_keys import mask_value
 
     row = "false (uuid c0bb1348, deadbeef)"
     path = "eu_data_act.open"

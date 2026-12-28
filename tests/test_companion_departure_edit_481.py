@@ -17,18 +17,18 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.companion import channel as channel_mod
-from custom_components.vag_connect.companion import transport as transport_mod
-from custom_components.vag_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
-from custom_components.vag_connect.companion.departure import (
+from custom_components.mycupra_connect.companion import channel as channel_mod
+from custom_components.mycupra_connect.companion import transport as transport_mod
+from custom_components.mycupra_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
+from custom_components.mycupra_connect.companion.departure import (
     compose_repeat_switch,
     departure_rows,
     read_compose_clock,
     wheel_target,
 )
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.screen import parse_ui_dump
-from custom_components.vag_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
 
 FIXTURES = Path(__file__).parent / "fixtures" / "companion_departure"
 LIST = (FIXTURES / "list_edit_481.xml").read_text(encoding="utf-8")
@@ -320,8 +320,8 @@ def test_a_modified_helper_is_never_pushed(monkeypatch):
 
 
 def test_only_the_direct_adb_transport_offers_the_helper():
-    from custom_components.vag_connect.companion.addon_transport import AddOnAdbTransport
-    from custom_components.vag_connect.companion.relay_transport import AgentRelayTransport
+    from custom_components.mycupra_connect.companion.addon_transport import AddOnAdbTransport
+    from custom_components.mycupra_connect.companion.relay_transport import AgentRelayTransport
 
     assert transport_mod.NetworkAdbTransport.can_read_hidden_nodes is True
     assert AddOnAdbTransport.can_read_hidden_nodes is False
@@ -413,7 +413,7 @@ async def test_prepare_pushes_the_pinned_helper_to_tmp():
     t = _adb()
     await t.a11y_prepare()
     [(local, remote)] = t._device.pushed
-    assert local.endswith("a11y_tree.dex") and remote == "/data/local/tmp/vag_connect_a11y.dex"
+    assert local.endswith("a11y_tree.dex") and remote == "/data/local/tmp/mycupra_connect_a11y.dex"
 
 
 @pytest.mark.asyncio
@@ -449,14 +449,14 @@ async def test_a_failed_push_closes_the_link():
 async def test_tree_set_and_cleanup_commands():
     t = _adb(TREE)
     assert await t.a11y_tree() == TREE
-    assert t._device.cmds[-1] == "CLASSPATH=/data/local/tmp/vag_connect_a11y.dex app_process / A11yTree"
+    assert t._device.cmds[-1] == "CLASSPATH=/data/local/tmp/mycupra_connect_a11y.dex app_process / A11yTree"
     t._device.out = "SET 1 true\n"
     assert await t.a11y_set_progress(1, 60001) is True
     assert t._device.cmds[-1].endswith("A11yTree set 1 60001.0")
     t._device.out = "SET 1 false\n"
     assert await t.a11y_set_progress(1, 60001) is False
     await t.a11y_cleanup()
-    assert t._device.cmds[-1] == "rm -f /data/local/tmp/vag_connect_a11y.dex"
+    assert t._device.cmds[-1] == "rm -f /data/local/tmp/mycupra_connect_a11y.dex"
 
 
 @pytest.mark.asyncio

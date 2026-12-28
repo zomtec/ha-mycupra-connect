@@ -24,7 +24,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.image import (
+from custom_components.mycupra_connect.image import (
     _CACHE_SUBDIR,
     _local_path,
     _local_url,
@@ -148,7 +148,7 @@ def test_the_purge_ignores_a_blank_vin(tmp_path):
 
 def test_the_hash_is_the_one_the_repository_already_uses():
     """Same rule in both places, not two implementations of it."""
-    from custom_components.vag_connect.cariad._util import hash_vin
+    from custom_components.mycupra_connect.cariad._util import hash_vin
     assert hash_vin(VIN) in _local_url(VIN, "side")
     assert hash_vin(VIN) != VIN
     assert len(hash_vin(VIN)) == 16
@@ -160,7 +160,7 @@ def test_the_hash_is_the_one_the_repository_already_uses():
 # through is not a gate.
 
 async def test_setup_removes_the_legacy_file_for_a_known_vehicle(tmp_path):
-    from custom_components.vag_connect import image as mod
+    from custom_components.mycupra_connect import image as mod
 
     stale = tmp_path / f"{VIN}_side.png"
     stale.write_bytes(b"written by an earlier version")
@@ -185,7 +185,7 @@ async def test_setup_removes_the_legacy_file_for_a_known_vehicle(tmp_path):
 
 
 async def test_setup_leaves_a_users_own_file_in_that_directory(tmp_path):
-    from custom_components.vag_connect import image as mod
+    from custom_components.mycupra_connect import image as mod
 
     mine = tmp_path / "my_own_picture.png"
     mine.write_bytes(b"not ours")

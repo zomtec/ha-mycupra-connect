@@ -35,10 +35,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.const import CONF_SCAN_INTERVAL
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
-from custom_components.vag_connect.const import DEFAULT_STALE_THRESHOLD_HOURS
-from custom_components.vag_connect.repairs import STALE_DATA_MIN_AGE_S
+from custom_components.mycupra_connect.const import CONF_SCAN_INTERVAL
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.const import DEFAULT_STALE_THRESHOLD_HOURS
+from custom_components.mycupra_connect.repairs import STALE_DATA_MIN_AGE_S
 
 
 def _coordinator(interval_min: int = 10) -> VagConnectCoordinator:
@@ -189,7 +189,7 @@ def test_every_republish_path_re_decides_the_verdict() -> None:
     would not be seen, which is why ``test_the_call_count_is_what_it_was``
     sits next to it.
     """
-    import custom_components.vag_connect.coordinator as coord_mod
+    import custom_components.mycupra_connect.coordinator as coord_mod
 
     lines = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8").splitlines()
     unguarded: list[str] = []
@@ -215,7 +215,7 @@ def test_the_call_count_is_what_it_was() -> None:
     either a path was added — and the test above should be read again — or one
     was removed and this file is describing history.
     """
-    import custom_components.vag_connect.coordinator as coord_mod
+    import custom_components.mycupra_connect.coordinator as coord_mod
 
     source = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8")
     calls = sum(
@@ -239,7 +239,7 @@ def test_the_restore_from_disk_re_decides() -> None:
     lines long with *two* such calls in it, so deleting the restore's own call
     left the test passing on the other one. Containment is not protection.
     """
-    import custom_components.vag_connect.coordinator as coord_mod
+    import custom_components.mycupra_connect.coordinator as coord_mod
 
     lines = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8").splitlines()
     sites = [

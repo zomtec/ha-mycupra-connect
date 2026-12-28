@@ -13,7 +13,7 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.exceptions import APIError
 
 _BASE = "https://ola.prod.code.seat.cloud.vwgroup.com"
 _VIN = "TESTVIN00CLIM001"
@@ -25,7 +25,7 @@ _ON = {"climatisationStatus": {"climatisationState": "heating"}}
 
 def _client(routes):
     """get_status client; ``routes`` maps a URL to a payload or an exception."""
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     client = SeatCupraClient(MagicMock(), "cupra", "u@t.de", "pw")
     client._user_id = "uid-123"

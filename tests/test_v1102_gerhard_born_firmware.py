@@ -43,7 +43,7 @@ from __future__ import annotations
 
 def _client():
     """Build a SeatCupraClient stub that exercises ``_parse_status`` paths."""
-    from custom_components.vag_connect.cariad.api.seat_cupra import (
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import (
         SeatCupraClient,
     )
 
@@ -53,7 +53,7 @@ def _client():
 
 
 def _data():
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.models import VehicleData
 
     return VehicleData(vin="VINBORN")
 
@@ -73,8 +73,8 @@ class TestBornChargingNewShape:
 
     def _exercise_charging_block(self, charge_status: dict) -> object:
         """Run only the v1.10.2 charging-block logic on synthetic input."""
-        from custom_components.vag_connect.cariad._util import safe_int
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad._util import safe_int
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="VINBORN")
         client = _client()
@@ -151,8 +151,8 @@ class TestBornChargingNewShape:
     def test_estimated_range_does_not_overwrite_dedicated_range(self):
         """If the ranges endpoint already set ``range_km`` we preserve it
         (the dedicated endpoint is preferred over the charging snapshot)."""
-        from custom_components.vag_connect.cariad._util import safe_int
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad._util import safe_int
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="VINX", range_km=999, electric_range_km=999)
         client = _client()
@@ -231,7 +231,7 @@ class TestBornStatusTopLevelFields:
     """
 
     def _exercise_status_block(self, status: dict) -> object:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="VINX")
         client = _client()
@@ -270,7 +270,7 @@ class TestScoutFindingsRegistered:
     so the Scout stops firing for his Born."""
 
     def test_battery_camelcase_paths_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["cupra"]["charging"]
@@ -278,7 +278,7 @@ class TestScoutFindingsRegistered:
         assert _path_matches("battery.estimatedRangeInKm", keys)
 
     def test_plug_short_paths_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["cupra"]["charging"]
@@ -286,7 +286,7 @@ class TestScoutFindingsRegistered:
         assert _path_matches("plug.lock", keys)
 
     def test_charging_nested_paths_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["cupra"]["charging"]
@@ -301,7 +301,7 @@ class TestScoutFindingsRegistered:
             assert _path_matches(path, keys), f"missing: {path}"
 
     def test_mycar_meta_blocks_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["cupra"]["mycar"]
@@ -309,7 +309,7 @@ class TestScoutFindingsRegistered:
         assert _path_matches("services", keys)
 
     def test_status_top_level_fields_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["cupra"]["status"]
@@ -317,7 +317,7 @@ class TestScoutFindingsRegistered:
             assert _path_matches(path, keys), f"missing: {path}"
 
     def test_charging_info_care_blocks_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["cupra"]["charging-info"]
@@ -326,7 +326,7 @@ class TestScoutFindingsRegistered:
 
     def test_seat_inherits_cupra_table(self):
         """SEAT shares OLA endpoints — must inherit Born 2026 fixes."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
         )
         assert EXPECTED_KEYS["seat"] is EXPECTED_KEYS["cupra"]

@@ -38,7 +38,7 @@ def mock_callback():
 
 class TestCupraSeatPushManagerConstruction:
     def test_brand_must_be_cupra_or_seat(self, mock_callback, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
         # Valid brands
@@ -63,10 +63,10 @@ class TestCupraSeatPushManagerConstruction:
                 )
 
     def test_initial_state_is_stopped(self, mock_callback, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
         m = CupraSeatPushManager(
             mock_callback,
             user_id="u",
@@ -85,10 +85,10 @@ class TestCupraSeatPushManagerConstruction:
 class TestCupraSeatPushManagerLifecycle:
     @pytest.mark.asyncio
     async def test_no_vins_stays_stopped(self, mock_callback, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
         m = CupraSeatPushManager(
             mock_callback,
             user_id="u",
@@ -103,10 +103,10 @@ class TestCupraSeatPushManagerLifecycle:
     async def test_missing_firebase_messaging_yields_unavailable(
         self, mock_callback, mock_token_provider, monkeypatch
     ):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
 
         original_import = importlib.import_module
 
@@ -131,10 +131,10 @@ class TestCupraSeatPushManagerLifecycle:
     async def test_start_then_stop_cleanup(
         self, mock_callback, mock_token_provider, monkeypatch
     ):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
         m = CupraSeatPushManager(
             mock_callback,
             user_id="u",
@@ -167,7 +167,7 @@ class TestCupraSeatPushManagerLifecycle:
     async def test_idempotent_start(
         self, mock_callback, mock_token_provider, monkeypatch
     ):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
         m = CupraSeatPushManager(
@@ -186,7 +186,7 @@ class TestCupraSeatPushManagerLifecycle:
 
     @pytest.mark.asyncio
     async def test_idempotent_stop(self, mock_callback, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
         m = CupraSeatPushManager(
@@ -207,7 +207,7 @@ class TestCupraSeatPushManagerLifecycle:
 
 class TestCupraSeatBackoffStateMachine:
     def _new_manager(self, brand="cupra"):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
         return CupraSeatPushManager(
@@ -219,7 +219,7 @@ class TestCupraSeatBackoffStateMachine:
         )
 
     def test_initial_backoff_is_5s(self):
-        from custom_components.vag_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
+        from custom_components.mycupra_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
         m = self._new_manager()
         assert m._backoff_seconds == _INITIAL_BACKOFF_S
         assert _INITIAL_BACKOFF_S == 5.0
@@ -231,14 +231,14 @@ class TestCupraSeatBackoffStateMachine:
         assert m._backoff_seconds > initial
 
     def test_advance_backoff_capped_at_max(self):
-        from custom_components.vag_connect.cariad.push.base import PUSH_MAX_BACKOFF_S as _MAX_BACKOFF_S
+        from custom_components.mycupra_connect.cariad.push.base import PUSH_MAX_BACKOFF_S as _MAX_BACKOFF_S
         m = self._new_manager()
         for _ in range(50):
             m._advance_backoff()
         assert m._backoff_seconds <= _MAX_BACKOFF_S * 1.15
 
     def test_reset_backoff_returns_to_initial(self):
-        from custom_components.vag_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
+        from custom_components.mycupra_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
         m = self._new_manager()
         m._advance_backoff()
         m._advance_backoff()
@@ -255,10 +255,10 @@ class TestCupraSeatBackoffStateMachine:
 class TestEventEmitInheritance:
     @pytest.mark.asyncio
     async def test_emit_calls_callback(self, mock_callback, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushUpdateEvent
+        from custom_components.mycupra_connect.cariad.push.base import PushUpdateEvent
         m = CupraSeatPushManager(
             mock_callback,
             user_id="u",
@@ -277,10 +277,10 @@ class TestEventEmitInheritance:
 
     @pytest.mark.asyncio
     async def test_callback_exception_does_not_propagate(self, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushUpdateEvent
+        from custom_components.mycupra_connect.cariad.push.base import PushUpdateEvent
         cb = AsyncMock(side_effect=ValueError("ola boom"))
         m = CupraSeatPushManager(
             cb,
@@ -302,12 +302,12 @@ class TestEventEmitInheritance:
 
 class TestConfigFlowOption:
     def test_const_defines_option_key(self):
-        from custom_components.vag_connect.const import CONF_ENABLE_PUSH_FCM
+        from custom_components.mycupra_connect.const import CONF_ENABLE_PUSH_FCM
         assert CONF_ENABLE_PUSH_FCM == "enable_push_fcm"
 
     def test_options_flow_includes_fcm_toggle(self):
-        from custom_components.vag_connect import config_flow
-        from custom_components.vag_connect.const import CONF_ENABLE_PUSH_FCM
+        from custom_components.mycupra_connect import config_flow
+        from custom_components.mycupra_connect.const import CONF_ENABLE_PUSH_FCM
         assert hasattr(config_flow, "CONF_ENABLE_PUSH_FCM")
         assert config_flow.CONF_ENABLE_PUSH_FCM == CONF_ENABLE_PUSH_FCM
 
@@ -315,7 +315,7 @@ class TestConfigFlowOption:
         """Both v1.18.0 MQTT toggle and v1.19.0 FCM toggle should
         exist independently in OptionsFlow — user can opt into one,
         the other, both, or neither depending on their fleet."""
-        from custom_components.vag_connect import config_flow
+        from custom_components.mycupra_connect import config_flow
         assert hasattr(config_flow, "CONF_ENABLE_PUSH_MQTT")
         assert hasattr(config_flow, "CONF_ENABLE_PUSH_FCM")
         # Two distinct option names
@@ -329,18 +329,18 @@ class TestConfigFlowOption:
 
 class TestModuleExports:
     def test_cupra_seat_fcm_exports_manager(self):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
         assert CupraSeatPushManager is not None
 
     def test_both_managers_share_pushmanager_base(self):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import (
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import (
             SkodaPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManager
+        from custom_components.mycupra_connect.cariad.push.base import PushManager
         assert issubclass(CupraSeatPushManager, PushManager)
         assert issubclass(SkodaPushManager, PushManager)

@@ -18,12 +18,12 @@ real feed report shape is live-gated — no raw feed trace exists in fixtures ye
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _GENERIC_FIELD_NAMES,
     _MAPPED_UUIDS,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 TRUNK = "25ed3407-82de-353e-9f3e-f37952731932"
 HOOD = "8540dd41-556c-3e41-aea9-3e28f8d80a2a"

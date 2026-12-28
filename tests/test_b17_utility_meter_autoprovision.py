@@ -15,7 +15,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.utility_meter import async_ensure_utility_meters
+from custom_components.mycupra_connect.utility_meter import async_ensure_utility_meters
 
 VIN = "WVWZZZTESTVIN0001"
 _UIDS = {
@@ -98,7 +98,7 @@ async def test_flow_init_failure_never_breaks_setup() -> None:
 # ── the eligibility probe (drives the options-flow toggle gate) ──────────────
 
 def test_any_source_sensor_present_true_when_a_source_exists() -> None:
-    from custom_components.vag_connect.utility_meter import (
+    from custom_components.mycupra_connect.utility_meter import (
         any_source_sensor_present,
     )
     reg = _registry(lambda d, i, uid: _UIDS.get(uid))
@@ -109,7 +109,7 @@ def test_any_source_sensor_present_true_when_a_source_exists() -> None:
 
 
 def test_any_source_sensor_present_false_when_none_registered() -> None:
-    from custom_components.vag_connect.utility_meter import (
+    from custom_components.mycupra_connect.utility_meter import (
         any_source_sensor_present,
     )
     reg = _registry(lambda d, i, uid: None)
@@ -120,7 +120,7 @@ def test_any_source_sensor_present_false_when_none_registered() -> None:
 
 
 def test_any_source_sensor_present_swallows_registry_error() -> None:
-    from custom_components.vag_connect.utility_meter import (
+    from custom_components.mycupra_connect.utility_meter import (
         any_source_sensor_present,
     )
     with patch(

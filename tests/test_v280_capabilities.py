@@ -25,12 +25,12 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad._capabilities import (
+from custom_components.mycupra_connect.cariad._capabilities import (
     DECLARED_CAPABILITIES,
 )
-from custom_components.vag_connect.cariad.models import BRANDS
-from custom_components.vag_connect.const import CONF_BRAND
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.models import BRANDS
+from custom_components.mycupra_connect.const import CONF_BRAND
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _make_coordinator(brand: str = "audi") -> VagConnectCoordinator:

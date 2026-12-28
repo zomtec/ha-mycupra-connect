@@ -46,8 +46,8 @@ import re
 
 import pytest
 
-from custom_components.vag_connect.companion import presets as P
-from custom_components.vag_connect.companion.presets import coerce
+from custom_components.mycupra_connect.companion import presets as P
+from custom_components.mycupra_connect.companion.presets import coerce
 
 _FIXTURES = pathlib.Path(__file__).parent / "fixtures" / "companion_battery"
 _HIS_FIXTURE = _FIXTURES / "gte_plugged_no_power_464.xml"

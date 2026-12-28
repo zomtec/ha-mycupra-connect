@@ -11,18 +11,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
-from custom_components.vag_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
-from custom_components.vag_connect.companion.charge_target import (
+from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
+from custom_components.mycupra_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
+from custom_components.mycupra_connect.companion.charge_target import (
     TARGET_MAX,
     TARGET_MIN,
     find_charge_target_row,
     snap_target,
 )
-from custom_components.vag_connect.companion.client import CompanionClient
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.resources import find_settings_entry
-from custom_components.vag_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.companion.client import CompanionClient
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.resources import find_settings_entry
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
 
 FIXTURES = Path(__file__).parent / "fixtures" / "companion_battery"
 VW = PRESETS["volkswagen"]
@@ -378,7 +378,7 @@ async def test_client_exposes_the_command_with_the_slider_bounds():
 
 
 def test_number_entity_offers_exactly_the_slider_steps():
-    from custom_components.vag_connect.number import NUMBER_DESCRIPTIONS, VagConnectNumber
+    from custom_components.mycupra_connect.number import NUMBER_DESCRIPTIONS, VagConnectNumber
 
     desc = next(d for d in NUMBER_DESCRIPTIONS if d.key == "target_soc")
     number = object.__new__(VagConnectNumber)
@@ -415,7 +415,7 @@ async def test_used_up_request_budget_pauses_with_a_clear_reason(alert):
 
 
 def test_request_limit_alert_is_recognised_in_any_installed_language():
-    from custom_components.vag_connect.companion.resources import find_request_limit
+    from custom_components.mycupra_connect.companion.resources import find_request_limit
 
     nodes = parse_ui_dump(_NOTE.replace(
         "The optimal value of the Battery Care Mode is 80%.", "Trop de demandes envoyées au véhicule"))

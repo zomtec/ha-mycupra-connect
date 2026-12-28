@@ -16,15 +16,15 @@ import re
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.cariad.api.skoda import (
+from custom_components.mycupra_connect.cariad.api.skoda import (
     _KEY_NAME_ALLOWED,
     _OFFICIAL_KEY_NAME,
     SkodaClient,
     _api_key_listing_extras,
     _api_key_statuses,
 )
-from custom_components.vag_connect.const import CONF_BRAND, CONF_SKODA_OFFICIAL_KEYS
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.const import CONF_BRAND, CONF_SKODA_OFFICIAL_KEYS
+from custom_components.mycupra_connect.coordinator import (
     _SKODA_KEY_MGMT_CAPABILITY,
     VagConnectCoordinator,
     _capability_listed,
@@ -107,7 +107,7 @@ def test_gate_is_per_car_and_does_not_block_the_other_vin() -> None:
         VIN1: _caps("CHARGING"),
         VIN2: _caps(_SKODA_KEY_MGMT_CAPABILITY),
     })
-    with patch("custom_components.vag_connect.repairs.raise_issue_skoda_official_enrolled"):
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_skoda_official_enrolled"):
         asyncio.run(c._auto_enroll_skoda_official([VIN1, VIN2]))
     assert [call.args[0] for call in cl.mint_api_key.await_args_list] == [VIN2]
     data = c.hass.config_entries.async_update_entry.call_args.kwargs["data"]
@@ -117,7 +117,7 @@ def test_gate_is_per_car_and_does_not_block_the_other_vin() -> None:
 def test_capability_present_mints() -> None:
     cl = _client()
     c = _coord(cl, {VIN1: _caps(_SKODA_KEY_MGMT_CAPABILITY, "CHARGING")})
-    with patch("custom_components.vag_connect.repairs.raise_issue_skoda_official_enrolled"):
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_skoda_official_enrolled"):
         asyncio.run(c._auto_enroll_skoda_official([VIN1]))
     cl.mint_api_key.assert_awaited_once()
     assert cl.probe_outcomes["skoda_official"] == "enrolled (1 new key(s))"
@@ -127,13 +127,13 @@ def test_unknown_capabilities_keep_previous_behaviour() -> None:
     """No capability document (never fetched / fetch failed) → unchanged: still mint."""
     cl = _client()
     c = _coord(cl)  # no vehicle_capabilities attribute at all
-    with patch("custom_components.vag_connect.repairs.raise_issue_skoda_official_enrolled"):
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_skoda_official_enrolled"):
         asyncio.run(c._auto_enroll_skoda_official([VIN1]))
     cl.mint_api_key.assert_awaited_once()
 
     cl2 = _client()
     c2 = _coord(cl2, {VIN1: {"capabilities": [], "errors": ["MISSING_RENDER"]}})
-    with patch("custom_components.vag_connect.repairs.raise_issue_skoda_official_enrolled"):
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_skoda_official_enrolled"):
         asyncio.run(c2._auto_enroll_skoda_official([VIN1]))
     cl2.mint_api_key.assert_awaited_once()
 
@@ -145,7 +145,7 @@ def test_gate_does_not_poison_the_session_retry() -> None:
     asyncio.run(c._auto_enroll_skoda_official([VIN1]))
     cl.mint_api_key.assert_not_awaited()
     c.vehicle_capabilities[VIN1] = _caps(_SKODA_KEY_MGMT_CAPABILITY)
-    with patch("custom_components.vag_connect.repairs.raise_issue_skoda_official_enrolled"):
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_skoda_official_enrolled"):
         asyncio.run(c._auto_enroll_skoda_official([VIN1]))
     cl.mint_api_key.assert_awaited_once()
 
@@ -254,7 +254,7 @@ def test_key_name_matches_app_regex() -> None:
     assert "(" not in _OFFICIAL_KEY_NAME and ")" not in _OFFICIAL_KEY_NAME
     # the parenthesised variant would NOT pass the app's class — pinned so a future
     # rename can't quietly reintroduce it
-    assert not re.match(_KEY_NAME_ALLOWED, "Home Assistant (vag_connect)")
+    assert not re.match(_KEY_NAME_ALLOWED, "Home Assistant (mycupra_connect)")
 
 
 def test_mint_sends_the_compliant_name() -> None:

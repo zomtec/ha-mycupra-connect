@@ -21,7 +21,7 @@ import pytest
 @pytest.mark.parametrize("brand", ["seat", "cupra"])
 @pytest.mark.parametrize("code", ["123456", None])
 def test_the_code_reaches_the_auth_backend(brand: str, code: str | None) -> None:
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     c = SeatCupraClient(MagicMock(), brand, "u@t.invalid", "pw")
     seen: dict[str, Any] = {}

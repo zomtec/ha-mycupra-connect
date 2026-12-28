@@ -20,11 +20,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.companion.addon_transport import AddOnAdbTransport
-from custom_components.vag_connect.companion.client import CompanionClient
-from custom_components.vag_connect.companion.transport import CompanionTransportError
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.companion.addon_transport import AddOnAdbTransport
+from custom_components.mycupra_connect.companion.client import CompanionClient
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.const import (
     CONF_STRATEGY,
     DOMAIN,
     STRATEGY_COMPANION_ADB,
@@ -35,7 +35,7 @@ VIN = "WVWZZZTESTVIN0001"
 
 @pytest.fixture(autouse=True)
 def _no_unsettled_phones():
-    from custom_components.vag_connect.companion import channel
+    from custom_components.mycupra_connect.companion import channel
 
     channel._UNSETTLED.clear()
     yield
@@ -105,7 +105,7 @@ def _client(transport: Any) -> CompanionClient:
 
 
 def _shutdown_coord(client: CompanionClient) -> Any:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
@@ -201,7 +201,7 @@ class TestReloadDuringWalk:
         old._channel._read_serialized = _hung
         walk = asyncio.create_task(old._channel.read())
         await asyncio.sleep(0)
-        with patch("custom_components.vag_connect.companion.client._CLOSE_WAIT_S", 0.05):
+        with patch("custom_components.mycupra_connect.companion.client._CLOSE_WAIT_S", 0.05):
             await asyncio.wait_for(old.close(), timeout=2)
         assert old_t.connected is False
         stuck.set()
@@ -394,9 +394,9 @@ class TestCommandTheAddOnFinishesAlone:
         # would be 40 s of real time per case for an outcome that is already
         # decided. That the wait HAPPENS, and that it reports an unanswered
         # command, is covered by TestTransportShutdown above.
-        with patch("custom_components.vag_connect.companion.client._CLOSE_WAIT_S", 0.0), \
-             patch("custom_components.vag_connect.companion.addon_transport._INFLIGHT_WAIT_S", 0.0), \
-             patch("custom_components.vag_connect.companion.client._SETTLE_S", 30.0):
+        with patch("custom_components.mycupra_connect.companion.client._CLOSE_WAIT_S", 0.0), \
+             patch("custom_components.mycupra_connect.companion.addon_transport._INFLIGHT_WAIT_S", 0.0), \
+             patch("custom_components.mycupra_connect.companion.client._SETTLE_S", 30.0):
             await old.close()
         # close() has returned, so the transport is shut and the phone is marked
         # unsettled — both before the first command has resolved. That is the
@@ -413,7 +413,7 @@ class TestCommandTheAddOnFinishesAlone:
         # left behind. Parking it ON the gate rather than next to it is the
         # point: awaiting the add-on's job first would make the ordering below
         # true by construction, which is an arrangement and not a test.
-        from custom_components.vag_connect.companion import channel
+        from custom_components.mycupra_connect.companion import channel
 
         parked = asyncio.Event()
         resume = asyncio.Event()
@@ -445,7 +445,7 @@ class TestCommandTheAddOnFinishesAlone:
     async def test_a_clean_unload_leaves_no_settle_wait(self) -> None:
         phone = _Phone()
         old = _addon_client(phone, _AddOnBackend(phone))
-        with patch("custom_components.vag_connect.companion.client._SETTLE_S", 30.0):
+        with patch("custom_components.mycupra_connect.companion.client._SETTLE_S", 30.0):
             await old.close()
         new, _ = _new_client(phone)
         await asyncio.wait_for(new._channel.read(), timeout=1)
@@ -470,7 +470,7 @@ class TestTheSettleGate:
 
     @pytest.mark.asyncio
     async def test_an_unconfirmed_unload_makes_the_next_walk_wait(self) -> None:
-        from custom_components.vag_connect.companion import channel
+        from custom_components.mycupra_connect.companion import channel
 
         phone = _Phone()
         new, _ = _new_client(phone)
@@ -496,7 +496,7 @@ class TestTheSettleGate:
 
     @pytest.mark.asyncio
     async def test_a_settle_that_has_passed_is_dropped_without_waiting(self) -> None:
-        from custom_components.vag_connect.companion import channel
+        from custom_components.mycupra_connect.companion import channel
 
         phone = _Phone()
         new, _ = _new_client(phone)
@@ -539,7 +539,7 @@ class TestCancelledClose:
         with pytest.raises(asyncio.CancelledError):
             await closing
         assert old_t.connected is False
-        from custom_components.vag_connect.companion import channel
+        from custom_components.mycupra_connect.companion import channel
 
         assert f"vin:{VIN}" in channel._UNSETTLED  # the walk may still be acting
         stuck.set()
@@ -576,7 +576,7 @@ class _Entry:
 
 
 def _loop_coord(strategy: str | None) -> Any:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     data: dict[str, Any] = {"brand": "volkswagen", "scan_interval": 60}
@@ -622,8 +622,8 @@ class TestTasksCancelledOnUnload:
         coord.async_request_refresh.assert_not_awaited()
 
     def test_app_sync_loop_is_started_on_the_entry(self) -> None:
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
@@ -657,7 +657,7 @@ class TestTasksCancelledOnUnload:
         client.get_status = AsyncMock(return_value=VehicleData(vin=VIN))
         with patch.object(CariadClientFactory, "create", return_value=client), \
              patch(
-                 "custom_components.vag_connect.companion.CompanionClient",
+                 "custom_components.mycupra_connect.companion.CompanionClient",
                  return_value=client,
              ), \
              patch(

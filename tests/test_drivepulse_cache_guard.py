@@ -15,8 +15,8 @@ import copy
 
 import pytest
 
-from custom_components.vag_connect.cariad import vehicle_cache
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad import vehicle_cache
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 
 def _strip_held():

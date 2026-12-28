@@ -17,7 +17,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.graphql import (
+from custom_components.mycupra_connect.cariad.api.graphql import (
     _AUDI_APP_API_ENDPOINT,
     VehicleImageFetcher,
     _locale_headers,

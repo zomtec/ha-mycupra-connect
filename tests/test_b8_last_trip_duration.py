@@ -21,7 +21,7 @@ def test_last_trip_duration_descriptor():
     )
     from homeassistant.const import UnitOfTime
 
-    from custom_components.vag_connect.sensor import (
+    from custom_components.mycupra_connect.sensor import (
         SENSOR_DESCRIPTIONS,
         _TRIP_STATS_BRANDS,
         _TRIP_STATS_KEYS,
@@ -41,7 +41,7 @@ def test_last_trip_duration_descriptor():
 
 def test_last_trip_duration_i18n_present_in_all_files():
     base = os.path.join(
-        os.path.dirname(__file__), "..", "custom_components", "vag_connect"
+        os.path.dirname(__file__), "..", "custom_components", "mycupra_connect"
     )
     files = [os.path.join(base, "strings.json")] + glob.glob(
         os.path.join(base, "translations", "*.json")

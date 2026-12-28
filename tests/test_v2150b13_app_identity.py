@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parents[1] / "custom_components/vag_connect"
+_ROOT = Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
 _VW_EU = _ROOT / "cariad/api/vw_eu.py"
 _AUDI = _ROOT / "cariad/api/audi.py"
 _MODELS = _ROOT / "cariad/models.py"
@@ -51,7 +51,7 @@ def test_myaudi_app_version_is_current() -> None:
     Google Play 2026-11-18). The User-Agent shape is the app's own
     (``core/network/internal/UserAgentExtensionsKt.a``): the build suffix is
     the baked-in build time, not a build-script placeholder."""
-    from custom_components.vag_connect.cariad import models
+    from custom_components.mycupra_connect.cariad import models
 
     assert models.MYAUDI_APP_VERSION == "5.10.1"
     assert models.MYAUDI_VERSION_CODE == 800345183
@@ -66,10 +66,10 @@ def test_every_myaudi_identity_site_uses_the_one_source() -> None:
     is one edit and the channels cannot announce different builds again."""
     from types import SimpleNamespace
 
-    from custom_components.vag_connect.cariad import models
-    from custom_components.vag_connect.cariad.api import audi, graphql
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-    from custom_components.vag_connect.cariad.auth import _auth0
+    from custom_components.mycupra_connect.cariad import models
+    from custom_components.mycupra_connect.cariad.api import audi, graphql
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.auth import _auth0
 
     ua, version = models.MYAUDI_USER_AGENT, models.MYAUDI_APP_VERSION
     assert models.BRAND_AUDI.user_agent == ua

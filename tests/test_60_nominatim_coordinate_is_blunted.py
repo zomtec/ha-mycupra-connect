@@ -23,7 +23,7 @@ import asyncio
 import re
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 _SESSION = "homeassistant.helpers.aiohttp_client.async_get_clientsession"
 

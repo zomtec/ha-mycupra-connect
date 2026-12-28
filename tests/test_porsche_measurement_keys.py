@@ -20,7 +20,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.porsche import PorscheClient
+from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
 
 _VIN = "WP0ZZZ99ZTS300001"
 

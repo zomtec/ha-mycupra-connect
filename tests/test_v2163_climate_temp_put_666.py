@@ -18,15 +18,15 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     VehicleCommandError,
 )
 
 
 def _client():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.models import TokenSet
     c = VWEUClient(MagicMock(), "u@t.de", "pw")
     c._tokens = TokenSet("acc", "ref", "id")
     c._vehicle_bases = {}  # _base_for_vin -> default BASE
@@ -100,5 +100,5 @@ class TestClimateTempPut:
 
 class TestPutHelper:
     def test_base_has_put_helper(self):
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
         assert hasattr(CariadBaseClient, "_put")

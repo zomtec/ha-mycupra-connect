@@ -30,7 +30,7 @@ worse than the missing timestamp:
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.coordinator import (
     _PROVENANCE_MAPS,
     _gap_fill_from_export,
 )

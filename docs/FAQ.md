@@ -28,7 +28,7 @@ These actions trigger an actual radio link to the vehicle:
 
 | Action | Wakes vehicle? | 12V cost |
 |---|---|---|
-| `service: vag_connect.wake_vehicle` | YES — explicit wake | High |
+| `service: mycupra_connect.wake_vehicle` | YES — explicit wake | High |
 | `button.{auto}_wake` press | YES | High |
 | Lock / unlock command | YES | Medium |
 | Climate start/stop | YES | Medium |
@@ -36,7 +36,7 @@ These actions trigger an actual radio link to the vehicle:
 | Engine start (Audi ICE) | YES | Medium |
 | Flash-and-honk | YES | Low |
 | Force-refresh button (`button.{auto}_refresh`) | NO — just polls cloud | Zero |
-| `service: vag_connect.refresh_cloud_cache` | NO — just polls cloud | Zero |
+| `service: mycupra_connect.refresh_cloud_cache` | NO — just polls cloud | Zero |
 | Standard polling | NO | Zero |
 
 ### Wake protection
@@ -74,7 +74,7 @@ restricts what the cloud is allowed to know about your vehicle.
 3. Set to **"Share my position"** (or your preferred level)
 4. Save
 5. The change can take **up to 5 minutes** to propagate to the cloud
-6. In Home Assistant: trigger `service: vag_connect.refresh_cloud_cache`
+6. In Home Assistant: trigger `service: mycupra_connect.refresh_cloud_cache`
    (or wait for the next poll)
 
 ### If sensors are STILL `unknown` 10+ minutes after changing
@@ -468,7 +468,7 @@ Tipp: Wenn du mehrere VAG-Integrationen parallel betreibst (volkswagencarnet, au
 
 Vor v1.19.2: bei jedem HACS-Update wurden IDK-Tokens neu geholt → bei transient Auth-Issues triggerte das Reauth-Prompt → User musste Password neu eingeben.
 
-Ab v1.19.2: IDK-Tokens werden via HA's `Store` Helper in `.storage/vag_connect_tokens_<entry_id>` persistiert. HACS-Update + HA-Restart laden die Tokens automatisch — kein Reauth-Prompt mehr.
+Ab v1.19.2: IDK-Tokens werden via HA's `Store` Helper in `.storage/mycupra_connect_tokens_<entry_id>` persistiert. HACS-Update + HA-Restart laden die Tokens automatisch — kein Reauth-Prompt mehr.
 
 **Was du tun musst beim Wechsel von v1.19.1 (oder älter) auf v1.19.2+**:
 1. HACS-Update + HA-Restart
@@ -523,12 +523,10 @@ picker just hides certain dashboards. Three usual causes:
    "+ Add Card" → pick the entity manually.
 
 Quickest workaround if nothing helps: navigate to the view, edit
-mode, "+ Add Card" → "Entities" → filter `vag_connect` or your
+mode, "+ Add Card" → "Entities" → filter `mycupra_connect` or your
 VIN-last-6 to find your sensors.
 
-Full guide + dedicated VW Group Connect Lovelace card (BETA — in
-testing, currently still has a Mercedes-style background that's
-being redesigned): [`docs/dashboards.md`](dashboards.md).
+Full guide: [`docs/dashboards.md`](dashboards.md).
 
 ---
 

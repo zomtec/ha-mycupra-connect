@@ -12,7 +12,7 @@ from __future__ import annotations
 
 
 def _client(alloc: str | None):
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
     c = VWEUClient.__new__(VWEUClient)
     c._vehicle_metadata = {"VINX": {"allocation_type": alloc}}
     return c

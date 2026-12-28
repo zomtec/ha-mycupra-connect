@@ -15,10 +15,10 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
 VIN = "TMBJJ7NX1M0000005"
-_ROOT = Path(__file__).resolve().parents[1] / "custom_components/vag_connect"
+_ROOT = Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
 
 
 def _client() -> SkodaClient:
@@ -52,7 +52,7 @@ def test_ask_passes_timezone_and_session() -> None:
 
 @pytest.mark.asyncio
 async def test_coordinator_falls_back_to_ha_timezone() -> None:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
@@ -66,7 +66,7 @@ async def test_coordinator_falls_back_to_ha_timezone() -> None:
 
 @pytest.mark.asyncio
 async def test_coordinator_rejects_non_skoda_brand() -> None:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord._cariad_client = object()  # no ask_assistant attr
@@ -88,7 +88,7 @@ def test_service_registered_and_in_yaml() -> None:
 def _register_and_capture(monkeypatch: pytest.MonkeyPatch, coord: object) -> dict:
     """Register all services against a mock hass, return {name: handler}, and
     point _get_coordinator at the given stub coordinator."""
-    import custom_components.vag_connect as vag
+    import custom_components.mycupra_connect as vag
 
     handlers: dict = {}
     hass = MagicMock()

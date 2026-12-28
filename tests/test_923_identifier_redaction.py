@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.diagnostics import _REDACT_KEYS, _scrub
+from custom_components.mycupra_connect.diagnostics import _REDACT_KEYS, _scrub
 
 
 @pytest.mark.parametrize("key", ["mbb_command_client_id", "dataset_key"])

@@ -51,8 +51,8 @@ class TestSkodaOutsideTemperatureBlock:
 
     def _parse(self, ac):
         """Reproduce the v1.17.7 outsideTemperature parse block."""
-        from custom_components.vag_connect.cariad._util import safe_float
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad._util import safe_float
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         def v(d, *keys):
             cur = d
@@ -154,7 +154,7 @@ class TestSkodaPreferredWorkshopBlock:
     """
 
     def _parse(self, maintenance):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         def v(d, *keys):
             cur = d
@@ -280,13 +280,13 @@ class TestSkodaPreferredWorkshopBlock:
 
 class TestVehicleDataPreferredWorkshopField:
     def test_field_exists_and_default_none(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="TEST")
         assert hasattr(d, "preferred_workshop")
         assert d.preferred_workshop is None
 
     def test_field_accepts_dict(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="TEST")
         d.preferred_workshop = {"name": "X"}
         assert d.preferred_workshop == {"name": "X"}

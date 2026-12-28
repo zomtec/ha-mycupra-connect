@@ -15,7 +15,7 @@ import threading
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "WVWZZZ0000000345"
 
@@ -49,7 +49,7 @@ def _coord(prev_last_seen_iso: str | None) -> VagConnectCoordinator:
 def _run(prev_iso: str | None, poll_iso: str):
     c = _coord(prev_iso)
     data = {"vin": VIN, "latitude": None, "longitude": None, "last_seen_at": poll_iso}
-    with patch("custom_components.vag_connect.repairs.raise_issue_stale_data") as raise_m,          patch("custom_components.vag_connect.repairs.clear_stale_data_issue") as clear_m:
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_stale_data") as raise_m,          patch("custom_components.mycupra_connect.repairs.clear_stale_data_issue") as clear_m:
         out = asyncio.run(c._enrich(data))
     return out, raise_m, clear_m
 

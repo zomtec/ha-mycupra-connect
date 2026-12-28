@@ -27,11 +27,11 @@ from typing import Any
 import pytest
 from aiohttp import ClientError, TooManyRedirects
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     _MAX_SSO_REDIRECTS,
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
 _LOGIN_HTML = (
     '<html><body><form action="/u/login?state=ST">'

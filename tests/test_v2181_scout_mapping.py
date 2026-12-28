@@ -20,14 +20,14 @@ silencing it; we map real fields, we never hide.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._unexpected_keys import (
+from custom_components.mycupra_connect.cariad._unexpected_keys import (
     EXPECTED_KEYS,
     _path_matches,
 )
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def test_v2181_selectivestatus_aux_heating_and_timer_error_registered() -> None:

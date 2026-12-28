@@ -31,7 +31,7 @@ class TestExpiryAggregation:
     """The earliest expiry across services wins."""
 
     def _make_device(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         return VehicleData(vin="TESTVIN")
 
@@ -158,7 +158,7 @@ class TestSensorRegistration:
     """Description + phantom-protection gate registration."""
 
     def test_subscription_expiry_described(self) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {desc.key for desc in SENSOR_DESCRIPTIONS}
         assert "subscription_expiry_at" in keys
@@ -166,7 +166,7 @@ class TestSensorRegistration:
     def test_subscription_expiry_uses_timestamp_device_class(self) -> None:
         from homeassistant.components.sensor import SensorDeviceClass
 
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         desc = next(
             d for d in SENSOR_DESCRIPTIONS if d.key == "subscription_expiry_at"
@@ -174,7 +174,7 @@ class TestSensorRegistration:
         assert desc.device_class == SensorDeviceClass.TIMESTAMP
 
     def test_subscription_expiry_phantom_gated(self) -> None:
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert "subscription_expiry_at" in _DATA_PRESENT_REQUIRED
 
@@ -187,7 +187,7 @@ class TestTranslationCoverage:
         import json
         from pathlib import Path
 
-        path = Path(f"custom_components/vag_connect/translations/{lang}.json")
+        path = Path(f"custom_components/mycupra_connect/translations/{lang}.json")
         data = json.loads(path.read_text(encoding="utf-8"))
         assert "subscription_expiry_at" in data["entity"]["sensor"]
         assert "name" in data["entity"]["sensor"]["subscription_expiry_at"]
@@ -197,7 +197,7 @@ class TestTranslationCoverage:
         from pathlib import Path
 
         data = json.loads(
-            Path("custom_components/vag_connect/strings.json").read_text(
+            Path("custom_components/mycupra_connect/strings.json").read_text(
                 encoding="utf-8"
             )
         )

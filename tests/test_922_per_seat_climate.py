@@ -16,7 +16,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "WAUZZZTESTVHN0001"
 
@@ -94,7 +94,7 @@ class TestSeatSwitchDelegates:
     """The switch is a thin CONFIG toggle over the coordinator store."""
 
     def _switch(self, pos: str = "fl"):
-        from custom_components.vag_connect.switch import VagClimateSeatSelectSwitch
+        from custom_components.mycupra_connect.switch import VagClimateSeatSelectSwitch
 
         sw = VagClimateSeatSelectSwitch.__new__(VagClimateSeatSelectSwitch)
         sw._vin = VIN

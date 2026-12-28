@@ -25,21 +25,21 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     AuthenticationError,
     VehicleCommandError,
 )
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_MBB_COMMAND_CHANNEL,
     CONF_MBB_COMMAND_CLIENT_ID,
     CONF_MBB_COMMAND_TOKENS,
     CONF_MBB_VINS,
 )
-from custom_components.vag_connect.coordinator import VagConnectCoordinator, _normal_path_first
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator, _normal_path_first
 
 _VIN = "WAUZZZF2ZPN000001"
 

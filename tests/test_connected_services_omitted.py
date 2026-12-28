@@ -12,13 +12,13 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.api.seat_cupra import _named_service_count
-from custom_components.vag_connect.cariad.api.vw_eu import _listable_cap_count
-from custom_components.vag_connect.sensor import VagConnectSensor, VagSensorDescription
+from custom_components.mycupra_connect.cariad.api.seat_cupra import _named_service_count
+from custom_components.mycupra_connect.cariad.api.vw_eu import _listable_cap_count
+from custom_components.mycupra_connect.sensor import VagConnectSensor, VagSensorDescription
 
 
 def _bff(caps: object) -> object:
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     client = VWEUClient.__new__(VWEUClient)
     client._vehicle_metadata = {}

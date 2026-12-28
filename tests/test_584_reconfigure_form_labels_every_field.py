@@ -20,13 +20,13 @@ from pathlib import Path
 
 import pytest
 
-_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 _FILES = sorted((_ROOT / "translations").glob("*.json")) + [_ROOT / "strings.json"]
 _STEPS = ("email_password", "reconfigure")
 
 
 def _schema_fields() -> list[str]:
-    from custom_components.vag_connect.config_flow import _credentials_schema
+    from custom_components.mycupra_connect.config_flow import _credentials_schema
 
     # volkswagen_na renders the most fields, including the region picker.
     schema = _credentials_schema(brand="volkswagen_na")

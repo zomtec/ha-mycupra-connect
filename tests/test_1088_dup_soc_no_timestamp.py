@@ -12,7 +12,7 @@ no-real-timestamp tie (the real-timestamp tie already recorded it, #465/M1).
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import _walk_fields
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import _walk_fields
 
 
 def _dup(v1: str, v2: str) -> dict:

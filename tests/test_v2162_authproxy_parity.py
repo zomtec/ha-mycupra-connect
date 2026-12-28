@@ -24,13 +24,13 @@ import asyncio
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad._authproxy import (
+from custom_components.mycupra_connect.cariad._authproxy import (
     build_usercapabilities_accept,
     build_usercapabilities_url,
     parse_usercapabilities,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _coord_stub(client: Any) -> Any:
@@ -212,7 +212,7 @@ class TestConnectorGetCapabilities:
     """The connector method: versioned Accept, fail-soft, propagates auth-fail."""
 
     def _conn(self) -> Any:
-        from custom_components.vag_connect.cariad.auth._website_authproxy import (
+        from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
             WebsiteAuthProxyConnector,
         )
         return WebsiteAuthProxyConnector(MagicMock(), "u@t.de", "pw")
@@ -235,7 +235,7 @@ class TestConnectorGetCapabilities:
         assert asyncio.run(conn.get_capabilities("VIN")) == set()
 
     def test_auth_fail_propagates(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             AuthenticationError,
         )
         conn = self._conn()

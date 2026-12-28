@@ -26,7 +26,7 @@ import pathlib
 
 import pytest
 
-_API = pathlib.Path(__file__).resolve().parents[1] / "custom_components/vag_connect/cariad/api"
+_API = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect/cariad/api"
 
 
 def _command_lock_takes_spin(module: str) -> bool:
@@ -54,7 +54,7 @@ class _SecTokenSpy:
 
 @pytest.mark.asyncio
 async def test_per_vin_pin_reaches_seat_cupra_lock() -> None:
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     spy = _SecTokenSpy(shared="0000")
     await SeatCupraClient.command_lock(spy, "VIN", spin="4321")  # type: ignore[arg-type]
@@ -65,7 +65,7 @@ async def test_per_vin_pin_reaches_seat_cupra_lock() -> None:
 async def test_single_pin_setup_is_unchanged() -> None:
     # No per-VIN override → empty spin → falls back to self._spin, exactly as
     # before the fix. This is the property that makes the change non-regressing.
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     spy = _SecTokenSpy(shared="0000")
     await SeatCupraClient.command_lock(spy, "VIN", spin="")  # type: ignore[arg-type]
@@ -77,7 +77,7 @@ def test_lock_gate_matches_the_clients_that_accept_spin() -> None:
     # signatures must be the same set of brands, or a mismatch is either a
     # dropped PIN (in the gate, client can't take it → wait, that TypeErrors)
     # or a silent shared-PIN fallback (client takes it, gate doesn't pass it).
-    from custom_components.vag_connect import coordinator
+    from custom_components.mycupra_connect import coordinator
 
     src = inspect.getsource(coordinator.VagConnectCoordinator.async_lock)
     # brands the coordinator will pass spin= to on lock

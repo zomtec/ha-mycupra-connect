@@ -15,10 +15,10 @@ re-filed them (#2807, #2810, #2811, #2817, #2819, #2824 — all on 5.16.0).
 Pinned here: the companions of a sparse higher index are consumed, and only an
 index that carries a real notification (id / timestamp / history) is counted.
 """
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _map(fields: dict[str, str]) -> VehicleData:

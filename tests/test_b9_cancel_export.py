@@ -13,7 +13,7 @@ from unittest.mock import MagicMock
 
 
 def _hist_coord(state: dict) -> object:
-    import custom_components.vag_connect.coordinator as cm
+    import custom_components.mycupra_connect.coordinator as cm
 
     c = cm.VagConnectCoordinator.__new__(cm.VagConnectCoordinator)
     c._historical_export_state = dict(state)

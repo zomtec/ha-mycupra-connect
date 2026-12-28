@@ -33,9 +33,9 @@ import time
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.presets import PRESETS, coerce
-from custom_components.vag_connect.companion.screen import parse_ui_dump, read_fields
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.presets import PRESETS, coerce
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump, read_fields
 
 _VW = PRESETS["volkswagen"]
 
@@ -555,7 +555,7 @@ class TestPresetShape:
         # Charging (#968 Golf GTE / Tiguan charge sheets), the charge limit on
         # vehicle Settings, and the climate sheet (#968 captures + 4.3.2 APK)
         # are grounded; nothing else is mapped.
-        from custom_components.vag_connect.companion.climate import CLIMATE_APP_VERSIONS
+        from custom_components.mycupra_connect.companion.climate import CLIMATE_APP_VERSIONS
 
         battery = {a for a in _VW.actions if a.nav_read in ("charge_detail", "vehicle_settings")}
         assert {a.action: a.nav_read for a in battery} == {

@@ -14,7 +14,7 @@ import pytest
 
 @pytest.mark.ha_required
 def test_equipment_count_sensor_marks_equipment_unrecorded() -> None:
-    from custom_components.vag_connect.sensor import VagEquipmentCountSensor
+    from custom_components.mycupra_connect.sensor import VagEquipmentCountSensor
 
     assert VagEquipmentCountSensor._unrecorded_attributes == frozenset(
         {"equipment"}

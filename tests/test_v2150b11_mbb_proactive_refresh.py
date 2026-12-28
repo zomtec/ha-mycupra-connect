@@ -15,8 +15,8 @@ import time
 from typing import Any
 from unittest.mock import AsyncMock
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 
 class _Resp:

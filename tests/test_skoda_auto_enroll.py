@@ -12,8 +12,8 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
-from custom_components.vag_connect.const import CONF_BRAND, CONF_SKODA_OFFICIAL_KEYS
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.const import CONF_BRAND, CONF_SKODA_OFFICIAL_KEYS
 
 VIN1, VIN2 = "TMBEL9NEXP1000001", "TMBEL9NEXP1000002"
 
@@ -49,7 +49,7 @@ def test_enrolls_mints_persists_arms_and_notifies():
     cl = _client()
     c = _coord({CONF_BRAND: "skoda"}, cl)
     with patch(
-        "custom_components.vag_connect.repairs.raise_issue_skoda_official_enrolled"
+        "custom_components.mycupra_connect.repairs.raise_issue_skoda_official_enrolled"
     ) as rep:
         asyncio.run(c._auto_enroll_skoda_official([VIN1, VIN2]))
     assert cl.mint_api_key.await_count == 2
@@ -93,7 +93,7 @@ def test_quota_full_raises_quota_repair_and_does_not_mint():
     cl = _client(remaining=0)
     c = _coord({CONF_BRAND: "skoda"}, cl)
     with patch(
-        "custom_components.vag_connect.repairs.raise_issue_skoda_official_quota"
+        "custom_components.mycupra_connect.repairs.raise_issue_skoda_official_quota"
     ) as rep:
         asyncio.run(c._auto_enroll_skoda_official([VIN1]))
     cl.mint_api_key.assert_not_awaited()
@@ -104,7 +104,7 @@ def test_quota_full_raises_quota_repair_and_does_not_mint():
 def test_success_records_enrolled_probe():
     cl = _client()
     c = _coord({CONF_BRAND: "skoda"}, cl)
-    with patch("custom_components.vag_connect.repairs.raise_issue_skoda_official_enrolled"):
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_skoda_official_enrolled"):
         asyncio.run(c._auto_enroll_skoda_official([VIN1, VIN2]))
     assert cl.probe_outcomes["skoda_official"] == "enrolled (2 new key(s))"
 
@@ -119,7 +119,7 @@ def test_gate_block_records_probe():
 def test_quota_full_records_probe():
     cl = _client(remaining=0)
     c = _coord({CONF_BRAND: "skoda"}, cl)
-    with patch("custom_components.vag_connect.repairs.raise_issue_skoda_official_quota"):
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_skoda_official_quota"):
         asyncio.run(c._auto_enroll_skoda_official([VIN1]))
     assert cl.probe_outcomes["skoda_official"].startswith("quota-full")
 
@@ -131,7 +131,7 @@ def test_multi_integration_detected_raises_repair():
     c = _coord({CONF_BRAND: "skoda"}, cl)
     listing = {"maxKeys": 5, "vehicleKeys": [{"vin": VIN1, "keysRemaining": 3}]}
     with patch(
-        "custom_components.vag_connect.repairs.raise_issue_skoda_official_multi_integration"
+        "custom_components.mycupra_connect.repairs.raise_issue_skoda_official_multi_integration"
     ) as rep:
         c._check_skoda_multi_integration(listing, {VIN1: {"key": "K"}}, [VIN1])
     rep.assert_called_once()
@@ -143,7 +143,7 @@ def test_only_our_key_no_multi_integration_repair():
     # 1 key in use (remaining 4) and it's ours → nobody else
     listing = {"maxKeys": 5, "vehicleKeys": [{"vin": VIN1, "keysRemaining": 4}]}
     with patch(
-        "custom_components.vag_connect.repairs.raise_issue_skoda_official_multi_integration"
+        "custom_components.mycupra_connect.repairs.raise_issue_skoda_official_multi_integration"
     ) as rep:
         c._check_skoda_multi_integration(listing, {VIN1: {"key": "K"}}, [VIN1])
     rep.assert_not_called()
@@ -155,7 +155,7 @@ def test_foreign_key_before_we_mint_raises():
     c = _coord({CONF_BRAND: "skoda"}, cl)
     listing = {"maxKeys": 5, "vehicleKeys": [{"vin": VIN1, "keysRemaining": 4}]}
     with patch(
-        "custom_components.vag_connect.repairs.raise_issue_skoda_official_multi_integration"
+        "custom_components.mycupra_connect.repairs.raise_issue_skoda_official_multi_integration"
     ) as rep:
         c._check_skoda_multi_integration(listing, {}, [VIN1])
     rep.assert_called_once()
@@ -165,7 +165,7 @@ def test_multi_integration_bad_listing_never_crashes():
     cl = _client()
     c = _coord({CONF_BRAND: "skoda"}, cl)
     with patch(
-        "custom_components.vag_connect.repairs.raise_issue_skoda_official_multi_integration"
+        "custom_components.mycupra_connect.repairs.raise_issue_skoda_official_multi_integration"
     ) as rep:
         for bad in (None, {}, {"maxKeys": "x"}, {"vehicleKeys": "nope"},
                     {"maxKeys": 5, "vehicleKeys": [{"vin": None}]}):
@@ -183,7 +183,7 @@ def test_second_unmanaged_skoda_does_not_trip_repair():
         {"vin": VIN2, "keysRemaining": 4},   # a second, unmanaged car with a key
     ]}
     with patch(
-        "custom_components.vag_connect.repairs.raise_issue_skoda_official_multi_integration"
+        "custom_components.mycupra_connect.repairs.raise_issue_skoda_official_multi_integration"
     ) as rep:
         c._check_skoda_multi_integration(listing, {VIN1: {"key": "K"}}, [VIN1])
     rep.assert_not_called()
@@ -192,13 +192,13 @@ def test_second_unmanaged_skoda_does_not_trip_repair():
 def test_manual_fallback_key_counts_as_ours():
     # The user's own manually-pasted key is one of the account's keys; it must not
     # be mistaken for another integration.
-    from custom_components.vag_connect.const import CONF_SKODA_OFFICIAL_API_KEY
+    from custom_components.mycupra_connect.const import CONF_SKODA_OFFICIAL_API_KEY
     cl = _client()
     c = _coord({CONF_BRAND: "skoda", CONF_SKODA_OFFICIAL_API_KEY: "PASTED"}, cl)
     # 1 key in use (the manual one), we hold no auto-minted key → still ours
     listing = {"maxKeys": 5, "vehicleKeys": [{"vin": VIN1, "keysRemaining": 4}]}
     with patch(
-        "custom_components.vag_connect.repairs.raise_issue_skoda_official_multi_integration"
+        "custom_components.mycupra_connect.repairs.raise_issue_skoda_official_multi_integration"
     ) as rep:
         c._check_skoda_multi_integration(listing, {}, [VIN1])
     rep.assert_not_called()

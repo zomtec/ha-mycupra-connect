@@ -22,7 +22,7 @@ from unittest.mock import MagicMock
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 
-from custom_components.vag_connect.sensor import (
+from custom_components.mycupra_connect.sensor import (
     VagSensorDescription,
     VagConnectSensor,
 )
@@ -87,10 +87,10 @@ class TestTargetSocFallback:
 
     @staticmethod
     def _map(fields: dict[str, str]):
-        from custom_components.vag_connect.cariad.auth._eu_data_act import (
+        from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
             map_dataset_to_vehicle_data,
         )
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         return map_dataset_to_vehicle_data(fields, VehicleData(vin="X"))
 

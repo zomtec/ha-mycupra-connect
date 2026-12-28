@@ -13,7 +13,7 @@ Everything here is synthetic — never put a real VIN or identifier in a test.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.diagnostics import _scrub, _scrub_raw
+from custom_components.mycupra_connect.diagnostics import _scrub, _scrub_raw
 
 # Real shape: {VIN: "<portal Custom-Data-Request identifier string>"}.
 _ENTRY_DATA = {

@@ -44,14 +44,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad._authproxy import AuthproxyVehicleInfo
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad._authproxy import AuthproxyVehicleInfo
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     _STATIC_MASTER_TTL_S,
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
-MOD = "custom_components.vag_connect.cariad.auth._website_authproxy"
+MOD = "custom_components.mycupra_connect.cariad.auth._website_authproxy"
 VIN = "WVWZZZ0000000345"
 
 # The model name a warm cache would hand back. Invented.

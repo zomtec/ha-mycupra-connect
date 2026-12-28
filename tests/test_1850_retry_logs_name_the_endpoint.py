@@ -56,7 +56,7 @@ class _Session:
 
 
 def _client(session: _Session) -> Any:
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient(session, "u@t.invalid", "pw")  # type: ignore[arg-type]
     c._session = session  # type: ignore[assignment]
@@ -66,7 +66,7 @@ def _client(session: _Session) -> Any:
 
 @pytest.fixture(autouse=True)
 def _no_real_sleeping(monkeypatch: pytest.MonkeyPatch) -> None:
-    from custom_components.vag_connect.cariad.api import base
+    from custom_components.mycupra_connect.cariad.api import base
 
     async def _fake_sleep(_seconds: float) -> None:
         return None
@@ -76,7 +76,7 @@ def _no_real_sleeping(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _log_of(session: _Session, caplog: pytest.LogCaptureFixture) -> str:
     c = _client(session)
-    with caplog.at_level(logging.DEBUG, logger="custom_components.vag_connect"):
+    with caplog.at_level(logging.DEBUG, logger="custom_components.mycupra_connect"):
         try:
             asyncio.new_event_loop().run_until_complete(c._request("GET", _STATUS))
         except Exception:  # noqa: BLE001 - only the log is under test

@@ -14,11 +14,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
-from custom_components.vag_connect.companion.charge_target import CHARGE_TARGET_APP_VERSIONS
-from custom_components.vag_connect.companion.climate import CLIMATE_APP_VERSIONS
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
+from custom_components.mycupra_connect.companion.charge_target import CHARGE_TARGET_APP_VERSIONS
+from custom_components.mycupra_connect.companion.climate import CLIMATE_APP_VERSIONS
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
 
 
 def _vw_channel() -> CompanionChannel:
