@@ -24,8 +24,6 @@ What CHANGES:
   preserved for accuracy)
 - Display name ``VAG Connect`` → ``VW Group Connect`` (manifest, hacs,
   strings, 8 translations, 8 READMEs)
-- New ``MIGRATION.md`` at repo root with the full story
-- Rename-notice block at top of each of the 8 READMEs
 
 These tests pin both the rename AND the things that must NOT have
 changed, so a future refactor can't accidentally drift either side.
@@ -45,7 +43,6 @@ _HACS_JSON = _REPO_ROOT / "hacs.json"
 _STRINGS = _REPO_ROOT / "custom_components" / "vag_connect" / "strings.json"
 _TRANSLATIONS_DIR = _REPO_ROOT / "custom_components" / "vag_connect" / "translations"
 _CONST_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "const.py"
-_MIGRATION = _REPO_ROOT / "MIGRATION.md"
 _README_MD = _REPO_ROOT / "README.md"
 _SRC_DIR = _REPO_ROOT / "custom_components" / "vag_connect"
 
@@ -157,68 +154,7 @@ class TestRepoUrlRenamed:
 
 
 # ──────────────────────────────────────────────────────────────────────
-# 3. Rename-notice block present in all 8 READMEs
-# ──────────────────────────────────────────────────────────────────────
-
-
-class TestRenameNoticeInReadmes:
-    """Each README has the community-credits rename-notice block."""
-
-    @pytest.mark.parametrize(
-        "fname",
-        [
-            "README.md",
-            "README.fr.md",
-            "README.es.md",
-            "README.nl.md",
-            "README.pl.md",
-            "README.cs.md",
-            "README.sv.md",
-        ],
-    )
-    def test_notice_present(self, fname: str) -> None:
-        text = (_REPO_ROOT / fname).read_text(encoding="utf-8")
-        # The 📛 badge marks the rename-notice block; the heading text itself is
-        # localized in the translated READMEs, so match the language-agnostic
-        # badge plus the (English) community credits and easter-egg service ref.
-        assert "📛" in text, f"{fname} missing rename-notice"
-        # Community credits per spec.
-        for name in ("Si Gregory", "Ben Johnson", "Evets David", "Jordan Waeles"):
-            assert name in text, f"{fname} missing credit for {name}"
-        # Reference the easter-egg service so users find it.
-        assert "vag_connect.show_vag" in text, f"{fname} missing easter-egg ref"
-        # Reference MIGRATION.md for full story.
-        assert "MIGRATION.md" in text, f"{fname} missing MIGRATION.md link"
-
-
-# ──────────────────────────────────────────────────────────────────────
-# 4. MIGRATION.md exists with the right structure
-# ──────────────────────────────────────────────────────────────────────
-
-
-class TestMigrationDoc:
-    def test_file_exists(self) -> None:
-        assert _MIGRATION.exists(), "MIGRATION.md missing from repo root"
-
-    def test_contains_tldr(self) -> None:
-        text = _MIGRATION.read_text(encoding="utf-8")
-        assert "Nothing breaks" in text or "nothing breaks" in text.lower()
-
-    def test_documents_what_stays(self) -> None:
-        text = _MIGRATION.read_text(encoding="utf-8")
-        # Critical promises to users:
-        assert "DOMAIN" in text
-        assert "vag_connect" in text
-        assert "Entity-IDs" in text or "entity-IDs" in text.lower()
-
-    def test_credits_community(self) -> None:
-        text = _MIGRATION.read_text(encoding="utf-8")
-        for name in ("Si Gregory", "Ben Johnson", "Evets David", "Jordan Waeles", "Stuart McBride"):
-            assert name in text, f"MIGRATION.md missing credit for {name}"
-
-
-# ──────────────────────────────────────────────────────────────────────
-# 5. CRITICAL — internal DOMAIN + folder + service-IDs unchanged
+# 3. CRITICAL — internal DOMAIN + folder + service-IDs unchanged
 # ──────────────────────────────────────────────────────────────────────
 #
 # The point of the marketing-only rename is that NO user breakage
@@ -259,44 +195,3 @@ class TestNothingActuallyChanged:
         )
         assert '"show_vag"' in init_py
         assert "show_vag:" in services_yaml
-
-
-# ──────────────────────────────────────────────────────────────────────
-# 6. Historical preservation — CHANGELOG + dated research preserved
-# ──────────────────────────────────────────────────────────────────────
-
-
-class TestHistoryPreserved:
-    """Past CHANGELOG entries + dated research docs were intentionally
-    NOT rewritten — they describe what actually shipped at the time."""
-
-    def test_changelog_keeps_old_name(self) -> None:
-        """CHANGELOG.md still has historical references to "VAG Connect"."""
-        text = (_REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        # At least one historical entry must still say "VAG Connect"
-        # — that's the whole point of history-preservation.
-        assert "VAG Connect" in text, (
-            "CHANGELOG.md historical entries were unexpectedly rewritten — "
-            "the history-preservation decision (v2.4.0 plan) requires "
-            "past releases keep their original name references for accuracy."
-        )
-
-    def test_dated_research_preserved(self) -> None:
-        """At least one docs/research/*-2026-*.md still references vag_connect."""
-        research_dir = _REPO_ROOT / "docs" / "research"
-        if not research_dir.is_dir():
-            pytest.skip("docs/research/ not present in this checkout")
-        any_preserved = False
-        for f in research_dir.glob("2026-*.md"):
-            if "vag_connect" in f.read_text(encoding="utf-8"):
-                any_preserved = True
-                break
-        # Soft assertion — research dir might not have 2026-* files in
-        # a fresh checkout. We just check the prefix-based ones exist
-        # if any do.
-        if not any_preserved:
-            pytest.skip("no 2026-* research files contain vag_connect refs to check")
-
-
-if __name__ == "__main__":
-    pytest.main([__file__, "-v"])

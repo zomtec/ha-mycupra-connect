@@ -63,7 +63,6 @@ _OLA_HEADERS_PY = (
 )
 _REPAIRS_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "repairs.py"
 _STRINGS_JSON = _REPO_ROOT / "custom_components" / "vag_connect" / "strings.json"
-_SCOUT_POLICY_MD = _REPO_ROOT / "docs" / "SCOUT_POLICY.md"
 # Watcher workflow removed in the upstream-name-scrub cleanup.
 
 
@@ -427,38 +426,6 @@ class TestAuditT1Entities:
 # ──────────────────────────────────────────────────────────────────────
 # 5. Scout Policy + methodology
 # ──────────────────────────────────────────────────────────────────────
-
-
-class TestScoutPolicyDoc:
-    """docs/SCOUT_POLICY.md documents the new "always parse" methodology."""
-
-    def test_file_exists(self) -> None:
-        assert _SCOUT_POLICY_MD.exists(), "docs/SCOUT_POLICY.md missing"
-
-    def test_tldr_present(self) -> None:
-        src = _SCOUT_POLICY_MD.read_text(encoding="utf-8")
-        assert "Parse it" in src
-        assert "Silence it" in src
-        assert "Surface it" in src
-        assert "Cross-brand check" in src
-
-    def test_documents_exemption_tiers(self) -> None:
-        src = _SCOUT_POLICY_MD.read_text(encoding="utf-8")
-        # T1 through T5 with exemption rules.
-        for tier in ("T1", "T2", "T3", "T4", "T5"):
-            assert tier in src, f"SCOUT_POLICY.md missing tier {tier}"
-
-    def test_checklist_present(self) -> None:
-        src = _SCOUT_POLICY_MD.read_text(encoding="utf-8")
-        # Must include the pre-merge checklist.
-        assert "Before merging" in src
-        assert "Parser exists" in src
-        assert "Dataclass field declared" in src
-
-    def test_documents_migration_history(self) -> None:
-        src = _SCOUT_POLICY_MD.read_text(encoding="utf-8")
-        assert "Migration history" in src
-        assert "v2.4.1 audit" in src
 
 
 class TestUnexpectedKeysHeader:

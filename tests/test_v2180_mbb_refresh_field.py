@@ -91,20 +91,3 @@ async def test_id_token_exchange_keeps_its_own_shape() -> None:
     assert body["grant_type"] == "id_token"
     assert body["token"] == "ID-SYNTHETIC"
     assert body["scope"] == "sc2:fal"
-
-
-def test_matches_the_bru_reference_shape() -> None:
-    # The .bru is a hand-authored reference, NOT a capture (its own docs block
-    # ends "zu erstellen v1.27" — to be created — and its note says both field
-    # names have been reported working). So this pins that our request agrees
-    # with the reference's documented shape; it is not evidence that the field
-    # name was the fault. That case rests on standards-conformance + parity with
-    # evcc and our other refresh paths, asserted in the tests above.
-    import pathlib
-
-    bru = pathlib.Path("tests/bruno/mbb_legacy/02_POST_token_refresh.bru").read_text(
-        encoding="utf-8"
-    )
-    assert "grant_type: refresh_token" in bru
-    assert "refresh_token: {{vw_refresh_token}}" in bru
-    assert "scope: sc2:fal" in bru

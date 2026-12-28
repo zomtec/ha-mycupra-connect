@@ -286,7 +286,7 @@ def main(argv: list[str]) -> int:
         return 0
 
     print("Refusing: coordinate pairs that do not look synthetic.\n")
-    print("CONTRIBUTING.md, 'What does NOT go in the repo':")
+    print("Not allowed in this repository:")
     print("  Exact GPS coordinates (more than 1 decimal place), even from your")
     print("  own car.\n")
     for path, lineno, lat, lon in findings:

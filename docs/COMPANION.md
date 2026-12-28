@@ -84,7 +84,7 @@ controls. The whole contract is **screen in, taps out**.
 - **No root, no tokens, no traffic.** The Companion does not read the app's storage or
   credentials, does not intercept network traffic and stores no VW login. The phone is
   already signed in. The entry stores the ADB key (`<config>/.storage/vag_connect_adbkey`), any add-on or agent token, and any S-PIN typed into the setup form or the options (used only for lock and unlock, see [2.6](#26-commands)).
-- **Why it exists.** Volkswagen's backends are increasingly closed to third parties, and the EU Data Act portal delivers a thin slice of data (no GPS and no commands on VW EU cars; see the README's Known limitations). On the cars this fork targets, the app shows more than those channels and accepts commands they do not. The Companion is a last-resort channel for that.
+- **Why it exists.** Volkswagen's backends are increasingly closed to third parties, and the EU Data Act portal delivers a thin slice of data (no GPS and no commands on VW EU cars). On the cars this fork targets, the app shows more than those channels and accepts commands they do not. The Companion is a last-resort channel for that.
 - **Trade-offs.** It is slow (a walk takes seconds to tens of seconds), fragile against
   app updates (hence the version gates in [3.6](#36-the-command-pipeline)), it needs a
   phone that stays reachable, and its commands spend the car's request budget
@@ -134,7 +134,7 @@ supersedes them as the place to start; the others stay as references.
 | [COMPANION_AGENT.md](COMPANION_AGENT.md) | Specification of the agent relay protocol (a phone app that calls Home Assistant). **No agent app exists**; the Home Assistant side ships only as a specification and an endpoint. |
 | [COMPANION_BATTERY.md](COMPANION_BATTERY.md), [COMPANION_CLIMATE.md](COMPANION_CLIMATE.md) | The original write-ups of the battery and Air Conditioning mappings, with their evidence and credit tables. Their behaviour is now described here. |
 | [FAQ.md](FAQ.md#-companion-adb-phone-the-app-wont-navigate-after-it-wakes) | The phone that does not wake or navigate (lock screen). |
-| [CHANGELOG.md](../CHANGELOG.md) | What changed per release. |
+| [CHANGELOG.md](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CHANGELOG.md) | What changed per release. |
 | `tests/fixtures/companion_*/sources.json` | Provenance of every screen dump used in tests. |
 
 ---
@@ -843,7 +843,7 @@ unvalidated. Tests exercise label variations and a synthetic 24-hour picker deri
 - Fixtures are real read-only dumps in `tests/fixtures/companion_*/`. Each directory has a `sources.json` with the
   contributor, original file and note. Place names are redacted unless the user's own label.
 - Tests cover safety properties explicitly: read-navigation tests forbid taps on write controls (a switch, the *Active* badge, a slider), while command tests deliberately exercise switches, sliders and Save; staged changes are cancelled; a screen from another brand or another page parses to nothing.
-- CI runs pytest, ruff (also over `tests/`), mypy with the strictness flags in `ci.yml`, and hassfest. Live validation is separate and read-only
+- CI runs pytest, ruff (also over `tests/`), mypy, and hassfest. Live validation is separate and read-only
   (see [8](#8-evidence-sources-and-credits)).
 
 ### 3.12 Extending the Companion
@@ -1039,5 +1039,5 @@ car was read-only; commands that send something to the car were exercised agains
 | Battery tile evidence and credits | [COMPANION_BATTERY.md](COMPANION_BATTERY.md#evidence-and-contributor-credits) |
 | Air Conditioning evidence and credits | [COMPANION_CLIMATE.md](COMPANION_CLIMATE.md#evidence-and-credits) |
 | Screen map and per-value status | [COMPANION_APP_MAP.md](COMPANION_APP_MAP.md) |
-| Release-by-release changes | [CHANGELOG.md](../CHANGELOG.md) |
+| Release-by-release changes | [CHANGELOG.md](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CHANGELOG.md) |
 | Upstream tracking issue | [#968](https://github.com/its-me-prash/vwgroup-connect-ha/issues/968) |

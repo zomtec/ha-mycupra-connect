@@ -117,7 +117,7 @@ Neither is revoked when you remove the integration — see below.
   until it is on again on every entry.
 
 How the maintainer writes and signs a notice is in
-[`docs/NOTICES.md`](docs/NOTICES.md).
+[`NOTICES.md`](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/docs/NOTICES.md).
 
 ---
 
@@ -247,7 +247,7 @@ VW Group Connect is a community-maintained, non-commercial open-source
 integration. It is not "commercial software" under the CRA, but the maintainer
 voluntarily follows CRA-aligned practices:
 
-- Coordinated vulnerability disclosure — see [`SECURITY.md`](SECURITY.md)
+- Coordinated vulnerability disclosure — see [`SECURITY.md`](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/SECURITY.md)
 - No telemetry to the maintainer, no analytics, no remote update channel beyond
   HACS. (The optional ABRP feed above is telemetry you send to a service of your
   choosing, under your own token — it never reaches us.) The notices file from
