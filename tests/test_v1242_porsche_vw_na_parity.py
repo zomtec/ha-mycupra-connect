@@ -17,7 +17,7 @@ This file fills the gap with the minimum viable coverage:
 
 Tests use the ``importlib.util`` file-loader pattern (same as
 test_v1242_property_safe_helpers.py) so they run locally without HA
-installed, post v1.24.1's `requirements-test.txt + pytest.ini +
+installed, post v1.24.1's `requirements_test.txt + pytest.ini +
 conftest.py` work.
 """
 

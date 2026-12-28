@@ -20,6 +20,7 @@ settable timer entity is untouched.
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -40,11 +41,17 @@ def _env(parent: str, timers: list[dict]) -> dict:
 
 
 @pytest.fixture
-def _berlin(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Pin HA's default time zone so the UTC→local conversion is deterministic."""
+def _berlin() -> Iterator[None]:
+    """Pin HA's default time zone so the UTC→local conversion is deterministic.
+
+    A private patch context, because pytest-homeassistant-custom-component checks
+    the time zone before the shared ``monkeypatch`` fixture is undone.
+    """
     from homeassistant.util import dt as dt_util
 
-    monkeypatch.setattr(dt_util, "DEFAULT_TIME_ZONE", ZoneInfo("Europe/Berlin"))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(dt_util, "DEFAULT_TIME_ZONE", ZoneInfo("Europe/Berlin"))
+        yield
 
 
 # ── @janborc Q6: departureTimers parent, recurring + UTC single, ids 1 & 3 ───

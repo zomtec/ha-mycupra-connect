@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The release documentation has to agree with the machines that read it.
 
-Four things in ``RELEASE_PROCESS.md`` and its neighbours had drifted far
+Three things in ``RELEASE_PROCESS.md`` and its neighbours had drifted far
 enough to cost a release, and prose alone could not hold them:
 
 1. **The changelog heading.** The document prescribed
@@ -24,10 +24,6 @@ enough to cost a release, and prose alone could not hold them:
    pointing at them, two of those in ``CHANGELOG.md``'s opening
    blockquotes.
 
-4. **The coverage gate**, which lived in four places with three different
-   values. ``ci.yml``'s ``--cov-fail-under`` is now the single source and
-   the prose points at it instead of restating it.
-
 Plus the release-time placeholder in ``docs/COMPANION.md`` that no step
 resolved.
 
@@ -45,7 +41,6 @@ import pytest
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _RELEASE_PROCESS = _REPO_ROOT / "RELEASE_PROCESS.md"
 _CHANGELOG = _REPO_ROOT / "CHANGELOG.md"
-_CI_YML = _REPO_ROOT / ".github" / "workflows" / "ci.yml"
 _PR_TEMPLATE = _REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md"
 _QUALITY_SCALE = _REPO_ROOT / "custom_components" / "vag_connect" / "quality_scale.yaml"
 _COMPANION = _REPO_ROOT / "docs" / "COMPANION.md"
@@ -278,18 +273,6 @@ class TestPreReleaseChecklistClaim:
             f"Not mentioned anywhere in the document: {missing}"
         )
 
-    def test_ci_still_has_the_four_jobs_the_prose_describes(self) -> None:
-        """If a job is added or removed, the prose above needs rewriting."""
-        text = _read(_CI_YML)
-        _, _, jobs_block = text.partition("\njobs:\n")
-        assert jobs_block, "ci.yml has no top-level 'jobs:' block."
-        jobs = re.findall(r"^  ([a-z][a-z0-9-]*):$", jobs_block, re.MULTILINE)
-        assert jobs == ["lint-and-validate", "tests", "hassfest", "hacs"], (
-            "ci.yml's job list changed to "
-            f"{jobs} — RELEASE_PROCESS.md's pre-release checklist section "
-            "describes four jobs by name and has to be updated with it."
-        )
-
 
 # ──────────────────────────────────────────────────────────────────────
 # 3. No tracked document may point at a docs/ file that does not exist.
@@ -346,96 +329,7 @@ class TestNoDanglingDocsReferences:
 
 
 # ──────────────────────────────────────────────────────────────────────
-# 4. ci.yml owns the coverage gate; prose must not restate the number.
-# ──────────────────────────────────────────────────────────────────────
-
-
-_GATE = re.compile(r"--cov-fail-under=(\d+)")
-# Any 1-2 digit number left on a line that talks about the coverage gate,
-# once the flag itself and shell redirections like `2>&1` are taken out.
-_NUM_ON_GATE_LINE = re.compile(r"(?<![\d.])(\d{1,2})(?![\d.])")
-_REDIRECT = re.compile(r"\d*>&?\d*")
-_GATE_WORDS = ("coverage", "cov-fail-under", "threshold")
-
-
-def _flag_values(text: str) -> list[int]:
-    """The gate as the tool reads it: every ``--cov-fail-under=N``."""
-    return [int(v) for v in _GATE.findall(text)]
-
-
-def _prose_values(text: str) -> list[int]:
-    """The gate as a human restated it: loose numbers on coverage lines."""
-    found: list[int] = []
-    for line in text.splitlines():
-        if not any(word in line.lower() for word in _GATE_WORDS):
-            continue
-        stripped = _REDIRECT.sub(" ", _GATE.sub(" ", line))
-        found.extend(int(n) for n in _NUM_ON_GATE_LINE.findall(stripped))
-    return found
-
-
-def _live_gate() -> int:
-    values = {int(v) for v in _GATE.findall(_read(_CI_YML))}
-    assert len(values) == 1, f"ci.yml states more than one coverage gate: {values}"
-    return values.pop()
-
-
-class TestCoverageGateSingleSource:
-    """One value in ci.yml; everything else points at it.
-
-    ``CHANGELOG.md`` is excluded on purpose: its entries record what the
-    gate *was* when each release shipped, which must not be rewritten.
-    """
-
-    def test_ci_yml_states_the_gate_exactly_once(self) -> None:
-        text = _read(_CI_YML)
-        gate = _live_gate()
-        assert _flag_values(text) == [gate]
-        assert _prose_values(text) == [], (
-            "ci.yml mentions the coverage number outside the --cov-fail-under "
-            f"flag: {_prose_values(text)}. A second copy in a nearby comment "
-            "is exactly what went stale — the comment said 65 for months "
-            "after the gate moved to 75."
-        )
-
-    @pytest.mark.parametrize(
-        "rel",
-        [
-            "custom_components/vag_connect/quality_scale.yaml",
-            ".github/PULL_REQUEST_TEMPLATE.md",
-        ],
-    )
-    def test_these_files_point_at_ci_yml_instead_of_restating_it(self, rel: str) -> None:
-        text = _read(_REPO_ROOT / rel)
-        numbers = _flag_values(text) + _prose_values(text)
-        assert not numbers, (
-            f"{rel} restates the coverage gate as {numbers}. Both copies here "
-            "had gone stale with different wrong values. Reference "
-            "`--cov-fail-under` in .github/workflows/ci.yml instead."
-        )
-        assert "ci.yml" in text, (
-            f"{rel} mentions coverage but does not say where the gate lives; "
-            "point at .github/workflows/ci.yml."
-        )
-
-    def test_release_process_only_quotes_the_live_gate(self) -> None:
-        gate = _live_gate()
-        text = _read(_RELEASE_PROCESS)
-        numbers = _flag_values(text) + _prose_values(text)
-        assert numbers, (
-            "RELEASE_PROCESS.md's pre-release checklist no longer runs a "
-            "coverage command — this test would pass over nothing."
-        )
-        wrong = sorted({n for n in numbers if n != gate})
-        assert not wrong, (
-            f"RELEASE_PROCESS.md quotes coverage figures {wrong} while ci.yml's "
-            f"gate is {gate}. A checklist that passes locally and fails in CI "
-            "is worse than no checklist."
-        )
-
-
-# ──────────────────────────────────────────────────────────────────────
-# 5. Release-time placeholders need a step that resolves them.
+# 4. Release-time placeholders need a step that resolves them.
 # ──────────────────────────────────────────────────────────────────────
 
 

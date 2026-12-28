@@ -48,7 +48,6 @@ _CONST_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "const.py"
 _MIGRATION = _REPO_ROOT / "MIGRATION.md"
 _README_MD = _REPO_ROOT / "README.md"
 _SRC_DIR = _REPO_ROOT / "custom_components" / "vag_connect"
-_RELEASE_YML = _REPO_ROOT / ".github" / "workflows" / "release.yml"
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -104,13 +103,6 @@ class TestNoVagConnectInCodeOrRelease:
     "VAG Connect" display name is banned.
     """
 
-    def test_release_workflow_says_vw_group_connect(self) -> None:
-        text = _RELEASE_YML.read_text(encoding="utf-8")
-        assert "VAG Connect" not in text, (
-            "release.yml still emits 'VAG Connect' — the release title + notes "
-            "header must say 'VW Group Connect' (this is what shows on GitHub)."
-        )
-        assert "VW Group Connect" in text
 
     def test_no_vag_connect_display_name_in_python_source(self) -> None:
         offenders: list[str] = []

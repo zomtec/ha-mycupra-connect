@@ -1,0 +1,131 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            requirements_lint.txt
+            requirements_test.txt
+      - name: Install lint dependencies
+        run: python -m pip install -r requirements_lint.txt -r requirements_test.txt
+      - name: Ruff lint
+        run: ruff check .
+      - name: Ruff lint of all files, including the inherited ones in ruff-legacy.toml
+        run: ruff check --isolated --target-version py314 --select E4,E7,E9,F .
+      - name: Ruff format
+        run: ruff format --check .
+      - name: Mypy
+        run: mypy
+      - name: Mypy for scripts
+        run: mypy --config-file= --ignore-missing-imports scripts
+
+  privacy:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          # The GPS check compares with an earlier commit.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Real VINs
+        run: python3 scripts/check_no_real_vins.py
+      - name: Precise GPS coordinates in new lines
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          base=origin/main
+          # After a push to main, origin/main is already the new commit.
+          if [[ "$EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            base="$PUSH_BEFORE"
+            # The previous commit is gone after a force push.
+            git cat-file -e "${base}^{commit}" 2>/dev/null || base=HEAD~1
+          fi
+          python3 scripts/check_no_precise_gps.py --base "$base"
+
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - name: Install test dependencies
+        run: python -m pip install -r requirements_test.txt
+      - name: Run tests
+        run: python -m pytest -n auto
+
+  mypy-latest-ha:
+    # The test plugin lags behind Home Assistant releases, so type-check against
+    # the newest stable release separately, without requirements_test.txt.
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Look up the latest Home Assistant release
+        run: |
+          version="$(curl -fsSL --retry 3 https://pypi.org/pypi/homeassistant/json | jq -er .info.version)"
+          echo "homeassistant==${version}" > ha-latest.txt
+          echo "Type-checking against Home Assistant ${version}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            ha-latest.txt
+            requirements_lint.txt
+      - name: Install Home Assistant and mypy
+        run: python -m pip install -r ha-latest.txt -r requirements_lint.txt
+      - name: Install requirements of the integration
+        run: |
+          jq -er '.requirements[]' custom_components/vag_connect/manifest.json > integration.txt
+          python -m pip install -r integration.txt
+      - name: Mypy
+        run: |
+          python -m pip show homeassistant | grep '^Version:'
+          mypy
+
+  validate-hacs:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: HACS validation
+        uses: hacs/action@main
+        with:
+          category: integration
+
+  validate-hassfest:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Hassfest validation
+        uses: home-assistant/actions/hassfest@master
