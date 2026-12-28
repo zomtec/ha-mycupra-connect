@@ -21,7 +21,6 @@ specs in ``_mbb.py`` rather than there (noted in the PR body).
 
 from __future__ import annotations
 
-from pathlib import Path
 
 from custom_components.vag_connect.cariad import _mbb
 from custom_components.vag_connect.cariad._mbb import (
@@ -180,30 +179,6 @@ def test_mbb_command_surface_returns_dict_rows():
     # every dispatched command is represented
     named = {r["command"] for r in rows if r["command"] is not None}
     assert named == set(MBB_COMMANDS)
-
-
-# ── the bruno probe harness gains the grounded rheating request ──────────────
-
-_BRUNO = Path(__file__).resolve().parent / "bruno" / "mbb_legacy"
-
-
-def test_rheating_bruno_fixtures_exist_and_are_grounded():
-    start = _BRUNO / "19_POST_rs_action_preheater_start.bru"
-    stop = _BRUNO / "20_POST_rs_action_preheater_stop.bru"
-    assert start.is_file(), start
-    assert stop.is_file(), stop
-    start_txt = start.read_text(encoding="utf-8")
-    stop_txt = stop.read_text(encoding="utf-8")
-    # the grounded content type and body alias from @realResi's #584 recipe
-    assert "RemoteStandheizung_v2_0_2+xml" in start_txt
-    assert "RemoteStandheizung_v2_0_2+xml" in stop_txt
-    assert "performAction" in start_txt and "quickstart" in start_txt
-    assert "performAction" in stop_txt and "quickstop" in stop_txt
-    # grounded on the EU-DP host, not the legacy one
-    assert "mal-3a" in start_txt
-    # the operation the SecToken leg authorizes
-    assert "P_QSACT" in start_txt
-    assert "P_QSTOPACT" in stop_txt
 
 
 def test_module_exposes_the_surface_symbols():

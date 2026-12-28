@@ -50,11 +50,7 @@ _HARDCODED_MINIMUM = re.compile(
 
 def test_the_readmes_exist_at_all() -> None:
     """Guards every other test here: an empty glob passes everything."""
-    assert len(_READMES) >= 2, (
-        f"found {len(_READMES)} README files at the repo root; the globbing is "
-        "broken and every check below would pass without reading anything"
-    )
-    assert (_ROOT / "README.md") in _READMES
+    assert _READMES == [_ROOT / "README.md"]
 
 
 def test_the_patterns_can_actually_fire() -> None:
@@ -112,82 +108,6 @@ def test_no_hardcoded_minimum_version(path: pathlib.Path) -> None:
     assert not hits, (
         f"{path.name} states a minimum Home Assistant version by hand. It lives "
         f"in hacs.json and the badge reads that file live: {hits}"
-    )
-
-
-_TRANSLATIONS = [p for p in _READMES if p.name != "README.md"]
-
-# Any calendar version written with a dot: 2024.4, 2026.6.0. Deliberately does
-# NOT match a date like 2026-08-13, which is a legitimate historical fact.
-_CALENDAR_VERSION = re.compile(r"\b20\d\d\.\d+(?:\.\d+)?\b")
-
-
-def test_the_translation_set_is_not_empty() -> None:
-    """Guards the two tests below; an empty list would pass them silently."""
-    assert len(_TRANSLATIONS) >= 5, (
-        f"only {len(_TRANSLATIONS)} translated READMEs found, so the checks "
-        "below would pass without reading anything"
-    )
-
-
-def test_the_calendar_version_pattern_can_fire() -> None:
-    assert _CALENDAR_VERSION.search("Minimum Home Assistant: 2024.4.0")
-    assert _CALENDAR_VERSION.search("needs HA Core 2026.7 or newer")
-    # A date must not be mistaken for a version, or the ban is unusable.
-    assert not _CALENDAR_VERSION.search("VW closed this on 2026-08-13")
-
-
-@pytest.mark.parametrize("path", _TRANSLATIONS, ids=lambda p: p.name)
-def test_a_translation_names_no_version_at_all(path: pathlib.Path) -> None:
-    """The strict form of the ban, and the reason it can be strict here.
-
-    ``test_no_hardcoded_minimum_version`` keys off English words like
-    "minimum", so it only ever caught the translations whose phrasing stayed
-    close to English — measured: four of eleven, while the stale version sat in
-    all of them. A keyword list cannot be completed across eleven languages.
-
-    These pages are deliberately short summaries that point at the English one,
-    so they have no legitimate reason to carry a version number of any kind.
-    That makes a blanket ban possible, and a blanket ban is language-independent.
-    """
-    hits = [
-        f"line {n}: {line.strip()[:90]}"
-        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
-        if _CALENDAR_VERSION.search(line)
-    ]
-    assert not hits, (
-        f"{path.name} names a version. A translated summary must not: it will "
-        f"not be updated when the number changes, and that is exactly how these "
-        f"pages went two years out of date: {hits}"
-    )
-
-
-@pytest.mark.parametrize("path", _TRANSLATIONS, ids=lambda p: p.name)
-def test_a_translation_stays_a_summary_and_points_at_the_canonical_page(
-    path: pathlib.Path,
-) -> None:
-    """Keeps the decision from being undone by a well-meaning expansion.
-
-    These were full copies once. Each edit to the English page silently
-    invalidated eleven files, and they ended up seven weeks behind. Short pages
-    that defer to one authoritative page are maintainable; twelve full documents
-    are not. If someone grows one back into a full translation, this fails and
-    says why.
-    """
-    text = path.read_text(encoding="utf-8")
-    lines = text.splitlines()
-    assert "README.md" in text, (
-        f"{path.name} does not link to the English README, so a reader has no "
-        "route to the authoritative page"
-    )
-    assert "shields.io/badge/dynamic/json" in text, (
-        f"{path.name} lost the derived Home Assistant badge; without it the page "
-        "either states no requirement or will state a stale one"
-    )
-    assert len(lines) <= 120, (
-        f"{path.name} has grown to {len(lines)} lines. These pages are summaries "
-        "on purpose — a full translation falls behind the English page within "
-        "weeks, which is the state this replaced."
     )
 
 

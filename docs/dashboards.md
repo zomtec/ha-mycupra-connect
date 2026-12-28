@@ -291,9 +291,7 @@ your model / firmware doesn't ship that data.
 
 - Check [`docs/FAQ.md`](FAQ.md) for general installation +
   configuration questions
-- Open a [Discussion](https://github.com/its-me-prash/vwgroup-connect-ha/discussions)
-  if you're unsure whether it's a bug or a config issue
-- Open an [Issue](https://github.com/its-me-prash/vwgroup-connect-ha/issues)
+- Open an [Issue](https://github.com/zomtec/ha-mycupra-connect/issues)
   with the **HA version**, **integration version**, and your
   **dashboard mode** (Storage / YAML) — saves a back-and-forth round
 

@@ -260,6 +260,5 @@ Siehe [browser_mod README §Targeting](https://github.com/thomasloven/hass-brows
 ## Cross-Reference
 
 - VAG Connect Services: [`services.yaml`](../../custom_components/vag_connect/services.yaml)
-- VAG Connect Entities: [README §What you get](../../README.md#-was-du-bekommst)
+- VAG Connect Entities: [README §What you get](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/README.md#what-you-get)
 - browser_mod Repo: [thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod)
-- Architektur-Audit: [_private/research-archive/browser-mod-integration-2026-05-03.md](../research/browser-mod-integration-2026-05-03.md)

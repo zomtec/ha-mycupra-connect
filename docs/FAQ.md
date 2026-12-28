@@ -1,7 +1,6 @@
 # Frequently Asked Questions / Häufig gestellte Fragen
 
-> Audience: end-users + first-time installers. Maintainer-facing
-> notes are in `docs/ROADMAP.md`.
+> Audience: end-users + first-time installers.
 
 ## 🔋 What actually wakes the car?
 
@@ -395,10 +394,7 @@ A few things to know:
 2. The downloaded JSON has VINs masked, GPS rounded, tokens redacted,
    user_ids SHA-256-hashed (since v1.15.0). Safe to post publicly.
 3. Open an issue at
-   [github.com/its-me-prash/vwgroup-connect-ha/issues/new](https://github.com/its-me-prash/vwgroup-connect-ha/issues/new)
-4. Pick the right template — `Bug Report`, `Vehicle Data Scout`
-   (for new field discoveries), or `Error Reporter` (for ring-buffer
-   error dumps that the integration auto-collects)
+   [github.com/zomtec/ha-mycupra-connect/issues/new](https://github.com/zomtec/ha-mycupra-connect/issues/new)
 
 ---
 
@@ -539,8 +535,5 @@ being redesigned): [`docs/dashboards.md`](dashboards.md).
 ## 📚 Where to find more details
 
 - **Dashboard troubleshooting + Lovelace cards:** `docs/dashboards.md`
-- **Per-release detail, brand by brand:** `CHANGELOG.md`
-- **Future roadmap + planned releases:** `docs/ROADMAP.md`
-- **Pre-implementation research:** `docs/research/`
-- **Brand Captains community:** `BRAND_CAPTAINS.md`
-- **GitHub Issues:** https://github.com/its-me-prash/vwgroup-connect-ha/issues
+- **Per-release detail of the original project:** https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CHANGELOG.md
+- **GitHub Issues:** https://github.com/zomtec/ha-mycupra-connect/issues
