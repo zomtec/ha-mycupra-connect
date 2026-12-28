@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""VW Group Connect — Home Assistant integration for Audi, VW, Škoda, SEAT and CUPRA.
+"""MyCupra Connect — Home Assistant integration for Audi, VW, Škoda, SEAT and CUPRA.
 
 Architecture:
   The CARIAD API client polls the VAG API at a
@@ -27,7 +27,6 @@ from homeassistant.exceptions import (
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.typing import ConfigType
 
 from ._vol import vol
 
@@ -46,14 +45,8 @@ from .coordinator import (
     _self_update_entry,
     entry_settings_fingerprint,
 )
-from .notices import async_setup_notices
 
 _LOGGER = logging.getLogger(__name__)
-
-# #2303 — async_setup below exists for the notices, which serve every entry at
-# once. Home Assistant requires a CONFIG_SCHEMA next to an async_setup; this one
-# says the integration has no YAML configuration.
-CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 PLATFORMS: list[Platform] = [
     Platform.SENSOR,
@@ -251,7 +244,7 @@ _LLM_API_KEY = f"{DOMAIN}_llm_api"
 
 
 def _register_llm_api(hass: HomeAssistant) -> None:
-    """v3.0.0 — register the "VW Group Connect" LLM API once (Path B).
+    """v3.0.0 — register the "MyCupra Connect" LLM API once (Path B).
 
     Exposes Škoda's in-car AI "Laura" + the key commands to every HA
     conversation agent. The API is global (not per-entry), so this is
@@ -266,15 +259,15 @@ def _register_llm_api(hass: HomeAssistant) -> None:
 
         from .llm import VagConnectLLMAPI  # noqa: PLC0415
     except ImportError:
-        _LOGGER.debug("VW Group Connect: llm helper unavailable — AI tools skipped")
+        _LOGGER.debug("MyCupra Connect: llm helper unavailable — AI tools skipped")
         return
     try:
         hass.data[_LLM_API_KEY] = llm.async_register_api(
             hass,
-            VagConnectLLMAPI(hass=hass, id=DOMAIN, name="VW Group Connect"),
+            VagConnectLLMAPI(hass=hass, id=DOMAIN, name="MyCupra Connect"),
         )
     except Exception:  # noqa: BLE001  — HomeAssistantError if id already taken
-        _LOGGER.debug("VW Group Connect: LLM API already registered")
+        _LOGGER.debug("MyCupra Connect: LLM API already registered")
 
 
 def _unregister_llm_api(hass: HomeAssistant) -> None:
@@ -309,24 +302,8 @@ def _pin_companion_app_sync_off(hass: HomeAssistant, entry: VagConnectConfigEntr
     )
 
 
-async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Set up what serves all entries at once: the notices from the project.
-
-    #2303 — started the way Home Assistant starts its own alerts integration
-    (see notices.py). It must never keep the integration from loading, so any
-    error here is logged at debug level and setup goes on. Added, removed,
-    disabled or changed entries reach the notices through Home Assistant's own
-    config entry change signal, so no entry hook below calls into them.
-    """
-    try:
-        await async_setup_notices(hass)
-    except Exception:  # noqa: BLE001 — notices are never worth a failed setup
-        _LOGGER.debug("Notices from the project were not started", exc_info=True)
-    return True
-
-
 async def async_setup_entry(hass: HomeAssistant, entry: VagConnectConfigEntry) -> bool:
-    """Set up a VW Group Connect config entry."""
+    """Set up a MyCupra Connect config entry."""
     # Before the update listener is attached, so this write never reloads.
     _pin_companion_app_sync_off(hass, entry)
     coordinator = VagConnectCoordinator(hass, entry)
@@ -366,13 +343,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: VagConnectConfigEntry) -
             from .repairs import raise_issue_requirements_conflict  # noqa: PLC0415
             raise_issue_requirements_conflict(hass)
             raise ConfigEntryNotReady(
-                "VW Group Connect setup failed. Check logs for details."
+                "MyCupra Connect setup failed. Check logs for details."
             ) from err
         # class only — str(err) can carry an aiohttp request URL; keep the raw
         # detail on the chained cause, not in the user-facing not-ready message.
-        _LOGGER.debug("VW Group Connect setup not ready (%s)", type(err).__name__)
+        _LOGGER.debug("MyCupra Connect setup not ready (%s)", type(err).__name__)
         raise ConfigEntryNotReady(
-            "VW Group Connect setup failed. Check logs for details."
+            "MyCupra Connect setup failed. Check logs for details."
         ) from err
 
     if not ok:
@@ -440,7 +417,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: VagConnectConfigEntry) -
         # class-only, not .exception() — a push-connect error's str() can carry the
         # broker URL / auth token, and a traceback re-renders it. Level kept ERROR.
         _LOGGER.error(
-            "VW Group Connect: push manager startup failed (%s) — falling back to"
+            "MyCupra Connect: push manager startup failed (%s) — falling back to"
             " polling", type(exc).__name__,
         )
 
@@ -450,7 +427,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: VagConnectConfigEntry) -
     # v3.0.0 — expose Laura + key commands to any HA conversation agent (Path B).
     _register_llm_api(hass)
 
-    _LOGGER.info("VW Group Connect ready: %d vehicle(s)", len(coordinator.vehicles))
+    _LOGGER.info("MyCupra Connect ready: %d vehicle(s)", len(coordinator.vehicles))
     return True
 
 
@@ -541,7 +518,7 @@ async def async_migrate_entry(
 
 
 def _register_services(hass: HomeAssistant) -> None:
-    """Register all VW Group Connect action services."""
+    """Register all MyCupra Connect action services."""
 
     def _coord(vin: str) -> VagConnectCoordinator:
         c = _get_coordinator(hass, vin)
@@ -642,7 +619,7 @@ def _register_services(hass: HomeAssistant) -> None:
             if ident_domain == DOMAIN:
                 return str(ident_value)
         raise ServiceValidationError(
-            f"Device '{device_id}' is not a VW Group Connect vehicle.",
+            f"Device '{device_id}' is not a MyCupra Connect vehicle.",
             translation_domain=DOMAIN,
             translation_key="vehicle_not_found",
         )
@@ -1181,7 +1158,7 @@ def _register_services(hass: HomeAssistant) -> None:
     #
     # The service is device-targeted (uses ``device_id``, not ``vin``)
     # to fit the HA Lovelace UX. We resolve device_id to VIN via the
-    # device registry. Every VW Group Connect device is keyed by
+    # device registry. Every MyCupra Connect device is keyed by
     # ``identifiers={(DOMAIN, vin)}`` (see ``entity_base.device_info``)
     # so the resolution is a single registry lookup.
     async def _handle_execute_vehicle_action(call: ServiceCall) -> None:
@@ -1210,7 +1187,7 @@ def _register_services(hass: HomeAssistant) -> None:
                 break
         if vin is None:
             raise ServiceValidationError(
-                f"Device '{device_id}' is not a VW Group Connect vehicle.",
+                f"Device '{device_id}' is not a MyCupra Connect vehicle.",
                 translation_domain=DOMAIN,
                 translation_key="vehicle_not_found",
             )
@@ -1434,7 +1411,7 @@ async def _async_update_listener(
         entry.data, entry.options
     ):
         _LOGGER.debug(
-            "VW Group Connect: entry update was our own persistence write "
+            "MyCupra Connect: entry update was our own persistence write "
             "(no settings change) — skipping refresh"
         )
         return
@@ -1449,7 +1426,7 @@ async def _async_update_listener(
     }
 
     if changed:
-        _LOGGER.info("VW Group Connect: config changed (%s) — reloading", changed)
+        _LOGGER.info("MyCupra Connect: config changed (%s) — reloading", changed)
         await hass.config_entries.async_reload(entry.entry_id)
     else:
         # Soft update: merge options into entry data so coordinator picks them up
@@ -1457,7 +1434,7 @@ async def _async_update_listener(
         hass.config_entries.async_update_entry(entry, data=new_data, options={})
         if coordinator:
             _LOGGER.debug(
-                "VW Group Connect: settings applied live (no restart needed)"
+                "MyCupra Connect: settings applied live (no restart needed)"
             )
             # v2.17.x (#666) — push a later-edited S-PIN into an already-armed
             # MBB command connector so it takes effect without a restart.

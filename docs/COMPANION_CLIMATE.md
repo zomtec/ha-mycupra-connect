@@ -47,7 +47,7 @@ changes.
 
 The sheet is read when the **Read climate detail** switch is on. The Settings
 sheet is one tap deeper and has its own switch, **Read climate settings**. Both
-are off by default and sit on the VW Group Connect Settings device.
+are off by default and sit on the MyCupra Connect Settings device.
 
 ## How the app behaves (installed 4.3.2 APK)
 

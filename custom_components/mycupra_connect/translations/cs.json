@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Nastavit VW Group Connect",
+        "title": "Nastavit MyCupra Connect",
         "description": "Jak se chcete přihlásit?\n\n**Přihlášení přes prohlížeč (doporučeno)** — otevřete URL v telefonu nebo notebooku, přihlaste se ke svému účtu Brand ID a schvalte zařízení. V Home Assistant se nikdy neukládá žádné heslo. Dostupné pro Audi, SEAT a CUPRA.\n\n**E-mail + heslo (starší způsob)** — zadejte přihlašovací údaje Brand ID přímo. Vyžadováno pro Volkswagen EU, Škoda a Porsche.",
         "menu_options": {
           "browser_login": "Přihlášení přes prohlížeč (doporučeno)",
@@ -59,7 +59,7 @@
         }
       },
       "reconfigure": {
-        "title": "Znovu nakonfigurovat VW Group Connect",
+        "title": "Znovu nakonfigurovat MyCupra Connect",
         "description": "Změňte přihlašovací údaje nebo nastavení bez odebrání integrace.",
         "data": {
           "brand": "Značka vozidla",
@@ -285,7 +285,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "VW Group Connect — Nastavení",
+        "title": "MyCupra Connect — Nastavení",
         "data": {
           "scan_interval": "Interval aktualizace",
           "spin": "S-PIN",
@@ -318,9 +318,8 @@
           "abrp_user_token": "Token ABRP (pro vozidlo)",
           "keep_raw_datasets": "Uchovávat surová data EU Data Act (diagnostika)",
           "cache_render_images": "Ukládat kopie obrázků vozidla pro karty dashboardu (/local/vehicles)",
-          "show_maintainer_notices": "Zobrazovat oznámení projektu",
           "auto_utility_meters": "Automaticky vytvářet měsíční měřidla (nabitá energie, kilometry)",
-          "test_cohort": "Pomozte vylepšit VW Group Connect (dobrovolná testovací skupina)",
+          "test_cohort": "Pomozte vylepšit MyCupra Connect (dobrovolná testovací skupina)",
           "vwde_cred_relogin": "Volkswagen.de: při vypršení webové relace se znovu přihlásit uloženým heslem",
           "vweu_device_grant": "Přidat VW EU Two-Way — příkazy + živé čtení dat (BETA)",
           "mbb_eudp_command_optin_vins": "Povolit VIN pro vzdálené příkazy MBB (EXPERIMENTÁLNÍ)",
@@ -353,7 +352,6 @@
           "abrp_user_token": "Token 'Generic' z aplikace ABRP: Nastavení -> vaše auto -> Live Data. Nikdy se neloguje.",
           "keep_raw_datasets": "Užitečné pouze na kanálu portálu EU Data Act. Po zapnutí se posledních několik surových ZIP souborů s daty, které portál dodá, uchová na disku (v .storage, na vozidlo a s limitem velikosti), aby bylo možné chybnou nebo chybějící hodnotu reprodukovat z přesně těch bajtů, které vůz odeslal. Tyto soubory obsahují vaši GPS polohu, VIN a telemetrii, proto je funkce ve výchozím nastavení vypnutá – zapněte ji jen při řešení potíží.",
           "cache_render_images": "Ve výchozím nastavení vypnuto. Po zapnutí se kopie obrázků vozidla ukládají do složky www/vehicles ve vašem Home Assistantu, aby je vaše vlastní karty dashboardu mohly zobrazit na adrese /local/vehicles/. Home Assistant tuto složku poskytuje bez přihlášení, takže tyto soubory může otevřít kdokoli, kdo se k vašemu Home Assistantu dostane. Entity s obrázky vozidla kopie nepotřebují a fungují v obou případech. Po vypnutí se nic neukládá a kopie, které tato integrace uložila dříve, se odstraní. Změna se projeví po opětovném načtení integrace nebo restartu Home Assistantu.",
-          "show_maintainer_notices": "Zobrazuje oznámení projektu jako opravy, například když aktualizace odstraní potíže s přihlašováním. Podepsaný seznam stahuje integrace z repozitáře projektu na GitHubu přibližně dvakrát denně, dále po spuštění Home Assistantu a když toto nastavení zapnete, změníte u záznamu značku vozidla nebo záznam přidáte, odeberete, povolíte či zakážete. Integrace přitom neodesílá žádná data; GitHub vidí vaši IP adresu a čas. Když to vypnete u kteréhokoli záznamu, vypne se to pro všechny záznamy.",
           "auto_utility_meters": "Ve výchozím nastavení vypnuto. Když je zapnuto, integrace vytvoří pomocníky Home Assistant utility_meter, kteří sčítají nabitou energii a ujeté kilometry za kalendářní měsíc, jednoho na vozidlo. Přepínač se objeví pouze tehdy, když už existuje odpovídající zdrojový senzor. Jsou to trvalí pomocníci: opětovným vypnutím se přestanou vytvářet noví, ale již vytvoření zůstanou – ty odstraňte v Nastavení → Zařízení a služby → Pomocníci.",
           "test_cohort": "Ve výchozím nastavení vypnuto. Když tuto možnost zapnete, integrace bude moci na vašem voze zkoušet experimentální čtení dat — třeba právě probíhající pokus o získání polohy GPS u vozů Volkswagen v EU — a občas vám zobrazí upozornění (které lze zavřít) s prosbou o sdílení diagnostického souboru, aby se pro váš model mohla potvrdit nová funkce. 5.2.1+: nikdy to neobsahuje VIN, GPS, tokeny ani e-mail. Právě takto se odemykají nové funkce pro váš vůz i pro všechny, kdo jezdí stejným modelem — a kdykoli to zase můžete vypnout.",
           "vwde_cred_relogin": "Ve výchozím nastavení vypnuto. Týká se pouze čtecího kanálu Volkswagen.de. Když tiché obnovení relace selže, integrace se znovu přihlásí heslem, které jste již uložili, místo aby vás žádala o opětovné přidání kanálu. Kvůli tomu může Volkswagen poslat nejvýše jeden e-mailový kód každých 15 minut; pokud je kód vyžadován, nelze jej zadat automaticky a budete požádáni o opětovné přidání kanálu.",
@@ -485,7 +483,7 @@
       "two_factor_required": "Vyžadováno dvoufázové ověření. Přihlaste se ručně v aplikaci.",
       "upstream_unavailable": "Backend VW dočasně nedostupný. Toto je problém na straně serveru VW, NIKOLI chyba přihlášení. Počkejte 5–15 minut a zkuste to znovu. Integraci znovu NEKONFIGURUJTE.",
       "spritmonitor_token_refused": "Spritmonitor.de tento API token nepřijal.",
-      "spritmonitor_app_refused": "Spritmonitor.de tuto verzi VW Group Connect odmítl. Aktualizujte prosím integraci.",
+      "spritmonitor_app_refused": "Spritmonitor.de tuto verzi MyCupra Connect odmítl. Aktualizujte prosím integraci.",
       "spritmonitor_no_tank": "Váš účet na Spritmonitor.de nemá žádné vozidlo s elektrickou nádrží. Nejprve tam vozidlo přidejte s palivem Electricity.",
       "spritmonitor_unreachable": "Spritmonitor.de není dostupný. Zkuste to prosím znovu.",
       "companion_pair_code_invalid": "Párovací kód musí mít přesně šest číslic.",
@@ -2779,7 +2777,7 @@
     },
     "invalid_credentials": {
       "title": "Přihlášení selhalo — {brand}",
-      "description": "Home Assistant se nemohl přihlásit k účtu {brand} — obvykle nesprávné nebo změněné heslo, ale dočasné zablokování může vypadat stejně.\n\nNastavení → Zařízení a služby → VW Group Connect → ⋮ → Překonfigurovat a znovu zadat přihlašovací údaje."
+      "description": "Home Assistant se nemohl přihlásit k účtu {brand} — obvykle nesprávné nebo změněné heslo, ale dočasné zablokování může vypadat stejně.\n\nNastavení → Zařízení a služby → MyCupra Connect → ⋮ → Překonfigurovat a znovu zadat přihlašovací údaje."
     },
     "vweu_twoway_disabled": {
       "title": "VW EU Two-Way: vypnuto Volkswagenem",
@@ -2807,38 +2805,38 @@
     },
     "auth_failed": {
       "title": "Přihlášení selhalo — {brand}",
-      "description": "Připojení k účtu {brand} ({username}) selhalo.\n\nNastavení → Zařízení a služby → VW Group Connect → ⋮ → Znovu nakonfigurovat."
+      "description": "Připojení k účtu {brand} ({username}) selhalo.\n\nNastavení → Zařízení a služby → MyCupra Connect → ⋮ → Znovu nakonfigurovat."
     },
     "vehicle_data_scout_findings": {
       "title": "Pozorovatel API — {count} nových polí v {brand}",
-      "description": "Pozorovatel API našel **{count}** nových polí v odpovědi API {brand}, která VW Group Connect zatím nečte.\n\nObvykle to znamená, že vaše vozidlo má funkci nebo verzi firmwaru, kterou jsme ještě nepřiřadili — a **přeposlání tohoto hlášení je přesně to, co nám umožní přidat pro ni podporu**, pro vaše auto i pro všechny se stejným modelem.\n\n**Hlášení jedním kliknutím:** klikněte níže na **Více informací** a otevřete předvyplněný GitHub issue.\n\n**Ještě užitečnější:** přiložte diagnostiku — Nastavení → Zařízení a služby → VW Group Connect → ⋮ → **Stáhnout diagnostiku**. Nově obsahuje kompletní odpověď API s novými poli v kontextu, což je přesně to, co potřebujeme k jejich převedení na entity.\n\n_5.2.1+: VINy maskované, GPS odstraněno, tokeny, ID uživatelů, e-maily a registrační značky odstraněny. Nic se nikdy nesdílí, dokud to sami nepřiložíte._"
+      "description": "Pozorovatel API našel **{count}** nových polí v odpovědi API {brand}, která MyCupra Connect zatím nečte.\n\nObvykle to znamená, že vaše vozidlo má funkci nebo verzi firmwaru, kterou jsme ještě nepřiřadili — a **přeposlání tohoto hlášení je přesně to, co nám umožní přidat pro ni podporu**, pro vaše auto i pro všechny se stejným modelem.\n\n**Hlášení jedním kliknutím:** klikněte níže na **Více informací** a otevřete předvyplněný GitHub issue.\n\n**Ještě užitečnější:** přiložte diagnostiku — Nastavení → Zařízení a služby → MyCupra Connect → ⋮ → **Stáhnout diagnostiku**. Nově obsahuje kompletní odpověď API s novými poli v kontextu, což je přesně to, co potřebujeme k jejich převedení na entity.\n\n_5.2.1+: VINy maskované, GPS odstraněno, tokeny, ID uživatelů, e-maily a registrační značky odstraněny. Nic se nikdy nesdílí, dokud to sami nepřiložíte._"
     },
     "error_reporter_findings": {
       "title": "Hlásič chyb — {count} nedávných chyb v {brand}",
-      "description": "Hlásič chyb zachytil **{count}** nedávných chyb integrace s {brand}.\n\nNahlášení nám pomáhá najít chyby, které se objevují pouze u konkrétních vozidel nebo verzí firmwaru.\n\n**Hlášení jedním kliknutím:**\n📤 Klikněte níže na **Více informací** a otevřete předvyplněný GitHub issue.\n\n**Pro Facebook / fórum:** Nastavení → Zařízení → VW Group Connect → Diagnostika → Stáhnout — zpráva je obsažena, VINy a tokeny maskované.\n\n_Soukromí: VINy maskované, tokeny Bearer/JWT/UUID/e-mail odstraněny ze zpráv a tracebacků. Žádná přihlašovací data._"
+      "description": "Hlásič chyb zachytil **{count}** nedávných chyb integrace s {brand}.\n\nNahlášení nám pomáhá najít chyby, které se objevují pouze u konkrétních vozidel nebo verzí firmwaru.\n\n**Hlášení jedním kliknutím:**\n📤 Klikněte níže na **Více informací** a otevřete předvyplněný GitHub issue.\n\n**Pro Facebook / fórum:** Nastavení → Zařízení → MyCupra Connect → Diagnostika → Stáhnout — zpráva je obsažena, VINy a tokeny maskované.\n\n_Soukromí: VINy maskované, tokeny Bearer/JWT/UUID/e-mail odstraněny ze zpráv a tracebacků. Žádná přihlašovací data._"
     },
     "quota_low": {
       "title": "Nízká kvóta API — dnes zbývá {remaining} požadavků",
-      "description": "Váš účet VAG se blíží dennímu limitu požadavků API (zbývá {remaining} z {limit}, {pct} %).\n\nAby nedošlo k zablokování kvůli vyčerpané kvótě (backend výrobce může účet dočasně pozastavit při dosažení denního limitu), zvažte:\n\n1. **Zvýšit interval aktualizace** — Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat → Interval aktualizace (aktuálně obvykle 5–10 min)\n2. **Omezit další integrace VAG** běžící na stejném účtu (každá se započítává do stejné kvóty)\n3. **Počkat na denní reset** — obvykle kolem půlnoci v domácím časovém pásmu výrobce\n\nToto varování automaticky zmizí, jakmile se počet zbývajících požadavků obnoví."
+      "description": "Váš účet VAG se blíží dennímu limitu požadavků API (zbývá {remaining} z {limit}, {pct} %).\n\nAby nedošlo k zablokování kvůli vyčerpané kvótě (backend výrobce může účet dočasně pozastavit při dosažení denního limitu), zvažte:\n\n1. **Zvýšit interval aktualizace** — Nastavení → Zařízení a služby → MyCupra Connect → Konfigurovat → Interval aktualizace (aktuálně obvykle 5–10 min)\n2. **Omezit další integrace VAG** běžící na stejném účtu (každá se započítává do stejné kvóty)\n3. **Počkat na denní reset** — obvykle kolem půlnoci v domácím časovém pásmu výrobce\n\nToto varování automaticky zmizí, jakmile se počet zbývajících požadavků obnoví."
     },
     "quota_critical": {
       "title": "KRITICKÁ kvóta API — dnes zbývá {remaining} požadavků",
-      "description": "Vašemu účtu VAG dnes zbývá méně než 25 požadavků API ({remaining} z {limit}, {pct} %). Backend výrobce může účet dočasně pozastavit, pokud rozpočet vyčerpáte.\n\n**Okamžitá akce:**\n1. **Pozastavte dotazování** — Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat → Interval aktualizace → nastavte na 30 min nebo více\n2. Vyhněte se ručním aktualizacím / probouzení vozidla, dokud se rozpočet neobnoví\n\nToto varování automaticky zmizí, jakmile se počet zbývajících požadavků obnoví."
+      "description": "Vašemu účtu VAG dnes zbývá méně než 25 požadavků API ({remaining} z {limit}, {pct} %). Backend výrobce může účet dočasně pozastavit, pokud rozpočet vyčerpáte.\n\n**Okamžitá akce:**\n1. **Pozastavte dotazování** — Nastavení → Zařízení a služby → MyCupra Connect → Konfigurovat → Interval aktualizace → nastavte na 30 min nebo více\n2. Vyhněte se ručním aktualizacím / probouzení vozidla, dokud se rozpočet neobnoví\n\nToto varování automaticky zmizí, jakmile se počet zbývajících požadavků obnoví."
     },
     "account_locked": {
       "title": "Účet {brand} je zřejmě dočasně zablokován",
-      "description": "Backend značky vrátil za posledních 30 minut **3 autentizační odpovědi třídy „zablokováno“** (naposledy HTTP {last_status}). To obvykle znamená, že VW dočasně zablokoval příslušný účet značky po příliš mnoha neúspěšných pokusech o obnovení tokenu.\n\nZablokování obvykle pomine během **několika hodin až 24 hodin**. Integrace přestala opakovat pokusy, aby se doba blokace neprodlužovala.\n\n**Zatímco čekáte**:\n\n1. **Nepřihlašujte se** opakovaně do aplikace výrobce a neodhlašujte se z ní — prodlužuje to blokaci.\n2. Počkejte alespoň 1–2 hodiny, poté otevřete oficiální aplikaci výrobce v telefonu. Pokud vás aplikace bez problémů přihlásí, backend váš účet odblokoval.\n3. Po odblokování zvyšte `scan_interval` v Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat na 15–30 minut, abyste snížili budoucí zátěž.\n4. Volitelně: aktivujte režim portálu EU Data Act jen pro čtení přes OptionsFlow, aby během budoucích incidentů dál proudila alespoň nějaká data.\n\nToto varování automaticky zmizí, jakmile poprvé úspěšně proběhne další obnovení tokenu."
+      "description": "Backend značky vrátil za posledních 30 minut **3 autentizační odpovědi třídy „zablokováno“** (naposledy HTTP {last_status}). To obvykle znamená, že VW dočasně zablokoval příslušný účet značky po příliš mnoha neúspěšných pokusech o obnovení tokenu.\n\nZablokování obvykle pomine během **několika hodin až 24 hodin**. Integrace přestala opakovat pokusy, aby se doba blokace neprodlužovala.\n\n**Zatímco čekáte**:\n\n1. **Nepřihlašujte se** opakovaně do aplikace výrobce a neodhlašujte se z ní — prodlužuje to blokaci.\n2. Počkejte alespoň 1–2 hodiny, poté otevřete oficiální aplikaci výrobce v telefonu. Pokud vás aplikace bez problémů přihlásí, backend váš účet odblokoval.\n3. Po odblokování zvyšte `scan_interval` v Nastavení → Zařízení a služby → MyCupra Connect → Konfigurovat na 15–30 minut, abyste snížili budoucí zátěž.\n4. Volitelně: aktivujte režim portálu EU Data Act jen pro čtení přes OptionsFlow, aby během budoucích incidentů dál proudila alespoň nějaká data.\n\nToto varování automaticky zmizí, jakmile poprvé úspěšně proběhne další obnovení tokenu."
     },
     "data_act_no_data": {
       "title": "Portál EU Data Act: zatím žádná data vozidla ({cars})",
       "description": "Portál EU Data Act se přihlásil pro {brand}, ale zatím nevrací žádná data vozidla.\n\nIntegrace se za vás pokouší souvislý požadavek na data vytvořit automaticky, ale u některých účtů portál ponechá relaci prohlížeče anonymní — a pak se automatický požadavek (a tlačítko „Vytvořit požadavek na data podle EU Data Act\" v aplikaci) nemůže dokončit, takže si musíte požadavek v portálu vytvořit sami. Obvyklé příčiny prázdného přísunu dat:\n\n1. **Vlastnictví/užívání není pro toto vozidlo potvrzeno.** Portál musí u vašeho vozidla zobrazovat vlastnictví (nebo užívání) jako potvrzené. Pokud tomu tak není, potvrďte je tam nejdřív — nutné, i když samo o sobě ne vždy dostačující.\n2. **Souhlas se sdílením dat není pro toto vozidlo udělen.** Souhlas se sdílením dat podle EU Data Act udělujete pro každé vozidlo jednou. Dokud to neuděláte, požadavek zůstane prázdný.\n3. **Zatím neexistuje žádný souvislý požadavek.** Pokud automatické vytvoření neproběhlo, vytvořte jej sami: v portálu přidejte Vlastní požadavek na data (Custom Data Request) se všemi skupinami zaškrtnutými a s frekvencí 15 minut. **Nejprve smažte jakýkoli starší požadavek pro právě toto vozidlo** — portál povoluje jen jeden aktivní požadavek na vozidlo, takže starší (například měsíční) požadavek pro toto vozidlo blokuje nový. Nemažte požadavek jiného vozidla: u smíšeného účtu s osobními i užitkovými vozy si každé vozidlo zachovává svůj vlastní požadavek ve své vlastní sekci (osobní vozy pod Volkswagen Personenkraftwagen, dodávky pod Volkswagen Nutzfahrzeuge). Integrace jej převezme při dalším dotazu — restart není potřeba.\n4. **Vozidlo zatím neodeslalo nic nového.** Nová datová sada se zveřejní až poté, co bylo vozidlo řízeno, nabito nebo zamčeno/odemčeno, takže než se nový požadavek začne plnit, může to trvat 15–60 minut (nebo krátkou jízdu).\n5. **Výpadek na straně VW.** VW ohlásil výpadek portálu EU Data Act pro všechny značky od konce května 2026; dokud trvá, portál vrací prázdná data pro každý nástroj a zotavuje se značka po značce.\n6. **Nebo přidejte čtecí kanál webu volkswagen.de.** V možnostech integrace můžete jako alternativní zdroj přidat čtecí (read-only) kanál webu volkswagen.de: přihlásí se na webu volkswagen.de (ne do backendu aplikace, který blokuje bezhlavé přihlášení) a u některých vozidel vrací pole, která přísun z portálu nevrací. Vyžaduje, aby vaše Volkswagen ID bylo potvrzeným hlavním uživatelem vozidla.\n\n**Nejrychlejší kontrola:** otevřete `eu-data-act.vwgroup-datahub.com`, přihlaste se a ověřte, že (a) je potvrzeno vlastnictví/užívání, (b) je pro toto vozidlo udělen souhlas se sdílením dat a (c) existuje aktivní souvislý (15minutový) požadavek na data se všemi skupinami zaškrtnutými — pokud žádný neexistuje, vytvořte jej sami. Pokud ani tam nevidíte žádná data, je to na straně VW — tato integrace s tím nic nezmůže, dokud to VW neobnoví.\n\nToto je beta verze portálu jen pro čtení — jakmile data dorazí, upozornění samo zmizí."
     },
     "data_act_browser_missing": {
-      "description": "Zapnul jsi zálohu přes headless prohlížeč pro portál EU Data Act, ale balíček Pythonu `playwright` není v tvém kontejneru Home Assistant nainstalovaný.\n\n**Instalace:** otevři shell kontejneru HA (Doplňky → Terminal & SSH, nebo `docker exec` pro ruční instalaci) a spusť:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nStahování chromia je velké (kolem 100 MB), proto je tato závislost volitelná a není součástí integrace. Po instalaci restartuj Home Assistant.\n\nPřípadně vypni přepínač v Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat → 'Portál EU Data Act: záloha přes headless prohlížeč'.",
+      "description": "Zapnul jsi zálohu přes headless prohlížeč pro portál EU Data Act, ale balíček Pythonu `playwright` není v tvém kontejneru Home Assistant nainstalovaný.\n\n**Instalace:** otevři shell kontejneru HA (Doplňky → Terminal & SSH, nebo `docker exec` pro ruční instalaci) a spusť:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nStahování chromia je velké (kolem 100 MB), proto je tato závislost volitelná a není součástí integrace. Po instalaci restartuj Home Assistant.\n\nPřípadně vypni přepínač v Nastavení → Zařízení a služby → MyCupra Connect → Konfigurovat → 'Portál EU Data Act: záloha přes headless prohlížeč'.",
       "title": "Portál EU Data Act: chybí volitelný balíček 'playwright'"
     },
     "data_act_session_expired": {
-      "description": "Portál {brand} na adrese `eu-data-act.vwgroup-datahub.com` vrátil na volání API Custom Data Request chybu HTTP 401, což znamená, že vypršela platnost relačních cookies. Portál nepodporuje obnovu tokenu na pozadí, takže Home Assistant to nedokáže opravit automaticky.\n\n**Co dělat:** Nastavení → Zařízení a služby → VW Group Connect → nabídka se 3 tečkami → Překonfigurovat → znovu zadej přihlašovací údaje. Další konfigurační cyklus znovu otevře relaci portálu a integrace obnoví dotazování na aktivní Custom Data Request.\n\nToto upozornění zmizí samo, jakmile další volání API portálu uspěje.",
+      "description": "Portál {brand} na adrese `eu-data-act.vwgroup-datahub.com` vrátil na volání API Custom Data Request chybu HTTP 401, což znamená, že vypršela platnost relačních cookies. Portál nepodporuje obnovu tokenu na pozadí, takže Home Assistant to nedokáže opravit automaticky.\n\n**Co dělat:** Nastavení → Zařízení a služby → MyCupra Connect → nabídka se 3 tečkami → Překonfigurovat → znovu zadej přihlašovací údaje. Další konfigurační cyklus znovu otevře relaci portálu a integrace obnoví dotazování na aktivní Custom Data Request.\n\nToto upozornění zmizí samo, jakmile další volání API portálu uspěje.",
       "title": "Relace portálu EU Data Act vypršela – přihlas se znovu"
     },
     "ola_headers_outdated": {
@@ -2909,7 +2907,7 @@
     },
     "refresh_interval_too_frequent": {
       "title": "{brand}: příliš častý interval aktualizace",
-      "description": "{brand} vydává krátce platné přístupové tokeny, takže při vašem aktuálním intervalu aktualizace **{current} minut** musí token obnovit téměř každé dotazování. To spustí ochranu proti návalu obnovení (refresh-storm) — limit toho, jak často smí integrace obnovovat token, který má zabránit zablokování účtu značky — a data se přestanou aktualizovat, dokud se ochrana neresetuje.\n\nJde o problém s frekvencí dotazování, ne o problém s přihlášením: opětovné ověření to nevyřeší.\n\n**Řešení:** zvyšte interval aktualizace na **{recommended} minut** nebo více v Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat. Tím udržíte obnovování tokenů pod limitem a data budou dál proudit.\n\nToto varování automaticky zmizí, jakmile obnovení tokenu opět proběhne úspěšně."
+      "description": "{brand} vydává krátce platné přístupové tokeny, takže při vašem aktuálním intervalu aktualizace **{current} minut** musí token obnovit téměř každé dotazování. To spustí ochranu proti návalu obnovení (refresh-storm) — limit toho, jak často smí integrace obnovovat token, který má zabránit zablokování účtu značky — a data se přestanou aktualizovat, dokud se ochrana neresetuje.\n\nJde o problém s frekvencí dotazování, ne o problém s přihlášením: opětovné ověření to nevyřeší.\n\n**Řešení:** zvyšte interval aktualizace na **{recommended} minut** nebo více v Nastavení → Zařízení a služby → MyCupra Connect → Konfigurovat. Tím udržíte obnovování tokenů pod limitem a data budou dál proudit.\n\nToto varování automaticky zmizí, jakmile obnovení tokenu opět proběhne úspěšně."
     },
     "mandatory_consent_missing": {
       "title": "Škoda: povinný souhlas nebyl přijat",
@@ -2917,7 +2915,7 @@
     },
     "test_cohort_share_request": {
       "title": "Pomozte potvrdit novou funkci — podělíte se o výsledek testu?",
-      "description": "Děkujeme, že jste se přidali do dobrovolné testovací skupiny. Váš vůz je zařazen do jednoho či více experimentů — například do pokusu získat polohu GPS nebo kondici baterie (State of Health) u vozů Volkswagen v EU přes kanál volkswagen.de, nebo do zachycení toho, jak přesně backend vašeho vozu odpovídá na příkaz. Abychom výsledek mohli potvrdit napříč různými modely a platformami, moc by nám pomohlo, kdybyste sdíleli diagnostický soubor: otevřete zařízení vašeho vlastního vozu (Settings → Devices & Services → VW Group Connect → zařízení pojmenované podle vašeho auta — ne „VW Group Connect Settings“, které obsahuje jen konfiguraci a žádná data vozidla) → nabídka se třemi tečkami → Stáhnout diagnostiku a ten soubor pak připojte k propojenému sledovacímu issue níže (#923).\n\nExport se automaticky anonymizuje ještě předtím, než si ho stáhnete — neobsahuje VIN, GPS, tokeny ani e-mail —, takže ho můžete klidně zveřejnit. Tuto zprávu vidíte jen proto, že jste se sami přihlásili; můžete ji zavřít a vypnutím testovací skupiny v nastavení integrace tato upozornění úplně zastavíte. Děkujeme, že pomáháte odemykat funkce pro všechny, kdo jezdí stejným modelem jako vy."
+      "description": "Děkujeme, že jste se přidali do dobrovolné testovací skupiny. Váš vůz je zařazen do jednoho či více experimentů — například do pokusu získat polohu GPS nebo kondici baterie (State of Health) u vozů Volkswagen v EU přes kanál volkswagen.de, nebo do zachycení toho, jak přesně backend vašeho vozu odpovídá na příkaz. Abychom výsledek mohli potvrdit napříč různými modely a platformami, moc by nám pomohlo, kdybyste sdíleli diagnostický soubor: otevřete zařízení vašeho vlastního vozu (Settings → Devices & Services → MyCupra Connect → zařízení pojmenované podle vašeho auta — ne „MyCupra Connect Settings“, které obsahuje jen konfiguraci a žádná data vozidla) → nabídka se třemi tečkami → Stáhnout diagnostiku a ten soubor pak připojte k propojenému sledovacímu issue níže.\n\nExport se automaticky anonymizuje ještě předtím, než si ho stáhnete — neobsahuje VIN, GPS, tokeny ani e-mail —, takže ho můžete klidně zveřejnit. Tuto zprávu vidíte jen proto, že jste se sami přihlásili; můžete ji zavřít a vypnutím testovací skupiny v nastavení integrace tato upozornění úplně zastavíte. Děkujeme, že pomáháte odemykat funkce pro všechny, kdo jezdí stejným modelem jako vy."
     },
     "stale_data": {
       "title": "{car}: data vozidla se neaktualizovala {age} h",
@@ -2968,10 +2966,6 @@
           "entry_gone": "Tento záznam integrace již neexistuje."
         }
       }
-    },
-    "maintainer_notice": {
-      "title": "{title}",
-      "description": "{description}"
     }
   },
   "services": {
@@ -3176,7 +3170,7 @@
       "message": "Vozidlo s VIN {vin} nebylo nalezeno."
     },
     "spin_required": {
-      "message": "Pro tuto akci je vyžadován S-PIN. Nastavte ho v Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat."
+      "message": "Pro tuto akci je vyžadován S-PIN. Nastavte ho v Nastavení → Zařízení a služby → MyCupra Connect → Konfigurovat."
     },
     "feature_not_supported": {
       "message": "Funkce {feature} není podporována vaším vozidlem nebo aktuálním API klientem. Akce nebyla odeslána."
@@ -3188,7 +3182,7 @@
       "message": "Cooldown probuzení aktivní (zbývá {remaining_s}s). K ochraně 12V baterie jsou probuzení omezena na jedno každých {cooldown_min} minut na vozidlo."
     },
     "read_only_mode_active": {
-      "message": "Režim jen pro čtení je povolen v možnostech integrace. Vypněte jej v Nastavení → Zařízení a služby → VW Group Connect → Konfigurovat, abyste mohli odesílat příkazy do vozidla."
+      "message": "Režim jen pro čtení je povolen v možnostech integrace. Vypněte jej v Nastavení → Zařízení a služby → MyCupra Connect → Konfigurovat, abyste mohli odesílat příkazy do vozidla."
     },
     "read_only_portal_active": {
       "message": "Toto vozidlo se připojuje přes portál EU Data Act od VW určený jen pro čtení, takže vzdálené příkazy (zamykání, klimatizace, nabíjení) pro něj nejsou dostupné. Není to nastavení, které byste mohli přepnout — kanál portálu nemá žádnou cestu pro příkazy."
@@ -3224,7 +3218,7 @@
       "message": "Portál EU Data Act nepřijal požadavek na jednorázový historický export, nic tedy nebylo vyžádáno. Portál obvykle odmítá druhý požadavek, dokud je u vozidla jeden nevyřízený – zkontrolujte portál a zkuste to znovu."
     },
     "portal_session_expired": {
-      "message": "Portál EU Data Act odmítl relaci, nic tedy nebylo vyžádáno. Přihlaste se znovu: Nastavení → Zařízení a služby → VW Group Connect → nabídka se třemi tečkami → Překonfigurovat."
+      "message": "Portál EU Data Act odmítl relaci, nic tedy nebylo vyžádáno. Přihlaste se znovu: Nastavení → Zařízení a služby → MyCupra Connect → nabídka se třemi tečkami → Překonfigurovat."
     },
     "historical_disabled": {
       "message": "Jednorázový historický export je momentálně vypnutý."

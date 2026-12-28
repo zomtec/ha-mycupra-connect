@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Switches for VW Group Connect (lock/unlock, charging)."""
+"""Switches for MyCupra Connect (lock/unlock, charging)."""
 
 from typing import Any
 

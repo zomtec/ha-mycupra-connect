@@ -190,7 +190,7 @@ S-PIN empty unless you have read [Lock and unlock](#26-commands). ADB and add-on
 
 **After setup**
 
-- Only the overview is read. Every deeper read is a switch on the *VW Group Connect Settings* device
+- Only the overview is read. Every deeper read is a switch on the *MyCupra Connect Settings* device
   (entity ids on it look like `switch.adb_settings_read_…`); a switch applies on the next poll without a reload, turning it off clears the channel cache (some last-known values can remain through snapshot reconciliation), and the switches stay available in Read-only Mode.
 - The same device holds the **Poll interval** slider and the **Vehicle sync interval** slider.
 - *Configure* (options) has two phone options, both off by default: **wake the screen to poll**, and **close the app after each read** (force-stop, so the next poll starts the app fresh). ADB reads always wake the display; the first option additionally puts it back to sleep after each poll and enables the nightly interval doubling.
@@ -300,7 +300,7 @@ Moving the three controls out of Configuration changes no names, unique ids or e
 - **Entity ids** of newly created companion entities carry the tag `adb` (`sensor.tiguan_adb_battery_level`)
   so they cannot be mistaken for the cloud entry's `sensor.tiguan_battery_level`. Entity **names** carry
   no tag. Entities created earlier keep their ids.
-- Entities on the *VW Group Connect Settings* device can have either `adb_settings_…` or
+- Entities on the *MyCupra Connect Settings* device can have either `adb_settings_…` or
   `vw_group_connect_settings_…` ids, depending on when they were created. They are the same device.
 - Cloud-only diagnostics (push event, API observer findings, wake count today) are not created on a
   companion entry.

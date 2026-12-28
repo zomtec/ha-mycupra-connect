@@ -1,4 +1,4 @@
-# Named conditions exposed by VW Group Connect (experimental, HA 2026.7+).
+# Named conditions exposed by MyCupra Connect (experimental, HA 2026.7+).
 # Human-readable names + descriptions live in strings.json / translations.
 # v4.7.11 (trigger-vin-targeting): each condition accepts an OPTIONAL `vin` option
 # (17 uppercase chars) and/or a `target:` device — set either to test only that

@@ -1,6 +1,6 @@
-# Dashboard Guide — VW Group Connect entities in Home Assistant Lovelace
+# Dashboard Guide — MyCupra Connect entities in Home Assistant Lovelace
 
-> Audience: end-users who already have VW Group Connect installed and want
+> Audience: end-users who already have MyCupra Connect installed and want
 > to surface the entities on a Lovelace dashboard. Covers the most
 > frequent "Add to Dashboard does nothing" troubleshooting.
 
@@ -17,7 +17,7 @@ If you just want to drop a sensor onto a card you already have:
 4. Search for your VAG entity by VIN (last 6 chars) or
    `mycupra_connect` substring
 
-If you went via **Settings → Devices → VW Group Connect → \[entity\] →
+If you went via **Settings → Devices → MyCupra Connect → \[entity\] →
 Add to Dashboard** instead and your target view didn't appear, see
 the next section.
 
@@ -77,7 +77,7 @@ quick-workflow. Workaround:
 
 ## 🫧 Ready-made Bubble Card templates (recommended starter)
 
-If you want the **fastest path to a beautiful VW Group Connect dashboard**
+If you want the **fastest path to a beautiful MyCupra Connect dashboard**
 without writing YAML from scratch, install
 [**Bubble Card**](https://github.com/Clooos/Bubble-Card) via HACS
 and drop in our pre-built templates:
@@ -107,11 +107,11 @@ What's in the folder:
 Bubble Card gives you the glass-morphism / gradient aesthetic shown
 in the upstream [card gallery](https://github.com/Clooos/Bubble-Card#screenshots).
 Our templates configure all buttons, pop-ups and quick-actions
-that match how VW Group Connect exposes vehicle state.
+that match how MyCupra Connect exposes vehicle state.
 
 ---
 
-## 🧱 Other 3rd-party cards that work with VW Group Connect
+## 🧱 Other 3rd-party cards that work with MyCupra Connect
 
 The integration exposes `extra_state_attributes.image_url` on the
 device-tracker + image entities, so generic vehicle cards pick it
@@ -134,7 +134,7 @@ Examples in [`docs/lovelace-example.yaml`](lovelace-example.yaml).
 
 ## 🔍 Finding the entity IDs you want
 
-VW Group Connect entity-IDs follow the pattern:
+MyCupra Connect entity-IDs follow the pattern:
 
 ```
 <platform>.<vehicle_model_or_vin>_<field>

@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Base entity class for all VW Group Connect entities."""
+"""Base entity class for all MyCupra Connect entities."""
 
 from __future__ import annotations
 import logging
@@ -95,7 +95,7 @@ _CONNECTION_STATUS_KEYS = frozenset({
 
 
 class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
-    """Base entity shared by all VW Group Connect platforms.
+    """Base entity shared by all MyCupra Connect platforms.
 
     Parallel updates: the coordinator's background poll loop owns all API
     calls, so entity updates need no throttling. HA reads that from a
@@ -678,7 +678,7 @@ def drop_unsendable_controls(
         if reg_entry is None or reg_entry.config_entry_id != entry_id:
             continue
         _LOGGER.info(
-            "VW Group Connect: removing %s, this vehicle's client cannot send "
+            "MyCupra Connect: removing %s, this vehicle's client cannot send "
             "its command (%s)", entity_id, dict(UNSENDABLE_CONTROLS[platform])[key],
         )
         registry.async_remove(entity_id)

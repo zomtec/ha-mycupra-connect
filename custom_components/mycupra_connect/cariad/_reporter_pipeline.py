@@ -65,7 +65,7 @@ _GITHUB_URL_MAX = 6500
 # Repo where users land for crowd-sourced bug reports. Keeping this
 # constant means we can swap to a discussions URL later without touching
 # the call sites.
-_REPO_URL = "https://github.com/its-me-prash/vag-connect-ha"
+_REPO_URL = "https://github.com/zomtec/ha-mycupra-connect"
 
 # Issue IDs in the HA Repair registry. Stable IDs — registry deduplicates
 # by (domain, issue_id), so re-raising with the same ID just updates the
@@ -506,7 +506,7 @@ def github_issue_url(
     """
     marker = (
         "\n\n_… truncated — full report available via "
-        "Settings → Devices → VW Group Connect → Diagnostics._"
+        "Settings → Devices → MyCupra Connect → Diagnostics._"
     )
 
     def _build(text: str) -> str:

@@ -27,7 +27,7 @@ the EU Data Act portal fills.
 
 - *Mapped* means the channel reads it as of 4.11.0-6; `#N` is the PR that
   added or changed it.
-- *Opt-in* reads run only while their switch on the VW Group Connect
+- *Opt-in* reads run only while their switch on the MyCupra Connect
   Settings device is on (Read departure times, Read driving data, …).
 - *Not mapped* means it is shown in the app but not read.
 

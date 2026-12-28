@@ -120,8 +120,8 @@ def test_settle_delay_is_not_paid_on_a_wrong_password(monkeypatch) -> None:
 def test_user_agent_is_the_plain_library_identity(ua: str) -> None:
     # The reference client identifies itself as a library and has been stable
     # for years; borrowing a phone's identity buys nothing and reads as evasion.
-    assert ua.startswith("vag-connect-ha/")
-    assert "github.com/its-me-prash/vwgroup-connect-ha" in ua
+    assert ua.startswith("ha-mycupra-connect")
+    assert "github.com/zomtec/ha-mycupra-connect" in ua
     for impersonation in ("okhttp", "Android", "iPhone", "Mozilla", "Dalvik"):
         assert impersonation not in ua
 

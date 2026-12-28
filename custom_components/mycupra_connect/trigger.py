@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""b14 (EXPERIMENTAL) — integration-registered named triggers for VW Group
+"""b14 (EXPERIMENTAL) — integration-registered named triggers for MyCupra
 Connect vehicles (HA 2026.7+ named-trigger platform).
 
 ⚠️ The developer API for this platform is upstream-flagged "still in very active
@@ -103,7 +103,7 @@ def _resolve_target_vins(hass: HomeAssistant, config: Any) -> set[str] | None:
             device = registry.async_get(device_id)
             if device is None:
                 _LOGGER.warning(
-                    "A VW Group Connect trigger or condition targets device %s, "
+                    "A MyCupra Connect trigger or condition targets device %s, "
                     "which no longer exists. It will not match any vehicle until "
                     "the automation is pointed at a current device.",
                     device_id,
@@ -114,7 +114,7 @@ def _resolve_target_vins(hass: HomeAssistant, config: Any) -> set[str] | None:
                     vins.add(str(ident))
     if not vins:
         _LOGGER.warning(
-            "A VW Group Connect trigger or condition is scoped to a target that "
+            "A MyCupra Connect trigger or condition is scoped to a target that "
             "resolves to no vehicle (%s). It will not match anything — this used "
             "to silently apply to every vehicle on the account.",
             ", ".join(sorted(target)) or "no usable field",

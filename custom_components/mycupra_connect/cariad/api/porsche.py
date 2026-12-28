@@ -33,7 +33,7 @@ _X_CLIENT   = "41843fb4-691d-4970-85c7-2673e8ecef40"
 # #1337 (v4.7.8) — same plain library User-Agent the auth layer now sends (the
 # reference client uses ONE lib UA for both login and API reads); keep them
 # identical so Porsche sees a single consistent client.
-_USER_AGENT = "vag-connect-ha/4.7.13 (+https://github.com/its-me-prash/vwgroup-connect-ha)"
+_USER_AGENT = "ha-mycupra-connect (+https://github.com/zomtec/ha-mycupra-connect)"
 # #2097 — say which content codings this client wants instead of inheriting
 # aiohttp's default. That default is not fixed: it is "gzip, deflate", plus
 # "br" when brotli is importable, plus "zstd" on Python 3.14, where the decoder

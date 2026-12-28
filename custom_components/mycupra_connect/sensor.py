@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Sensor platform for VW Group Connect.
+"""Sensor platform for MyCupra Connect.
 
 The VagSensorDescription.condition field gates sensor creation:
   "electric"  — EV and PHEV only (has_battery=True)
@@ -6447,7 +6447,7 @@ class VagConnectSensor(VagConnectEntity, SensorEntity):
             coerced = safe_float(val)
             if coerced is None:
                 _LOGGER.warning(
-                    "VW Group Connect: %s received the non-numeric value %r, so it "
+                    "MyCupra Connect: %s received the non-numeric value %r, so it "
                     "reports unknown. This usually means the backend changed "
                     "the field's type.",
                     self.entity_description.key, val,
@@ -6546,13 +6546,13 @@ class ReporterSensor(VagConnectSensor):
             preview = list(findings.keys())[-5:]
             return {
                 "paths": preview,
-                "report_url": "https://github.com/its-me-prash/vag-connect-ha/issues/new",
+                "report_url": "https://github.com/zomtec/ha-mycupra-connect/issues/new",
             }
         if key == "error_reporter_count":
             buffer = getattr(coord, "error_buffer", None)
             records = (buffer.records if buffer is not None else [])[-3:]
             return {
                 "recent_types": [r.exception_type for r in records],
-                "report_url": "https://github.com/its-me-prash/vag-connect-ha/issues/new",
+                "report_url": "https://github.com/zomtec/ha-mycupra-connect/issues/new",
             }
         return None

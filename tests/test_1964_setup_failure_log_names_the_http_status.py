@@ -31,11 +31,11 @@ _LOGGER_NAME = "custom_components.mycupra_connect.coordinator"
 # Written out in full on purpose: "exactly as before" is only pinned by an
 # exact comparison, a substring would let a reworded line through.
 _ERROR_LINE = (
-    "VW Group Connect setup failed: {cls} "
+    "MyCupra Connect setup failed: {cls} "
     "(message redacted, see DEBUG for details)"
 )
 _DEBUG_LINE = (
-    "VW Group Connect setup failed details withheld ({cls}) \N{EM DASH} the"
+    "MyCupra Connect setup failed details withheld ({cls}) \N{EM DASH} the"
     " exception message can carry an OAuth code/token"
 )
 
@@ -121,7 +121,7 @@ def _only(records: list[logging.LogRecord], level: int, marker: str) -> str:
 
 
 def _error_line(records: list[logging.LogRecord]) -> str:
-    return _only(records, logging.ERROR, "VW Group Connect setup failed: ")
+    return _only(records, logging.ERROR, "MyCupra Connect setup failed: ")
 
 
 def _debug_line(records: list[logging.LogRecord]) -> str:
@@ -146,7 +146,7 @@ def test_the_error_line_names_the_http_status(
         "the setup failure line still does not say which HTTP status it was"
     )
     assert line == (
-        f"VW Group Connect setup failed: UpstreamUnavailableError (HTTP {status}) "
+        f"MyCupra Connect setup failed: UpstreamUnavailableError (HTTP {status}) "
         "(message redacted, see DEBUG for details)"
     )
 

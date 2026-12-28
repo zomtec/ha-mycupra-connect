@@ -33,7 +33,7 @@ blueprint:
     (2) the per-vehicle "Generic" token from the ABRP app
     (Settings -> your car -> Live Data).
   domain: automation
-  author: VW Group Connect (@its-me-prash)
+  author: "@its-me-prash, modified for MyCupra Connect"
   input:
     data_changed_sensor:
       name: "ABRP data-changed sensor"

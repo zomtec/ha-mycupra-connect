@@ -20,7 +20,7 @@ blueprint:
     Point the notify field at your phone's mobile_app notify service (e.g.
     notify.mobile_app_iphone), with or without the "notify." prefix.
   domain: automation
-  author: VW Group Connect (@its-me-prash)
+  author: "@its-me-prash, modified for MyCupra Connect"
   input:
     device_tracker:
       name: "Car location tracker"

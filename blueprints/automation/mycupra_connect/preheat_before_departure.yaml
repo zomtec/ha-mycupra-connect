@@ -25,7 +25,7 @@ blueprint:
     calendar? Trigger the same start_climate_control service from your own
     calendar automation with a negative offset.
   domain: automation
-  author: VW Group Connect (@its-me-prash)
+  author: "@its-me-prash, modified for MyCupra Connect"
   input:
     vehicle_device:
       name: "Vehicle"

@@ -1120,7 +1120,7 @@ class DataActScraper:
         self,
         vin: str,
         *,
-        name: str = "VW Group Connect HA Integration",
+        name: str = "MyCupra Connect HA Integration",
         duration_days: int = 31,
         data_clusters: tuple[str, ...] | None = None,
     ) -> str | None:

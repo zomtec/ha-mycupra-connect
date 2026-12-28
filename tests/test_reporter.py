@@ -310,7 +310,7 @@ class TestReporterPipeline:
             labels=("vehicle-data-scout", "skoda"),
         )
         assert url.startswith(
-            "https://github.com/its-me-prash/vag-connect-ha/issues/new?"
+            "https://github.com/zomtec/ha-mycupra-connect/issues/new?"
         )
         # Title, body, labels all present (URL-encoded)
         parsed = urllib.parse.parse_qs(url.split("?", 1)[1])
@@ -376,7 +376,7 @@ class TestReporterPipeline:
             # learn_more_url is a GitHub issue-new URL
             kwargs = mock_create.call_args.kwargs
             assert kwargs["learn_more_url"].startswith(
-                "https://github.com/its-me-prash/vag-connect-ha/issues/new?"
+                "https://github.com/zomtec/ha-mycupra-connect/issues/new?"
             )
             assert kwargs["translation_key"] == "vehicle_data_scout_findings"
 

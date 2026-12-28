@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Climate entity for VW Group Connect — remote pre-conditioning."""
+"""Climate entity for MyCupra Connect — remote pre-conditioning."""
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any

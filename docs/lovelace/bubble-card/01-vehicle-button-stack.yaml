@@ -1,4 +1,4 @@
-# Bubble Card — VAG Connect vehicle button stack
+# Bubble Card — MyCupra Connect vehicle button stack
 # Replace `audi_q4` with your vehicle's entity_id prefix.
 # Add a new card-block per additional vehicle.
 

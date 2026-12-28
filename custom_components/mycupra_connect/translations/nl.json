@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "VW Group Connect instellen",
+        "title": "MyCupra Connect instellen",
         "description": "Hoe wil je je aanmelden?\n\n**Browser-login (aanbevolen)** — open een URL op je telefoon of laptop, meld je aan bij je Brand ID-account en keur het apparaat goed. Er wordt nooit een wachtwoord opgeslagen in Home Assistant. Beschikbaar voor Audi, SEAT en CUPRA.\n\n**E-mail + wachtwoord (verouderd)** — voer je Brand ID-inloggegevens rechtstreeks in. Vereist voor Volkswagen EU, Škoda en Porsche.",
         "menu_options": {
           "browser_login": "Browser-login (aanbevolen)",
@@ -59,7 +59,7 @@
         }
       },
       "reconfigure": {
-        "title": "VW Group Connect opnieuw configureren",
+        "title": "MyCupra Connect opnieuw configureren",
         "description": "Wijzig inloggegevens of instellingen zonder de integratie te verwijderen.",
         "data": {
           "brand": "Voertuigmerk",
@@ -285,7 +285,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "VW Group Connect — Instellingen",
+        "title": "MyCupra Connect — Instellingen",
         "data": {
           "scan_interval": "Update-interval",
           "spin": "S-PIN",
@@ -318,9 +318,8 @@
           "abrp_user_token": "ABRP-token (per voertuig)",
           "keep_raw_datasets": "Ruwe EU Data Act-datasets bewaren (diagnose)",
           "cache_render_images": "Kopieën van de autobeelden opslaan voor dashboardkaarten (/local/vehicles)",
-          "show_maintainer_notices": "Meldingen van het project tonen",
           "auto_utility_meters": "Maandelijkse meters automatisch aanmaken (geladen energie, kilometerstand)",
-          "test_cohort": "Help VW Group Connect verbeteren (opt-in testgroep)",
+          "test_cohort": "Help MyCupra Connect verbeteren (opt-in testgroep)",
           "vwde_cred_relogin": "Volkswagen.de: opnieuw inloggen met het opgeslagen wachtwoord als de websessie verloopt",
           "vweu_device_grant": "VW EU Two-Way toevoegen — commando's + live uitlezingen (BÈTA)",
           "mbb_eudp_command_optin_vins": "Een VIN toelaten voor MBB-afstandscommando's (EXPERIMENTEEL)",
@@ -353,7 +352,6 @@
           "abrp_user_token": "Het 'Generic'-token uit de ABRP-app: Instellingen -> je auto -> Live Data. Wordt nooit gelogd.",
           "keep_raw_datasets": "Alleen nuttig op het EU Data Act-portaalkanaal. Indien ingeschakeld worden de laatste paar ruwe dataset-ZIP's die het portaal levert op schijf bewaard (onder .storage, per voertuig en met een groottelimiet), zodat een verkeerde of ontbrekende waarde kan worden gereproduceerd uit precies de bytes die je auto heeft verzonden. Deze bestanden bevatten je GPS-locatie, VIN en telemetrie, dus standaard staat dit uit – schakel het alleen in tijdens het oplossen van problemen.",
           "cache_render_images": "Standaard uit. Indien ingeschakeld worden kopieën van de autobeelden opgeslagen in de map www/vehicles van je Home Assistant, zodat je eigen dashboardkaarten ze kunnen tonen op /local/vehicles/. Home Assistant serveert die map zonder inlog, dus iedereen die je Home Assistant kan bereiken, kan deze bestanden openen. De beeldentiteiten hebben de kopieën niet nodig en werken in beide gevallen. Indien uitgeschakeld wordt er niets opgeslagen en worden kopieën die deze integratie eerder heeft opgeslagen verwijderd. Een wijziging gaat in nadat de integratie opnieuw is geladen of Home Assistant opnieuw is gestart.",
-          "show_maintainer_notices": "Toont meldingen van het project als reparatiemeldingen, bijvoorbeeld wanneer een update een probleem met inloggen oplost. De ondertekende lijst wordt ongeveer twee keer per dag opgehaald uit de GitHub-repository van het project, en ook nadat Home Assistant is gestart en wanneer je deze instelling aanzet, het voertuigmerk van een invoer wijzigt of een invoer toevoegt, verwijdert, inschakelt of uitschakelt. Er worden geen gegevens uit de integratie verstuurd; GitHub ziet je IP-adres en het tijdstip. Zet je dit bij één invoer uit, dan staat het overal uit.",
           "auto_utility_meters": "Standaard uit. Wanneer ingeschakeld maakt de integratie Home Assistant utility_meter-helpers aan die je geladen energie en kilometerstand per kalendermaand optellen, één per voertuig. De schakelaar verschijnt alleen als er al een bijpassende bronsensor bestaat. Dit zijn permanente helpers: dit weer uitschakelen stopt het aanmaken van nieuwe, maar verwijdert de reeds gemaakte niet – verwijder die via Instellingen → Apparaten en diensten → Helpers.",
           "test_cohort": "Standaard uitgeschakeld. Zet dit aan om de integratie experimenteel gegevens van je auto te laten uitlezen — zoals de lopende poging om de GPS-locatie van Volkswagen EU-auto's terug te halen — en af en toe een melding te tonen die je kunt wegklikken, met de vraag of je een diagnosebestand wilt delen zodat een nieuwe functie voor jouw model bevestigd kan worden. 5.2.1+: er zit nooit een VIN, GPS, token of e-mailadres in. Zo worden nieuwe functies ontgrendeld voor jouw auto en voor iedereen die hetzelfde model rijdt — en je kunt het op elk moment weer uitzetten.",
           "vwde_cred_relogin": "Standaard uit. Heeft alleen invloed op het Volkswagen.de-leeskanaal. Als het stille hervatten van de sessie mislukt, logt de integratie opnieuw in met het wachtwoord dat je al hebt opgeslagen in plaats van je te vragen het kanaal opnieuw toe te voegen. Hierdoor kan Volkswagen hooguit eens per 15 minuten een e-mailcode sturen; als er een code nodig is, kan die niet automatisch worden ingevoerd en wordt je gevraagd het kanaal opnieuw toe te voegen.",
@@ -485,7 +483,7 @@
       "two_factor_required": "Tweestapsverificatie vereist. Log handmatig in via de app.",
       "upstream_unavailable": "VW backend tijdelijk onbereikbaar. Dit is een serverprobleem bij VW, GEEN inlogfout. Wacht 5–15 minuten en probeer opnieuw. Configureer de integratie NIET opnieuw.",
       "spritmonitor_token_refused": "Spritmonitor.de heeft dit API-token niet geaccepteerd.",
-      "spritmonitor_app_refused": "Spritmonitor.de heeft deze versie van VW Group Connect geweigerd. Werk de integratie bij.",
+      "spritmonitor_app_refused": "Spritmonitor.de heeft deze versie van MyCupra Connect geweigerd. Werk de integratie bij.",
       "spritmonitor_no_tank": "Je Spritmonitor.de-account heeft geen voertuig met een elektriciteitstank. Voeg het voertuig daar eerst toe, met de brandstof Electricity.",
       "spritmonitor_unreachable": "Spritmonitor.de is niet bereikbaar. Probeer het opnieuw.",
       "companion_pair_code_invalid": "De koppelcode moet precies zes cijfers zijn.",
@@ -2779,7 +2777,7 @@
     },
     "invalid_credentials": {
       "title": "Aanmelden mislukt — {brand}",
-      "description": "Home Assistant kon niet inloggen op je {brand}-account — meestal een onjuist of gewijzigd wachtwoord, al kan een tijdelijke blokkade er hetzelfde uitzien.\n\nInstellingen → Apparaten en diensten → VW Group Connect → ⋮ → Herconfigureren om je inloggegevens opnieuw in te voeren."
+      "description": "Home Assistant kon niet inloggen op je {brand}-account — meestal een onjuist of gewijzigd wachtwoord, al kan een tijdelijke blokkade er hetzelfde uitzien.\n\nInstellingen → Apparaten en diensten → MyCupra Connect → ⋮ → Herconfigureren om je inloggegevens opnieuw in te voeren."
     },
     "vweu_twoway_disabled": {
       "title": "VW EU Two-Way: uitgeschakeld door Volkswagen",
@@ -2807,38 +2805,38 @@
     },
     "auth_failed": {
       "title": "Aanmelden mislukt — {brand}",
-      "description": "De verbinding met {brand} ({username}) is mislukt.\n\nInstellingen → Apparaten en diensten → VW Group Connect → ⋮ → Opnieuw configureren."
+      "description": "De verbinding met {brand} ({username}) is mislukt.\n\nInstellingen → Apparaten en diensten → MyCupra Connect → ⋮ → Opnieuw configureren."
     },
     "vehicle_data_scout_findings": {
       "title": "API-waarnemer — {count} nieuw(e) veld(en) bij {brand}",
-      "description": "De Vehicle Data Scout heeft **{count}** nieuw(e) veld(en) gevonden in het API-antwoord van {brand} die VW Group Connect nog niet uitleest.\n\nDat betekent meestal dat je auto een functie of firmware heeft die we nog niet in kaart hebben gebracht — en **juist door dit rapport door te sturen kunnen we er ondersteuning voor bouwen**, voor jouw auto en voor iedereen met hetzelfde model.\n\n**1-klik rapport:** klik hieronder op **Meer info** om een vooraf ingevulde GitHub-issue te openen.\n\n**Nog nuttiger:** voeg je diagnosegegevens toe — Instellingen → Apparaten en diensten → VW Group Connect → ⋮ → **Diagnosegegevens downloaden**. Deze bevatten nu het volledige API-antwoord met de nieuwe velden in hun context, en dat is precies wat we nodig hebben om er entiteiten van te maken.\n\n_5.2.1+: VINs gemaskeerd, GPS verwijderd, tokens, gebruikers-ID's, e-mails en kentekens weggehaald. Er wordt nooit iets gedeeld, tenzij je het zelf bijvoegt._"
+      "description": "De Vehicle Data Scout heeft **{count}** nieuw(e) veld(en) gevonden in het API-antwoord van {brand} die MyCupra Connect nog niet uitleest.\n\nDat betekent meestal dat je auto een functie of firmware heeft die we nog niet in kaart hebben gebracht — en **juist door dit rapport door te sturen kunnen we er ondersteuning voor bouwen**, voor jouw auto en voor iedereen met hetzelfde model.\n\n**1-klik rapport:** klik hieronder op **Meer info** om een vooraf ingevulde GitHub-issue te openen.\n\n**Nog nuttiger:** voeg je diagnosegegevens toe — Instellingen → Apparaten en diensten → MyCupra Connect → ⋮ → **Diagnosegegevens downloaden**. Deze bevatten nu het volledige API-antwoord met de nieuwe velden in hun context, en dat is precies wat we nodig hebben om er entiteiten van te maken.\n\n_5.2.1+: VINs gemaskeerd, GPS verwijderd, tokens, gebruikers-ID's, e-mails en kentekens weggehaald. Er wordt nooit iets gedeeld, tenzij je het zelf bijvoegt._"
     },
     "error_reporter_findings": {
       "title": "Foutmelder — {count} recente fout(en) bij {brand}",
-      "description": "De Foutmelder heeft **{count}** recente integratiefout(en) voor {brand} vastgelegd.\n\nMelden helpt ons bugs te vinden die alleen op specifieke voertuigen of firmwareversies optreden.\n\n**1-klik rapport:**\n📤 Klik hieronder op **Meer info** om een vooraf ingevulde GitHub-issue te openen.\n\n**Voor Facebook / forum:** Instellingen → Apparaten → VW Group Connect → Diagnose → Downloaden — het rapport is bijgevoegd, VINs en tokens gemaskeerd.\n\n_Privacy: VINs gemaskeerd, Bearer/JWT/UUID/e-mail-tokens uit berichten en tracebacks verwijderd. Geen referenties opgenomen._"
+      "description": "De Foutmelder heeft **{count}** recente integratiefout(en) voor {brand} vastgelegd.\n\nMelden helpt ons bugs te vinden die alleen op specifieke voertuigen of firmwareversies optreden.\n\n**1-klik rapport:**\n📤 Klik hieronder op **Meer info** om een vooraf ingevulde GitHub-issue te openen.\n\n**Voor Facebook / forum:** Instellingen → Apparaten → MyCupra Connect → Diagnose → Downloaden — het rapport is bijgevoegd, VINs en tokens gemaskeerd.\n\n_Privacy: VINs gemaskeerd, Bearer/JWT/UUID/e-mail-tokens uit berichten en tracebacks verwijderd. Geen referenties opgenomen._"
     },
     "quota_low": {
       "title": "API-quotum laag — {remaining} verzoeken over vandaag",
-      "description": "Je VAG-account nadert de dagelijkse limiet voor API-verzoeken ({remaining} van {limit} over, {pct}%).\n\nOm een quotum-lockout te voorkomen (de backend van de fabrikant kan het account tijdelijk opschorten wanneer de daglimiet wordt bereikt), overweeg je het volgende:\n\n1. **Verhoog het update-interval** — Instellingen → Apparaten en services → VW Group Connect → Configureren → Update-interval (momenteel meestal 5–10 min)\n2. **Verminder andere VAG-integraties** die op hetzelfde account draaien (elke telt mee voor hetzelfde quotum)\n3. **Wacht op de dagelijkse reset** — meestal rond middernacht in de tijdzone van de fabrikant\n\nDeze waarschuwing verdwijnt automatisch wanneer het resterende aantal weer toeneemt."
+      "description": "Je VAG-account nadert de dagelijkse limiet voor API-verzoeken ({remaining} van {limit} over, {pct}%).\n\nOm een quotum-lockout te voorkomen (de backend van de fabrikant kan het account tijdelijk opschorten wanneer de daglimiet wordt bereikt), overweeg je het volgende:\n\n1. **Verhoog het update-interval** — Instellingen → Apparaten en services → MyCupra Connect → Configureren → Update-interval (momenteel meestal 5–10 min)\n2. **Verminder andere VAG-integraties** die op hetzelfde account draaien (elke telt mee voor hetzelfde quotum)\n3. **Wacht op de dagelijkse reset** — meestal rond middernacht in de tijdzone van de fabrikant\n\nDeze waarschuwing verdwijnt automatisch wanneer het resterende aantal weer toeneemt."
     },
     "quota_critical": {
       "title": "API-quotum KRITIEK — {remaining} verzoeken over vandaag",
-      "description": "Je VAG-account heeft vandaag minder dan 25 API-verzoeken over ({remaining} van {limit}, {pct}%). De backend van de fabrikant kan het account tijdelijk opschorten als je het budget uitput.\n\n**Onmiddellijke actie:**\n1. **Pauzeer het pollen** — Instellingen → Apparaten en services → VW Group Connect → Configureren → Update-interval → stel in op 30 min of hoger\n2. Vermijd handmatige verversingen / het wekken van het voertuig totdat het budget wordt gereset\n\nDeze waarschuwing verdwijnt automatisch wanneer het resterende aantal weer toeneemt."
+      "description": "Je VAG-account heeft vandaag minder dan 25 API-verzoeken over ({remaining} van {limit}, {pct}%). De backend van de fabrikant kan het account tijdelijk opschorten als je het budget uitput.\n\n**Onmiddellijke actie:**\n1. **Pauzeer het pollen** — Instellingen → Apparaten en services → MyCupra Connect → Configureren → Update-interval → stel in op 30 min of hoger\n2. Vermijd handmatige verversingen / het wekken van het voertuig totdat het budget wordt gereset\n\nDeze waarschuwing verdwijnt automatisch wanneer het resterende aantal weer toeneemt."
     },
     "account_locked": {
       "title": "{brand}-account lijkt tijdelijk vergrendeld",
-      "description": "De backend van het merk heeft in de afgelopen 30 minuten **3 auth-reacties van de lock-klasse** teruggegeven (meest recent HTTP {last_status}). Dit betekent doorgaans dat VW het onderliggende merkaccount tijdelijk heeft geblokkeerd na te veel mislukte pogingen om het token te vernieuwen.\n\nDe vergrendeling wordt meestal binnen **enkele uren tot 24 uur** opgeheven. De integratie is gestopt met opnieuw proberen, zodat het vergrendelingsvenster niet wordt verlengd.\n\n**Terwijl je wacht**:\n\n1. Meld je **niet** herhaaldelijk aan/af bij de app van de fabrikant — dat verlengt de vergrendeling.\n2. Wacht minstens 1-2 uur en open daarna de officiële app van de fabrikant op je telefoon. Als de app je probleemloos aanmeldt, heeft de backend je account ontgrendeld.\n3. Verhoog na het ontgrendelen de `scan_interval` in Instellingen → Apparaten en services → VW Group Connect → Configureren naar 15-30 minuten om toekomstige druk te verminderen.\n4. Optioneel: schakel de alleen-lezen EU Data Act-portalmodus in via de OptionsFlow om tijdens toekomstige incidenten toch wat gegevens te blijven ontvangen.\n\nDeze waarschuwing verdwijnt automatisch zodra de volgende tokenvernieuwing voor het eerst slaagt."
+      "description": "De backend van het merk heeft in de afgelopen 30 minuten **3 auth-reacties van de lock-klasse** teruggegeven (meest recent HTTP {last_status}). Dit betekent doorgaans dat VW het onderliggende merkaccount tijdelijk heeft geblokkeerd na te veel mislukte pogingen om het token te vernieuwen.\n\nDe vergrendeling wordt meestal binnen **enkele uren tot 24 uur** opgeheven. De integratie is gestopt met opnieuw proberen, zodat het vergrendelingsvenster niet wordt verlengd.\n\n**Terwijl je wacht**:\n\n1. Meld je **niet** herhaaldelijk aan/af bij de app van de fabrikant — dat verlengt de vergrendeling.\n2. Wacht minstens 1-2 uur en open daarna de officiële app van de fabrikant op je telefoon. Als de app je probleemloos aanmeldt, heeft de backend je account ontgrendeld.\n3. Verhoog na het ontgrendelen de `scan_interval` in Instellingen → Apparaten en services → MyCupra Connect → Configureren naar 15-30 minuten om toekomstige druk te verminderen.\n4. Optioneel: schakel de alleen-lezen EU Data Act-portalmodus in via de OptionsFlow om tijdens toekomstige incidenten toch wat gegevens te blijven ontvangen.\n\nDeze waarschuwing verdwijnt automatisch zodra de volgende tokenvernieuwing voor het eerst slaagt."
     },
     "data_act_no_data": {
       "title": "EU Data Act-portaal: nog geen voertuiggegevens ({cars})",
       "description": "Het EU Data Act-portaal is aangemeld voor {brand}, maar levert nog geen voertuiggegevens.\n\nDe integratie probeert het doorlopende gegevensverzoek automatisch voor je aan te maken, maar bij sommige accounts houdt het portaal de browsersessie anoniem — en dan kan het automatische verzoek (en de in-app-knop \"EU Data Act-gegevensverzoek aanmaken\") niet worden voltooid, dus moet je het verzoek zelf in het portaal aanmaken. De gebruikelijke oorzaken van een lege feed:\n\n1. **Eigendom/gebruikersrecht niet bevestigd voor deze auto.** Het portaal moet het eigendom (of gebruikersrecht) van je voertuig als bevestigd tonen. Als dat niet zo is, bevestig het daar dan eerst — noodzakelijk, maar op zichzelf niet altijd voldoende.\n2. **Toestemming voor gegevensdeling niet verleend voor deze auto.** Je verleent de EU Data Act-toestemming voor gegevensdeling één keer per voertuig. Zolang je dat niet doet, blijft het verzoek leeg.\n3. **Er bestaat nog geen doorlopend verzoek.** Als het automatisch aanmaken niet is gelukt, maak het dan zelf aan: voeg in het portaal een Custom Data Request toe met alle clusters aangevinkt op een frequentie van 15 minuten. **Verwijder eerst elk ouder verzoek voor precies deze auto** — het portaal staat maar één actief verzoek per voertuig toe, dus een ouder verzoek (bijvoorbeeld een maandelijks) voor deze auto blokkeert het nieuwe. Verwijder niet het verzoek van een andere auto: bij een gemengd account met personen- en bedrijfsvoertuigen behoudt elke auto zijn eigen verzoek onder zijn eigen gedeelte (personenauto's onder Volkswagen Personenkraftwagen, bestelwagens onder Volkswagen Nutzfahrzeuge). De integratie pikt het bij de volgende polling op — geen herstart nodig.\n4. **De auto heeft nog niets nieuws verstuurd.** Een nieuwe dataset wordt pas gepubliceerd nadat de auto is gereden, opgeladen of vergrendeld/ontgrendeld, dus een nieuw verzoek kan er 15-60 minuten (of een korte rit) over doen om zich te vullen.\n5. **Een storing aan VW-zijde.** VW meldde een storing van het EU Data Act-portaal voor alle merken vanaf eind mei 2026; zolang die duurt levert het portaal voor elke tool lege gegevens, en herstelt het merk voor merk.\n6. **Of voeg het leeskanaal van de volkswagen.de-website toe.** In de opties van de integratie kun je het alleen-lezen volkswagen.de-websitekanaal als alternatieve bron toevoegen: het meldt zich aan op de volkswagen.de-website (niet de app-backend die de headless login blokkeert), en levert voor sommige auto's velden die de portaalfeed niet levert. Daarvoor moet je Volkswagen ID de bevestigde hoofdgebruiker van het voertuig zijn.\n\n**Snelste controle:** open `eu-data-act.vwgroup-datahub.com`, meld je aan en bevestig (a) dat eigendom/gebruikersrecht is bevestigd, (b) dat de toestemming voor gegevensdeling voor deze auto is verleend, en (c) dat er een actief doorlopend gegevensverzoek (van 15 minuten) is met alle clusters aangevinkt — maak het zelf aan als er geen bestaat. Als je daar ook geen gegevens ziet, ligt het aan de VW-zijde — dan kan deze integratie niets doen totdat VW het herstelt.\n\nDit is de alleen-lezen portaalbèta — de waarschuwing verdwijnt vanzelf zodra er gegevens binnenkomen."
     },
     "data_act_browser_missing": {
-      "description": "Je hebt de headless-browser-fallback voor het EU Data Act-portaal ingeschakeld, maar het Python-pakket `playwright` is niet geïnstalleerd in je Home Assistant-container.\n\n**Installeren:** open de shell van de HA-container (Add-ons → Terminal & SSH, of `docker exec` voor een handmatige installatie) en voer uit:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nDe chromium-download is groot (ongeveer 100 MB), daarom is deze afhankelijkheid optioneel in plaats van meegeleverd met de integratie. Herstart Home Assistant na de installatie.\n\nJe kunt de schakelaar ook uitzetten via Instellingen → Apparaten & diensten → VW Group Connect → Configureren → 'EU Data Act-portaal: headless-browser-fallback'.",
+      "description": "Je hebt de headless-browser-fallback voor het EU Data Act-portaal ingeschakeld, maar het Python-pakket `playwright` is niet geïnstalleerd in je Home Assistant-container.\n\n**Installeren:** open de shell van de HA-container (Add-ons → Terminal & SSH, of `docker exec` voor een handmatige installatie) en voer uit:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nDe chromium-download is groot (ongeveer 100 MB), daarom is deze afhankelijkheid optioneel in plaats van meegeleverd met de integratie. Herstart Home Assistant na de installatie.\n\nJe kunt de schakelaar ook uitzetten via Instellingen → Apparaten & diensten → MyCupra Connect → Configureren → 'EU Data Act-portaal: headless-browser-fallback'.",
       "title": "EU Data Act-portaal: optioneel pakket 'playwright' ontbreekt"
     },
     "data_act_session_expired": {
-      "description": "Het {brand}-portaal op `eu-data-act.vwgroup-datahub.com` gaf HTTP 401 terug op een API-aanroep voor een Custom Data Request, wat betekent dat de sessiecookies zijn verlopen. Het portaal ondersteunt geen tokenvernieuwing op de achtergrond, dus Home Assistant kan dit niet automatisch herstellen.\n\n**Wat te doen:** Instellingen → Apparaten & diensten → VW Group Connect → menu met 3 puntjes → Herconfigureren → voer je inloggegevens opnieuw in. De volgende setupronde opent de portaalsessie opnieuw en de integratie hervat het opvragen van de actieve Custom Data Request.\n\nDeze waarschuwing verdwijnt vanzelf zodra de volgende API-aanroep van het portaal slaagt.",
+      "description": "Het {brand}-portaal op `eu-data-act.vwgroup-datahub.com` gaf HTTP 401 terug op een API-aanroep voor een Custom Data Request, wat betekent dat de sessiecookies zijn verlopen. Het portaal ondersteunt geen tokenvernieuwing op de achtergrond, dus Home Assistant kan dit niet automatisch herstellen.\n\n**Wat te doen:** Instellingen → Apparaten & diensten → MyCupra Connect → menu met 3 puntjes → Herconfigureren → voer je inloggegevens opnieuw in. De volgende setupronde opent de portaalsessie opnieuw en de integratie hervat het opvragen van de actieve Custom Data Request.\n\nDeze waarschuwing verdwijnt vanzelf zodra de volgende API-aanroep van het portaal slaagt.",
       "title": "EU Data Act-portaalsessie verlopen – opnieuw aanmelden"
     },
     "ola_headers_outdated": {
@@ -2909,7 +2907,7 @@
     },
     "refresh_interval_too_frequent": {
       "title": "{brand}: update-interval te frequent",
-      "description": "{brand} geeft kortlevende access-tokens uit, dus bij je huidige update-interval van **{current} minuten** moet vrijwel elke poll het token vernieuwen. Dat activeert de refresh-storm-beveiliging — een limiet op hoe vaak de integratie mag vernieuwen, bedoeld om te voorkomen dat het merkaccount wordt vergrendeld — en de gegevens stoppen met bijwerken totdat de beveiliging wordt gereset.\n\nDit is een probleem met de pollingfrequentie, niet een inlogprobleem: opnieuw authenticeren lost het niet op.\n\n**De oplossing:** verhoog het update-interval naar **{recommended} minuten** of meer in Instellingen → Apparaten en services → VW Group Connect → Configureren. Zo blijven de tokenvernieuwingen onder de limiet en blijven de gegevens binnenkomen.\n\nDeze waarschuwing verdwijnt automatisch zodra een tokenvernieuwing weer voor het eerst slaagt."
+      "description": "{brand} geeft kortlevende access-tokens uit, dus bij je huidige update-interval van **{current} minuten** moet vrijwel elke poll het token vernieuwen. Dat activeert de refresh-storm-beveiliging — een limiet op hoe vaak de integratie mag vernieuwen, bedoeld om te voorkomen dat het merkaccount wordt vergrendeld — en de gegevens stoppen met bijwerken totdat de beveiliging wordt gereset.\n\nDit is een probleem met de pollingfrequentie, niet een inlogprobleem: opnieuw authenticeren lost het niet op.\n\n**De oplossing:** verhoog het update-interval naar **{recommended} minuten** of meer in Instellingen → Apparaten en services → MyCupra Connect → Configureren. Zo blijven de tokenvernieuwingen onder de limiet en blijven de gegevens binnenkomen.\n\nDeze waarschuwing verdwijnt automatisch zodra een tokenvernieuwing weer voor het eerst slaagt."
     },
     "mandatory_consent_missing": {
       "title": "Škoda: verplichte toestemming niet geaccepteerd",
@@ -2917,7 +2915,7 @@
     },
     "test_cohort_share_request": {
       "title": "Help een nieuwe functie bevestigen — deel je testresultaat?",
-      "description": "Bedankt dat je meedoet aan de opt-in testgroep. Je auto zit in een of meer experimenten — bijvoorbeeld het achterhalen van de GPS-locatie of de batterijconditie (State-of-Health) van VW EU-auto's via het volkswagen.de-kanaal, of het vastleggen van hoe de backend van je auto precies op een commando reageert. Om het resultaat op verschillende modellen en platforms te bevestigen, zou het echt helpen als je een diagnosebestand deelt: open het eigen apparaat van je auto (Settings → Devices & Services → VW Group Connect → het apparaat dat naar je auto is genoemd — niet \"VW Group Connect Settings\", dat alleen configuratie en geen voertuiggegevens bevat) → het menu met drie puntjes → Download diagnostics en voeg dat bestand vervolgens toe aan de hieronder gelinkte testers-issue (#923).\n\nDe export wordt automatisch geanonimiseerd voordat je hem downloadt — er zitten geen VIN, GPS, tokens of e-mailadres in — dus je kunt hem gerust openbaar delen. Je ziet dit alleen omdat je je hebt aangemeld; je kunt de melding wegklikken, en door de testgroep in de opties van de integratie weer uit te zetten stop je deze meldingen helemaal. Bedankt dat je helpt om functies te ontgrendelen voor iedereen die jouw model rijdt."
+      "description": "Bedankt dat je meedoet aan de opt-in testgroep. Je auto zit in een of meer experimenten — bijvoorbeeld het achterhalen van de GPS-locatie of de batterijconditie (State-of-Health) van VW EU-auto's via het volkswagen.de-kanaal, of het vastleggen van hoe de backend van je auto precies op een commando reageert. Om het resultaat op verschillende modellen en platforms te bevestigen, zou het echt helpen als je een diagnosebestand deelt: open het eigen apparaat van je auto (Settings → Devices & Services → MyCupra Connect → het apparaat dat naar je auto is genoemd — niet \"MyCupra Connect Settings\", dat alleen configuratie en geen voertuiggegevens bevat) → het menu met drie puntjes → Download diagnostics en voeg dat bestand vervolgens toe aan de hieronder gelinkte testers-issue.\n\nDe export wordt automatisch geanonimiseerd voordat je hem downloadt — er zitten geen VIN, GPS, tokens of e-mailadres in — dus je kunt hem gerust openbaar delen. Je ziet dit alleen omdat je je hebt aangemeld; je kunt de melding wegklikken, en door de testgroep in de opties van de integratie weer uit te zetten stop je deze meldingen helemaal. Bedankt dat je helpt om functies te ontgrendelen voor iedereen die jouw model rijdt."
     },
     "stale_data": {
       "title": "{car}: voertuiggegevens al {age} uur niet ververst",
@@ -2968,10 +2966,6 @@
           "entry_gone": "Die integratievermelding bestaat niet meer."
         }
       }
-    },
-    "maintainer_notice": {
-      "title": "{title}",
-      "description": "{description}"
     }
   },
   "services": {
@@ -3176,7 +3170,7 @@
       "message": "Voertuig met VIN {vin} niet gevonden."
     },
     "spin_required": {
-      "message": "S-PIN is vereist voor deze actie. Configureer het onder Instellingen → Apparaten en diensten → VW Group Connect → Configureren."
+      "message": "S-PIN is vereist voor deze actie. Configureer het onder Instellingen → Apparaten en diensten → MyCupra Connect → Configureren."
     },
     "feature_not_supported": {
       "message": "De functie {feature} wordt niet ondersteund door uw voertuig of de huidige API-client. De actie is niet verzonden."
@@ -3188,7 +3182,7 @@
       "message": "Wake-up cooldown actief ({remaining_s}s resterend). Om de 12V-accu te beschermen zijn wake-ups beperkt tot één elke {cooldown_min} minuten per voertuig."
     },
     "read_only_mode_active": {
-      "message": "Alleen-lezen modus is ingeschakeld in de integratie-opties. Schakel het uit onder Instellingen → Apparaten en diensten → VW Group Connect → Configureren om voertuigcommando's te verzenden."
+      "message": "Alleen-lezen modus is ingeschakeld in de integratie-opties. Schakel het uit onder Instellingen → Apparaten en diensten → MyCupra Connect → Configureren om voertuigcommando's te verzenden."
     },
     "read_only_portal_active": {
       "message": "Dit voertuig maakt verbinding via VW's alleen-lezen EU Data Act-portaal, dus commando's op afstand (vergrendelen, klimaat, laden) zijn er niet voor beschikbaar. Dit is geen instelling die je kunt aan- of uitzetten — het portaalkanaal heeft geen commandopad."
@@ -3224,7 +3218,7 @@
       "message": "Het EU Data Act-portaal heeft de eenmalige historische export niet geaccepteerd, er is dus niets aangevraagd. Meestal weigert het portaal een tweede aanvraag zolang er voor dit voertuig nog één openstaat — kijk in het portaal en probeer het daarna opnieuw."
     },
     "portal_session_expired": {
-      "message": "Het EU Data Act-portaal heeft de sessie geweigerd, er is dus niets aangevraagd. Meld je opnieuw aan: Instellingen → Apparaten & diensten → VW Group Connect → menu met drie puntjes → Opnieuw configureren."
+      "message": "Het EU Data Act-portaal heeft de sessie geweigerd, er is dus niets aangevraagd. Meld je opnieuw aan: Instellingen → Apparaten & diensten → MyCupra Connect → menu met drie puntjes → Opnieuw configureren."
     },
     "historical_disabled": {
       "message": "De eenmalige historische export is momenteel uitgeschakeld."

@@ -11,7 +11,7 @@
         }
       },
       "reconfigure": {
-        "title": "Reconfigure VW Group Connect",
+        "title": "Reconfigure MyCupra Connect",
         "description": "Change credentials or settings without removing the integration.",
         "data": {
           "brand": "Vehicle Brand",
@@ -65,7 +65,7 @@
         }
       },
       "user": {
-        "title": "Set up VW Group Connect",
+        "title": "Set up MyCupra Connect",
         "description": "How would you like to sign in?\n\n**Browser-Login (recommended)** — open a URL on your phone or laptop, sign in to your Brand ID account, approve the device. No password is ever stored in Home Assistant. Available for Audi, SEAT and CUPRA.\n\n**Email + Password (legacy)** — enter your Brand ID credentials directly. Required for Volkswagen EU, Škoda and Porsche.",
         "menu_options": {
           "browser_login": "Browser-Login (recommended)",
@@ -285,7 +285,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "VW Group Connect — Settings",
+        "title": "MyCupra Connect — Settings",
         "data": {
           "scan_interval": "Update Interval",
           "spin": "S-PIN",
@@ -320,9 +320,8 @@
           "abrp_user_token": "ABRP token (per vehicle)",
           "keep_raw_datasets": "Keep raw EU Data Act datasets (diagnostics)",
           "cache_render_images": "Save copies of the car pictures for dashboard cards (/local/vehicles)",
-          "show_maintainer_notices": "Show notices from the project",
           "auto_utility_meters": "Auto-create monthly meters (charged energy, mileage)",
-          "test_cohort": "Help improve VW Group Connect (opt-in test cohort)",
+          "test_cohort": "Help improve MyCupra Connect (opt-in test cohort)",
           "vwde_cred_relogin": "Volkswagen.de: re-login with your stored password when the web session dies",
           "remove_vweu_twoway": "Remove VW EU Two-Way (revert to the previous channel)",
           "skoda_official_api_key": "Škoda official API key — adds the official manufacturer API as a live data source (and failover)",
@@ -355,7 +354,6 @@
           "mbb_eudp_command_optin_vins": "Volkswagen/Car-Net, EXPERIMENTAL. For a car whose service list comes from the EU Data Act host, remote commands that need the S-PIN stay blocked by default — a wrong S-PIN on that host can lock the vehicle PIN. Enter the VIN(s) of your own car, separated by spaces or commas, to allow S-PIN commands for them, and only for a car you can confirm yourself. The no-S-PIN stop (auxiliary heating) is always allowed and ignores this. Leave empty to keep S-PIN commands blocked.",
           "keep_raw_datasets": "Only useful on the EU Data Act portal channel. When on, the last few raw dataset ZIPs the portal delivers are kept on disk (under .storage, per vehicle and size-capped) so a wrong or missing value can be reproduced from the exact bytes your car sent. These files contain your GPS, VIN and telemetry, so it is off by default; turn it on only while troubleshooting.",
           "cache_render_images": "Off by default. When on, copies of the car pictures are saved in the www/vehicles folder of your Home Assistant, so your own dashboard cards can show them at /local/vehicles/. Home Assistant serves that folder without any login, so anyone who can reach your Home Assistant can open these files. The car picture entities do not need the copies and work either way. When off, nothing is saved and copies this integration saved earlier are removed. A change takes effect after the integration reloads or Home Assistant restarts.",
-          "show_maintainer_notices": "Shows notices from the project as Repairs cards, for example when an update fixes a broken sign-in. The signed list is fetched from this project's GitHub repository about twice a day, after Home Assistant starts, and when you switch this on, change an entry's brand, or add, remove, enable or disable an entry. No data from the integration is sent; GitHub sees your IP address and the time. Turning this off on any entry turns it off for all entries.",
           "auto_utility_meters": "Off by default. When on, the integration creates Home Assistant utility_meter helpers that total your charged energy and mileage per calendar month, one per vehicle. The toggle only appears when a matching source sensor already exists. These are permanent helpers: switching this back off stops new ones being created but does not delete the ones already made — remove those under Settings → Devices & Services → Helpers.",
           "test_cohort": "Off by default. Turn this on to let the integration try experimental reads on your car — such as the ongoing attempt to recover GPS location for Volkswagen EU cars — and occasionally show a dismissible notification asking you to share a diagnostics file so a new capability can be confirmed for your model. 5.2.1+: no VIN, GPS, tokens or email is ever included. Older versions did not strip the volkswagen.de session cookies or the account tokens, so update before you attach a file. It is how new features get unlocked for your car and everyone driving the same model, and you can switch it off again at any time.",
           "vwde_cred_relogin": "Off by default. Only affects the Volkswagen.de read channel. When the silent session resume fails, the integration signs back in with the password you already stored instead of asking you to re-add the channel. This can make Volkswagen send at most one email code every 15 minutes; if a code is required it cannot be entered automatically, so you will be asked to re-add the channel.",
@@ -485,7 +483,7 @@
       "two_factor_required": "Two-factor authentication required. Sign in manually in the app and confirm the email code.",
       "upstream_unavailable": "VW backend temporarily unavailable. This is a server-side issue at VW, not a credentials problem. Please wait 5–15 minutes and try again. Do NOT reconfigure the integration.",
       "spritmonitor_token_refused": "Spritmonitor.de did not accept this API token.",
-      "spritmonitor_app_refused": "Spritmonitor.de refused this version of VW Group Connect. Please update the integration.",
+      "spritmonitor_app_refused": "Spritmonitor.de refused this version of MyCupra Connect. Please update the integration.",
       "spritmonitor_no_tank": "Your Spritmonitor.de account has no vehicle with an electricity tank. Add the vehicle there first, with the fuel type Electricity.",
       "spritmonitor_unreachable": "Spritmonitor.de could not be reached. Please try again.",
       "companion_pair_code_invalid": "The pairing code must be exactly six digits.",
@@ -2779,7 +2777,7 @@
     },
     "invalid_credentials": {
       "title": "Sign-in failed — {brand}",
-      "description": "Home Assistant couldn't sign in to your {brand} account — usually a wrong or changed password, though a temporary block can look the same.\n\nSettings → Devices & Services → VW Group Connect → ⋮ → Reconfigure to re-enter your credentials."
+      "description": "Home Assistant couldn't sign in to your {brand} account — usually a wrong or changed password, though a temporary block can look the same.\n\nSettings → Devices & Services → MyCupra Connect → ⋮ → Reconfigure to re-enter your credentials."
     },
     "two_factor_required": {
       "title": "Two-factor authentication required — {brand}",
@@ -2803,31 +2801,31 @@
     },
     "auth_failed": {
       "title": "Authentication failed — {brand}",
-      "description": "Connection to {brand} ({username}) failed.\n\nSettings → Devices & Services → VW Group Connect → ⋮ → Reconfigure."
+      "description": "Connection to {brand} ({username}) failed.\n\nSettings → Devices & Services → MyCupra Connect → ⋮ → Reconfigure."
     },
     "vehicle_data_scout_findings": {
       "title": "Vehicle Data Scout — {count} new field(s) on {brand}",
-      "description": "The Vehicle Data Scout found **{count}** new field(s) in the {brand} API response that VW Group Connect doesn't read yet.\n\nThat usually means your car has a feature or firmware we haven't mapped — and **forwarding this report is exactly what lets us build support for it**, for your car and everyone with the same model.\n\n**1-click report:** click **Learn more** below to open a pre-filled GitHub issue.\n\n**Even more useful:** attach your diagnostics — Settings → Devices & Services → VW Group Connect → ⋮ → **Download diagnostics**. It now includes the full API response with the new fields in context, which is what we need to turn them into entities.\n\n_5.2.1+: VINs masked, GPS removed, tokens, user-IDs, e-mails and licence plates stripped. Older versions did not strip the volkswagen.de session cookies or the account tokens, so update before you attach a file. Nothing is ever shared unless you attach it yourself._"
+      "description": "The Vehicle Data Scout found **{count}** new field(s) in the {brand} API response that MyCupra Connect doesn't read yet.\n\nThat usually means your car has a feature or firmware we haven't mapped — and **forwarding this report is exactly what lets us build support for it**, for your car and everyone with the same model.\n\n**1-click report:** click **Learn more** below to open a pre-filled GitHub issue.\n\n**Even more useful:** attach your diagnostics — Settings → Devices & Services → MyCupra Connect → ⋮ → **Download diagnostics**. It now includes the full API response with the new fields in context, which is what we need to turn them into entities.\n\n_5.2.1+: VINs masked, GPS removed, tokens, user-IDs, e-mails and licence plates stripped. Older versions did not strip the volkswagen.de session cookies or the account tokens, so update before you attach a file. Nothing is ever shared unless you attach it yourself._"
     },
     "error_reporter_findings": {
       "title": "Error Reporter — {count} recent error(s) on {brand}",
-      "description": "The Error Reporter captured **{count}** recent integration error(s) for {brand}.\n\nReporting them helps us find bugs that only show up on specific vehicles or firmware versions.\n\n**1-click report:**\n📤 Click **Learn more** below to open a pre-filled GitHub issue.\n\n**For Facebook / forum:** open Settings → Devices → VW Group Connect → Diagnostics → Download — the report is included with VINs and tokens masked.\n\n_Privacy: VINs masked, Bearer/JWT/UUID/email tokens stripped from messages and tracebacks. No credentials are included._"
+      "description": "The Error Reporter captured **{count}** recent integration error(s) for {brand}.\n\nReporting them helps us find bugs that only show up on specific vehicles or firmware versions.\n\n**1-click report:**\n📤 Click **Learn more** below to open a pre-filled GitHub issue.\n\n**For Facebook / forum:** open Settings → Devices → MyCupra Connect → Diagnostics → Download — the report is included with VINs and tokens masked.\n\n_Privacy: VINs masked, Bearer/JWT/UUID/email tokens stripped from messages and tracebacks. No credentials are included._"
     },
     "quota_low": {
       "title": "API quota low — {remaining} requests remaining today",
-      "description": "Your VAG account is approaching the daily API request limit ({remaining} of {limit} remaining, {pct}%).\n\nTo protect against quota lockout (the manufacturer backend can soft-suspend the account when the daily cap is reached), consider:\n\n1. **Increase the update interval** — Settings → Devices & Services → VW Group Connect → Configure → Update Interval (currently typically 5–10 min)\n2. **Reduce other VAG integrations** running on the same account (each counts against the same quota)\n3. **Wait for daily reset** — usually around midnight in the manufacturer's home time zone\n\nThis warning auto-clears when the remaining count recovers."
+      "description": "Your VAG account is approaching the daily API request limit ({remaining} of {limit} remaining, {pct}%).\n\nTo protect against quota lockout (the manufacturer backend can soft-suspend the account when the daily cap is reached), consider:\n\n1. **Increase the update interval** — Settings → Devices & Services → MyCupra Connect → Configure → Update Interval (currently typically 5–10 min)\n2. **Reduce other VAG integrations** running on the same account (each counts against the same quota)\n3. **Wait for daily reset** — usually around midnight in the manufacturer's home time zone\n\nThis warning auto-clears when the remaining count recovers."
     },
     "quota_critical": {
       "title": "API quota CRITICAL — {remaining} requests remaining today",
-      "description": "Your VAG account has fewer than 25 API requests remaining today ({remaining} of {limit}, {pct}%). The manufacturer backend may soft-suspend the account if you exhaust the budget.\n\n**Immediate action:**\n1. **Pause polling** — Settings → Devices & Services → VW Group Connect → Configure → Update Interval → set to 30 min or higher\n2. Avoid manual refreshes / vehicle wake-ups until the budget resets\n\nThis warning auto-clears when the remaining count recovers."
+      "description": "Your VAG account has fewer than 25 API requests remaining today ({remaining} of {limit}, {pct}%). The manufacturer backend may soft-suspend the account if you exhaust the budget.\n\n**Immediate action:**\n1. **Pause polling** — Settings → Devices & Services → MyCupra Connect → Configure → Update Interval → set to 30 min or higher\n2. Avoid manual refreshes / vehicle wake-ups until the budget resets\n\nThis warning auto-clears when the remaining count recovers."
     },
     "account_locked": {
       "title": "{brand} account appears to be temporarily locked",
-      "description": "The brand backend has returned **3 lock-class auth responses** in the last 30 minutes (most recently HTTP {last_status}). This typically means VW has temporarily blocked the underlying brand account after too many failed token-refresh attempts.\n\nThe lock usually lifts within **a few hours up to 24 hours**. The integration has stopped retrying so the lock window does not extend.\n\n**While you wait**:\n\n1. **Do not** sign in / out of the manufacturer app repeatedly — that extends the lock.\n2. Wait at least 1-2 hours, then open the official manufacturer app on your phone. If the app signs you in cleanly, the backend has unlocked your account.\n3. Once unlocked, raise the `scan_interval` in Settings → Devices & Services → VW Group Connect → Configure to 15-30 minutes to reduce future pressure.\n4. Optional: enable the read-only EU Data Act portal mode via the OptionsFlow to keep some data flowing during future incidents.\n\nThis warning auto-clears the first time the next token refresh succeeds."
+      "description": "The brand backend has returned **3 lock-class auth responses** in the last 30 minutes (most recently HTTP {last_status}). This typically means VW has temporarily blocked the underlying brand account after too many failed token-refresh attempts.\n\nThe lock usually lifts within **a few hours up to 24 hours**. The integration has stopped retrying so the lock window does not extend.\n\n**While you wait**:\n\n1. **Do not** sign in / out of the manufacturer app repeatedly — that extends the lock.\n2. Wait at least 1-2 hours, then open the official manufacturer app on your phone. If the app signs you in cleanly, the backend has unlocked your account.\n3. Once unlocked, raise the `scan_interval` in Settings → Devices & Services → MyCupra Connect → Configure to 15-30 minutes to reduce future pressure.\n4. Optional: enable the read-only EU Data Act portal mode via the OptionsFlow to keep some data flowing during future incidents.\n\nThis warning auto-clears the first time the next token refresh succeeds."
     },
     "refresh_interval_too_frequent": {
       "title": "{brand}: update interval too frequent",
-      "description": "{brand} issues short-lived access tokens, so at your current update interval of **{current} minutes** nearly every poll has to refresh the token. That trips the refresh-storm guard — a cap on how often the integration may refresh, there to stop the brand account from being locked — and data stops updating until the guard resets.\n\nThis is a polling-frequency problem, not a login problem: re-authenticating will not fix it.\n\n**The fix:** raise the update interval to **{recommended} minutes** or more in Settings → Devices & Services → VW Group Connect → Configure. That keeps token refreshes under the limit and the data flowing.\n\nThis warning auto-clears the first time a token refresh succeeds again."
+      "description": "{brand} issues short-lived access tokens, so at your current update interval of **{current} minutes** nearly every poll has to refresh the token. That trips the refresh-storm guard — a cap on how often the integration may refresh, there to stop the brand account from being locked — and data stops updating until the guard resets.\n\nThis is a polling-frequency problem, not a login problem: re-authenticating will not fix it.\n\n**The fix:** raise the update interval to **{recommended} minutes** or more in Settings → Devices & Services → MyCupra Connect → Configure. That keeps token refreshes under the limit and the data flowing.\n\nThis warning auto-clears the first time a token refresh succeeds again."
     },
     "stale_data": {
       "title": "{car}: vehicle data hasn't refreshed in {age}h",
@@ -2843,11 +2841,11 @@
     },
     "data_act_browser_missing": {
       "title": "EU Data Act portal: optional 'playwright' package missing",
-      "description": "You enabled the headless-browser fallback for the EU Data Act portal but the `playwright` Python package is not installed in your Home Assistant container.\n\n**To install:** open the HA container shell (Add-ons → Terminal & SSH, or `docker exec` for a manual install) and run:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nThe chromium download is large (around 100 MB), which is why this dependency is opt-in instead of bundled with the integration. After installing, restart Home Assistant.\n\nAlternatively, disable the toggle under Settings → Devices & Services → VW Group Connect → Configure → 'EU Data Act portal: headless-browser fallback'."
+      "description": "You enabled the headless-browser fallback for the EU Data Act portal but the `playwright` Python package is not installed in your Home Assistant container.\n\n**To install:** open the HA container shell (Add-ons → Terminal & SSH, or `docker exec` for a manual install) and run:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nThe chromium download is large (around 100 MB), which is why this dependency is opt-in instead of bundled with the integration. After installing, restart Home Assistant.\n\nAlternatively, disable the toggle under Settings → Devices & Services → MyCupra Connect → Configure → 'EU Data Act portal: headless-browser fallback'."
     },
     "data_act_session_expired": {
       "title": "EU Data Act portal session expired - reauthenticate",
-      "description": "The {brand} portal at `eu-data-act.vwgroup-datahub.com` returned HTTP 401 to a Custom Data Request API call, which means the session cookies have expired. The portal does not support background token refresh, so Home Assistant cannot recover this automatically.\n\n**What to do:** Settings → Devices & Services → VW Group Connect → 3-dot menu → Reconfigure → re-enter your credentials. The next setup cycle will reopen the portal session and the integration will resume polling the active Custom Data Request.\n\nThis warning auto-clears as soon as the next portal API call succeeds."
+      "description": "The {brand} portal at `eu-data-act.vwgroup-datahub.com` returned HTTP 401 to a Custom Data Request API call, which means the session cookies have expired. The portal does not support background token refresh, so Home Assistant cannot recover this automatically.\n\n**What to do:** Settings → Devices & Services → MyCupra Connect → 3-dot menu → Reconfigure → re-enter your credentials. The next setup cycle will reopen the portal session and the integration will resume polling the active Custom Data Request.\n\nThis warning auto-clears as soon as the next portal API call succeeds."
     },
     "data_act_no_data": {
       "title": "EU Data Act portal: no vehicle data yet ({cars})",
@@ -2925,7 +2923,7 @@
     },
     "test_cohort_share_request": {
       "title": "Help confirm a new capability — share your test result?",
-      "description": "Thanks for joining the opt-in test cohort. Your car is included in one or more experiments — for example recovering GPS location or battery State-of-Health for VW EU cars over the volkswagen.de channel, or capturing exactly how your car's backend answers a command. To confirm the result across different models and platforms, it would genuinely help if you shared a diagnostics file: open your car's OWN device (Settings → Devices & Services → VW Group Connect → the device named after your car — not \"VW Group Connect Settings\", which holds only config and no vehicle data) → the three-dot menu → Download diagnostics, then attach that file to the tracking issue linked below (#923).\n\nThe export is redacted automatically before you download it — no VIN, GPS, tokens or email are included — so it is safe to post publicly. You are only seeing this because you opted in; you can dismiss it, and turning the test cohort back off in the integration's options stops these notifications entirely. Thank you for helping unlock features for everyone driving your model."
+      "description": "Thanks for joining the opt-in test cohort. Your car is included in one or more experiments — for example recovering GPS location or battery State-of-Health for VW EU cars over the volkswagen.de channel, or capturing exactly how your car's backend answers a command. To confirm the result across different models and platforms, it would genuinely help if you shared a diagnostics file: open your car's OWN device (Settings → Devices & Services → MyCupra Connect → the device named after your car — not \"MyCupra Connect Settings\", which holds only config and no vehicle data) → the three-dot menu → Download diagnostics, then attach that file to the tracking issue linked below.\n\nThe export is redacted automatically before you download it — no VIN, GPS, tokens or email are included — so it is safe to post publicly. You are only seeing this because you opted in; you can dismiss it, and turning the test cohort back off in the integration's options stops these notifications entirely. Thank you for helping unlock features for everyone driving your model."
     },
     "historical_timeout": {
       "title": "{vin}: one-time historical export didn't complete",
@@ -2968,10 +2966,6 @@
           "entry_gone": "That integration entry no longer exists."
         }
       }
-    },
-    "maintainer_notice": {
-      "title": "{title}",
-      "description": "{description}"
     }
   },
   "selector": {
@@ -3211,7 +3205,7 @@
       "message": "Vehicle with VIN {vin} not found. Check that the integration is started."
     },
     "spin_required": {
-      "message": "S-PIN is required for this action. Configure it under Settings → Devices & Services → VW Group Connect → Configure."
+      "message": "S-PIN is required for this action. Configure it under Settings → Devices & Services → MyCupra Connect → Configure."
     },
     "feature_not_supported": {
       "message": "The feature {feature} is not supported by your vehicle or the current API client. The action was not sent."
@@ -3223,7 +3217,7 @@
       "message": "Wake-up cooldown active ({remaining_s}s remaining). To protect the 12V battery, wake-ups are limited to one every {cooldown_min} minutes per vehicle."
     },
     "read_only_mode_active": {
-      "message": "Read-only mode is enabled in the integration options. Disable it under Settings → Devices & Services → VW Group Connect → Configure if you want to send vehicle commands."
+      "message": "Read-only mode is enabled in the integration options. Disable it under Settings → Devices & Services → MyCupra Connect → Configure if you want to send vehicle commands."
     },
     "read_only_portal_active": {
       "message": "This vehicle connects through VW's read-only EU Data Act portal, so remote commands (lock, climate, charging) aren't available for it. This isn't a setting you can toggle — the portal channel has no command path."
@@ -3259,7 +3253,7 @@
       "message": "The EU Data Act portal did not accept the one-time historical export request, so nothing was requested. This is usually the portal refusing a second request while one is still pending for this vehicle — check the portal, and try again once it is gone."
     },
     "portal_session_expired": {
-      "message": "The EU Data Act portal rejected the session, so nothing was requested. Sign in again: Settings → Devices & services → VW Group Connect → 3-dot menu → Reconfigure."
+      "message": "The EU Data Act portal rejected the session, so nothing was requested. Sign in again: Settings → Devices & services → MyCupra Connect → 3-dot menu → Reconfigure."
     },
     "historical_disabled": {
       "message": "The one-time historical export is currently disabled."

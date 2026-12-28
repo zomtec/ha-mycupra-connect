@@ -981,7 +981,7 @@ class CariadBaseClient:
                 # credentials and OTP codes because a 502 was reported as an
                 # expired session.
                 _LOGGER.warning(
-                    "VW Group Connect: supplementary vw.de channel is"
+                    "MyCupra Connect: supplementary vw.de channel is"
                     " temporarily unavailable: %s", err,
                 )
                 await session.close()
@@ -994,7 +994,7 @@ class CariadBaseClient:
                 # and never a URL, so it is safe to show in full.
                 self._supplementary_needs_reauth = True
                 _LOGGER.warning(
-                    "VW Group Connect: supplementary vw.de channel could not silently"
+                    "MyCupra Connect: supplementary vw.de channel could not silently"
                     " resume: %s — re-add it from the integration options; the"
                     " primary channel is unaffected.", err,
                 )
@@ -1009,7 +1009,7 @@ class CariadBaseClient:
                 # the user's email and a working token. Message goes to DEBUG.
                 self._supplementary_needs_reauth = True
                 _LOGGER.warning(
-                    "VW Group Connect: supplementary vw.de channel could not silently"
+                    "MyCupra Connect: supplementary vw.de channel could not silently"
                     " resume (%s, message redacted, see DEBUG) — re-add it from"
                     " the integration options; the primary channel is"
                     " unaffected.", type(err).__name__,
@@ -1032,13 +1032,13 @@ class CariadBaseClient:
             self._supplementary_authproxy = connector
             self._supplementary_session = session
             _LOGGER.info(
-                "VW Group Connect: supplementary vw.de read channel armed"
+                "MyCupra Connect: supplementary vw.de read channel armed"
                 " (read-only, merged onto the primary)."
             )
             return True
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning(
-                "VW Group Connect: could not arm supplementary vw.de channel (%s)"
+                "MyCupra Connect: could not arm supplementary vw.de channel (%s)"
                 " — primary channel unaffected.", type(err).__name__,
             )
             self._supplementary_authproxy = None
@@ -1066,13 +1066,13 @@ class CariadBaseClient:
             self._supplementary_eu_portal = connector
             self._supplementary_eu_portal_creds = (email, password or "")
             _LOGGER.info(
-                "VW Group Connect: supplementary EU Data Act portal read channel"
+                "MyCupra Connect: supplementary EU Data Act portal read channel"
                 " armed (read-only, merged onto the primary)."
             )
             return True
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning(
-                "VW Group Connect: could not arm supplementary EU Data Act portal"
+                "MyCupra Connect: could not arm supplementary EU Data Act portal"
                 " (%s) — primary channel unaffected.", type(err).__name__,
             )
             self._supplementary_eu_portal = None
@@ -1104,13 +1104,13 @@ class CariadBaseClient:
             self._tibber_cache = {}
             self._tibber_cache_at = 0.0
             _LOGGER.info(
-                "VW Group Connect: supplementary Tibber read channel armed"
+                "MyCupra Connect: supplementary Tibber read channel armed"
                 " (read-only, lowest-trust gap-fill onto the primary)."
             )
             return True
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning(
-                "VW Group Connect: could not arm supplementary Tibber channel (%s)"
+                "MyCupra Connect: could not arm supplementary Tibber channel (%s)"
                 " — primary channel unaffected.", type(err).__name__,
             )
             self._supplementary_tibber = None

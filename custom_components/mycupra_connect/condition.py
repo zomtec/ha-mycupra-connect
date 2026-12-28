@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""b14 (EXPERIMENTAL) — integration-registered named conditions for VW Group
+"""b14 (EXPERIMENTAL) — integration-registered named conditions for MyCupra
 Connect vehicles (HA 2026.7+ named-condition platform).
 
 Same experimental caveat as ``trigger.py``: the developer API is upstream-flagged

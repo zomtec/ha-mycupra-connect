@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""LLM tools for VW Group Connect — expose Škoda's in-car AI "Laura" and the key
+"""LLM tools for MyCupra Connect — expose Škoda's in-car AI "Laura" and the key
 Škoda commands to ANY Home Assistant conversation agent.
 
 One ``Tool`` per capability lands in an ``APIInstance.tools`` list, and every
@@ -21,7 +21,7 @@ Two entry points share one ``_TOOL_CLASSES`` list:
   Guarded so it is simply inert on any HA build without the ``LLMTools`` contract.
 * ``VagConnectLLMAPI`` — a custom ``llm.API`` registered via
   ``llm.async_register_api`` in ``__init__``. Works on every current HA version;
-  the user selects "VW Group Connect" under the agent's *Control Home Assistant*
+  the user selects "MyCupra Connect" under the agent's *Control Home Assistant*
   option. This is the version-robust floor.
 
 Read-only ``ask_assistant`` is advisory (route/charging planning + product Q&A);
