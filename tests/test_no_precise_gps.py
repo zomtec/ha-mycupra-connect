@@ -35,6 +35,7 @@ exactly where the awkward cases accumulate.
 """
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -223,10 +224,15 @@ class TestTheGateIsActuallyWired:
     exists instead of only the comment.
     """
 
-    WF = _ROOT / ".github" / "workflows" / "ci.yml"
+    WF = _ROOT / ".github" / "workflows" / "validate.yml"
 
     def _text(self) -> str:
         return self.WF.read_text(encoding="utf-8")
+
+    def _job(self, name: str) -> str:
+        """The lines of one job, up to the next job key."""
+        rest = self._text().split(f"\n  {name}:\n", 1)[1]
+        return re.split(r"^  [a-z][a-z0-9-]*:$", rest, maxsplit=1, flags=re.M)[0]
 
     def _invocations(self) -> list[str]:
         return [
@@ -236,7 +242,7 @@ class TestTheGateIsActuallyWired:
 
     def test_the_workflow_invokes_the_gate(self) -> None:
         assert self._invocations(), (
-            "ci.yml no longer runs scripts/check_no_precise_gps.py. The script "
+            "validate.yml no longer runs scripts/check_no_precise_gps.py. The script "
             "then guards nothing but itself, which is the state this class was "
             "written to end."
         )
@@ -264,13 +270,13 @@ class TestTheGateIsActuallyWired:
         satisfied by its own documentation — proven by removing the setting and
         watching it stay green.
         """
-        head = self._text().split("- name: Python 3.14 einrichten", 1)[0]
+        head = self._job("privacy")
         wirksam = [
             ln for ln in head.splitlines()
             if "fetch-depth" in ln and not ln.lstrip().startswith("#")
         ]
         assert wirksam, (
-            "the lint-and-validate checkout lost fetch-depth: 0 on an effective "
+            "the privacy checkout lost fetch-depth: 0 on an effective "
             "line, so the GPS gate has no baseline to diff against. A mention "
             "in a comment does not configure anything."
         )
@@ -283,7 +289,7 @@ class TestTheGateIsActuallyWired:
         HEAD, the diff is empty and the gate passes on anything. The commit the
         branch pointed at before the push is the only honest baseline there, so
         the step has to distinguish the two event kinds."""
-        step = self._text().split("Keine präzisen GPS-Koordinaten", 1)
+        step = self._job("privacy").split("Precise GPS", 1)
         assert len(step) == 2, "the GPS step was renamed or removed"
         body = step[1]
         assert "github.event.before" in body, (

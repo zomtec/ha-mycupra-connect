@@ -15,7 +15,7 @@ The same approach also covers ``cariad/_mbb.py:is_cariad_wrapper_404``
 model entry point, v1.8.2 / v1.9.1 Phase 2).
 
 These are unit-level property tests — no HA imports needed, runs locally
-after ``pip install -r requirements-test.txt``.
+after ``pip install -r requirements_test.txt``.
 """
 
 from __future__ import annotations

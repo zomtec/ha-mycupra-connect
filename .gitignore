@@ -40,3 +40,12 @@ scripts/.seatcupra_client.local
 
 # Internal marketing / GTM drafts — kept local, never published in the repo
 docs/drafts/
+
+# Raw UI dumps (VIN, location, name)
+dumps/
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
