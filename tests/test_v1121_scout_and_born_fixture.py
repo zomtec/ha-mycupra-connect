@@ -24,7 +24,6 @@ import re
 from pathlib import Path
 
 
-
 _FIXTURE_PATH = (
     Path(__file__).parent
     / "fixtures"
@@ -348,23 +347,3 @@ class TestBornFixtureParserRoundTrip:
         flash = data["endpoints"]["honk-and-flash"]
         assert flash["_response_status"] == 400
         assert flash["_response_body"]["code"] == "missing-capability"
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# #47 — FAQ section present in CONTRIBUTING.md
-# ─────────────────────────────────────────────────────────────────────────────
-
-
-class TestFAQDocsPresent:
-    """v1.12.1 (#47) — FAQ section about Service Plus / Subscription
-    requirements lives in CONTRIBUTING.md. Test confirms it isn't
-    accidentally removed in a future doc rewrite."""
-
-    def test_faq_section_present(self):
-        contributing = (Path(__file__).parent.parent / "CONTRIBUTING.md").read_text(
-            encoding="utf-8"
-        )
-        assert "## FAQ" in contributing
-        assert "Subscription" in contributing or "subscription" in contributing
-        assert "missing-capability" in contributing
-        assert "Portugal" in contributing  # documented country-specific case

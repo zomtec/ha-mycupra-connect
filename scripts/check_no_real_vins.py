@@ -155,7 +155,7 @@ def main(argv: list[str]) -> int:
         return 0
 
     print("Refusing: VIN-shaped literals that do not look synthetic.\n")
-    print("CONTRIBUTING.md, 'What goes in the repo / fixtures / commits':")
+    print("Not allowed in this repository:")
     print("  Full VINs (17 chars), even from the tester's own car, do not go in.\n")
     for path, lineno, vin in findings:
         # Print the VIN masked. The point is to locate it, not to copy it into

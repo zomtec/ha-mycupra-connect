@@ -1,7 +1,7 @@
 # EU Data Act — VW Group Vehicle Data Dictionary
 
-> **Auto-generated — do NOT hand-edit.** Regenerate with
-> `py scripts/build_eu_data_dict_doc.py <Continuous.pdf> <Historical.pdf> --date <YYYY-MM-DD>`.
+> **Auto-generated — do NOT hand-edit.** Generated and
+> maintained in the [original project](https://github.com/its-me-prash/vwgroup-connect-ha).
 
 This is the authoritative mapping of every EU Data Act portal `Key` (UUID) to its
 descriptive data-point name, description, unit, technical type and data cluster —
@@ -11,7 +11,6 @@ the official VW-Group **SVK DataDictionary** exposed by the portal operator.
 - **Continuous Data** (15-minute live feed): internal version `1.0.0`, dated `11.09.2025` — 1141 keys.
 - **Historical Data** (one-time export): internal version `1.0.0`, dated `11.09.2025` — 5139 keys.
 - **Extracted:** 2026-08-10
-- **Update watch:** `.github/workflows/eu-data-dict-watch.yml` checks the source page on a schedule and opens an issue when a newer dictionary is published, so we can pull the fresh PDFs and re-run the generator.
 
 **Column meaning** (from the source docs): *Key* = the UUID the feed ships; *Data Point Name* = the descriptive name (may repeat across keys — e.g. `windows.[*].open` has one key per window index); *Description* = what it represents; *Unit* = measurement unit; *Type* = technical data type (boolean/int/enum/string/…); *Cluster* = the data area/category.
 
