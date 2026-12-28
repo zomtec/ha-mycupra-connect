@@ -12,12 +12,12 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect import held_push
-from custom_components.vag_connect.cariad._drivepulse_source import (
+from custom_components.mycupra_connect import held_push
+from custom_components.mycupra_connect.cariad._drivepulse_source import (
     EVENT_TRIP_END,
     EVENT_TRIP_START,
 )
-from custom_components.vag_connect.held_push import (
+from custom_components.mycupra_connect.held_push import (
     DrivePulseHold,
     async_remove_held_store,
     held_store_key,

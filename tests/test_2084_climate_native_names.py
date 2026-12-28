@@ -32,7 +32,7 @@ from homeassistant.components.climate import ClimateEntity
 from homeassistant.const import UnitOfTemperature
 from homeassistant.util.unit_system import METRIC_SYSTEM
 
-from custom_components.vag_connect import climate as climate_mod
+from custom_components.mycupra_connect import climate as climate_mod
 
 VIN = "WVWZZZTESTVIN2084"
 _HAS_NATIVE = "native_current_temperature" in vars(ClimateEntity)

@@ -38,7 +38,7 @@ VIN = "WVWZZZAUZFW000000"
 
 
 def _coord(raises: BaseException | None):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     client = MagicMock()
@@ -51,7 +51,7 @@ def _coord(raises: BaseException | None):
 
 
 async def _dispatch(coord):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     await VagConnectCoordinator._dispatch_cmd_locked(coord, VIN, "command_lock")
 
@@ -59,7 +59,7 @@ async def _dispatch(coord):
 @pytest.mark.asyncio
 async def test_denied_command_surfaces_as_a_clean_validation_error() -> None:
     """THE fix. Before this it was a raw traceback in the HA log."""
-    from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
     c = _coord(VehicleCommandError(
         "command_lock",
@@ -73,7 +73,7 @@ async def test_denied_command_surfaces_as_a_clean_validation_error() -> None:
 async def test_the_explanation_survives_into_the_message() -> None:
     # Trading a traceback for a shrug would be no improvement: the sentence that
     # explains WHY is the whole value of this error.
-    from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
     c = _coord(VehicleCommandError(
         "command_lock", "rlu_v1 not available on this vehicle"))
@@ -86,7 +86,7 @@ async def test_the_explanation_survives_into_the_message() -> None:
 async def test_a_validation_error_is_still_a_ha_error() -> None:
     # ServiceValidationError subclasses HomeAssistantError, so callers that
     # catch the broader type keep working.
-    from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
     c = _coord(VehicleCommandError("command_lock", "nope"))
     with pytest.raises(HomeAssistantError):
@@ -96,7 +96,7 @@ async def test_a_validation_error_is_still_a_ha_error() -> None:
 @pytest.mark.asyncio
 async def test_the_refusal_is_still_recorded() -> None:
     # Surfacing it nicely must not cost the capability bookkeeping.
-    from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
     c = _coord(VehicleCommandError("command_lock", "nope"))
     with pytest.raises(HomeAssistantError):
@@ -107,7 +107,7 @@ async def test_the_refusal_is_still_recorded() -> None:
 @pytest.mark.asyncio
 async def test_spin_error_still_behaves_as_before() -> None:
     # The v2.17.1 precedent must not regress while adding its sibling.
-    from custom_components.vag_connect.cariad.exceptions import SpinError
+    from custom_components.mycupra_connect.cariad.exceptions import SpinError
 
     c = _coord(SpinError("S-PIN required for MBB command_lock"))
     with pytest.raises(ServiceValidationError):
@@ -116,7 +116,7 @@ async def test_spin_error_still_behaves_as_before() -> None:
 
 @pytest.mark.asyncio
 async def test_api_error_path_is_untouched() -> None:
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     c = _coord(APIError(403, "https://x/y", '{"errorCode":"USER_NOT_AUTHORIZED"}'))
     with pytest.raises(HomeAssistantError) as ei:
@@ -129,7 +129,7 @@ async def test_api_error_path_is_untouched() -> None:
 
 class TestDenyCooldownScope:
     def test_the_two_ttls_are_distinct_and_sanely_ordered(self) -> None:
-        from custom_components.vag_connect.cariad.api.vw_eu import (
+        from custom_components.mycupra_connect.cariad.api.vw_eu import (
             _MBB_OPLIST_DENY_TTL,
             _MBB_OPLIST_SOFT_DENY_TTL,
         )
@@ -142,7 +142,7 @@ class TestDenyCooldownScope:
         """A transient-looking 401 must self-heal without the user acting."""
         import inspect
 
-        from custom_components.vag_connect.cariad.api import vw_eu
+        from custom_components.mycupra_connect.cariad.api import vw_eu
 
         src = inspect.getsource(vw_eu._VwEuMbbMixin) if hasattr(
             vw_eu, "_VwEuMbbMixin") else inspect.getsource(vw_eu)
@@ -156,7 +156,7 @@ class TestDenyCooldownScope:
         re-asking every poll is pure noise. That part of #909 must stay."""
         import inspect
 
-        from custom_components.vag_connect.cariad.api import vw_eu
+        from custom_components.mycupra_connect.cariad.api import vw_eu
 
         src = inspect.getsource(vw_eu)
         idx = src.find('"gw.error.authentication" in body')
@@ -171,6 +171,6 @@ class TestDenyCooldownScope:
     def test_a_success_still_clears_the_denial(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.api import vw_eu
+        from custom_components.mycupra_connect.cariad.api import vw_eu
 
         assert "_mbb_oplist_denied.pop(vin, None)" in inspect.getsource(vw_eu)

@@ -34,7 +34,7 @@ import inspect
 import re
 from pathlib import Path
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _dataset_captured_ts,
     _parse_ts,
     _walk_fields,
@@ -146,7 +146,7 @@ _WRONG = re.compile(
     re.IGNORECASE,
 )
 
-_PACKAGE = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_PACKAGE = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 
 
 def test_no_comment_prices_a_portal_value_at_fifteen_minutes() -> None:
@@ -185,7 +185,7 @@ def test_the_freshness_attribute_docstring_says_the_narrow_thing() -> None:
     """``freshness_source: "dataset"`` is the else-branch of "no per-point stamp
     was recorded", not a statement that a floor was inherited. The docstring has
     to say the narrower thing, because the wider one is what misled #1950."""
-    from custom_components.vag_connect.entity_base import VagConnectEntity
+    from custom_components.mycupra_connect.entity_base import VagConnectEntity
 
     doc = inspect.getdoc(VagConnectEntity._eu_da_freshness_attributes) or ""
     assert doc, "the method lost its docstring"

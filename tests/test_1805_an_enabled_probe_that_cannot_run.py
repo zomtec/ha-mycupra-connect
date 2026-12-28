@@ -43,8 +43,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect import coordinator as coord_mod
-from custom_components.vag_connect.cariad.auth import _website_authproxy as wap
+from custom_components.mycupra_connect import coordinator as coord_mod
+from custom_components.mycupra_connect.cariad.auth import _website_authproxy as wap
 
 _PROBE_KEYS = ("parkingposition", "soh", "measurements")
 
@@ -77,7 +77,7 @@ def test_the_prompt_is_not_gated_on_a_bare_attribute_check() -> None:
 def test_command_captures_really_is_unconditional() -> None:
     """The premise of the fix. If this ever stops being true, the old gate was
     not as wrong as this test file claims and the reasoning needs revisiting."""
-    from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+    from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
 
     src = inspect.getsource(CariadBaseClient.__init__)
     tree = ast.parse("if 1:\n" + "\n".join("    " + ln for ln in src.splitlines()))
@@ -135,7 +135,7 @@ def _drive(*, structural_ro: bool, cohort: bool = True) -> tuple[Any, list[str]]
     client = _Client()
     stub._cariad_client = client
 
-    from custom_components.vag_connect import repairs as repairs_mod
+    from custom_components.mycupra_connect import repairs as repairs_mod
 
     orig_raise = repairs_mod.raise_issue_test_cohort_share
     orig_clear = repairs_mod.clear_issue_test_cohort_share

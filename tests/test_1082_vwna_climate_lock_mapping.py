@@ -19,7 +19,7 @@ rolled the per-door values up.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.vw_na import (
+from custom_components.mycupra_connect.cariad.api.vw_na import (
     _na_measurement,
     _na_measurement_unit,
 )
@@ -64,7 +64,7 @@ def test_the_shape_this_client_itself_sends_is_readable() -> None:
 
 def _parse(raw_climate: dict):
 
-    from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
     client = VWNAClient.__new__(VWNAClient)
     client._val = VWNAClient._val

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 class TestScout682Silencing:
     def test_heater_source_silenced(self) -> None:
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -23,7 +23,7 @@ class TestScout682Silencing:
 
 class TestScout682ParserWiring:
     def _make_device(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         return VehicleData(vin="TEST123")
 
@@ -56,13 +56,13 @@ class TestScout682ParserWiring:
 class TestScout682SensorRegistration:
     def test_heater_source_sensor_exists(self) -> None:
         # The sensor is pre-existing (VW/Audi/SEAT) — Skoda now feeds it too.
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {desc.key for desc in SENSOR_DESCRIPTIONS}
         assert "heater_source" in keys
 
     def test_heater_source_phantom_gated(self) -> None:
         # Data-present gated so non-populating cars don't get a phantom entity.
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert "heater_source" in _DATA_PRESENT_REQUIRED

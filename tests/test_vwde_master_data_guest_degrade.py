@@ -17,11 +17,11 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad._channel_merge import merge_channels
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad._channel_merge import merge_channels
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _VIN = "WVWZZZTESTVHN0001"
 # The exact live shapes captured 2026-08-26 (values are VW's, no PII).

@@ -12,7 +12,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.const import DOMAIN
+from custom_components.mycupra_connect.const import DOMAIN
 
 
 # ── platinum parallel-updates rule is declared at MODULE level on every platform
@@ -27,7 +27,7 @@ _PLATFORMS = [
 def test_platform_declares_module_level_parallel_updates(platform: str) -> None:
     # HA reads PARALLEL_UPDATES as a MODULE attribute; an entity attr is a no-op.
     # Guards the platinum quality-scale rule being actually in effect.
-    mod = importlib.import_module(f"custom_components.vag_connect.{platform}")
+    mod = importlib.import_module(f"custom_components.mycupra_connect.{platform}")
     assert getattr(mod, "PARALLEL_UPDATES", None) == 0
 
 
@@ -37,7 +37,7 @@ class _Coord:
     """Bind the real coordinator method onto a tiny stub carrying self.entry."""
 
     def __init__(self) -> None:
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         self._lookup = VagConnectCoordinator._lookup_own_device.__get__(self)
         self.entry = MagicMock()
         self.entry.entry_id = "e1"
@@ -80,7 +80,7 @@ class _Cookie:
 
 
 def _connector(cookies, bearer):
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
     c = EUDataActConnector.__new__(EUDataActConnector)
@@ -92,7 +92,7 @@ def _connector(cookies, bearer):
 
 
 def test_401_dump_noop_when_debug_off(monkeypatch) -> None:
-    from custom_components.vag_connect.cariad.auth import _eu_data_act
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act
     # debug off → no-op. monkeypatch (auto-restored) instead of mutating the
     # module logger's level globally, which would pollute other tests' caplog.
     monkeypatch.setattr(_eu_data_act._LOGGER, "isEnabledFor", lambda _lvl: False)
@@ -111,7 +111,7 @@ def test_401_dump_noop_when_debug_off(monkeypatch) -> None:
 
 
 def test_401_dump_logs_redacted_at_debug(caplog) -> None:
-    from custom_components.vag_connect.cariad.auth import _eu_data_act
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act
     c = _connector([_Cookie("SESSID", "portal.example", "SUPERSECRET")], bearer="tok")
     resp = MagicMock()
     resp.headers = {"WWW-Authenticate": "Bearer realm=x", "Set-Cookie": "a=b"}
@@ -134,7 +134,7 @@ def test_401_dump_logs_redacted_at_debug(caplog) -> None:
 def test_401_dump_masks_uuid_in_cookie_name(caplog) -> None:
     # b14 (#1340 @cyrano330): the IDP session cookies are NAMED s_<uuid>/d_<uuid>,
     # so a "names only" dump must still mask the UUID that lives in the name.
-    from custom_components.vag_connect.cariad.auth import _eu_data_act
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act
     uid = "3fa85f64-5717-4562-b3fc-2c963f66afa6"
     c = _connector(
         [
@@ -159,7 +159,7 @@ def test_401_dump_masks_uuid_in_cookie_name(caplog) -> None:
 def test_401_dump_logs_once_per_instance(caplog) -> None:
     # b14: one VW-EU setup reaches the portal from ~3 call sites; the snapshot
     # should be logged exactly once so a pasted debug log stays readable.
-    from custom_components.vag_connect.cariad.auth import _eu_data_act
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act
     c = _connector([_Cookie("SESSID", "portal.example", "x")], bearer="tok")
     resp = MagicMock()
     resp.headers = {}

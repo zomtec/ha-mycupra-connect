@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.presets import PRESETS, coerce
-from custom_components.vag_connect.companion.screen import (
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.presets import PRESETS, coerce
+from custom_components.mycupra_connect.companion.screen import (
     find_sync_age,
     parse_ui_dump,
     read_fields,
@@ -238,7 +238,7 @@ class TestWakeSleepOptIn:
     """#974 — opt-in: put the display back to sleep after a poll."""
 
     def _transport(self, wake_sleep: bool):
-        from custom_components.vag_connect.companion.transport import (
+        from custom_components.mycupra_connect.companion.transport import (
             NetworkAdbTransport,
         )
 

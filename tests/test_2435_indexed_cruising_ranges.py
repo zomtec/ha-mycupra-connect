@@ -4,12 +4,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.sensor import (
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.sensor import (
     SENSOR_DESCRIPTIONS,
     VagConnectSensor,
     _DATA_PRESENT_REQUIRED,

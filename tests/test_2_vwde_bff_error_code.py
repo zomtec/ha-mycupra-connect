@@ -13,11 +13,11 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
     _http_status_from_exc,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
 
 def test_http_status_from_exc_carries_bff_detail() -> None:

@@ -29,14 +29,14 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad._mbb import (
+from custom_components.mycupra_connect.cariad._mbb import (
     MBB_COMMANDS,
     MBB_EUDP_SETTER_BASE,
     MBB_SETTER_BASE,
     parse_mbb_operationlist,
 )
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     VehicleCommandError,
 )

@@ -25,7 +25,7 @@ from __future__ import annotations
 import base64
 import json
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _UDS_HANDLED_DIDS,
     _uds_envelope,
 )

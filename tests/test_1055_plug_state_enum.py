@@ -20,7 +20,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 from homeassistant.components.sensor import SensorDeviceClass
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _make_coord():
@@ -69,7 +69,7 @@ class TestPlugStateNormalization:
 
 class TestPlugStateSensorDescription:
     def test_plug_state_is_enum_with_options(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
         desc = next(d for d in SENSOR_DESCRIPTIONS if d.key == "plug_state")
         assert desc.device_class == SensorDeviceClass.ENUM
         assert set(desc.options or []) == {"connected", "disconnected"}
@@ -79,7 +79,7 @@ class TestPlugStateTranslations:
     def test_all_languages_have_state_labels(self):
         tdir = (
             pathlib.Path(__file__).resolve().parents[1]
-            / "custom_components/vag_connect/translations"
+            / "custom_components/mycupra_connect/translations"
         )
         files = sorted(tdir.glob("*.json"))
         assert len(files) >= 12

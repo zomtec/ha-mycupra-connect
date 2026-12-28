@@ -21,7 +21,7 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
 
@@ -229,7 +229,7 @@ class TestTheOtpStepSaysWhatHappened:
         causes with the same user-visible symptom, so the log must separate
         them. The page's own error text stays out: it is the IDP's message, it
         can name the account, and it already travels in the exception."""
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             AuthenticationError,
         )
 

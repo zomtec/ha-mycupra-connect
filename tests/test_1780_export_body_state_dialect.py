@@ -24,11 +24,11 @@ mapping nothing at all:
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _SLOTS = ("front_left", "front_right", "rear_left", "rear_right")
 
@@ -185,7 +185,7 @@ def test_a_published_field_name_is_not_silenced_by_its_generic_leaf() -> None:
     door and window states by reading his downloaded export by hand, which is
     not a discovery mechanism.
     """
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         _is_envelope_noise,
     )
     for name in (
@@ -211,7 +211,7 @@ def test_real_envelope_metadata_stays_silenced() -> None:
     response envelope. These are the 142 catalogue rows that are just
     ``timestamp`` / ``message_id`` / ``state`` / ``value``.
     """
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         _is_envelope_noise,
     )
     for name in (
@@ -227,7 +227,7 @@ def test_real_envelope_metadata_stays_silenced() -> None:
 def test_a_non_generic_leaf_was_never_noise_and_still_is_not() -> None:
     """Control: the filter only ever applied to the generic-leaf set, so a real
     leaf name must be unaffected in both directions."""
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         _is_envelope_noise,
     )
     for name in ("soc", "odometer", "battery_level_HV", "trunk.open",

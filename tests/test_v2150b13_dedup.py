@@ -9,7 +9,7 @@ charge profile) must not clobber the active top-level value.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import _walk_fields
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import _walk_fields
 
 
 def test_duplicate_soc_no_real_ts_keeps_last_not_first() -> None:

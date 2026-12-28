@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
 _PROFILES = {
     "chargingProfiles": [

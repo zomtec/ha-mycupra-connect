@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 
 class TestLastSeenAtMonotonic:

@@ -46,9 +46,9 @@ from unittest.mock import MagicMock
 import aiohttp
 import pytest
 
-from custom_components.vag_connect.cariad.api import porsche as porsche_mod
-from custom_components.vag_connect.cariad.api.porsche import PorscheClient
-from custom_components.vag_connect.cariad.models import TokenSet, VehicleData
+from custom_components.mycupra_connect.cariad.api import porsche as porsche_mod
+from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
+from custom_components.mycupra_connect.cariad.models import TokenSet, VehicleData
 
 _VIN = "WP0ZZZY1ZNS000001"  # synthetic: padded-counter serial
 

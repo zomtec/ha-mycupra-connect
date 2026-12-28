@@ -13,7 +13,7 @@ campaigns surfacing, and the still-working old bare-list shape.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
 
 def _parse(raw: dict):

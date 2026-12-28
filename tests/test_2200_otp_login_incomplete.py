@@ -26,11 +26,11 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect._vwde_reauth import VwDeReauthMixin
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect._vwde_reauth import VwDeReauthMixin
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     WebsiteLoginIncompleteError,
 )
@@ -167,7 +167,7 @@ def test_options_dialog_keeps_invalid_otp_for_a_refused_code() -> None:
 
 
 def _setup_submit(landed: str) -> Exception | bool:
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
 
     stub = MagicMock()
     stub._wap_connector = _connector(landed)
@@ -201,7 +201,7 @@ def test_setup_dialog_keeps_invalid_otp_for_a_refused_code() -> None:
 
 
 def test_the_error_key_passes_the_setup_mapping() -> None:
-    from custom_components.vag_connect.config_flow import _map_error
+    from custom_components.mycupra_connect.config_flow import _map_error
 
     assert _map_error("website_login_failed") == "website_login_failed"
 
@@ -210,7 +210,7 @@ def test_the_error_key_passes_the_setup_mapping() -> None:
 
 
 def test_repair_code_step_shows_the_sign_in_failure() -> None:
-    from custom_components.vag_connect.repairs import (
+    from custom_components.mycupra_connect.repairs import (
         _SupplementaryReauthRepairFlow,
     )
 

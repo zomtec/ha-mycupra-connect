@@ -2,12 +2,12 @@
 """Synthetic EU Data Act indexed profile regression for #2435."""
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
 
 
 def test_indexed_soc_stays_profile_specific() -> None:

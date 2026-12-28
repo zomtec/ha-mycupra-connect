@@ -28,8 +28,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.const import (
     CONF_EU_DATA_ACT_AUTO_KICKOFF,
     CONF_PORTAL_FALLBACK_NOTICE,
     CONF_SUPPLEMENTARY_EU_PORTAL,
@@ -37,15 +37,15 @@ from custom_components.vag_connect.const import (
     PORTAL_FALLBACK_RAISED,
     entry_created_as_portal,
 )
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.coordinator import (
     VagConnectCoordinator,
     _note_portal_fallback,
 )
 
-_SCRAPER = "custom_components.vag_connect.cariad.auth._data_act_scraper.DataActScraper"
+_SCRAPER = "custom_components.mycupra_connect.cariad.auth._data_act_scraper.DataActScraper"
 _SESS = "homeassistant.helpers.aiohttp_client.async_get_clientsession"
-_CREATE = "custom_components.vag_connect.repairs.ir.async_create_issue"
-_DELETE = "custom_components.vag_connect.repairs.ir.async_delete_issue"
+_CREATE = "custom_components.mycupra_connect.repairs.ir.async_create_issue"
+_DELETE = "custom_components.mycupra_connect.repairs.ir.async_delete_issue"
 _VIN = "WAUZZZ00000000000"
 _ENTRY_ID = "01ABCDEFGHIJKLMNOPQRSTUVWX"
 
@@ -287,7 +287,7 @@ def test_the_kickoff_path_raises_the_notice_for_a_native_entry() -> None:
 
 
 def _flow(stub: Any) -> Any:
-    from custom_components.vag_connect.repairs import _PortalFallbackRepairFlow
+    from custom_components.mycupra_connect.repairs import _PortalFallbackRepairFlow
 
     flow = _PortalFallbackRepairFlow(_ENTRY_ID)
     flow.hass = stub.hass
@@ -295,7 +295,7 @@ def _flow(stub: Any) -> Any:
 
 
 def test_the_factory_routes_the_click_to_the_confirmation_flow() -> None:
-    from custom_components.vag_connect.repairs import (
+    from custom_components.mycupra_connect.repairs import (
         _AuthRepairFlow,
         _PortalFallbackRepairFlow,
         async_create_fix_flow,
@@ -384,14 +384,14 @@ def test_the_flow_aborts_when_the_entry_is_gone() -> None:
 def test_the_notice_is_removed_with_its_entry() -> None:
     import asyncio as _a
 
-    from custom_components.vag_connect import async_remove_entry
+    from custom_components.mycupra_connect import async_remove_entry
 
     entry = _Entry({})
     with patch(_DELETE) as delete, patch(
-        "custom_components.vag_connect.cariad.auth._token_storage.TokenStorage.clear",
+        "custom_components.mycupra_connect.cariad.auth._token_storage.TokenStorage.clear",
         new=AsyncMock(),
     ), patch("homeassistant.helpers.storage.Store"), patch(
-        "custom_components.vag_connect.held_push.async_remove_held_store",
+        "custom_components.mycupra_connect.held_push.async_remove_held_store",
         new=AsyncMock(),
     ):
         _a.run(async_remove_entry(MagicMock(), entry))  # type: ignore[arg-type]
@@ -402,7 +402,7 @@ def test_the_notice_is_removed_with_its_entry() -> None:
 
 
 def test_the_flow_step_gets_the_brand_for_its_text() -> None:
-    from custom_components.vag_connect.repairs import _PortalFallbackRepairFlow
+    from custom_components.mycupra_connect.repairs import _PortalFallbackRepairFlow
 
     flow = _PortalFallbackRepairFlow(_ENTRY_ID, "audi")
     flow.hass = MagicMock()
@@ -414,7 +414,7 @@ def test_every_language_carries_the_notice_in_the_flow_step() -> None:
     import json
     import pathlib
 
-    root = pathlib.Path("custom_components/vag_connect")
+    root = pathlib.Path("custom_components/mycupra_connect")
     files = [root / "strings.json", *sorted((root / "translations").glob("*.json"))]
     assert len(files) >= 13, "locale files missing - the check would be vacuous"
     for f in files:

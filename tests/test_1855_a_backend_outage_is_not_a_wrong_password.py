@@ -34,8 +34,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api import base as _base
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.api import base as _base
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     AuthenticationError,
     AuthProxyUnavailableError,
@@ -53,7 +53,7 @@ def _client(_monkeypatch: Any, err: BaseException) -> Any:
     The portal fallback is stubbed to fail too, so the last-strategy branch
     is the one that answers.
     """
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     c = VWEUClient(MagicMock(), "u@t.de", "pw")
 
@@ -167,7 +167,7 @@ def test_the_coordinator_already_knows_what_to_do_with_the_real_class() -> None:
     Checked rather than assumed: the poll-error classifier treats an upstream
     outage as self-healing, so surfacing the real class stops a server outage
     being escalated — and stops it starting a reauth flow."""
-    from custom_components.vag_connect.coordinator import _is_selfhealing_poll_error
+    from custom_components.mycupra_connect.coordinator import _is_selfhealing_poll_error
 
     assert _is_selfhealing_poll_error(UpstreamUnavailableError(502, "volkswagen")) is True
     assert _is_selfhealing_poll_error(AuthenticationError("nope")) is False

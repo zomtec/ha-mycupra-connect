@@ -14,11 +14,11 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     PortalInteractionRequiredError,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 from tests.test_v2159_transient_and_interaction_deescalation import (
     _build_coordinator,
     _run_one_poll,

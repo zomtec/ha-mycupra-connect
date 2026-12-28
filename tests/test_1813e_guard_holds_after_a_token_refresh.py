@@ -38,12 +38,12 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-from custom_components.vag_connect.cariad.auth import _audi_market_config
-from custom_components.vag_connect.cariad.auth._eu_data_act import EUDataActConnector
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-from custom_components.vag_connect.cariad.exceptions import DeviceLoginExpiredError
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+from custom_components.mycupra_connect.cariad.auth import _audi_market_config
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import EUDataActConnector
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.exceptions import DeviceLoginExpiredError
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 # What a code sign-in stores as the username: the BrandID ``sub``. Synthetic.
 _ACCOUNT_ID = "0a1b2c3d-dead-beef-cafe-000000000000"
@@ -347,7 +347,7 @@ async def test_the_website_sign_in_can_resume_without_a_password(
     volkswagen.de channel resumes from its stored session cookies and posts
     credentials only when that fails. A guard keyed on the password alone must
     leave it alone, or it would stop a sign-in that could have succeeded."""
-    from custom_components.vag_connect.cariad.auth._website_authproxy import (
+    from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
         WebsiteAuthProxyConnector,
     )
 
@@ -407,7 +407,7 @@ def _setup_run(
     import threading
     from unittest.mock import AsyncMock, MagicMock, patch
 
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
@@ -429,7 +429,7 @@ def _setup_run(
     coord.async_request_refresh = AsyncMock()
     coord.logger = MagicMock()
 
-    _store = "custom_components.vag_connect.cariad.auth._token_storage.TokenStorage"
+    _store = "custom_components.mycupra_connect.cariad.auth._token_storage.TokenStorage"
     _http = "homeassistant.helpers.aiohttp_client"
 
     async def _run() -> BaseException | bool:

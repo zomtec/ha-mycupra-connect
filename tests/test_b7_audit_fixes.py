@@ -23,7 +23,7 @@ from unittest.mock import AsyncMock, MagicMock
 # ── P0-2a — parking_city redaction ──────────────────────────────────────────
 
 def test_parking_city_is_redacted():
-    from custom_components.vag_connect.diagnostics import _REDACT_KEYS
+    from custom_components.mycupra_connect.diagnostics import _REDACT_KEYS
     # parking_address was redacted but its sibling cleartext city was not.
     assert "parking_city" in _REDACT_KEYS
     assert "parking_address" in _REDACT_KEYS
@@ -33,7 +33,7 @@ def test_parking_city_is_redacted():
 
 class TestPositionAgeDatetime:
     def test_datetime_stamp_yields_a_real_age(self):
-        from custom_components.vag_connect.cariad.vehicle_cache import (
+        from custom_components.mycupra_connect.cariad.vehicle_cache import (
             POSITION_MAX_AGE_S,
             position_age_seconds,
         )
@@ -48,7 +48,7 @@ class TestPositionAgeDatetime:
         assert fresh < POSITION_MAX_AGE_S
 
     def test_iso_string_stamp_still_works(self):
-        from custom_components.vag_connect.cariad.vehicle_cache import (
+        from custom_components.mycupra_connect.cariad.vehicle_cache import (
             position_age_seconds,
         )
         iso = (datetime.now(tz=timezone.utc) - timedelta(hours=2)).isoformat()
@@ -60,8 +60,8 @@ class TestPositionAgeDatetime:
 
 class TestOfficialMergeOdometerGuard:
     def _coord_with_official(self, official_odo):
-        import custom_components.vag_connect.coordinator as coord_mod
-        from custom_components.vag_connect.cariad.models import VehicleData
+        import custom_components.mycupra_connect.coordinator as coord_mod
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         coord = coord_mod.VagConnectCoordinator.__new__(coord_mod.VagConnectCoordinator)
         official = VehicleData(vin="VINX")
         official.odometer_km = official_odo
@@ -89,20 +89,20 @@ class TestOfficialMergeOdometerGuard:
 
 class TestChargedEnergyMonotonic:
     def test_field_is_monotonic(self):
-        from custom_components.vag_connect.cariad.vehicle_cache import (
+        from custom_components.mycupra_connect.cariad.vehicle_cache import (
             MONOTONIC_INCREASING_FIELDS,
         )
         assert "total_charged_energy_kwh" in MONOTONIC_INCREASING_FIELDS
 
     def test_reconcile_clamps_a_window_eviction_drop(self):
-        from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+        from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
         prev = {"total_charged_energy_kwh": 500.0}
         fresh = {"total_charged_energy_kwh": 480.0}  # old session left the window
         out, _disc = reconcile(prev, fresh)
         assert out["total_charged_energy_kwh"] == 500.0  # no fake meter reset
 
     def test_reconcile_allows_a_real_increase(self):
-        from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+        from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
         prev = {"total_charged_energy_kwh": 500.0}
         fresh = {"total_charged_energy_kwh": 520.0}
         out, _disc = reconcile(prev, fresh)
@@ -112,7 +112,7 @@ class TestChargedEnergyMonotonic:
 # ── P1-6 — tyre-pressure warning polarity ───────────────────────────────────
 
 def _tyre_warning(status: str):
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
     client = VWEUClient.__new__(VWEUClient)
     client._vehicle_metadata = {}
     client._tokens = None
@@ -139,7 +139,7 @@ class TestTyrePressurePolarity:
 # ── P1-7 — SEAT/CUPRA trip statistics ───────────────────────────────────────
 
 def test_trip_stats_brands_includes_seat_cupra():
-    from custom_components.vag_connect.sensor import _TRIP_STATS_BRANDS
+    from custom_components.mycupra_connect.sensor import _TRIP_STATS_BRANDS
     assert {"seat", "cupra"} <= _TRIP_STATS_BRANDS
     # regression guard: the brands that already had it stay.
     assert {"audi", "volkswagen", "skoda"} <= _TRIP_STATS_BRANDS
@@ -148,7 +148,7 @@ def test_trip_stats_brands_includes_seat_cupra():
 # ── Commit I — Škoda-official parser expansion ──────────────────────────────
 
 def _official(v: dict):
-    from custom_components.vag_connect.cariad.api.skoda_official import (
+    from custom_components.mycupra_connect.cariad.api.skoda_official import (
         SkodaOfficialClient,
     )
     return SkodaOfficialClient._parse_vehicle("VINX", v)

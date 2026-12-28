@@ -33,7 +33,7 @@ import zipfile
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth import _eu_data_act as eda
+from custom_components.mycupra_connect.cariad.auth import _eu_data_act as eda
 
 
 # --- the reset that makes the status trustworthy ----------------------------

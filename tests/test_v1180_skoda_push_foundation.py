@@ -32,7 +32,7 @@ import pytest
 
 class TestPushBaseTypes:
     def test_push_manager_state_enum_values(self):
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
         # Six lifecycle phases
         assert PushManagerState.STOPPED.value == "stopped"
         assert PushManagerState.STARTING.value == "starting"
@@ -42,7 +42,7 @@ class TestPushBaseTypes:
         assert PushManagerState.UNAVAILABLE.value == "unavailable"
 
     def test_push_update_event_is_frozen_dataclass(self):
-        from custom_components.vag_connect.cariad.push.base import PushUpdateEvent
+        from custom_components.mycupra_connect.cariad.push.base import PushUpdateEvent
         e = PushUpdateEvent(
             vin="TMBJR8NX2RY000000",
             event_type="vehicle-event",
@@ -57,7 +57,7 @@ class TestPushBaseTypes:
             e.vin = "X"  # type: ignore[misc]
 
     def test_push_update_event_with_payload(self):
-        from custom_components.vag_connect.cariad.push.base import PushUpdateEvent
+        from custom_components.mycupra_connect.cariad.push.base import PushUpdateEvent
         e = PushUpdateEvent(
             vin="V",
             event_type="service-event",
@@ -88,8 +88,8 @@ def mock_callback():
 class TestSkodaPushManagerLifecycle:
     @pytest.mark.asyncio
     async def test_initial_state_is_stopped(self, mock_callback, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import SkodaPushManager
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import SkodaPushManager
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
         m = SkodaPushManager(
             mock_callback,
             user_id="user-uuid-123",
@@ -100,8 +100,8 @@ class TestSkodaPushManagerLifecycle:
 
     @pytest.mark.asyncio
     async def test_no_vins_stays_stopped(self, mock_callback, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import SkodaPushManager
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import SkodaPushManager
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
         m = SkodaPushManager(
             mock_callback,
             user_id="user-uuid-123",
@@ -117,8 +117,8 @@ class TestSkodaPushManagerLifecycle:
     ):
         """If aiomqtt is not installed, start() should set UNAVAILABLE
         and NOT spawn a background task."""
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import SkodaPushManager
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import SkodaPushManager
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
 
         # Force ImportError on aiomqtt by patching importlib
         import importlib
@@ -148,8 +148,8 @@ class TestSkodaPushManagerLifecycle:
         cleanly. ``_connect_and_listen`` is patched so this stays a
         pure lifecycle check (the real connect path is covered in
         test_v21510_push_beta.py)."""
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import SkodaPushManager
-        from custom_components.vag_connect.cariad.push.base import PushManagerState
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import SkodaPushManager
+        from custom_components.mycupra_connect.cariad.push.base import PushManagerState
 
         # Stub the dependency check so the loop can enter.
         m = SkodaPushManager(
@@ -182,7 +182,7 @@ class TestSkodaPushManagerLifecycle:
         self, mock_callback, mock_token_provider, monkeypatch
     ):
         """Calling start() twice should not spawn two tasks."""
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import SkodaPushManager
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import SkodaPushManager
         m = SkodaPushManager(
             mock_callback,
             user_id="user-uuid-123",
@@ -199,7 +199,7 @@ class TestSkodaPushManagerLifecycle:
     @pytest.mark.asyncio
     async def test_idempotent_stop(self, mock_callback, mock_token_provider):
         """Calling stop() when already stopped should not raise."""
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import SkodaPushManager
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import SkodaPushManager
         m = SkodaPushManager(
             mock_callback,
             user_id="user-uuid-123",
@@ -217,7 +217,7 @@ class TestSkodaPushManagerLifecycle:
 
 class TestBackoffStateMachine:
     def _new_manager(self):
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import SkodaPushManager
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import SkodaPushManager
         from unittest.mock import AsyncMock
         return SkodaPushManager(
             AsyncMock(),
@@ -227,7 +227,7 @@ class TestBackoffStateMachine:
         )
 
     def test_initial_backoff_is_5s(self):
-        from custom_components.vag_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
+        from custom_components.mycupra_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
         m = self._new_manager()
         assert m._backoff_seconds == _INITIAL_BACKOFF_S
         assert _INITIAL_BACKOFF_S == 5.0
@@ -239,7 +239,7 @@ class TestBackoffStateMachine:
         assert m._backoff_seconds > initial
 
     def test_advance_backoff_capped_at_max(self):
-        from custom_components.vag_connect.cariad.push.base import PUSH_MAX_BACKOFF_S as _MAX_BACKOFF_S
+        from custom_components.mycupra_connect.cariad.push.base import PUSH_MAX_BACKOFF_S as _MAX_BACKOFF_S
         m = self._new_manager()
         # Advance many times
         for _ in range(50):
@@ -248,7 +248,7 @@ class TestBackoffStateMachine:
         assert m._backoff_seconds <= _MAX_BACKOFF_S * 1.15
 
     def test_reset_backoff_returns_to_initial(self):
-        from custom_components.vag_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
+        from custom_components.mycupra_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
         m = self._new_manager()
         m._advance_backoff()
         m._advance_backoff()
@@ -257,7 +257,7 @@ class TestBackoffStateMachine:
         assert m._consecutive_fast_retries == 0
 
     def test_jitter_keeps_backoff_above_initial(self):
-        from custom_components.vag_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
+        from custom_components.mycupra_connect.cariad.push.base import PUSH_INITIAL_BACKOFF_S as _INITIAL_BACKOFF_S
         m = self._new_manager()
         # Even with negative jitter, backoff should never drop below initial
         for _ in range(100):
@@ -273,8 +273,8 @@ class TestBackoffStateMachine:
 class TestEventEmit:
     @pytest.mark.asyncio
     async def test_emit_calls_callback(self, mock_callback, mock_token_provider):
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import SkodaPushManager
-        from custom_components.vag_connect.cariad.push.base import PushUpdateEvent
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import SkodaPushManager
+        from custom_components.mycupra_connect.cariad.push.base import PushUpdateEvent
         m = SkodaPushManager(
             mock_callback,
             user_id="x",
@@ -293,8 +293,8 @@ class TestEventEmit:
     @pytest.mark.asyncio
     async def test_callback_exception_does_not_propagate(self, mock_token_provider):
         """A failing coordinator callback must not crash the push loop."""
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import SkodaPushManager
-        from custom_components.vag_connect.cariad.push.base import PushUpdateEvent
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import SkodaPushManager
+        from custom_components.mycupra_connect.cariad.push.base import PushUpdateEvent
         cb = AsyncMock(side_effect=ValueError("coordinator boom"))
         m = SkodaPushManager(
             cb,
@@ -316,7 +316,7 @@ class TestEventEmit:
 
 class TestConfigFlowOption:
     def test_const_defines_option_key(self):
-        from custom_components.vag_connect.const import CONF_ENABLE_PUSH_MQTT
+        from custom_components.mycupra_connect.const import CONF_ENABLE_PUSH_MQTT
         assert CONF_ENABLE_PUSH_MQTT == "enable_push_mqtt"
 
     def test_options_flow_includes_push_toggle(self):
@@ -325,8 +325,8 @@ class TestConfigFlowOption:
         # Smoke test — config_flow.py imports CONF_ENABLE_PUSH_MQTT
         # and uses it in the schema. We verify the import works
         # and the option name is referenced.
-        from custom_components.vag_connect import config_flow
-        from custom_components.vag_connect.const import CONF_ENABLE_PUSH_MQTT
+        from custom_components.mycupra_connect import config_flow
+        from custom_components.mycupra_connect.const import CONF_ENABLE_PUSH_MQTT
         # Check the option is exported in the config_flow module's
         # imports (proxy for being used in the schema)
         assert hasattr(config_flow, "CONF_ENABLE_PUSH_MQTT")
@@ -340,7 +340,7 @@ class TestConfigFlowOption:
 
 class TestPackageExports:
     def test_push_package_exports_base(self):
-        from custom_components.vag_connect.cariad.push import (
+        from custom_components.mycupra_connect.cariad.push import (
             PushManager, PushUpdateEvent,
         )
         # Smoke test — both names importable from package root
@@ -348,7 +348,7 @@ class TestPackageExports:
         assert PushUpdateEvent is not None
 
     def test_skoda_mqtt_module_exports_manager(self):
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import (
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import (
             SkodaPushManager,
         )
         assert SkodaPushManager is not None

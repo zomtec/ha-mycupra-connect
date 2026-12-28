@@ -42,7 +42,7 @@ import ast
 import inspect
 import textwrap
 
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.coordinator import (
     VagConnectCoordinator,
     _enum_options_by_data_key,
     normalize_enum_states,

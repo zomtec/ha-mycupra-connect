@@ -30,7 +30,7 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect import abrp
+from custom_components.mycupra_connect import abrp
 
 
 # ───────────────────────────── fixtures ────────────────────────────────────
@@ -328,7 +328,7 @@ async def test_send_telemetry_does_not_log_secrets(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     session = _FakeSession(_FakeResp(200, {"status": "ok"}))
-    with caplog.at_level(logging.DEBUG, logger="custom_components.vag_connect.abrp"):
+    with caplog.at_level(logging.DEBUG, logger="custom_components.mycupra_connect.abrp"):
         await abrp.send_telemetry(
             session, "DEVKEY-SECRET", "USERTOK-SECRET", {"utc": 1, "soc": 5}
         )
@@ -347,7 +347,7 @@ def test_data_changed_sensor_state_machine() -> None:
     """ON when nothing sent → OFF after fingerprint recorded → ON on change."""
     from unittest.mock import MagicMock
 
-    from custom_components.vag_connect.binary_sensor import (
+    from custom_components.mycupra_connect.binary_sensor import (
         VagAbrpDataChangedSensor,
     )
 
@@ -376,7 +376,7 @@ def test_data_changed_sensor_state_machine() -> None:
 def test_data_changed_sensor_off_without_soc() -> None:
     from unittest.mock import MagicMock
 
-    from custom_components.vag_connect.binary_sensor import (
+    from custom_components.mycupra_connect.binary_sensor import (
         VagAbrpDataChangedSensor,
     )
 

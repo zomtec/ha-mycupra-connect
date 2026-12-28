@@ -16,7 +16,7 @@ class TestSkodaScout107:
         """v1.12.2 (#107) — wildcards `renders.lightMode.*` only matched
         3-segment paths; tritanium73's report shows 2-segment
         `renders.lightMode` was unmatched. Now both registered."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["skoda"]["vehicle-status"]
@@ -26,7 +26,7 @@ class TestSkodaScout107:
         assert _path_matches("renders.lightMode.MAIN_VIEW", keys)
 
     def test_air_conditioning_six_new_paths(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["skoda"]["air-conditioning"]
@@ -41,7 +41,7 @@ class TestSkodaScout107:
             assert _path_matches(path, keys), f"missing: {path}"
 
     def test_driving_range_carType_and_primaryEngineRange(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["skoda"]["driving-range"]
@@ -49,7 +49,7 @@ class TestSkodaScout107:
         assert _path_matches("primaryEngineRange", keys)
 
     def test_maintenance_four_new_meta_blocks(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["skoda"]["maintenance"]
@@ -64,7 +64,7 @@ class TestSkodaScout107:
     def test_full_107_payload_silent(self):
         """Replay verbatim Scout findings from #107. All 14 paths must
         classify as expected — Scout returns empty per endpoint."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
 
@@ -103,7 +103,7 @@ class TestSkodaScout107:
         mysmob endpoints. The new ``vehicle-status``/``air-conditioning``/
         ``driving-range``/``maintenance`` registrations stay
         Skoda-only."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
         )
         # SEAT/CUPRA endpoints don't include any of these names

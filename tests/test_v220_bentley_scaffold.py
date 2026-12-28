@@ -26,22 +26,22 @@ _EXISTING_BRANDS = [
 
 class TestBentleyClientImports:
     def test_bentley_client_class_importable(self) -> None:
-        from custom_components.vag_connect.cariad.api.bentley import (
+        from custom_components.mycupra_connect.cariad.api.bentley import (
             BentleyClient,
         )
 
         assert BentleyClient is not None
 
     def test_bentley_client_inherits_vw_eu(self) -> None:
-        from custom_components.vag_connect.cariad.api.bentley import (
+        from custom_components.mycupra_connect.cariad.api.bentley import (
             BentleyClient,
         )
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
         assert issubclass(BentleyClient, VWEUClient)
 
     def test_brand_bentley_config_importable(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRAND_BENTLEY
+        from custom_components.mycupra_connect.cariad.models import BRAND_BENTLEY
 
         assert BRAND_BENTLEY is not None
         assert BRAND_BENTLEY.name == "bentley"
@@ -49,13 +49,13 @@ class TestBentleyClientImports:
 
 class TestBrandBentleyConfig:
     def test_api_base_is_cariad_bff(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRAND_BENTLEY
+        from custom_components.mycupra_connect.cariad.models import BRAND_BENTLEY
 
         assert BRAND_BENTLEY.api_base == "https://emea.bff.cariad.digital"
 
     def test_client_id_is_audi_primary(self) -> None:
         """Atlas: Bentley's idkClientIDLive == Audi primary (shared tenant)."""
-        from custom_components.vag_connect.cariad.models import (
+        from custom_components.mycupra_connect.cariad.models import (
             BRAND_AUDI,
             BRAND_BENTLEY,
         )
@@ -65,19 +65,19 @@ class TestBrandBentleyConfig:
         assert "PLACEHOLDER" not in BRAND_BENTLEY.client_id
 
     def test_redirect_uri_is_atlas_value(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRAND_BENTLEY
+        from custom_components.mycupra_connect.cariad.models import BRAND_BENTLEY
 
         # Atlas (classes5.dex): mybentleyapp:/// — the old scaffold value
         # mybentley://oauth-callback was wrong and would fail redirect match.
         assert BRAND_BENTLEY.redirect_uri == "mybentleyapp:///"
 
     def test_user_agent_mentions_mybentley(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRAND_BENTLEY
+        from custom_components.mycupra_connect.cariad.models import BRAND_BENTLEY
 
         assert "Bentley" in BRAND_BENTLEY.user_agent
 
     def test_scope_includes_baseline_claims(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRAND_BENTLEY
+        from custom_components.mycupra_connect.cariad.models import BRAND_BENTLEY
 
         for required in ("openid", "profile", "vin"):
             assert required in BRAND_BENTLEY.scope
@@ -87,15 +87,15 @@ class TestBentleyWired:
     """v2.14.11 — Bentley is now wired (was: factory-rejected)."""
 
     def test_brands_registry_contains_bentley(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRANDS
+        from custom_components.mycupra_connect.cariad.models import BRANDS
 
         assert "bentley" in BRANDS
 
     def test_factory_resolves_bentley(self) -> None:
-        from custom_components.vag_connect.cariad.api.bentley import (
+        from custom_components.mycupra_connect.cariad.api.bentley import (
             BentleyClient,
         )
-        from custom_components.vag_connect.cariad.api.factory import (
+        from custom_components.mycupra_connect.cariad.api.factory import (
             CariadClientFactory,
         )
 
@@ -113,7 +113,7 @@ class TestActivationDoesNotBreakExistingBrands:
 
     @pytest.mark.parametrize("brand", _EXISTING_BRANDS)
     def test_existing_brands_still_factory_resolvable(self, brand: str) -> None:
-        from custom_components.vag_connect.cariad.api.factory import (
+        from custom_components.mycupra_connect.cariad.api.factory import (
             CariadClientFactory,
         )
 
@@ -132,12 +132,12 @@ class TestLamboStillNotWired:
     factory-rejected and out of the BRANDS registry."""
 
     def test_lambo_not_in_brands(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRANDS
+        from custom_components.mycupra_connect.cariad.models import BRANDS
 
         assert "lambo" not in BRANDS
 
     def test_factory_rejects_lambo(self) -> None:
-        from custom_components.vag_connect.cariad.api.factory import (
+        from custom_components.mycupra_connect.cariad.api.factory import (
             CariadClientFactory,
         )
 

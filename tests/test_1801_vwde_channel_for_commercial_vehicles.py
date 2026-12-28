@@ -39,7 +39,7 @@ from unittest.mock import MagicMock
 
 
 def _flow(brand: str) -> Any:
-    from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 
     entry = MagicMock()
     entry.data = {"brand": brand}
@@ -85,7 +85,7 @@ def test_every_other_brand_is_still_refused() -> None:
 
 def test_a_missing_brand_is_refused_rather_than_assumed() -> None:
     """An entry with no brand at all must not fall through to the sign-in."""
-    from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 
     entry = MagicMock()
     entry.data = {}
@@ -104,7 +104,7 @@ def test_the_allowed_set_is_exactly_the_two_volkswagen_brands() -> None:
     """Pinned deliberately. The next person to widen this has to do it on
     purpose, and with something measured rather than the hope that a brand
     might work."""
-    from custom_components.vag_connect.config_flow import _VWDE_BRANDS
+    from custom_components.mycupra_connect.config_flow import _VWDE_BRANDS
 
     assert _VWDE_BRANDS == frozenset({"volkswagen", "volkswagen_commercial"})
 
@@ -116,7 +116,7 @@ def test_the_abort_string_still_says_volkswagen_in_every_language() -> None:
     import json
     import pathlib
 
-    from custom_components.vag_connect import config_flow
+    from custom_components.mycupra_connect import config_flow
 
     root = pathlib.Path(config_flow.__file__).parent
 
@@ -148,10 +148,10 @@ def test_the_commercial_client_can_actually_arm_the_channel() -> None:
     stored, shown as configured, and never armed — a worse outcome than the
     refusal it replaces, because nothing would say so.
     """
-    from custom_components.vag_connect.cariad.api.commercial import (
+    from custom_components.mycupra_connect.cariad.api.commercial import (
         VWCommercialClient,
     )
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     assert issubclass(VWCommercialClient, VWEUClient)
     assert callable(getattr(VWCommercialClient, "arm_supplementary_authproxy",
@@ -182,8 +182,8 @@ def test_the_login_cannot_follow_the_entrys_brand() -> None:
     """
     import inspect
 
-    from custom_components.vag_connect import _vwde_reauth
-    from custom_components.vag_connect.cariad.auth._website_authproxy import (
+    from custom_components.mycupra_connect import _vwde_reauth
+    from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
         WebsiteAuthProxyConnector,
     )
 

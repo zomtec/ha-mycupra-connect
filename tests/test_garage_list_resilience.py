@@ -15,9 +15,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import APIError
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 
 def _client(strategy: str = "device_grant") -> VWEUClient:

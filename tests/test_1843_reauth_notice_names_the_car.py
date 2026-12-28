@@ -21,13 +21,13 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from custom_components.vag_connect.repairs import raise_issue_supplementary_reauth
+from custom_components.mycupra_connect.repairs import raise_issue_supplementary_reauth
 
 
 def _captured(**kwargs) -> dict:
     """Call the raiser and return the kwargs Home Assistant was handed."""
     with patch(
-        "custom_components.vag_connect.repairs.ir.async_create_issue"
+        "custom_components.mycupra_connect.repairs.ir.async_create_issue"
     ) as created:
         raise_issue_supplementary_reauth(object(), "entry-1", **kwargs)  # type: ignore[arg-type]
     assert created.call_count == 1
@@ -56,8 +56,8 @@ def test_the_title_in_every_language_has_somewhere_to_put_it() -> None:
     import io
     import json
 
-    paths = ["custom_components/vag_connect/strings.json"] + sorted(
-        glob.glob("custom_components/vag_connect/translations/*.json")
+    paths = ["custom_components/mycupra_connect/strings.json"] + sorted(
+        glob.glob("custom_components/mycupra_connect/translations/*.json")
     )
     assert len(paths) >= 12, "expected strings.json plus the shipped languages"
     for p in paths:
@@ -70,7 +70,7 @@ def test_the_full_vin_is_not_what_gets_shown() -> None:
     """The guard against the obvious wrong fix. Asserted on mask_vin's output
     rather than on a hand-written string, so it still holds if the masking
     convention changes."""
-    from custom_components.vag_connect.cariad._util import mask_vin
+    from custom_components.mycupra_connect.cariad._util import mask_vin
 
     vin = "WVWZZZ000M0000001"
     shown = mask_vin(vin)

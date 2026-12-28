@@ -19,9 +19,9 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import APIError
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _BASE = "https://b"
 _OLD = f"{_BASE}/vehicle/v1/vehicles/V/tripstatistics"

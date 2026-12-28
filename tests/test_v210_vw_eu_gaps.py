@@ -21,7 +21,7 @@ from __future__ import annotations
 
 
 def _vw_client():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
     client = VWEUClient.__new__(VWEUClient)
     client._vehicle_metadata = {}
     return client
@@ -242,7 +242,7 @@ class TestKelvinCelsiusDetection:
 class TestTripTotals:
     def _trip_only(self, last_trip):
         """Run _parse_trip_statistics with a synthetic shortTerm[0]."""
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         client = _vw_client()
         d = VehicleData(vin="VINX")
@@ -307,7 +307,7 @@ class TestTripTotals:
 
 class TestPhantomGateMembership:
     def test_sensor_keys_in_data_present_required(self):
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         expected = {
             "hv_battery_min_temperature_c",
@@ -327,7 +327,7 @@ class TestPhantomGateMembership:
         )
 
     def test_binary_sensor_keys_in_data_present_required(self):
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _DATA_PRESENT_REQUIRED,
         )
 
@@ -346,7 +346,7 @@ class TestPhantomGateMembership:
         """The two ``*_closed`` keys must be in ``_CLOSED_INVERT_KEYS``
         so the entity flips True (closed) to ``is_on = False`` per the
         HA WINDOW device class convention (``on = open``)."""
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _CLOSED_INVERT_KEYS,
         )
 

@@ -36,7 +36,7 @@ import base64
 import json
 import re
 
-from custom_components.vag_connect.cariad._unexpected_keys import mask_value
+from custom_components.mycupra_connect.cariad._unexpected_keys import mask_value
 
 # Invented, not anybody's car: a repeated-digit serial so it reads as made up.
 _FAKE_VIN = "WVGZZZE21TE099999"

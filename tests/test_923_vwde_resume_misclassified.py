@@ -24,10 +24,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
 
 class _Resp:

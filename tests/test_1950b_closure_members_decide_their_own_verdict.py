@@ -55,9 +55,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 VIN = "WVWZZZAUZFW000000"
 
@@ -305,7 +305,7 @@ def test_eu_an_unrecognised_window_member_still_counts() -> None:
 # ``safe_state_front_engine_bonnet=3`` on a CLOSED bonnet. The last test here
 # pins that case so the widening cannot resurrect it.
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (  # noqa: E402
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (  # noqa: E402
     map_dataset_to_vehicle_data,
 )
 

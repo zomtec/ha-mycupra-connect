@@ -18,12 +18,12 @@ from unittest.mock import MagicMock
 
 from homeassistant.const import EntityCategory
 
-from custom_components.vag_connect.binary_sensor import (
+from custom_components.mycupra_connect.binary_sensor import (
     VagDoorSensor,
     VagLightSensor,
     VagWindowSensor,
 )
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
 
 def _coord():
@@ -85,7 +85,7 @@ def _built_keys(vehicle: dict) -> set[str]:
     Mirrors the pattern in tests/test_entities.py — a mock coordinator + a
     capturing async_add_entities.
     """
-    from custom_components.vag_connect import sensor as sensor_mod
+    from custom_components.mycupra_connect import sensor as sensor_mod
 
     coord = MagicMock()
     coord.is_read_only = MagicMock(return_value=False)

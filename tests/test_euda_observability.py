@@ -9,7 +9,7 @@ splits a genuine VW-side outage (5xx/429) from a normal "not delivered yet" wait
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth import _eu_data_act as m
+from custom_components.mycupra_connect.cariad.auth import _eu_data_act as m
 
 
 def _conn() -> m.EUDataActConnector:

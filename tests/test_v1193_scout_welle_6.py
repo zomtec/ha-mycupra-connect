@@ -36,7 +36,7 @@ from __future__ import annotations
 
 class TestSkodaWelle6Silencing:
     def test_charging_settings_lowercase_variants(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["skoda"]["charging"]
@@ -51,7 +51,7 @@ class TestSkodaWelle6Silencing:
             assert _path_matches(path, keys), f"missing: {path}"
 
     def test_charging_top_level_meta(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["skoda"]["charging"]
@@ -61,7 +61,7 @@ class TestSkodaWelle6Silencing:
         assert _path_matches("errors.foo", keys)
 
     def test_air_conditioning_per_feature_toggles(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["skoda"]["air-conditioning"]
@@ -72,7 +72,7 @@ class TestSkodaWelle6Silencing:
         assert _path_matches("windowHeatingEnabled", keys)
 
     def test_readiness_new_flags(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["skoda"]["readiness"]
@@ -80,7 +80,7 @@ class TestSkodaWelle6Silencing:
         assert _path_matches("batteryProtectionLimitOn", keys)
 
     def test_full_skoda_payload_silent(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
         # charging endpoint (all 9 new fields)
@@ -121,7 +121,7 @@ class TestVolkswagenWelle6Silencing:
     def test_5_segment_charging_profile_timer(self):
         """3 convergent reports show 5-segment leaves under
         automation.chargingProfiles.value.nextChargingTimer.*."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -134,7 +134,7 @@ class TestVolkswagenWelle6Silencing:
         )
 
     def test_battery_charging_care_settings_value(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -147,7 +147,7 @@ class TestVolkswagenWelle6Silencing:
         )
 
     def test_charging_care_settings_battery_care_mode(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -156,7 +156,7 @@ class TestVolkswagenWelle6Silencing:
         )
 
     def test_climatisation_timers_status_value(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -171,7 +171,7 @@ class TestVolkswagenWelle6Silencing:
     def test_audi_inheritance_silent(self):
         """Audi inherits VW EU's selectivestatus shape — all VW
         Welle-6 silencings should also silence audi automatically."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             _path_matches, EXPECTED_KEYS,
         )
         keys = EXPECTED_KEYS["audi"]["selectivestatus"]
@@ -187,7 +187,7 @@ class TestVolkswagenWelle6Silencing:
 
     def test_full_vw_payload_silent_convergent_reports(self):
         """Replay the convergent 5-field VW payload from #145/#146/#147."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
         vw = {

@@ -14,19 +14,19 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.config_flow import (
+from custom_components.mycupra_connect.config_flow import (
     CONF_CAPTCHA_CODE,
     VagConnectConfigFlow,
 )
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_PASSWORD,
     CONF_USERNAME,
     DOMAIN,
 )
-from custom_components.vag_connect.cariad.exceptions import PorscheCaptchaRequiredError
+from custom_components.mycupra_connect.cariad.exceptions import PorscheCaptchaRequiredError
 
-_VALIDATE = "custom_components.vag_connect.config_flow._validate_credentials"
+_VALIDATE = "custom_components.mycupra_connect.config_flow._validate_credentials"
 _IMG = "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="
 
 
@@ -141,7 +141,7 @@ async def test_post_password_wall_aborts_with_report() -> None:
 
 # ── v4.7.10 (#1400): a web-portal hop aborts with its own reason ───────────────
 def test_porsche_wall_reason_splits_identity_from_web_portal() -> None:
-    from custom_components.vag_connect.config_flow import _porsche_wall_reason
+    from custom_components.mycupra_connect.config_flow import _porsche_wall_reason
     # identity.porsche.com ACUL screens keep the generic captcha/consent wall
     assert _porsche_wall_reason("identity.porsche.com/unknown") == "porsche_login_wall"
     assert _porsche_wall_reason("identity.porsche.com/passkey-enrollment") == "porsche_login_wall"
@@ -213,7 +213,7 @@ async def test_reconfigure_routes_captcha_to_step_instead_of_crashing() -> None:
 
 # ── v4.7.8: the wall names its screen (exception → ValueError → report) ───────
 def test_wall_error_carries_screen_and_marker_in_message() -> None:
-    from custom_components.vag_connect.cariad.exceptions import PorscheLoginWallError
+    from custom_components.mycupra_connect.cariad.exceptions import PorscheLoginWallError
     err = PorscheLoginWallError("my.porsche.com/unknown", "title='Consent'; markers=consent")
     assert err.screen == "my.porsche.com/unknown"
     assert "my.porsche.com/unknown" in str(err)   # the WARNING line names it now
@@ -222,7 +222,7 @@ def test_wall_error_carries_screen_and_marker_in_message() -> None:
 
 
 def test_wall_screen_helper_and_map_error_tolerate_suffix() -> None:
-    from custom_components.vag_connect.config_flow import _map_error, _wall_screen
+    from custom_components.mycupra_connect.config_flow import _map_error, _wall_screen
     s = "porsche_login_wall:my.porsche.com/unknown|title='x'; markers=consent"
     assert _wall_screen(s) == "my.porsche.com/unknown"
     assert _map_error(s) == "porsche_login_wall"          # key survives the suffix
@@ -233,13 +233,13 @@ def test_wall_screen_helper_and_map_error_tolerate_suffix() -> None:
 
 @pytest.mark.asyncio
 async def test_validate_credentials_threads_wall_screen_into_value_error() -> None:
-    from custom_components.vag_connect.cariad.api.porsche import PorscheClient
-    from custom_components.vag_connect.cariad.exceptions import PorscheLoginWallError
-    from custom_components.vag_connect.config_flow import _validate_credentials, _wall_screen
+    from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
+    from custom_components.mycupra_connect.cariad.exceptions import PorscheLoginWallError
+    from custom_components.mycupra_connect.config_flow import _validate_credentials, _wall_screen
     client = PorscheClient.__new__(PorscheClient)
     client.authenticate = AsyncMock(  # type: ignore[method-assign]
         side_effect=PorscheLoginWallError("my.porsche.com/consent", "markers=consent"))
-    with patch("custom_components.vag_connect.cariad.CariadClientFactory.create",
+    with patch("custom_components.mycupra_connect.cariad.CariadClientFactory.create",
                return_value=client), pytest.raises(ValueError) as ei:
         await _validate_credentials(None, "porsche", "a@b.com", "pw")
     assert _wall_screen(str(ei.value)) == "my.porsche.com/consent"
@@ -247,7 +247,7 @@ async def test_validate_credentials_threads_wall_screen_into_value_error() -> No
 
 def test_report_url_carries_the_screen_and_debug_guidance() -> None:
     from urllib.parse import parse_qs, urlsplit
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
     url = VagConnectConfigFlow._porsche_report_url(
         "email_password", "porsche_login_wall", "my.porsche.com/unknown")
     body = parse_qs(urlsplit(url).query)["body"][0]
@@ -261,7 +261,7 @@ def test_new_strings_present_and_report_placeholder_wired() -> None:
     import json
     import pathlib
 
-    base = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+    base = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
     cfg = json.loads((base / "strings.json").read_text(encoding="utf-8"))["config"]
     assert "missing_captcha" in cfg["error"]
     assert "captcha_retry" in cfg["error"]
@@ -282,7 +282,7 @@ def test_porsche_portal_step_string_present_in_all_13_files() -> None:
     import json
     import pathlib
 
-    base = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+    base = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
     files = [base / "strings.json"] + sorted((base / "translations").glob("*.json"))
     assert len(files) == 13, [f.name for f in files]
     for f in files:

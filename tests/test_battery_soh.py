@@ -8,7 +8,7 @@ actually fits (multi-car safety).
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.coordinator import _battery_soh_pct
+from custom_components.mycupra_connect.coordinator import _battery_soh_pct
 
 
 class TestSoH:
@@ -41,8 +41,8 @@ class TestSoHPrecedence:
 
     def _make_coord(self):
         from unittest.mock import MagicMock, AsyncMock
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
-        from custom_components.vag_connect.const import CONF_BATTERY_NOMINAL_KWH
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.const import CONF_BATTERY_NOMINAL_KWH
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.hass.async_add_executor_job = AsyncMock(return_value=None)

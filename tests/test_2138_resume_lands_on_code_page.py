@@ -19,10 +19,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
 PORTAL_OK = "https://www.volkswagen.de/de/besitzer-und-nutzer/myvolkswagen.html"
 MFA = "https://identity.vwgroup.io/u/mfa-email-challenge?state=ST2138"

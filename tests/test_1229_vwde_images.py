@@ -11,8 +11,8 @@ fills, so the render URLs reach data["image_urls"] and become Image entities.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._channel_merge import merge_channels
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad._channel_merge import merge_channels
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 class TestVwDeImagesReachTheMerge:

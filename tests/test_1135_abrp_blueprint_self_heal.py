@@ -18,7 +18,7 @@ import yaml
 
 _BLUEPRINT = (
     Path(__file__).resolve().parent.parent
-    / "blueprints" / "automation" / "vag_connect"
+    / "blueprints" / "automation" / "mycupra_connect"
     / "abrp_upload_on_data_change.yaml"
 )
 

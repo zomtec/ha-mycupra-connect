@@ -51,10 +51,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.api import base as _base
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api import base as _base
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 _PORTAL_SENTINEL = "eu-data-act-portal-cookie-session"
 _AUTHPROXY_SENTINEL = "vw-website-authproxy-cookie-session"
@@ -233,7 +233,7 @@ def _arm_portal(c: VWEUClient) -> None:
     conn = MagicMock()
     conn.login = AsyncMock(return_value=None)
     with patch(
-        "custom_components.vag_connect.cariad.auth._eu_data_act.EUDataActConnector",
+        "custom_components.mycupra_connect.cariad.auth._eu_data_act.EUDataActConnector",
         return_value=conn,
     ):
         asyncio.run(c._arm_eu_portal())
@@ -284,7 +284,7 @@ def _arm_website(c: VWEUClient) -> None:
     conn = MagicMock()
     conn.begin_login = AsyncMock(return_value="ok")
     with patch(
-        "custom_components.vag_connect.cariad.auth._website_authproxy"
+        "custom_components.mycupra_connect.cariad.auth._website_authproxy"
         ".WebsiteAuthProxyConnector",
         return_value=conn,
     ):

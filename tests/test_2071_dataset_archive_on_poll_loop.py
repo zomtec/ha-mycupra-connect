@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import inspect
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def test_archive_is_wired_on_both_the_poll_loop_and_the_manual_path() -> None:

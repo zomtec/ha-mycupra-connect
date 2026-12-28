@@ -43,10 +43,10 @@ missing piece, and until it exists, #702 stays open.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _map(fields: dict[str, str]) -> VehicleData:
@@ -136,7 +136,7 @@ def test_phasec_climatisation_without_hv_power() -> None:
 
 def test_phasec_min_soc_canonical_wins() -> None:
     # A modern-feed value must not be overwritten by the legacy alias.
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         map_dataset_to_vehicle_data,
     )
 

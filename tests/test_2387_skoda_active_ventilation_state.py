@@ -20,9 +20,9 @@ from __future__ import annotations
 
 import logging
 
-from custom_components.vag_connect.cariad.api.skoda_official import SkodaOfficialClient
+from custom_components.mycupra_connect.cariad.api.skoda_official import SkodaOfficialClient
 
-_LOG = "custom_components.vag_connect.cariad.api.skoda_official"
+_LOG = "custom_components.mycupra_connect.cariad.api.skoda_official"
 
 VIN = "TMBJJ7NX1M0000002"
 

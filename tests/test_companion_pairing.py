@@ -16,8 +16,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.companion.addon_transport import AddOnAdbTransport
-from custom_components.vag_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.companion.addon_transport import AddOnAdbTransport
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
 
 
 class _Resp:

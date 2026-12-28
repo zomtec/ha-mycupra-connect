@@ -44,7 +44,7 @@ import json
 
 import pytest
 
-from custom_components.vag_connect.diagnostics import (
+from custom_components.mycupra_connect.diagnostics import (
     _RAW_REDACT_KEYS,
     _REDACT_KEYS,
     _scrub_raw,

@@ -35,14 +35,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.binary_sensor import (
+from custom_components.mycupra_connect.binary_sensor import (
     BINARY_DESCRIPTIONS,
     VagConnectBinarySensor,
 )
-from custom_components.vag_connect.entity_base import VagConnectEntity
-from custom_components.vag_connect.sensor import VagConnectSensor
+from custom_components.mycupra_connect.entity_base import VagConnectEntity
+from custom_components.mycupra_connect.sensor import VagConnectSensor
 
-_PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components/vag_connect"
+_PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
 
 _DOOR_TS = "2026-10-27T15:36:00+00:00"
 _FRESH_TS = "2026-10-27T19:58:16+00:00"

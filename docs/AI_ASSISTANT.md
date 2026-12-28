@@ -18,11 +18,11 @@ car. Škoda only.
 
 ### 1. The plain way — a service call (works everywhere, no AI agent needed)
 
-`vag_connect.ask_assistant` takes a prompt and returns a text answer. Because it
+`mycupra_connect.ask_assistant` takes a prompt and returns a text answer. Because it
 returns a response, you can use it directly in an automation:
 
 ```yaml
-- service: vag_connect.ask_assistant
+- service: mycupra_connect.ask_assistant
   data:
     vin: TMBXXXXXXXXXXXXXX
     prompt: "Reicht meine Ladung bis München und zurück?"
@@ -36,7 +36,7 @@ The response is `{ summary, type, session_id, route_details }`. Pass the
 `session_id` back on the next call to continue the same conversation:
 
 ```yaml
-- service: vag_connect.ask_assistant
+- service: mycupra_connect.ask_assistant
   data:
     vin: TMBXXXXXXXXXXXXXX
     prompt: "And if I leave an hour later?"
@@ -54,7 +54,7 @@ triggers:
     command:
       - "ask Laura {question}"
 actions:
-  - service: vag_connect.ask_assistant
+  - service: mycupra_connect.ask_assistant
     data:
       vin: TMBXXXXXXXXXXXXXX
       prompt: "{{ trigger.slots.question }}"
@@ -108,13 +108,13 @@ conditions:
     entity_id: sensor.enyaq_battery_soc
     below: 80
 actions:
-  - service: vag_connect.set_location_target_soc
+  - service: mycupra_connect.set_location_target_soc
     data: { vin: TMBXXXXXXXXXXXXXX, profile_id: 1, target: 80 }
-  - service: vag_connect.start_charging
+  - service: mycupra_connect.start_charging
     data: { vin: TMBXXXXXXXXXXXXXX }
-  - service: vag_connect.start_climatisation
+  - service: mycupra_connect.start_climatisation
     data: { vin: TMBXXXXXXXXXXXXXX }
-  - service: vag_connect.ask_assistant
+  - service: mycupra_connect.ask_assistant
     data:
       vin: TMBXXXXXXXXXXXXXX
       prompt: "How many km will charging to 80% give me for tomorrow?"
@@ -135,7 +135,7 @@ triggers:
   - trigger: time
     at: "07:15:00"
 actions:
-  - service: vag_connect.ask_assistant
+  - service: mycupra_connect.ask_assistant
     data:
       vin: TMBXXXXXXXXXXXXXX
       prompt: >-
@@ -145,7 +145,7 @@ actions:
     response_variable: laura
   - if: "{{ 'charge' in laura.summary | lower }}"
     then:
-      - service: vag_connect.start_charging
+      - service: mycupra_connect.start_charging
         data: { vin: TMBXXXXXXXXXXXXXX }
 ```
 
@@ -155,13 +155,13 @@ Ask Laura to plan a trip, keep the `session_id` for follow-ups, and send the
 chosen destination to the car's navigation:
 
 ```yaml
-- service: vag_connect.ask_assistant
+- service: mycupra_connect.ask_assistant
   data:
     vin: TMBXXXXXXXXXXXXXX
     prompt: "Plan a route from home to Munich with charging stops, I'm at 55%."
   response_variable: laura
 # laura.route_details carries the structured stops when Laura plans a route.
-- service: vag_connect.send_destination
+- service: mycupra_connect.send_destination
   data:
     vin: TMBXXXXXXXXXXXXXX
     name: "{{ laura.route_details.destination.name }}"

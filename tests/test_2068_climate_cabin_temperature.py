@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.climate import VagClimate
+from custom_components.mycupra_connect.climate import VagClimate
 
 VIN = "WVWZZZTESTVIN2068"
 
@@ -41,7 +41,7 @@ def test_current_temperature_uses_the_cabin_field_when_present() -> None:
 def test_cabin_temp_c_is_a_real_vehicle_data_field() -> None:
     # Forward-compatible: the interior-temperature scout mapping has a home to
     # populate, and VehicleData.as_dict() carries it through to the entity.
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.models import VehicleData
 
     vd = VehicleData(vin=VIN)
     assert hasattr(vd, "cabin_temp_c")

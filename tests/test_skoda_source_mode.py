@@ -16,10 +16,10 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.const import SKODA_OFFICIAL_MODES
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.const import SKODA_OFFICIAL_MODES
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _coord(options: dict | None = None, data: dict | None = None) -> VagConnectCoordinator:

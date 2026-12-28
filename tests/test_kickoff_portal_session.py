@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
-_SCRAPER = "custom_components.vag_connect.cariad.auth._data_act_scraper.DataActScraper"
+_SCRAPER = "custom_components.mycupra_connect.cariad.auth._data_act_scraper.DataActScraper"
 _SESSION = "homeassistant.helpers.aiohttp_client.async_get_clientsession"
 _VIN = "WVWZZZAUZFW000000"
 
@@ -54,7 +54,7 @@ async def test_coordinator_passes_authenticated_session(
             await coord._ensure_data_act_custom_request_kickoff()
             scraper.get_active_custom_request_identifier.assert_awaited_once_with(_VIN)
         else:
-            with patch("custom_components.vag_connect.const.ONETIME_EXPORT_DISABLED", False):
+            with patch("custom_components.mycupra_connect.const.ONETIME_EXPORT_DISABLED", False):
                 assert await coord.async_request_historical_export(_VIN) is True
             coord._record_historical_pending.assert_called_once_with(_VIN)
     assert constructor.call_args.args[0] is (portal if isolated else shared)
@@ -64,7 +64,7 @@ async def test_coordinator_passes_authenticated_session(
 @pytest.mark.asyncio
 @pytest.mark.parametrize("close_at", ["before", "csrf", "post"])
 async def test_export_unload_returns_false_without_reauth_or_pending(close_at: str) -> None:
-    from custom_components.vag_connect.cariad.auth._data_act_scraper import DataActScraper
+    from custom_components.mycupra_connect.cariad.auth._data_act_scraper import DataActScraper
 
     session = SimpleNamespace(closed=close_at == "before", post=MagicMock())
     session.post.side_effect = RuntimeError("Session is closed")
@@ -77,7 +77,7 @@ async def test_export_unload_returns_false_without_reauth_or_pending(close_at: s
     csrf_mock = AsyncMock(side_effect=csrf)
     with (
         patch(_SESSION, return_value=object()),
-        patch("custom_components.vag_connect.const.ONETIME_EXPORT_DISABLED", False),
+        patch("custom_components.mycupra_connect.const.ONETIME_EXPORT_DISABLED", False),
         patch.object(DataActScraper, "_fetch_csrf_token", csrf_mock),
     ):
         assert await coord.async_request_historical_export(_VIN) is False
@@ -117,7 +117,7 @@ async def test_bearer_export_explains_cookie_login_requirement() -> None:
 
     coord = _coordinator(object(), strategy="device_grant_portal")
     with (
-        patch("custom_components.vag_connect.const.ONETIME_EXPORT_DISABLED", False),
+        patch("custom_components.mycupra_connect.const.ONETIME_EXPORT_DISABLED", False),
         patch(_SESSION) as shared,
         patch(_SCRAPER) as constructor,
         pytest.raises(ServiceValidationError) as exc,
@@ -152,7 +152,7 @@ async def test_kickoff_unload_does_not_save_a_retry_timestamp(close_at: str) -> 
     with (
         patch(_SESSION, return_value=object()),
         patch(_SCRAPER, return_value=scraper),
-        patch("custom_components.vag_connect.coordinator._self_update_entry") as persist,
+        patch("custom_components.mycupra_connect.coordinator._self_update_entry") as persist,
     ):
         await coord._ensure_data_act_custom_request_kickoff()
     persist.assert_not_called()
@@ -163,7 +163,7 @@ async def test_kickoff_unload_does_not_save_a_retry_timestamp(close_at: str) -> 
 
 @pytest.mark.asyncio
 async def test_setup_hands_its_isolated_session_to_the_kickoff() -> None:
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     coord = _coordinator(None)
     coord.entry.entry_id = "portal-test"
@@ -179,8 +179,8 @@ async def test_setup_hands_its_isolated_session_to_the_kickoff() -> None:
     with (
         patch(_SESSION, return_value=shared),
         patch("homeassistant.helpers.aiohttp_client.async_create_clientsession", return_value=own),
-        patch("custom_components.vag_connect.cariad.CariadClientFactory.create", return_value=client),
-        patch("custom_components.vag_connect.cariad.auth._token_storage.TokenStorage.load",
+        patch("custom_components.mycupra_connect.cariad.CariadClientFactory.create", return_value=client),
+        patch("custom_components.mycupra_connect.cariad.auth._token_storage.TokenStorage.load",
               AsyncMock(return_value=None)),
         patch("homeassistant.helpers.storage.Store", return_value=store),
         patch(_SCRAPER, return_value=scraper) as constructor,

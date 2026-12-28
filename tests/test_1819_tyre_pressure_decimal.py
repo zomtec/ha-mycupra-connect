@@ -33,10 +33,10 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _CORNERS = ("front_left", "front_right", "rear_left", "rear_right")
 _SLOTS = ("fl", "fr", "rl", "rr")
@@ -173,7 +173,7 @@ class TestItReachesTheRestOfTheIntegration:
 
     def test_no_sensor_descriptor_forces_whole_numbers(self):
         """A display precision of 0 would hide the fix in the UI."""
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         bad = [
             desc.key

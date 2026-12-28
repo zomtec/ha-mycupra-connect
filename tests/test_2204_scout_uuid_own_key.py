@@ -19,18 +19,18 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad._reporter_pipeline import (
+from custom_components.mycupra_connect.cariad._reporter_pipeline import (
     _is_scout_repair_skipped,
 )
-from custom_components.vag_connect.cariad._unexpected_keys import (
+from custom_components.mycupra_connect.cariad._unexpected_keys import (
     UnexpectedField,
     mask_value,
 )
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 # Real dictionary keys; the first three as they appear in the CUPRA Born export
 # on #2096.
@@ -319,7 +319,7 @@ def test_open_row_whose_value_came_from_another_key_raises_the_repair(
 def test_raw_api_fields_sensor_keeps_its_rows_out_of_the_recorder() -> None:
     """The live attribute stays; only its history is not written. Exactly
     ``fields`` is added, and only on this sensor."""
-    from custom_components.vag_connect.sensor import (
+    from custom_components.mycupra_connect.sensor import (
         VagConnectSensor,
         VagRawApiFieldsSensor,
     )
@@ -338,7 +338,7 @@ def test_setup_builds_the_raw_api_fields_sensor_with_that_class() -> None:
     import asyncio
     from unittest.mock import MagicMock
 
-    from custom_components.vag_connect.sensor import (
+    from custom_components.mycupra_connect.sensor import (
         VagConnectSensor,
         VagRawApiFieldsSensor,
         async_setup_entry,

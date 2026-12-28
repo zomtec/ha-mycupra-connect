@@ -22,15 +22,15 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect import coordinator as C
-from custom_components.vag_connect._channel_labels import channel_display_name
-from custom_components.vag_connect.cariad._channel_merge import is_held_source
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect import coordinator as C
+from custom_components.mycupra_connect._channel_labels import channel_display_name
+from custom_components.mycupra_connect.cariad._channel_merge import is_held_source
+from custom_components.mycupra_connect.coordinator import (
     _capture_age_basis,
     _capture_age_s,
     _freshest_capture_age,
 )
-from custom_components.vag_connect.repairs import (
+from custom_components.mycupra_connect.repairs import (
     _SIGNIN_STATUS_UNKNOWN,
     raise_issue_stale_data,
 )
@@ -38,8 +38,8 @@ from custom_components.vag_connect.repairs import (
 _REAL_DATETIME = datetime
 NOW = datetime(2026, 11, 20, 12, 0, 0, tzinfo=timezone.utc)
 _VIN = "WVWZZZAUZFW000000"
-_IR = "custom_components.vag_connect.repairs.ir"
-_ROOT = Path(__file__).parents[1] / "custom_components" / "vag_connect"
+_IR = "custom_components.mycupra_connect.repairs.ir"
+_ROOT = Path(__file__).parents[1] / "custom_components" / "mycupra_connect"
 _LANGS = ("cs", "da", "de", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "sv")
 H = 3600.0
 PORTAL = "eu_data_act"
@@ -499,8 +499,8 @@ def test_j_the_coordinator_hands_the_basis_to_the_repair(monkeypatch: pytest.Mon
         "field_captured_ts": {"target_soc": (now - timedelta(hours=82.5)).isoformat()},
         "field_sources": {"target_soc": PORTAL},
     }
-    with patch("custom_components.vag_connect.repairs.raise_issue_stale_data") as raise_m, \
-            patch("custom_components.vag_connect.repairs.clear_stale_data_issue"):
+    with patch("custom_components.mycupra_connect.repairs.raise_issue_stale_data") as raise_m, \
+            patch("custom_components.mycupra_connect.repairs.clear_stale_data_issue"):
         asyncio.run(_coord()._enrich(data))
     raise_m.assert_called_once()
     kw = raise_m.call_args.kwargs

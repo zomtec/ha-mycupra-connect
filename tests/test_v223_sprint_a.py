@@ -41,16 +41,16 @@ import pytest
 
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_INIT_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "__init__.py"
-_SERVICES_YAML = _REPO_ROOT / "custom_components" / "vag_connect" / "services.yaml"
-_STRINGS_JSON = _REPO_ROOT / "custom_components" / "vag_connect" / "strings.json"
-_VW_EU_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "api" / "vw_eu.py"
-_MODELS_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "models.py"
-_SENSOR_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "sensor.py"
+_INIT_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "__init__.py"
+_SERVICES_YAML = _REPO_ROOT / "custom_components" / "mycupra_connect" / "services.yaml"
+_STRINGS_JSON = _REPO_ROOT / "custom_components" / "mycupra_connect" / "strings.json"
+_VW_EU_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_eu.py"
+_MODELS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "models.py"
+_SENSOR_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "sensor.py"
 _UNEXPECTED_KEYS_PY = (
-    _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "_unexpected_keys.py"
+    _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "_unexpected_keys.py"
 )
-_CONFIG_FLOW_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "config_flow.py"
+_CONFIG_FLOW_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "config_flow.py"
 
 
 # ──────────────────────────────────────────────────────────────────────

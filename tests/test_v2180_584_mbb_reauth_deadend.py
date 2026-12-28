@@ -25,8 +25,8 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.config_flow import _credentials_schema
-from custom_components.vag_connect.const import CONF_MBB_COMMAND_CHANNEL
+from custom_components.mycupra_connect.config_flow import _credentials_schema
+from custom_components.mycupra_connect.const import CONF_MBB_COMMAND_CHANNEL
 
 
 def _schema_default(schema, field: str):
@@ -57,7 +57,7 @@ class TestCheckboxReflectsStoredState:
 
         import inspect
 
-        from custom_components.vag_connect import config_flow
+        from custom_components.mycupra_connect import config_flow
 
         src = inspect.getsource(config_flow.VagConnectConfigFlow.async_step_reconfigure)
         assert "enable_mbb_commands=bool(current.get(CONF_MBB_COMMAND_CHANNEL" in src, (
@@ -73,7 +73,7 @@ class TestReApprovalIsReachable:
         """Mirror of the condition in async_step_reconfigure."""
         import inspect
 
-        from custom_components.vag_connect import config_flow
+        from custom_components.mycupra_connect import config_flow
 
         src = inspect.getsource(config_flow.VagConnectConfigFlow.async_step_reconfigure)
         # The old guard. If this string is back, the dead end is back.
@@ -118,7 +118,7 @@ def test_reauth_is_not_forced_on_the_whole_entry() -> None:
     """
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _mbboauth
+    from custom_components.mycupra_connect.cariad.auth import _mbboauth
 
     src = inspect.getsource(_mbboauth)
     assert "ConfigEntryAuthFailed" not in src

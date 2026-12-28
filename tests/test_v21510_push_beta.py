@@ -112,7 +112,7 @@ class TestResolverPerBrand:
     def test_audi_vs_volkswagen_are_separate_projects(
         self, mock_callback, mock_token_provider
     ):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
@@ -148,7 +148,7 @@ class TestResolverPerBrand:
         assert audi.sender_id != vw.sender_id
 
     def test_cupra_vs_seat_shared_project_per_brand_app_id(self):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             _FCM_API_KEY,
             _FCM_APP_ID,
             _FCM_PROJECT_ID,
@@ -164,7 +164,7 @@ class TestResolverPerBrand:
         assert _FCM_APP_ID["cupra"] != _FCM_APP_ID["seat"]
 
     def test_skoda_creds(self):
-        from custom_components.vag_connect.cariad.push import skoda_mqtt as sk
+        from custom_components.mycupra_connect.cariad.push import skoda_mqtt as sk
 
         # v3.2.2 — project_id is the Firebase SLUG, not the sender number.
         assert sk._FCM_PROJECT_ID == "myskoda-ng"
@@ -183,13 +183,13 @@ class TestSubscriptionBodyCupraSeat:
     async def test_ola_body_shape_per_vin(
         self, fake_firebase, mock_callback, mock_token_provider, monkeypatch
     ):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
             _FCM_APP_ID,
             _OLA_BASE,
             _SUBSCRIPTIONS_PATH,
         )
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
         )
 
@@ -249,11 +249,11 @@ class TestSubscriptionBodyCupraSeat:
     async def test_seat_uses_seat_app_id(
         self, fake_firebase, mock_callback, mock_token_provider, monkeypatch
     ):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
             _FCM_APP_ID,
         )
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
         )
 
@@ -286,13 +286,13 @@ class TestSubscriptionBodyAudiVW:
     async def test_gated_body_shape_and_warning(
         self, fake_firebase, mock_callback, mock_token_provider, monkeypatch
     ):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
             _SUBSCRIPTION_BASE,
             _SUBSCRIPTION_PATH,
             _BRAND_FCM,
         )
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
         )
 
@@ -344,7 +344,7 @@ class TestSkodaConnectPath:
         """Skoda: fake aiomqtt.Client + paho Properties; assert the
         MQTTv5 CONNECT UserProperties carry totp_v1 and per-VIN ``#``
         subscribe topics are issued."""
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
         )
 
@@ -406,7 +406,7 @@ class TestSkodaConnectPath:
         monkeypatch.setitem(sys.modules, "paho.mqtt.packettypes", pkt)
         monkeypatch.setitem(sys.modules, "paho.mqtt.properties", props_mod)
 
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import (
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import (
             SkodaPushManager,
         )
 
@@ -455,7 +455,7 @@ class TestSkodaConnectPath:
         import struct
         import time
 
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import (
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import (
             SkodaPushManager,
         )
 
@@ -484,7 +484,7 @@ class TestSkodaConnectPath:
 
 class TestDecode:
     def test_cupra_seat_decode_type_discriminator(self):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
 
@@ -511,7 +511,7 @@ class TestDecode:
         }
 
     def test_cupra_seat_decode_no_type_dropped(self):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
 
@@ -523,7 +523,7 @@ class TestDecode:
         )
 
     def test_cupra_seat_decode_no_vin_dropped(self):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
 
@@ -537,7 +537,7 @@ class TestDecode:
         )
 
     def test_audi_vw_decode_type_discriminator(self):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
@@ -550,7 +550,7 @@ class TestDecode:
         assert ev.event_type == "vehicle-access-locked-successful"
 
     def test_audi_vw_decode_legacy_statekey_fallback(self):
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
 
@@ -562,7 +562,7 @@ class TestDecode:
         assert ev.vin == "WAUZZZAUDI00001"
 
     def test_skoda_decode_topic_split(self):
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import (
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import (
             SkodaPushManager,
         )
 
@@ -580,7 +580,7 @@ class TestDecode:
         assert ev.topic == "service-event/vehicle-status/odometer"
 
     def test_skoda_decode_empty_payload_dropped(self):
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import (
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import (
             SkodaPushManager,
         )
 
@@ -597,7 +597,7 @@ class TestDecode:
     ):
         """The SYNC firebase callback bridge schedules the async decode
         + emit on the captured loop, producing a coordinator event."""
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
 
@@ -630,10 +630,10 @@ class TestCircuitBreakerTripsOnConnectFailure:
     async def test_cupra_seat_breaker_trips_after_three_failures(
         self, mock_callback, mock_token_provider, monkeypatch
     ):
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
         )
 
@@ -670,10 +670,10 @@ class TestCircuitBreakerTripsOnConnectFailure:
     async def test_tripped_start_short_circuits(
         self, mock_callback, mock_token_provider, monkeypatch
     ):
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import (
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import (
             SkodaPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
         )
 

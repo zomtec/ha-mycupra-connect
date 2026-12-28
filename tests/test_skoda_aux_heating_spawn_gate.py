@@ -22,7 +22,7 @@ import asyncio
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad._capabilities import cap_id_for
+from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
 
 VIN = "TMBJJ7NX1M0000001"
 
@@ -49,7 +49,7 @@ def _coord(vehicle: dict, aux_cap: bool | None) -> Any:
 
 
 def _run(vehicle: dict, aux_cap: bool | None) -> list[Any]:
-    from custom_components.vag_connect.switch import async_setup_entry
+    from custom_components.mycupra_connect.switch import async_setup_entry
 
     entry = MagicMock()
     entry.runtime_data = _coord(vehicle, aux_cap)

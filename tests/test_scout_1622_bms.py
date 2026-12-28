@@ -16,11 +16,11 @@ container) so a wrong source-key spelling fails loudly (the #1439 lesson).
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _VMAX = "BMS_IstZellspannung_hoechste_XIX_BMS_11_XIX_E3V_VLAN_Connect"
 _VMIN = "BMS_IstZellspannung_niedrigste_XIX_BMS_11_XIX_E3V_VLAN_Connect"

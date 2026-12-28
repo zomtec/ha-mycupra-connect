@@ -15,8 +15,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _AVG_KEYS = (
     "avg_fuel_l_100km", "avg_electric_kwh_100km", "total_fuel_l", "total_electric_kwh",

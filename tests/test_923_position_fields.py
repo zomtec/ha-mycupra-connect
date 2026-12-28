@@ -23,7 +23,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from custom_components.vag_connect.cariad.auth._position_fields import (
+from custom_components.mycupra_connect.cariad.auth._position_fields import (
     HISTORICAL_POSITION_FIELDS,
     HISTORY_PATH_POSITION_FIELDS,
     is_position_false_friend,
@@ -31,7 +31,7 @@ from custom_components.vag_connect.cariad.auth._position_fields import (
 
 _DICT = (
     Path(__file__).resolve().parents[1]
-    / "custom_components" / "vag_connect" / "cariad" / "auth"
+    / "custom_components" / "mycupra_connect" / "cariad" / "auth"
     / "eu_data_dictionary.json"
 )
 
@@ -140,7 +140,7 @@ def test_manual_kickoff_is_not_justified_by_a_settled_question():
     """
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _position_fields
+    from custom_components.mycupra_connect.cariad.auth import _position_fields
 
     doc = inspect.getdoc(_position_fields) or ""
     low = doc.lower()

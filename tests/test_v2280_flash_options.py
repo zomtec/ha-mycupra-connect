@@ -25,8 +25,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
 # Škoda honk-and-flash requires vehiclePosition (8.15.0) — pass real coords.
 _LL = {"latitude": 48.1, "longitude": 11.5}
@@ -109,7 +109,7 @@ class TestWiring:
         client the entry has, so none may raise TypeError."""
         import inspect
 
-        from custom_components.vag_connect.cariad.api import (
+        from custom_components.mycupra_connect.cariad.api import (
             base, porsche, seat_cupra, skoda, vw_eu, vw_na,
         )
 
@@ -127,7 +127,7 @@ class TestWiring:
 
         src = (
             pathlib.Path(__file__).resolve().parents[1]
-            / "custom_components/vag_connect/__init__.py"
+            / "custom_components/mycupra_connect/__init__.py"
         ).read_text(encoding="utf-8")
         assert "SERVICE_FLASH_SCHEMA" in src
         assert '"flash_lights",                   _handle_flash,               SERVICE_FLASH_SCHEMA' in src
@@ -140,7 +140,7 @@ class TestWiring:
         doc = yaml.safe_load(
             (
                 pathlib.Path(__file__).resolve().parents[1]
-                / "custom_components/vag_connect/services.yaml"
+                / "custom_components/mycupra_connect/services.yaml"
             ).read_text(encoding="utf-8")
         )
         fields = doc["flash_lights"]["fields"]

@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
     CupraSeatPushManager,
 )
 

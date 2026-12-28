@@ -31,7 +31,7 @@ def _mock_session(status: int = 200, json_data: dict | None = None, text: str = 
 
 class TestModels:
     def test_brand_configs_all_present(self):
-        from custom_components.vag_connect.cariad.models import BRANDS
+        from custom_components.mycupra_connect.cariad.models import BRANDS
         assert set(BRANDS.keys()) == {
             "volkswagen",
             # #1316 — VW Commercial Vehicles (Nutzfahrzeuge): separate EU-DA realm.
@@ -47,36 +47,36 @@ class TestModels:
         }
 
     def test_brand_vw_client_id(self):
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
         assert "a24fba63" in BRAND_VW_EU.client_id
         assert BRAND_VW_EU.api_base == "https://emea.bff.cariad.digital"
 
     def test_brand_audi_client_id(self):
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
         assert "09b6cbec" in BRAND_AUDI.client_id
         assert BRAND_AUDI.redirect_uri == "myaudi:///"
 
     def test_brand_skoda_client_id(self):
-        from custom_components.vag_connect.cariad.models import BRAND_SKODA
+        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
         assert "7f045eee" in BRAND_SKODA.client_id
         assert "skoda-auto.cz" in BRAND_SKODA.api_base
 
     def test_brand_seat_client_id(self):
-        from custom_components.vag_connect.cariad.models import BRAND_SEAT
+        from custom_components.mycupra_connect.cariad.models import BRAND_SEAT
         assert "99a5b77d" in BRAND_SEAT.client_id
 
     def test_brand_cupra_client_id(self):
-        from custom_components.vag_connect.cariad.models import BRAND_CUPRA
+        from custom_components.mycupra_connect.cariad.models import BRAND_CUPRA
         assert "3c756d46" in BRAND_CUPRA.client_id
         assert BRAND_CUPRA.redirect_uri == "cupra://oauth-callback"
 
     def test_brand_app_prefix(self):
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI, BRAND_SKODA
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI, BRAND_SKODA
         assert BRAND_AUDI.app_prefix == "myaudi"
         assert BRAND_SKODA.app_prefix == "myskoda"
 
     def test_vehicle_data_defaults(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="WVGTEST123456")
         assert d.vin == "WVGTEST123456"
         assert d.battery_soc is None
@@ -84,7 +84,7 @@ class TestModels:
         assert d.doors_individual == {}
 
     def test_vehicle_data_to_dict(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="VIN1", battery_soc=80, is_electric=True)
         result = d.to_dict()
         assert result["vin"] == "VIN1"
@@ -92,12 +92,12 @@ class TestModels:
         assert result["is_electric"] is True
 
     def test_token_set_valid(self):
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         t = TokenSet("access", "refresh", "id")
         assert t.is_valid() is True
 
     def test_token_set_invalid_empty(self):
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         t = TokenSet("", "refresh", "id")
         assert t.is_valid() is False
 
@@ -114,13 +114,13 @@ class TestComputeConnectionState:
     """
 
     def test_returns_none_when_no_subobjects(self):
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         assert compute_connection_state() == (None, None)
 
     def test_returns_none_when_no_timestamp_anywhere(self):
         """v1.8.12 / myskoda PR #565: carCapturedTimestamp may be missing.
         Helper must not crash and not invent a value."""
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         state, ts = compute_connection_state(
             {"random": "data"}, {"other": [1, 2, 3]}, None,
         )
@@ -130,7 +130,7 @@ class TestComputeConnectionState:
     def test_top_level_timestamp_skoda_pattern(self):
         """Škoda mysmob: timestamp at top level of each sub-object."""
         from datetime import datetime, timezone, timedelta
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         recent = (datetime.now(tz=timezone.utc) - timedelta(minutes=5)).isoformat()
         state, ts = compute_connection_state({"carCapturedTimestamp": recent})
         assert state == "online"
@@ -141,7 +141,7 @@ class TestComputeConnectionState:
         nested 2-3 levels deep in service.statusName.value structure.
         Verified via upstream/volkswagencarnet issue #921 ID.4 dump."""
         from datetime import datetime, timezone, timedelta
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         recent = (datetime.now(tz=timezone.utc) - timedelta(minutes=10)).isoformat()
         # Mimic the actual VW EU selectivestatus shape
         raw = {
@@ -165,7 +165,7 @@ class TestComputeConnectionState:
         """The freshest timestamp from any sub-object wins —
         different sub-systems update at different cadences."""
         from datetime import datetime, timezone, timedelta
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         old = (datetime.now(tz=timezone.utc) - timedelta(hours=10)).isoformat()
         fresh = (datetime.now(tz=timezone.utc) - timedelta(minutes=2)).isoformat()
         state, ts = compute_connection_state(
@@ -179,7 +179,7 @@ class TestComputeConnectionState:
         objects before storing — we must accept both str and datetime
         (verified in issue #921: mixed format in same response)."""
         from datetime import datetime, timezone, timedelta
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         recent = datetime.now(tz=timezone.utc) - timedelta(minutes=5)
         state, ts = compute_connection_state({"carCapturedTimestamp": recent})
         assert state == "online"
@@ -189,7 +189,7 @@ class TestComputeConnectionState:
         """Some backends return tz-naive datetimes — assume UTC for them
         instead of crashing in tz-arithmetic."""
         from datetime import datetime, timedelta
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         recent_naive = datetime.utcnow() - timedelta(minutes=5)
         state, ts = compute_connection_state({"carCapturedTimestamp": recent_naive})
         assert state == "online"
@@ -199,7 +199,7 @@ class TestComputeConnectionState:
         """Bad backend response with non-ISO timestamp → ignore that
         sub-object, keep checking the others."""
         from datetime import datetime, timezone, timedelta
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         good = (datetime.now(tz=timezone.utc) - timedelta(minutes=5)).isoformat()
         state, ts = compute_connection_state(
             {"carCapturedTimestamp": "not a date"},
@@ -212,7 +212,7 @@ class TestComputeConnectionState:
         """asyncio.gather(..., return_exceptions=True) returns Exception
         instances for failed sub-fetches — helper must skip them."""
         from datetime import datetime, timezone, timedelta
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         recent = (datetime.now(tz=timezone.utc) - timedelta(minutes=5)).isoformat()
         state, ts = compute_connection_state(
             ValueError("timeout"), {"carCapturedTimestamp": recent}, RuntimeError("..."),
@@ -221,14 +221,14 @@ class TestComputeConnectionState:
 
     def test_standby_threshold_just_under_24h(self):
         from datetime import datetime, timezone, timedelta
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         ts_str = (datetime.now(tz=timezone.utc) - timedelta(hours=23, minutes=30)).isoformat()
         state, _ = compute_connection_state({"carCapturedTimestamp": ts_str})
         assert state == "standby"
 
     def test_offline_threshold_just_over_24h(self):
         from datetime import datetime, timezone, timedelta
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         ts_str = (datetime.now(tz=timezone.utc) - timedelta(hours=24, minutes=1)).isoformat()
         state, _ = compute_connection_state({"carCapturedTimestamp": ts_str})
         assert state == "offline"
@@ -236,7 +236,7 @@ class TestComputeConnectionState:
     def test_custom_timestamp_keys(self):
         """Future-proofing: caller can override the field name to look for."""
         from datetime import datetime, timezone, timedelta
-        from custom_components.vag_connect.cariad._util import compute_connection_state
+        from custom_components.mycupra_connect.cariad._util import compute_connection_state
         recent = (datetime.now(tz=timezone.utc) - timedelta(minutes=5)).isoformat()
         state, _ = compute_connection_state(
             {"capturedAt": recent},
@@ -247,29 +247,29 @@ class TestComputeConnectionState:
 
 class TestExceptions:
     def test_terms_error_message(self):
-        from custom_components.vag_connect.cariad.exceptions import TermsAndConditionsError
+        from custom_components.mycupra_connect.cariad.exceptions import TermsAndConditionsError
         e = TermsAndConditionsError()
         assert "app" in str(e).lower()
 
     def test_rate_limit_error(self):
-        from custom_components.vag_connect.cariad.exceptions import RateLimitError
+        from custom_components.mycupra_connect.cariad.exceptions import RateLimitError
         e = RateLimitError()
         assert "15" in str(e)
 
     def test_vehicle_not_found_carries_vin(self):
-        from custom_components.vag_connect.cariad.exceptions import VehicleNotFoundError
+        from custom_components.mycupra_connect.cariad.exceptions import VehicleNotFoundError
         e = VehicleNotFoundError("VIN123")
         assert e.vin == "VIN123"
         assert "VIN123" in str(e)
 
     def test_vehicle_command_error(self):
-        from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+        from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
         e = VehicleCommandError("lock", "403 Forbidden")
         assert e.command == "lock"
         assert "403" in str(e)
 
     def test_api_error(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         e = APIError(502, "https://example.com/api", "Bad Gateway")
         assert e.status == 502
         assert "502" in str(e)
@@ -279,47 +279,47 @@ class TestExceptions:
 
 class TestIDKAuth:
     def test_pkce_pair_lengths(self):
-        from custom_components.vag_connect.cariad.auth.idk import _pkce_pair
+        from custom_components.mycupra_connect.cariad.auth.idk import _pkce_pair
         verifier, challenge = _pkce_pair()
         assert len(verifier) >= 40
         assert len(challenge) >= 40
         assert verifier != challenge
 
     def test_pkce_pairs_unique(self):
-        from custom_components.vag_connect.cariad.auth.idk import _pkce_pair
+        from custom_components.mycupra_connect.cariad.auth.idk import _pkce_pair
         pairs = [_pkce_pair() for _ in range(10)]
         verifiers = [p[0] for p in pairs]
         assert len(set(verifiers)) == 10
 
     def test_extract_auth_code_success(self):
-        from custom_components.vag_connect.cariad.auth.idk import _extract_auth_code
+        from custom_components.mycupra_connect.cariad.auth.idk import _extract_auth_code
         location = "myaudi:///login?code=AUTH_CODE_123&state=xyz"
         code = _extract_auth_code(location, "myaudi:///")
         assert code == "AUTH_CODE_123"
 
     def test_extract_auth_code_wrong_prefix(self):
-        from custom_components.vag_connect.cariad.auth.idk import _extract_auth_code
+        from custom_components.mycupra_connect.cariad.auth.idk import _extract_auth_code
         code = _extract_auth_code("https://example.com?code=X", "myaudi:///")
         assert code is None
 
     def test_extract_auth_code_weconnect(self):
-        from custom_components.vag_connect.cariad.auth.idk import _extract_auth_code
+        from custom_components.mycupra_connect.cariad.auth.idk import _extract_auth_code
         location = "weconnect://authenticated?code=VW_CODE&state=abc"
         code = _extract_auth_code(location, "weconnect://authenticated")
         assert code == "VW_CODE"
 
     def test_absolute_url_relative(self):
-        from custom_components.vag_connect.cariad.auth.idk import _absolute_url
+        from custom_components.mycupra_connect.cariad.auth.idk import _absolute_url
         result = _absolute_url("https://identity.vwgroup.io/oidc", "/signin-service/v1/login")
         assert result == "https://identity.vwgroup.io/signin-service/v1/login"
 
     def test_absolute_url_already_absolute(self):
-        from custom_components.vag_connect.cariad.auth.idk import _absolute_url
+        from custom_components.mycupra_connect.cariad.auth.idk import _absolute_url
         url = "https://other.example.com/path"
         assert _absolute_url("https://identity.vwgroup.io", url) == url
 
     def test_csrf_parser_extracts_fields(self):
-        from custom_components.vag_connect.cariad.auth.idk import _CSRFParser
+        from custom_components.mycupra_connect.cariad.auth.idk import _CSRFParser
         html = '''<form action="/login/authenticate">
             <input type="hidden" name="_csrf" value="TOKEN123">
             <input type="hidden" name="hmac" value="HMAC456">
@@ -334,8 +334,8 @@ class TestIDKAuth:
 
     def test_idk_auth_get_token_endpoint_vw(self):
         """VW EU uses CARIAD BFF endpoint."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
         auth = IDKAuth(MagicMock(), BRAND_VW_EU)
         result = auth._get_token_endpoint()
@@ -344,8 +344,8 @@ class TestIDKAuth:
 
     def test_idk_auth_get_token_endpoint_cupra(self):
         """CUPRA uses IDK endpoint."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_CUPRA
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_CUPRA
 
         auth = IDKAuth(MagicMock(), BRAND_CUPRA)
         result = auth._get_token_endpoint()
@@ -354,8 +354,8 @@ class TestIDKAuth:
 
     def test_idk_auth_get_token_endpoint_seat(self):
         """SEAT uses OLA endpoint."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_SEAT
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_SEAT
 
         auth = IDKAuth(MagicMock(), BRAND_SEAT)
         result = auth._get_token_endpoint()
@@ -364,9 +364,9 @@ class TestIDKAuth:
 
     def test_idk_auth_raises_on_bad_auth_page(self):
         """Raises AuthenticationError if login page has no CSRF fields."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
         session = MagicMock()
         resp = AsyncMock()
@@ -385,9 +385,9 @@ class TestIDKAuth:
             )
 
     def test_idk_auth_raises_on_non_200(self):
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
 
         session = MagicMock()
         resp = AsyncMock()
@@ -410,41 +410,41 @@ class TestIDKAuth:
 
 class TestFactory:
     def test_creates_vw_client(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
         client = CariadClientFactory.create("volkswagen", MagicMock(), "u@t.de", "pw")
         assert isinstance(client, VWEUClient)
         assert client.brand.name == "volkswagen"
 
     def test_creates_audi_client(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.vag_connect.cariad.api.audi import AudiClient
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
         client = CariadClientFactory.create("audi", MagicMock(), "u@t.de", "pw")
         assert isinstance(client, AudiClient)
         assert client.brand.name == "audi"
 
     def test_creates_skoda_client(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
         client = CariadClientFactory.create("skoda", MagicMock(), "u@t.de", "pw")
         assert isinstance(client, SkodaClient)
 
     def test_creates_seat_client(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
         client = CariadClientFactory.create("seat", MagicMock(), "u@t.de", "pw")
         assert isinstance(client, SeatCupraClient)
         assert client.brand.name == "seat"
 
     def test_creates_cupra_client(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
         client = CariadClientFactory.create("cupra", MagicMock(), "u@t.de", "pw")
         assert isinstance(client, SeatCupraClient)
         assert client.brand.name == "cupra"
 
     def test_unknown_brand_raises(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
         with pytest.raises(ValueError, match="Unknown brand"):
             CariadClientFactory.create("bmw", MagicMock(), "u@t.de", "pw")
 
@@ -453,32 +453,32 @@ class TestFactory:
 
 class TestBaseClient:
     def _make_client(self, json_data=None, status=200):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         session = _mock_session(status=status, json_data=json_data or {})
         client = VWEUClient(session, "u@t.de", "pw")
         client._tokens = TokenSet("access123", "refresh123", "id123")
         return client
 
     def test_val_nested_path(self):
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
         client = CariadBaseClient.__new__(CariadBaseClient)
         data = {"a": {"b": {"c": 42}}}
         assert client._val(data, "a", "b", "c") == 42
 
     def test_val_missing_key_returns_default(self):
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
         client = CariadBaseClient.__new__(CariadBaseClient)
         assert client._val({"a": {}}, "a", "x", default="missing") == "missing"
 
     def test_val_none_stops_traversal(self):
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
         client = CariadBaseClient.__new__(CariadBaseClient)
         assert client._val({"a": None}, "a", "b") is None
 
     def test_access_token_raises_without_auth(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
         client = VWEUClient(MagicMock(), "u@t.de", "pw")
         with pytest.raises(AuthenticationError, match="authenticate"):
             _ = client._access_token
@@ -496,9 +496,9 @@ class TestBaseClient:
         assert vins == []
 
     def test_request_raises_api_error_on_500(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         session = _mock_session(status=500, text="Internal Error")
         # Make 401 retry not infinite by returning 500 on all calls
@@ -507,7 +507,7 @@ class TestBaseClient:
 
         # v1.8.7: 500 is now retried up to 3 times (was 2). Patch sleep
         # so the test finishes quickly instead of waiting 3+6+12 seconds.
-        with patch("custom_components.vag_connect.cariad.api.base.asyncio.sleep",
+        with patch("custom_components.mycupra_connect.cariad.api.base.asyncio.sleep",
                    new=AsyncMock(return_value=None)):
             with pytest.raises(APIError) as exc:
                 asyncio.run(
@@ -516,8 +516,8 @@ class TestBaseClient:
         assert exc.value.status == 500
 
     def test_request_204_returns_none(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         session = _mock_session(status=204)
         client = VWEUClient(session, "u@t.de", "pw")
@@ -535,8 +535,8 @@ class TestVWEUStatusParsing:
     """Test _parse_status with synthetic selectivestatus payloads."""
 
     def _client(self) -> object:
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         client = VWEUClient(MagicMock(), "u@t.de", "pw")
         client._tokens = TokenSet("acc", "ref", "id")
         return client
@@ -815,25 +815,25 @@ class TestVWEUStatusParsing:
 
 class TestAudiClient:
     def test_brand_is_audi(self):
-        from custom_components.vag_connect.cariad.api.audi import AudiClient
+        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
         client = AudiClient(MagicMock(), "u@t.de", "pw")
         assert client.brand.name == "audi"
 
     def test_redirect_uri_is_myaudi(self):
-        from custom_components.vag_connect.cariad.api.audi import AudiClient
+        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
         client = AudiClient(MagicMock(), "u@t.de", "pw")
         assert client.brand.redirect_uri == "myaudi:///"
 
 
 class TestSkodaClient:
     def test_brand_is_skoda(self):
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
         client = SkodaClient(MagicMock(), "u@t.de", "pw")
         assert client.brand.name == "skoda"
 
     def test_get_vehicles_parses_garage(self):
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         session = _mock_session(json_data={"vehicles": [
             {"vin": "TMBJB7NE5M3001234"},
@@ -846,7 +846,7 @@ class TestSkodaClient:
         assert "TMBJB7NE5M3001234" in vins
 
     def test_api_base_is_skoda(self):
-        from custom_components.vag_connect.cariad.api.skoda import _BASE
+        from custom_components.mycupra_connect.cariad.api.skoda import _BASE
         assert "skoda-auto.cz" in _BASE
 
 
@@ -854,34 +854,34 @@ class TestSkodaClient:
 
 class TestSeatCupraClient:
     def test_seat_brand_config(self):
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
         client = SeatCupraClient(MagicMock(), "seat", "u@t.de", "pw")
         assert client.brand.name == "seat"
         assert "99a5b77d" in client.brand.client_id
 
     def test_cupra_brand_config(self):
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
         client = SeatCupraClient(MagicMock(), "cupra", "u@t.de", "pw")
         assert client.brand.name == "cupra"
         assert "3c756d46" in client.brand.client_id
 
     def test_api_base_is_ola(self):
-        from custom_components.vag_connect.cariad.api.seat_cupra import _BASE
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import _BASE
         assert "ola.prod.code.seat" in _BASE
 
     def test_cupra_has_client_secret(self):
-        from custom_components.vag_connect.cariad.models import BRAND_CUPRA
+        from custom_components.mycupra_connect.cariad.models import BRAND_CUPRA
         assert BRAND_CUPRA.client_secret != ""
         assert len(BRAND_CUPRA.client_secret) > 20
 
     def test_seat_has_no_client_secret(self):
-        from custom_components.vag_connect.cariad.models import BRAND_SEAT
+        from custom_components.mycupra_connect.cariad.models import BRAND_SEAT
         assert BRAND_SEAT.client_secret == ""
 
     def test_fetch_user_id_from_jwt(self):
         import asyncio
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         import base64
         import json as _json
         client = SeatCupraClient(MagicMock(), "cupra", "u@t.de", "pw")
@@ -899,8 +899,8 @@ class TestSeatCupraClient:
 
     def test_fetch_user_id_fallback_on_bad_jwt(self):
         import asyncio
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         client = SeatCupraClient(MagicMock(), "cupra", "u@t.de", "pw")
         client._tokens = TokenSet(
             access_token="fake", refresh_token="fake", id_token="not.a.jwt"
@@ -917,8 +917,8 @@ class TestIDKAuthFlow:
     """Tests for the complete auth flow methods."""
 
     def _auth(self, brand_name="volkswagen"):
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRANDS
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRANDS
         return IDKAuth(MagicMock(), BRANDS[brand_name])
 
     def _make_resp(self, status=200, text="", json_data=None, location=None):
@@ -934,8 +934,8 @@ class TestIDKAuthFlow:
         return resp
 
     def test_refresh_success(self):
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
         token_resp = self._make_resp(200, json_data={
             "access_token": "new_acc",
@@ -952,9 +952,9 @@ class TestIDKAuthFlow:
         assert result.refresh_token == "new_ref"
 
     def test_refresh_400_raises_token_expired(self):
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import TokenExpiredError
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import TokenExpiredError
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
         bad_resp = self._make_resp(400, text="invalid_grant")
 
@@ -967,8 +967,8 @@ class TestIDKAuthFlow:
 
     def test_exchange_code_skoda_proprietary(self):
         """Škoda uses proprietary JSON API, not standard OAuth."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_SKODA
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
 
         token_resp = self._make_resp(200, json_data={
             "access_token": "skoda_acc",
@@ -987,8 +987,8 @@ class TestIDKAuthFlow:
 
     def test_exchange_code_audi_standard(self):
         """Audi uses standard OAuth via CARIAD BFF."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
 
         token_resp = self._make_resp(200, json_data={
             "access_token": "audi_acc",
@@ -1006,9 +1006,9 @@ class TestIDKAuthFlow:
         assert result.access_token == "audi_acc"
 
     def test_exchange_code_failure(self):
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
 
         bad_resp = self._make_resp(401, text="invalid_client")
 
@@ -1022,18 +1022,18 @@ class TestIDKAuthFlow:
             )
 
     def test_parse_tokens_missing_field_raises(self):
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
         auth = IDKAuth(MagicMock(), BRAND_VW_EU)
         with pytest.raises(AuthenticationError, match="missing"):
             auth._parse_tokens({"only": "partial"})
 
     def test_follow_redirect_terms_error(self):
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import TermsAndConditionsError
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import TermsAndConditionsError
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
         resp = self._make_resp(302, location="https://idp/terms-and-conditions")
         session = MagicMock()
@@ -1051,9 +1051,9 @@ class TestIDKAuthFlow:
             )
 
     def test_follow_redirect_rate_limit(self):
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import RateLimitError
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import RateLimitError
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
         resp = self._make_resp(429, text="Too Many Requests")
         session = MagicMock()
@@ -1071,8 +1071,8 @@ class TestIDKAuthFlow:
 
     def test_follow_redirect_direct_to_app(self):
         """302 directly to app URI — no additional requests needed."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_SKODA
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
 
         resp = self._make_resp(302, location="myskoda://redirect/login/?code=SKODA_CODE&state=xyz")
         session = MagicMock()
@@ -1090,15 +1090,15 @@ class TestIDKAuthFlow:
         assert "SKODA_CODE" in result
 
     def test_base_headers_contain_user_agent(self):
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
         auth = IDKAuth(MagicMock(), BRAND_VW_EU)
         headers = auth._base_headers()
         assert "Volkswagen" in headers["User-Agent"]
 
     def test_form_headers_content_type(self):
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
         auth = IDKAuth(MagicMock(), BRAND_AUDI)
         headers = auth._form_headers()
         assert "application/x-www-form-urlencoded" in headers["Content-Type"]
@@ -1108,8 +1108,8 @@ class TestIDKAuthFlow:
 
 class TestVWEUCommands:
     def _client(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         resp = AsyncMock()
         resp.status = 204
         resp.headers = {"Content-Type": "application/json"}
@@ -1215,9 +1215,9 @@ class TestVWEUCommands:
     def test_command_flash_400_without_coords_raises(self):
         """v2.15.5 — bare-body 400 + no coordinates → actionable APIError,
         not a silent failure."""
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.exceptions import APIError
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         resp_400 = AsyncMock()
         resp_400.status = 400
@@ -1240,8 +1240,8 @@ class TestVWEUCommands:
         it was sent. Each body is copied AT SEND TIME: ``command_flash`` adds
         ``userPosition`` to the same dict, so the mock's own ``call_args`` would
         show the position on the earlier sends too."""
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         responses = []
         for status, text in statuses_and_bodies:
@@ -1267,12 +1267,12 @@ class TestVWEUCommands:
     # A 502 costs four sends: the first one plus the three 5xx retries of
     # ``_request``, all with the same body.
     _REQUEST_INCORRECT = (502, '{"error":{"code":2105}}')
-    _NO_SLEEP = "custom_components.vag_connect.cariad.api.base.asyncio.sleep"
+    _NO_SLEEP = "custom_components.mycupra_connect.cariad.api.base.asyncio.sleep"
 
     def test_command_flash_refusal_with_the_position_is_final(self):
         """A request that carried the position is not sent again in another
         shape: the backend's own answer reaches the caller, code included."""
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError,
             extract_safe_error_code,
         )
@@ -1293,7 +1293,7 @@ class TestVWEUCommands:
     def test_command_flash_request_incorrect_without_coords_keeps_the_error(self):
         """No position known: nothing to add, so the backend's own answer is
         what the caller gets, code included."""
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError,
             extract_safe_error_code,
         )
@@ -1351,8 +1351,8 @@ class TestVWEUFallbackPaths:
     def _client_with_responses(self, responses):
         """Build a VWEUClient whose session.request returns the given
         responses in order (last one is repeated if exhausted)."""
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         idx = {"i": 0}
 
         def side_effect(*args, **kwargs):
@@ -1373,7 +1373,7 @@ class TestVWEUFallbackPaths:
         responses = [self._resp(404, text="not found"),
                      self._resp(204)]
         client, session, idx = self._client_with_responses(responses)
-        with patch("custom_components.vag_connect.cariad.api.base.asyncio.sleep",
+        with patch("custom_components.mycupra_connect.cariad.api.base.asyncio.sleep",
                    new=AsyncMock(return_value=None)):
             asyncio.run(client.command_lock("VIN1"))
         assert idx["i"] == 2
@@ -1389,7 +1389,7 @@ class TestVWEUFallbackPaths:
                      self._resp(404),  # v2 separate
                      self._resp(204)]  # v1 combined
         client, session, idx = self._client_with_responses(responses)
-        with patch("custom_components.vag_connect.cariad.api.base.asyncio.sleep",
+        with patch("custom_components.mycupra_connect.cariad.api.base.asyncio.sleep",
                    new=AsyncMock(return_value=None)):
             asyncio.run(client.command_lock("VIN1"))
         assert idx["i"] == 3
@@ -1403,14 +1403,14 @@ class TestVWEUFallbackPaths:
         propagate as APIError(500), NOT trigger the combined→separate
         fallback. The pre-v1.8.8 ``except Exception`` swallowed this
         and silently called the wrong endpoint."""
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         # 500 on v1 combined; if we accidentally fall back, we'd see
         # additional requests. We give exactly one 500-response so any
         # accidental retry would surface (StopIteration on next call).
         responses = [self._resp(500, text="backend down")]
         client, session, idx = self._client_with_responses(responses)
-        with patch("custom_components.vag_connect.cariad.api.base.asyncio.sleep",
+        with patch("custom_components.mycupra_connect.cariad.api.base.asyncio.sleep",
                    new=AsyncMock(return_value=None)):
             with pytest.raises(APIError) as exc:
                 asyncio.run(client.command_lock("VIN1"))
@@ -1436,7 +1436,7 @@ class TestVWEUFallbackPaths:
                      self._resp(404),  # v2 separate
                      self._resp(204)]  # v1 combined succeeds
         client, session, idx = self._client_with_responses(responses)
-        with patch("custom_components.vag_connect.cariad.api.base.asyncio.sleep",
+        with patch("custom_components.mycupra_connect.cariad.api.base.asyncio.sleep",
                    new=AsyncMock(return_value=None)):
             asyncio.run(
                 client.command_unlock("VIN1", spin="1234")
@@ -1453,8 +1453,8 @@ class TestVWEUFallbackPaths:
 class TestBaseClientRefresh:
     def test_refresh_on_401(self):
         """On 401, client should refresh token and retry."""
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         def make_resp(status, json_data=None):
             resp = AsyncMock()
@@ -1495,7 +1495,7 @@ class TestBaseClientRefresh:
         assert result == []
 
     def test_authenticate_stores_tokens(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
         # Mock the entire auth flow
         client = VWEUClient(MagicMock(), "u@t.de", "pw")
@@ -1526,8 +1526,8 @@ class TestBaseClientHardening:
 
     @staticmethod
     def _client_with_session(session):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         client = VWEUClient(session, "u@t.de", "pw")
         client._tokens = TokenSet("acc", "ref", "id")
         return client
@@ -1547,7 +1547,7 @@ class TestBaseClientHardening:
         session = MagicMock()
         session.request = MagicMock(side_effect=side_effect)
         client = self._client_with_session(session)
-        with patch("custom_components.vag_connect.cariad.api.base.asyncio.sleep",
+        with patch("custom_components.mycupra_connect.cariad.api.base.asyncio.sleep",
                    new=AsyncMock(return_value=None)):
             result = asyncio.run(
                 client._request("GET", "https://example.com/api")
@@ -1579,7 +1579,7 @@ class TestBaseClientHardening:
         session = MagicMock()
         session.request = MagicMock(side_effect=side_effect)
         client = self._client_with_session(session)
-        with patch("custom_components.vag_connect.cariad.api.base.asyncio.sleep",
+        with patch("custom_components.mycupra_connect.cariad.api.base.asyncio.sleep",
                    new=AsyncMock(return_value=None)):
             result = asyncio.run(
                 client._request("GET", "https://example.com/api")
@@ -1589,12 +1589,12 @@ class TestBaseClientHardening:
     def test_request_raises_api_error_after_persistent_transient(self):
         """After 4 attempts at a transient error, surface APIError(0, ...)."""
         from aiohttp import ServerDisconnectedError
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         session = MagicMock()
         session.request = MagicMock(side_effect=ServerDisconnectedError())
         client = self._client_with_session(session)
-        with patch("custom_components.vag_connect.cariad.api.base.asyncio.sleep",
+        with patch("custom_components.mycupra_connect.cariad.api.base.asyncio.sleep",
                    new=AsyncMock(return_value=None)):
             with pytest.raises(APIError) as exc:
                 asyncio.run(
@@ -1608,9 +1608,9 @@ class TestBaseClientHardening:
 
     def test_refresh_storm_protection_raises_after_threshold(self):
         """More than 3 refresh attempts in 1h must raise AuthenticationError."""
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
-        from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
         client = VWEUClient(MagicMock(), "u@t.de", "pw")
         client._tokens = TokenSet("acc", "ref", "id")
@@ -1627,8 +1627,8 @@ class TestBaseClientHardening:
 
     def test_refresh_storm_window_resets_after_age_out(self):
         """Old refresh timestamps must be pruned out of the rolling window."""
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         import time as _time
 
         client = VWEUClient(MagicMock(), "u@t.de", "pw")
@@ -1649,8 +1649,8 @@ class TestBaseClientHardening:
 
 class TestSkodaGetStatus:
     def _client(self, json_data=None):
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         resp = AsyncMock()
         resp.status = 200
@@ -1714,8 +1714,8 @@ class TestSkodaGetStatus:
     def _url_routing_client(self, by_path: dict):
         """Returns a SkodaClient whose session.request routes by URL substring.
         Lets each Skoda endpoint return a different JSON body."""
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         def _resp(json_data):
             r = AsyncMock()
@@ -1904,8 +1904,8 @@ class TestSkodaGetStatus:
 
 class TestSeatCupraGetStatus:
     def _client(self, brand="cupra", json_data=None):
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         resp = AsyncMock()
         resp.status = 200
@@ -1946,7 +1946,7 @@ class TestSeatCupraGetStatus:
 
     def test_seat_lock_unlock_require_spin(self):
         """v1.8.4 (#53): lock/unlock without S-PIN must raise SpinError before any HTTP call."""
-        from custom_components.vag_connect.cariad.exceptions import SpinError
+        from custom_components.mycupra_connect.cariad.exceptions import SpinError
         client = self._client("seat")  # _client() does not configure an S-PIN
 
         with pytest.raises(SpinError):
@@ -1962,7 +1962,7 @@ class TestSeatCupraGetStatus:
         - bare body call succeeds with position present too (no regression)
         - bare body call → 400 + no position cached → APIError with guidance
         """
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         # Case 1: backend accepts bare body → no error even without position
         client = self._client("seat")
@@ -2011,8 +2011,8 @@ class TestSeatCupraGetStatus:
     def _client_with_url_routing(self, brand: str, by_path: dict):
         """Return a SeatCupraClient whose session.request routes by URL substring.
         ``by_path`` maps URL substring → JSON body. Unknown URLs return ``{}``."""
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         empty = self._resp({})
 
@@ -2246,8 +2246,8 @@ class TestSeatCupraGetStatus:
         assert result.hood_open is False
 
     def test_fetch_user_id(self):
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         resp = AsyncMock()
         resp.status = 200
@@ -2280,7 +2280,7 @@ class TestSeatCupraGetStatus:
 
 class TestCoordinatorCariad:
     def _make_coord(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         import threading
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
@@ -2321,8 +2321,8 @@ class TestCoordinatorCariad:
 
     def test_async_setup_invalid_credentials(self):
         """AuthenticationError from client is mapped to ValueError('invalid_credentials')."""
-        from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
 
         coord = self._make_coord()
 
@@ -2355,7 +2355,7 @@ class TestCoordinatorAsyncSetup:
 
     def _coord(self):
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.hass.loop = MagicMock()
@@ -2378,7 +2378,7 @@ class TestCoordinatorAsyncSetup:
         return coord
 
     def _mock_client(self, vins=None, status_data=None):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         client = MagicMock()
         client.authenticate = AsyncMock()
         client.get_vehicles = AsyncMock(return_value=vins or ["VIN123"])
@@ -2387,7 +2387,7 @@ class TestCoordinatorAsyncSetup:
         return client
 
     def test_async_setup_success(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
         coord = self._coord()
         client = self._mock_client()
         with patch.object(CariadClientFactory, "create", return_value=client), \
@@ -2398,7 +2398,7 @@ class TestCoordinatorAsyncSetup:
         assert "VIN123" in coord.vehicles
 
     def test_async_setup_no_vehicles_returns_false(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
         coord = self._coord()
         client = MagicMock()
         client.authenticate = AsyncMock()
@@ -2410,8 +2410,8 @@ class TestCoordinatorAsyncSetup:
         client.get_status.assert_not_called()
 
     def test_async_setup_terms_error(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.vag_connect.cariad.exceptions import TermsAndConditionsError
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.exceptions import TermsAndConditionsError
         coord = self._coord()
         client = MagicMock()
         client.authenticate = AsyncMock(side_effect=TermsAndConditionsError())
@@ -2421,8 +2421,8 @@ class TestCoordinatorAsyncSetup:
                 asyncio.run(coord.async_setup())
 
     def test_async_setup_rate_limit_error(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.vag_connect.cariad.exceptions import RateLimitError
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.exceptions import RateLimitError
         coord = self._coord()
         client = MagicMock()
         client.authenticate = AsyncMock(side_effect=RateLimitError())
@@ -2432,8 +2432,8 @@ class TestCoordinatorAsyncSetup:
                 asyncio.run(coord.async_setup())
 
     def test_async_setup_marketing_consent_error(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.vag_connect.cariad.exceptions import MarketingConsentError
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.exceptions import MarketingConsentError
         coord = self._coord()
         client = MagicMock()
         client.authenticate = AsyncMock(side_effect=MarketingConsentError())
@@ -2443,8 +2443,8 @@ class TestCoordinatorAsyncSetup:
                 asyncio.run(coord.async_setup())
 
     def test_async_setup_two_factor_error(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.vag_connect.cariad.exceptions import TwoFactorRequiredError
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.exceptions import TwoFactorRequiredError
         coord = self._coord()
         client = MagicMock()
         client.authenticate = AsyncMock(side_effect=TwoFactorRequiredError())
@@ -2454,7 +2454,7 @@ class TestCoordinatorAsyncSetup:
                 asyncio.run(coord.async_setup())
 
     def test_async_setup_generic_error_returns_false(self):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
         coord = self._coord()
         client = MagicMock()
         client.authenticate = AsyncMock(side_effect=ConnectionError("network down"))
@@ -2465,8 +2465,8 @@ class TestCoordinatorAsyncSetup:
 
     def test_async_setup_partial_status_errors(self):
         """One vehicle status fetch fails — others still added."""
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         coord = self._coord()
         client = MagicMock()
         client.authenticate = AsyncMock()
@@ -2494,8 +2494,8 @@ class TestCoordinatorAsyncSetup:
 class TestPollLoop:
     def _coord(self, vins=None):
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.entry = MagicMock()
@@ -2531,7 +2531,7 @@ class TestPollLoop:
             call_count += 1
             coord._started = False  # stop after first sleep
 
-        with patch("custom_components.vag_connect.coordinator.asyncio.sleep" if False else "asyncio.sleep", side_effect=fake_sleep),              patch("custom_components.vag_connect.coordinator._asyncio" if False else "asyncio.sleep", side_effect=fake_sleep):
+        with patch("custom_components.mycupra_connect.coordinator.asyncio.sleep" if False else "asyncio.sleep", side_effect=fake_sleep),              patch("custom_components.mycupra_connect.coordinator._asyncio" if False else "asyncio.sleep", side_effect=fake_sleep):
             pass  # patch doesn't apply inside function scope that imports it locally
 
         # Direct approach: manually run one iteration
@@ -2594,7 +2594,7 @@ class TestPollLoop:
 class TestCariadCmd:
     def _coord(self):
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.entry = MagicMock()
@@ -2620,7 +2620,7 @@ class TestCariadCmd:
         # v1.25.0 PR-D: CommandDispatcher state. __new__ bypasses __init__
         # which normally creates this; tests need to attach a working
         # dispatcher so _get_command_lock + wake-cooldown delegations work.
-        from custom_components.vag_connect._command_dispatcher import CommandDispatcher
+        from custom_components.mycupra_connect._command_dispatcher import CommandDispatcher
         coord._dispatcher = CommandDispatcher(coord)
         return coord
 
@@ -2692,7 +2692,7 @@ class TestRegisterServices:
     def _hass_with_entry(self, vin="VIN_SVC"):
         """Build minimal hass mock with a coordinator entry."""
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
@@ -2720,7 +2720,7 @@ class TestRegisterServices:
         hass.config_entries.async_entries = MagicMock(return_value=[entry])
         hass.config_entries.async_entry_for_domain_unique_id = MagicMock(return_value=None)
         hass.data = {
-            "vag_connect": {entry.entry_id: coord}
+            "mycupra_connect": {entry.entry_id: coord}
         }
         hass.services.has_service = MagicMock(return_value=False)
         registered = {}
@@ -2733,154 +2733,154 @@ class TestRegisterServices:
         return hass, coord, registered, vin
 
     def test_register_services_registers_all(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
-        assert ("vag_connect", "lock") in registered
-        assert ("vag_connect", "unlock") in registered
-        assert ("vag_connect", "start_climatisation") in registered
-        assert ("vag_connect", "refresh_vehicle") in registered
-        assert ("vag_connect", "set_target_soc") in registered
-        assert ("vag_connect", "set_departure_timer") in registered
+        assert ("mycupra_connect", "lock") in registered
+        assert ("mycupra_connect", "unlock") in registered
+        assert ("mycupra_connect", "start_climatisation") in registered
+        assert ("mycupra_connect", "refresh_vehicle") in registered
+        assert ("mycupra_connect", "set_target_soc") in registered
+        assert ("mycupra_connect", "set_departure_timer") in registered
 
     def test_handle_lock_calls_coordinator(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
 
         call = MagicMock()
         call.data = {"vin": vin}
-        asyncio.run(registered[("vag_connect", "lock")](call))
+        asyncio.run(registered[("mycupra_connect", "lock")](call))
         coord._cariad_client.command_lock.assert_awaited()
 
     def test_handle_unlock_calls_coordinator(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
 
         call = MagicMock()
         call.data = {"vin": vin}
-        asyncio.run(registered[("vag_connect", "unlock")](call))
+        asyncio.run(registered[("mycupra_connect", "unlock")](call))
         coord._cariad_client.command_unlock.assert_awaited()
 
     def test_handle_start_climatisation(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
         call = MagicMock()
         call.data = {"vin": vin}
         asyncio.run(
-            registered[("vag_connect", "start_climatisation")](call))
+            registered[("mycupra_connect", "start_climatisation")](call))
         coord._cariad_client.command_start_climate.assert_awaited()
 
     def test_handle_stop_climatisation(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
         call = MagicMock()
         call.data = {"vin": vin}
         asyncio.run(
-            registered[("vag_connect", "stop_climatisation")](call))
+            registered[("mycupra_connect", "stop_climatisation")](call))
         coord._cariad_client.command_stop_climate.assert_awaited()
 
     def test_handle_start_charging(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
         call = MagicMock()
         call.data = {"vin": vin}
         asyncio.run(
-            registered[("vag_connect", "start_charging")](call))
+            registered[("mycupra_connect", "start_charging")](call))
         coord._cariad_client.command_start_charging.assert_awaited()
 
     def test_handle_stop_charging(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
         call = MagicMock()
         call.data = {"vin": vin}
         asyncio.run(
-            registered[("vag_connect", "stop_charging")](call))
+            registered[("mycupra_connect", "stop_charging")](call))
         coord._cariad_client.command_stop_charging.assert_awaited()
 
     def test_handle_flash_lights(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
         call = MagicMock()
         call.data = {"vin": vin}
         asyncio.run(
-            registered[("vag_connect", "flash_lights")](call))
+            registered[("mycupra_connect", "flash_lights")](call))
         coord._cariad_client.command_flash.assert_awaited()
 
     def test_handle_wake_vehicle(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
         call = MagicMock()
         call.data = {"vin": vin}
         asyncio.run(
-            registered[("vag_connect", "wake_vehicle")](call))
+            registered[("mycupra_connect", "wake_vehicle")](call))
         coord._cariad_client.command_wake.assert_awaited()
 
     def test_handle_set_target_soc(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
         call = MagicMock()
         call.data = {"vin": vin, "target": 80}
         asyncio.run(
-            registered[("vag_connect", "set_target_soc")](call))
+            registered[("mycupra_connect", "set_target_soc")](call))
         coord._cariad_client.command_set_target_soc.assert_awaited()
 
     def test_handle_set_clim_temp(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
         call = MagicMock()
         call.data = {"vin": vin, "temperature": 21.5}
         asyncio.run(
-            registered[("vag_connect", "set_climatisation_temperature")](call))
+            registered[("mycupra_connect", "set_climatisation_temperature")](call))
         coord._cariad_client.command_set_climate_temperature.assert_awaited()
 
     def test_handle_set_departure_timer(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
         call = MagicMock()
         data_dict = {"vin": vin, "timer_id": 1, "enabled": True, "departure_time": "07:30"}
         call.data = data_dict
         asyncio.run(
-            registered[("vag_connect", "set_departure_timer")](call))
+            registered[("mycupra_connect", "set_departure_timer")](call))
         coord.async_request_refresh.assert_awaited()
 
     def test_handle_refresh_all_entries(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         hass, coord, registered, vin = self._hass_with_entry()
         _register_services(hass)
         asyncio.run(
-            registered[("vag_connect", "refresh_vehicle")](MagicMock()))
+            registered[("mycupra_connect", "refresh_vehicle")](MagicMock()))
         coord.async_request_refresh.assert_awaited()
 
     def test_vin_not_found_raises_service_validation(self):
-        from custom_components.vag_connect import _register_services
+        from custom_components.mycupra_connect import _register_services
         from homeassistant.exceptions import ServiceValidationError
         hass, coord, registered, vin = self._hass_with_entry()
         # Clear hass.data so vin lookup fails
-        hass.data = {"vag_connect": {}}
+        hass.data = {"mycupra_connect": {}}
         _register_services(hass)
         call = MagicMock()
         call.data = {"vin": "NOTEXIST"}
         with pytest.raises(ServiceValidationError):
             asyncio.run(
-                registered[("vag_connect", "lock")](call))
+                registered[("mycupra_connect", "lock")](call))
 
 
 # ── coordinator __init__ construction ─────────────────────────────────────────
 
 class TestCoordinatorInit:
     def test_init_sets_defaults(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         hass = MagicMock()
         hass.loop = MagicMock()
         entry = MagicMock()
@@ -2894,7 +2894,7 @@ class TestCoordinatorInit:
         assert coord.vehicles == {}
 
     def test_is_active_property(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         hass = MagicMock()
         entry = MagicMock()
         entry.entry_id = "x"
@@ -2910,7 +2910,7 @@ class TestCoordinatorInit:
 class TestAsyncPushUpdate:
     def _coord(self):
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.entry = MagicMock()
@@ -2966,8 +2966,8 @@ class TestAsyncPushUpdate:
 class TestAsyncUpdateData:
     def _coord(self):
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.entry = MagicMock()
@@ -3020,9 +3020,9 @@ class TestIDKAuthAdditional:
 
     def test_follow_redirect_200_terms(self):
         """200 with terms body raises TermsAndConditionsError."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import TermsAndConditionsError
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import TermsAndConditionsError
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
         resp = self._resp(200, text="Please accept terms-and-conditions to continue")
         session = MagicMock()
@@ -3035,9 +3035,9 @@ class TestIDKAuthAdditional:
 
     def test_follow_redirect_200_marketing(self):
         """200 with marketing consent body raises MarketingConsentError."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import MarketingConsentError
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import MarketingConsentError
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
         resp = self._resp(200, text="marketing consent required to continue")
         session = MagicMock()
@@ -3050,9 +3050,9 @@ class TestIDKAuthAdditional:
 
     def test_follow_redirect_consent_in_location(self):
         """302 to consent/marketing in location raises MarketingConsentError."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import MarketingConsentError
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import MarketingConsentError
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
 
         resp_post = self._resp(302, location="https://idp/consent/marketing")
         resp_get = self._resp(302, location="https://idp/consent/marketing")
@@ -3069,11 +3069,11 @@ class TestIDKAuthAdditional:
         """v2.12.4 (#438): a transient 5xx on refresh → UpstreamUnavailableError
         (server-side outage), NOT AuthenticationError — the latter wrongly
         triggered the HA reauth flow + Error-Reporter spam for a VW-side blip."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import (
             UpstreamUnavailableError,
         )
-        from custom_components.vag_connect.cariad.models import BRAND_SKODA
+        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
 
         oidc = self._resp(200, json_data={"token_endpoint": "https://idp/token"})
         bad = self._resp(503, text="Service Unavailable")
@@ -3091,11 +3091,11 @@ class TestIDKAuthAdditional:
         hard-bouncing the user into reauth — matching our device-grant/MBB refresh
         siblings and the audi_connect #835/#840/#843 finding. A 403 still raises
         AuthenticationError (see below); only 401 is the evidenced-transient case."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import (
             TokenRefreshRetryError,
         )
-        from custom_components.vag_connect.cariad.models import BRAND_SKODA
+        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
 
         oidc = self._resp(200, json_data={"token_endpoint": "https://idp/token"})
         bad = self._resp(401, text="Unauthorized")
@@ -3109,9 +3109,9 @@ class TestIDKAuthAdditional:
     def test_refresh_403_still_raises_auth(self):
         """b10 — only 401 flips to transient; 403 (and any other non-200) stays a
         genuine AuthenticationError, unchanged from #438."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-        from custom_components.vag_connect.cariad.models import BRAND_SKODA
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
 
         oidc = self._resp(200, json_data={"token_endpoint": "https://idp/token"})
         bad = self._resp(403, text="Forbidden")
@@ -3124,8 +3124,8 @@ class TestIDKAuthAdditional:
 
     def test_idk_auth_hmac_extraction_from_js(self):
         """CSRF parser falls back to regex for JavaScript-injected hmac."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
         html = '''<form action="/login/authenticate">
             <input type="hidden" name="_csrf" value="CSRF123">
         </form>
@@ -3146,8 +3146,8 @@ class TestIDKAuthAdditional:
 
 class TestBaseClientAbstract:
     def _base_client(self):
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU, TokenSet
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU, TokenSet
         client = CariadBaseClient(MagicMock(), BRAND_VW_EU, "u@t.de", "pw")
         client._tokens = TokenSet("acc", "ref", "id")
         return client
@@ -3214,7 +3214,7 @@ class TestBaseClientAbstract:
 
     def test_brand_property(self):
         client = self._base_client()
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
         assert client.brand == BRAND_VW_EU
 
 
@@ -3251,7 +3251,7 @@ class TestAsyncSetupEntry:
         ConfigEntryNotReady retries forever.
         """
         from homeassistant.exceptions import ConfigEntryAuthFailed
-        from custom_components.vag_connect import async_setup_entry
+        from custom_components.mycupra_connect import async_setup_entry
 
         hass = self._hass()
         entry = self._entry()
@@ -3260,7 +3260,7 @@ class TestAsyncSetupEntry:
         mock_coord.async_setup = AsyncMock(side_effect=ValueError("invalid_credentials"))
         mock_coord.vehicles = {}
 
-        with patch("custom_components.vag_connect.VagConnectCoordinator", return_value=mock_coord):
+        with patch("custom_components.mycupra_connect.VagConnectCoordinator", return_value=mock_coord):
             with pytest.raises(ConfigEntryAuthFailed):
                 asyncio.run(
                     async_setup_entry(hass, entry)
@@ -3269,7 +3269,7 @@ class TestAsyncSetupEntry:
     def test_setup_entry_other_value_errors_still_config_not_ready(self):
         """Non-credential ValueErrors keep raising ConfigEntryNotReady."""
         from homeassistant.exceptions import ConfigEntryNotReady
-        from custom_components.vag_connect import async_setup_entry
+        from custom_components.mycupra_connect import async_setup_entry
 
         hass = self._hass()
         entry = self._entry()
@@ -3278,7 +3278,7 @@ class TestAsyncSetupEntry:
         mock_coord.async_setup = AsyncMock(side_effect=ValueError("too_many_requests"))
         mock_coord.vehicles = {}
 
-        with patch("custom_components.vag_connect.VagConnectCoordinator", return_value=mock_coord):
+        with patch("custom_components.mycupra_connect.VagConnectCoordinator", return_value=mock_coord):
             with pytest.raises(ConfigEntryNotReady):
                 asyncio.run(
                     async_setup_entry(hass, entry)
@@ -3287,7 +3287,7 @@ class TestAsyncSetupEntry:
     def test_setup_entry_raises_config_not_ready_on_no_vehicles(self):
         """ok=False from coordinator raises ConfigEntryNotReady."""
         from homeassistant.exceptions import ConfigEntryNotReady
-        from custom_components.vag_connect import async_setup_entry
+        from custom_components.mycupra_connect import async_setup_entry
 
         hass = self._hass()
         entry = self._entry()
@@ -3296,7 +3296,7 @@ class TestAsyncSetupEntry:
         mock_coord.async_setup = AsyncMock(return_value=False)
         mock_coord.vehicles = {}
 
-        with patch("custom_components.vag_connect.VagConnectCoordinator", return_value=mock_coord):
+        with patch("custom_components.mycupra_connect.VagConnectCoordinator", return_value=mock_coord):
             with pytest.raises(ConfigEntryNotReady, match="No vehicles"):
                 asyncio.run(
                     async_setup_entry(hass, entry)
@@ -3304,7 +3304,7 @@ class TestAsyncSetupEntry:
 
     def test_setup_entry_success(self):
         """Successful setup registers services and returns True."""
-        from custom_components.vag_connect import async_setup_entry
+        from custom_components.mycupra_connect import async_setup_entry
 
         hass = self._hass()
         entry = self._entry()
@@ -3314,8 +3314,8 @@ class TestAsyncSetupEntry:
         mock_coord.vehicles = {"VIN1": {}}
         mock_coord.async_set_updated_data = MagicMock()
 
-        with patch("custom_components.vag_connect.VagConnectCoordinator", return_value=mock_coord), \
-             patch("custom_components.vag_connect.repairs.clear_auth_issues"):
+        with patch("custom_components.mycupra_connect.VagConnectCoordinator", return_value=mock_coord), \
+             patch("custom_components.mycupra_connect.repairs.clear_auth_issues"):
             result = asyncio.run(
                 async_setup_entry(hass, entry)
             )
@@ -3324,7 +3324,7 @@ class TestAsyncSetupEntry:
     def test_setup_entry_generic_exception_raises_config_not_ready(self):
         """Generic exception → ConfigEntryNotReady."""
         from homeassistant.exceptions import ConfigEntryNotReady
-        from custom_components.vag_connect import async_setup_entry
+        from custom_components.mycupra_connect import async_setup_entry
 
         hass = self._hass()
         entry = self._entry()
@@ -3333,7 +3333,7 @@ class TestAsyncSetupEntry:
         mock_coord.async_setup = AsyncMock(side_effect=ConnectionError("timeout"))
         mock_coord.vehicles = {}
 
-        with patch("custom_components.vag_connect.VagConnectCoordinator", return_value=mock_coord):
+        with patch("custom_components.mycupra_connect.VagConnectCoordinator", return_value=mock_coord):
             with pytest.raises(ConfigEntryNotReady):
                 asyncio.run(
                     async_setup_entry(hass, entry)
@@ -3344,7 +3344,7 @@ class TestAsyncSetupEntry:
 
 class TestAsyncUnloadEntry:
     def test_unload_calls_shutdown(self):
-        from custom_components.vag_connect import async_unload_entry
+        from custom_components.mycupra_connect import async_unload_entry
 
         hass = MagicMock()
         hass.config_entries.async_unload_platforms = AsyncMock(return_value=True)
@@ -3364,7 +3364,7 @@ class TestAsyncUnloadEntry:
         coord.async_shutdown.assert_awaited()
 
     def test_unload_removes_services_when_last_entry(self):
-        from custom_components.vag_connect import async_unload_entry
+        from custom_components.mycupra_connect import async_unload_entry
 
         hass = MagicMock()
         hass.config_entries.async_unload_platforms = AsyncMock(return_value=True)
@@ -3388,8 +3388,8 @@ class TestPollLoopDirect:
 
     def _coord(self):
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.entry = MagicMock()
@@ -3411,7 +3411,7 @@ class TestPollLoopDirect:
 
     def test_poll_loop_body_success(self):
         """Run exactly one poll cycle. _started flips False AFTER first get_status."""
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         coord = self._coord()
         sleep_called = []
@@ -3458,7 +3458,7 @@ class TestPollLoopDirect:
 
     def test_poll_loop_status_exception_per_vin(self):
         """Individual VIN status failure → cached data used, others updated."""
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         coord = self._coord()
         coord.vehicles = {"VIN_OK": {}, "VIN_ERR": {"old": True}}
@@ -3486,7 +3486,7 @@ class TestPollLoopDirect:
 class TestCoordinatorShutdown:
     def test_shutdown_stops_poll_loop(self):
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.entry = MagicMock()
@@ -3505,8 +3505,8 @@ class TestCoordinatorShutdown:
 
 class TestVWEUStatusAdditional:
     def _client(self, json_data=None, parking=None):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
         resp_json = json_data or {}
         resp_park = parking or {}
 
@@ -3608,8 +3608,8 @@ class TestAudiClientAdditional:
 
     def test_audi_get_vehicles(self):
         """get_vehicles uses VW EU endpoint."""
-        from custom_components.vag_connect.cariad.api.audi import AudiClient
-        from custom_components.vag_connect.cariad.models import TokenSet
+        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
+        from custom_components.mycupra_connect.cariad.models import TokenSet
 
         resp = AsyncMock()
         resp.status = 200
@@ -3645,8 +3645,8 @@ class TestIDKRedirectChain:
 
     def test_two_hop_redirect_to_app(self):
         """302 → intermediate 302 → app URI."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
         # POST returns 302 to intermediate
         post_resp = self._resp(302, location="https://idp/step2")
@@ -3667,9 +3667,9 @@ class TestIDKRedirectChain:
 
     def test_two_factor_in_200_body(self):
         """200 response with 2FA body raises TwoFactorRequiredError."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import TwoFactorRequiredError
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import TwoFactorRequiredError
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
 
         resp = self._resp(200, text="Please complete two-factor authentication to continue")
         session = MagicMock()
@@ -3682,9 +3682,9 @@ class TestIDKRedirectChain:
 
     def test_2fa_keyword_also_triggers(self):
         """200 with '2fa' in body raises TwoFactorRequiredError."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import TwoFactorRequiredError
-        from custom_components.vag_connect.cariad.models import BRAND_SKODA
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import TwoFactorRequiredError
+        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
 
         resp = self._resp(200, text="2fa required for this operation")
         session = MagicMock()
@@ -3697,9 +3697,9 @@ class TestIDKRedirectChain:
 
     def test_200_unexpected_raises_auth_error(self):
         """200 with no known trigger raises generic AuthenticationError."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
 
         resp = self._resp(200, text="<html>Some unknown page</html>")
         session = MagicMock()
@@ -3712,8 +3712,8 @@ class TestIDKRedirectChain:
 
     def test_redirect_chain_non_redirect_status_breaks(self):
         """GET returns non-redirect status and non-app URL → returns None."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_SEAT
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_SEAT
 
         post_resp = self._resp(302, location="https://idp/unknown-page")
         get_resp = self._resp(200, text="some page")  # 200, not a redirect
@@ -3729,8 +3729,8 @@ class TestIDKRedirectChain:
 
     def test_redirect_app_uri_at_loop_start(self):
         """Location is already the app URI → returns immediately without GET."""
-        from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-        from custom_components.vag_connect.cariad.models import BRAND_CUPRA
+        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+        from custom_components.mycupra_connect.cariad.models import BRAND_CUPRA
 
         post_resp = self._resp(302, location="cupra://oauth-callback?code=CUPRA&state=s")
         session = MagicMock()
@@ -3751,7 +3751,7 @@ class TestIDKRedirectChain:
 class TestStaleDevices:
     def _coord(self):
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.entry = MagicMock()
@@ -3819,7 +3819,7 @@ class TestStaleDevices:
 class TestAsyncUpdateDataErrorPath:
     def _coord(self):
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.entry = MagicMock()
@@ -3843,7 +3843,7 @@ class TestAsyncUpdateDataErrorPath:
 class TestSwitchAdditional:
     def _make_coord(self):
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.hass.async_add_executor_job = AsyncMock(return_value=None)
@@ -3863,7 +3863,7 @@ class TestSwitchAdditional:
         return coord
 
     def test_window_heating_switch_turn_on(self):
-        from custom_components.vag_connect.switch import VagWindowHeatingSwitch
+        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
         coord = self._make_coord()
         sw = VagWindowHeatingSwitch.__new__(VagWindowHeatingSwitch)
         sw.coordinator = coord
@@ -3872,7 +3872,7 @@ class TestSwitchAdditional:
         coord._cariad_client.command_start_window_heating.assert_awaited()
 
     def test_window_heating_switch_turn_off(self):
-        from custom_components.vag_connect.switch import VagWindowHeatingSwitch
+        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
         coord = self._make_coord()
         sw = VagWindowHeatingSwitch.__new__(VagWindowHeatingSwitch)
         sw.coordinator = coord
@@ -3892,7 +3892,7 @@ class TestFinalCoverageLines:
     def test_coordinator_poll_error_push_failure(self):
         """_poll_loop except block covered: _async_push_update(success=True) raises."""
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.entry = MagicMock()
@@ -3903,7 +3903,7 @@ class TestFinalCoverageLines:
         coord._listeners = {}
         coord.last_update_success = True
         coord._cariad_client = MagicMock()
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         coord._cariad_client.get_status = AsyncMock(return_value=VehicleData(vin="VIN1"))
         coord.vehicles = {"VIN1": {}}
         coord.data = {}
@@ -3933,7 +3933,7 @@ class TestFinalCoverageLines:
     def test_coordinator_shutdown_clears_client(self):
         """async_shutdown sets _started=False and clears _cariad_client."""
         import threading
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.entry = MagicMock()
@@ -3948,9 +3948,9 @@ class TestFinalCoverageLines:
 
     def test_repairs_raise_requirements_conflict(self):
         """raise_issue_requirements_conflict creates a repair issue."""
-        from custom_components.vag_connect.repairs import raise_issue_requirements_conflict
+        from custom_components.mycupra_connect.repairs import raise_issue_requirements_conflict
         hass = MagicMock()
-        with patch("custom_components.vag_connect.repairs.ir") as mock_ir:
+        with patch("custom_components.mycupra_connect.repairs.ir") as mock_ir:
             raise_issue_requirements_conflict(hass)
             mock_ir.async_create_issue.assert_called()
 
@@ -3960,7 +3960,7 @@ class TestFinalCoverageLines:
         v1.12.0 (#63) — explicit ``is_read_only=False`` mock so the new
         Read-only Mode gate doesn't skip entity creation under tests.
         """
-        from custom_components.vag_connect.number import async_setup_entry
+        from custom_components.mycupra_connect.number import async_setup_entry
 
         coord = MagicMock()
         coord.is_read_only = MagicMock(return_value=False)
@@ -3977,7 +3977,7 @@ class TestFinalCoverageLines:
 
     def test_binary_sensor_setup_electric_filter(self):
         """binary_sensor setup skips electric-only sensors for combustion vehicles."""
-        from custom_components.vag_connect.binary_sensor import async_setup_entry
+        from custom_components.mycupra_connect.binary_sensor import async_setup_entry
 
         coord = MagicMock()
         coord.vehicles = {"VIN_ICE": {"has_battery": False, "doors_locked": True}}
@@ -3992,7 +3992,7 @@ class TestFinalCoverageLines:
 
     def test_sensor_setup_combustion_filter(self):
         """sensor setup skips combustion sensors for EVs."""
-        from custom_components.vag_connect.sensor import async_setup_entry
+        from custom_components.mycupra_connect.sensor import async_setup_entry
 
         coord = MagicMock()
         coord.vehicles = {"VIN_EV": {"has_battery": True, "has_combustion": False, "battery_soc": 80}}
@@ -4007,7 +4007,7 @@ class TestFinalCoverageLines:
 
     def test_device_tracker_location_accuracy(self):
         """VagDeviceTracker.location_accuracy returns 10."""
-        from custom_components.vag_connect.device_tracker import VagConnectTracker
+        from custom_components.mycupra_connect.device_tracker import VagConnectTracker
         tracker = VagConnectTracker.__new__(VagConnectTracker)
         assert tracker.location_accuracy == 10
 
@@ -4033,7 +4033,7 @@ class TestVehicleImageFetcher:
 
     def test_parse_response_extracts_urls(self):
         """GraphQL response → {vin: VehicleImageData}."""
-        from custom_components.vag_connect.cariad.api.graphql import VehicleImageFetcher, VehicleImageData
+        from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageFetcher, VehicleImageData
         data = {
             "data": {
                 "userVehicles": [
@@ -4064,20 +4064,20 @@ class TestVehicleImageFetcher:
 
     def test_parse_response_handles_empty(self):
         """Empty/missing data → empty dict, no crash."""
-        from custom_components.vag_connect.cariad.api.graphql import VehicleImageFetcher
+        from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageFetcher
         assert VehicleImageFetcher._parse_response({}) == {}
         assert VehicleImageFetcher._parse_response({"data": {}}) == {}
         assert VehicleImageFetcher._parse_response({"data": {"userVehicles": []}}) == {}
 
     def test_parse_response_skips_missing_vin(self):
         """Vehicle without VIN is skipped."""
-        from custom_components.vag_connect.cariad.api.graphql import VehicleImageFetcher
+        from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageFetcher
         data = {"data": {"userVehicles": [{"vehicle": {"renderPictures": []}}]}}
         assert VehicleImageFetcher._parse_response(data) == {}
 
     def test_best_url_prefers_side_profile(self):
         """MYAPN8NB is the preferred mediaType for Lovelace cards."""
-        from custom_components.vag_connect.cariad.api.graphql import VehicleImageFetcher
+        from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageFetcher
         urls = {
             "MS_MYP3":   "https://small.png",
             "MYAPN8NB":  "https://side-profile.png",
@@ -4087,26 +4087,26 @@ class TestVehicleImageFetcher:
 
     def test_best_url_falls_back_gracefully(self):
         """Falls back to available URL if preferred not present."""
-        from custom_components.vag_connect.cariad.api.graphql import VehicleImageFetcher
+        from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageFetcher
         urls = {"MS_MYP5": "https://medium.png"}
         assert VehicleImageFetcher.best_url(urls) == "https://medium.png"
 
     def test_best_url_returns_none_for_empty(self):
         """Empty dict → None."""
-        from custom_components.vag_connect.cariad.api.graphql import VehicleImageFetcher
+        from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageFetcher
         assert VehicleImageFetcher.best_url({}) is None
         assert VehicleImageFetcher.best_url(None) is None
 
     def test_vehicle_data_has_image_urls_field(self):
         """VehicleData.image_urls initialises as empty dict."""
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="TEST123")
         assert isinstance(d.image_urls, dict)
         assert len(d.image_urls) == 0
 
     def test_vehicle_data_to_dict_preserves_image_urls(self):
         """to_dict() preserves image_urls + media names for coordinator storage."""
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="TEST123")
         d.image_urls = {"MYAPN8NB": "https://example.com/car.png"}
         d.media_short_name = "Q4 e-tron"
@@ -4120,7 +4120,7 @@ class TestVehicleImageFetcher:
 
     def test_render_image_types_all_7_present(self):
         """RENDER_IMAGE_TYPES must have all 7 MediaTypes."""
-        from custom_components.vag_connect.cariad.api.graphql import RENDER_IMAGE_TYPES, RENDER_TYPE_BY_MEDIA
+        from custom_components.mycupra_connect.cariad.api.graphql import RENDER_IMAGE_TYPES, RENDER_TYPE_BY_MEDIA
         assert len(RENDER_IMAGE_TYPES) == 7
         expected_media = {"MS_MYP3", "MS_MYP4", "MS_MYP5", "MYAPN3NB", "MYAPN8NB", "MYAAN3NB", "MYAAN8NB"}
         actual_media = {r["media_type"] for r in RENDER_IMAGE_TYPES}
@@ -4143,7 +4143,7 @@ class TestCommandFailureClassifier:
     """
 
     def test_missing_capability_body_detected(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError,
             CommandFailureReason,
             classify_command_failure,
@@ -4153,21 +4153,21 @@ class TestCommandFailureClassifier:
         assert classify_command_failure(err) is CommandFailureReason.MISSING_CAPABILITY
 
     def test_403_is_not_entitled(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError, CommandFailureReason, classify_command_failure,
         )
         err = APIError(403, "https://example", '{"error":"forbidden"}')
         assert classify_command_failure(err) is CommandFailureReason.NOT_ENTITLED
 
     def test_404_is_wrong_api_profile(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError, CommandFailureReason, classify_command_failure,
         )
         err = APIError(404, "https://example", '{"error":"not found"}')
         assert classify_command_failure(err) is CommandFailureReason.WRONG_API_PROFILE
 
     def test_500_is_backend_error(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError, CommandFailureReason, classify_command_failure,
         )
         err = APIError(500, "https://example", "Internal Server Error")
@@ -4175,7 +4175,7 @@ class TestCommandFailureClassifier:
 
     def test_400_internal_error_is_backend_not_missing_capability(self):
         """`internal-error` is ambiguous — never claim it's a capability gap."""
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             APIError, CommandFailureReason, classify_command_failure,
         )
         err = APIError(400, "https://ola.example/v1/.../access/lock",
@@ -4183,7 +4183,7 @@ class TestCommandFailureClassifier:
         assert classify_command_failure(err) is CommandFailureReason.BACKEND_ERROR
 
     def test_non_apierror_is_unknown(self):
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             CommandFailureReason, classify_command_failure,
         )
         assert classify_command_failure(ValueError("oops")) is CommandFailureReason.UNKNOWN
@@ -4194,7 +4194,7 @@ class TestFeatureStateTracking:
     """Coordinator records FeatureState lazily on command success/failure."""
 
     def _coord(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.feature_states = {}
         return coord
@@ -4209,7 +4209,7 @@ class TestFeatureStateTracking:
         assert coord.get_feature_state("VIN1", "command_flash") is state
 
     def test_record_missing_capability_marks_unsupported(self):
-        from custom_components.vag_connect.cariad.exceptions import CommandFailureReason
+        from custom_components.mycupra_connect.cariad.exceptions import CommandFailureReason
         coord = self._coord()
         coord.record_command_failure("VIN1", "command_flash",
                                       CommandFailureReason.MISSING_CAPABILITY)
@@ -4220,7 +4220,7 @@ class TestFeatureStateTracking:
         assert state.entitled_by_account is None
 
     def test_record_subscription_expired_marks_unentitled_only(self):
-        from custom_components.vag_connect.cariad.exceptions import CommandFailureReason
+        from custom_components.mycupra_connect.cariad.exceptions import CommandFailureReason
         coord = self._coord()
         coord.record_command_failure("VIN1", "command_lock",
                                       CommandFailureReason.SUBSCRIPTION_EXPIRED)
@@ -4231,7 +4231,7 @@ class TestFeatureStateTracking:
 
     def test_record_backend_error_does_not_flip_either_flag(self):
         """Transient errors must never permanently hide entities."""
-        from custom_components.vag_connect.cariad.exceptions import CommandFailureReason
+        from custom_components.mycupra_connect.cariad.exceptions import CommandFailureReason
         coord = self._coord()
         coord.record_command_failure("VIN1", "command_flash",
                                       CommandFailureReason.BACKEND_ERROR)
@@ -4241,7 +4241,7 @@ class TestFeatureStateTracking:
         assert state.last_error is CommandFailureReason.BACKEND_ERROR
 
     def test_record_success_clears_prior_error(self):
-        from custom_components.vag_connect.cariad.exceptions import CommandFailureReason
+        from custom_components.mycupra_connect.cariad.exceptions import CommandFailureReason
         coord = self._coord()
         coord.record_command_failure("VIN1", "command_flash",
                                       CommandFailureReason.MISSING_CAPABILITY)
@@ -4256,7 +4256,7 @@ class TestCapabilitiesCacheTTL:
     """Cache must be runtime-only (NOT config_entry.options) and TTL-aware."""
 
     def _coord(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.vehicle_capabilities = {}
         coord._capabilities_fetched_at = {}
@@ -4345,7 +4345,7 @@ class TestVehicleSupportsCapability:
     """Three-valued capability lookup: True / False / None."""
 
     def _coord(self, caps_for_vin=None):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.vehicle_capabilities = {"VIN1": caps_for_vin} if caps_for_vin else {}
         return coord
@@ -4414,7 +4414,7 @@ class TestButtonCapabilityGating:
         coord.entry.data = {"brand": brand}
 
         # Real method needs to be called, not a MagicMock auto-method
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord.vehicle_supports_capability = (
             lambda vin, cap_id, _coord=coord: VagConnectCoordinator.vehicle_supports_capability(
                 _coord, vin, cap_id,
@@ -4440,7 +4440,7 @@ class TestButtonCapabilityGating:
     def _setup(self, coord, brand="cupra"):
         import asyncio
         from unittest.mock import MagicMock
-        from custom_components.vag_connect.button import async_setup_entry
+        from custom_components.mycupra_connect.button import async_setup_entry
         # v1.13.0 (#56 Phase 3) — ``command_capability_supported`` reads
         # the brand off the coordinator's own ``entry.data``, not the
         # ConfigEntry passed into ``async_setup_entry``. Sync them.
@@ -4535,7 +4535,7 @@ class TestDataActPortalButtonGating:
     def _setup(self, coord, brand="volkswagen"):
         import asyncio
         from unittest.mock import MagicMock
-        from custom_components.vag_connect.button import async_setup_entry
+        from custom_components.mycupra_connect.button import async_setup_entry
         entry = MagicMock()
         entry.runtime_data = coord
         entry.data = {"brand": brand}
@@ -4574,8 +4574,8 @@ class TestDataActPortalButtonGating:
         connector / persisted request identifier — are covered in
         test_923_portal_button_gate.py.)"""
         from unittest.mock import MagicMock
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
-        from custom_components.vag_connect.const import CONF_SUPPLEMENTARY_EU_PORTAL
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.const import CONF_SUPPLEMENTARY_EU_PORTAL
 
         def _p(read_only, supp):
             coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
@@ -4610,7 +4610,7 @@ class TestSeatCupraSecTokenFlow:
 
     def _client(self, spin="1234", user_id="u-123"):
         from unittest.mock import AsyncMock
-        from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
         client = SeatCupraClient.__new__(SeatCupraClient)
         client._spin = spin
         client._user_id = user_id
@@ -4632,7 +4632,7 @@ class TestSeatCupraSecTokenFlow:
     def test_get_sec_token_raises_spin_error_on_empty_pin(self):
         import asyncio
         import pytest
-        from custom_components.vag_connect.cariad.exceptions import SpinError
+        from custom_components.mycupra_connect.cariad.exceptions import SpinError
         client = self._client(spin="")
         with pytest.raises(SpinError):
             asyncio.run(
@@ -4644,7 +4644,7 @@ class TestSeatCupraSecTokenFlow:
         import asyncio
         import pytest
         from unittest.mock import AsyncMock
-        from custom_components.vag_connect.cariad.exceptions import APIError, SpinError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError, SpinError
         client = self._client()
         client._post = AsyncMock(side_effect=APIError(400, "x", "wrong pin"))
         with pytest.raises(SpinError):
@@ -4656,7 +4656,7 @@ class TestSeatCupraSecTokenFlow:
         import asyncio
         import pytest
         from unittest.mock import AsyncMock
-        from custom_components.vag_connect.cariad.exceptions import SpinError
+        from custom_components.mycupra_connect.cariad.exceptions import SpinError
         client = self._client()
         client._post = AsyncMock(return_value={"unexpected": "field"})
         with pytest.raises(SpinError):
@@ -4705,7 +4705,7 @@ class TestCariadBffGetCapabilities:
     def test_vw_eu_get_capabilities_endpoint(self):
         import asyncio
         from unittest.mock import AsyncMock
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
         client = VWEUClient.__new__(VWEUClient)
         client._get = AsyncMock(return_value={"capabilities": [{"id": "x"}]})
         result = asyncio.run(
@@ -4719,7 +4719,7 @@ class TestCariadBffGetCapabilities:
     def test_get_capabilities_returns_empty_dict_on_non_dict_response(self):
         import asyncio
         from unittest.mock import AsyncMock
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
         client = VWEUClient.__new__(VWEUClient)
         client._get = AsyncMock(return_value=["unexpected list"])
         result = asyncio.run(
@@ -4730,7 +4730,7 @@ class TestCariadBffGetCapabilities:
     def test_porsche_returns_empty_dict_no_endpoint(self):
         """Porsche PPA has no capabilities endpoint — must not raise."""
         import asyncio
-        from custom_components.vag_connect.cariad.api.porsche import PorscheClient
+        from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
         client = PorscheClient.__new__(PorscheClient)
         result = asyncio.run(
             client.get_capabilities("VIN")
@@ -4739,7 +4739,7 @@ class TestCariadBffGetCapabilities:
 
     def test_vw_na_returns_empty_dict_no_endpoint(self):
         import asyncio
-        from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+        from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
         client = VWNAClient.__new__(VWNAClient)
         result = asyncio.run(
             client.get_capabilities("VIN")
@@ -4754,7 +4754,7 @@ class TestCommandProfileEnum:
     """CommandProfile is the foundation enum for per-VIN endpoint routing."""
 
     def test_all_expected_profiles_defined(self):
-        from custom_components.vag_connect.cariad.exceptions import CommandProfile
+        from custom_components.mycupra_connect.cariad.exceptions import CommandProfile
         # Foundation values used by Session 3A. Future sessions add more
         # but these must never go away or change names — they may be
         # serialised in diagnostics.
@@ -4769,7 +4769,7 @@ class TestCommandProfileEnum:
 
     def test_string_values_are_lowercase_with_underscores(self):
         """StrEnum values double as JSON-friendly identifiers in diagnostics."""
-        from custom_components.vag_connect.cariad.exceptions import CommandProfile
+        from custom_components.mycupra_connect.cariad.exceptions import CommandProfile
         assert CommandProfile.UNKNOWN.value == "unknown"
         assert CommandProfile.CARIAD_BFF_V2.value == "cariad_bff_v2"
         assert CommandProfile.AUDI_PREMIUM.value == "audi_premium"
@@ -4779,24 +4779,24 @@ class TestCoordinatorCommandProfile:
     """Coordinator stores per-VIN command profile in runtime cache."""
 
     def _coord(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.vehicle_command_profile = {}
         return coord
 
     def test_get_command_profile_default_unknown(self):
-        from custom_components.vag_connect.cariad.exceptions import CommandProfile
+        from custom_components.mycupra_connect.cariad.exceptions import CommandProfile
         coord = self._coord()
         assert coord.get_command_profile("VINX") is CommandProfile.UNKNOWN
 
     def test_set_command_profile_persists(self):
-        from custom_components.vag_connect.cariad.exceptions import CommandProfile
+        from custom_components.mycupra_connect.cariad.exceptions import CommandProfile
         coord = self._coord()
         coord.set_command_profile("VINX", CommandProfile.AUDI_PREMIUM)
         assert coord.get_command_profile("VINX") is CommandProfile.AUDI_PREMIUM
 
     def test_set_command_profile_independent_per_vin(self):
-        from custom_components.vag_connect.cariad.exceptions import CommandProfile
+        from custom_components.mycupra_connect.cariad.exceptions import CommandProfile
         coord = self._coord()
         coord.set_command_profile("VIN_A", CommandProfile.CARIAD_BFF_V1)
         coord.set_command_profile("VIN_B", CommandProfile.AUDI_PREMIUM)
@@ -4814,7 +4814,7 @@ class TestVWEUv1v2Fallback:
 
     def _client(self):
         from unittest.mock import AsyncMock
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
         client = VWEUClient.__new__(VWEUClient)
         client._tokens = None
         client._post = AsyncMock()
@@ -4838,7 +4838,7 @@ class TestVWEUv1v2Fallback:
         """v1 404 → v2 retry. On v2 success, mark VIN as v2-active."""
         import asyncio
         from unittest.mock import AsyncMock
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         client = self._client()
         client._post = AsyncMock(side_effect=[
             APIError(404, "/v1/...", "Not Found"),
@@ -4877,7 +4877,7 @@ class TestVWEUv1v2Fallback:
         import asyncio
         import pytest
         from unittest.mock import AsyncMock
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         client = self._client()
         client._post = AsyncMock(side_effect=APIError(500, "/v1/...", "Server Error"))
         with pytest.raises(APIError):
@@ -4891,7 +4891,7 @@ class TestVWEUv1v2Fallback:
         """One VIN flipping to v2 must not affect another VIN on the same client."""
         import asyncio
         from unittest.mock import AsyncMock
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         client = self._client()
         # VIN_A: v1 works
         client._post = AsyncMock(return_value=None)

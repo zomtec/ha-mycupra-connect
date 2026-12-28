@@ -59,7 +59,7 @@ def _coord(
     mode: str = "auto",
     method: str = "command_start_charging",
 ):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     client = MagicMock()
@@ -76,13 +76,13 @@ def _coord(
 
 
 async def _dispatch(coord, method: str = "command_start_charging", **kwargs: Any):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     await VagConnectCoordinator._dispatch_cmd_locked(coord, VIN, method, **kwargs)
 
 
 def _api_error(status: int):
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     return APIError(status, "https://mysmob.invalid/x", "body")
 
@@ -131,7 +131,7 @@ async def test_the_official_channel_is_tried_exactly_once() -> None:
 @pytest.mark.asyncio
 async def test_the_original_error_surfaces_when_both_channels_fail() -> None:
     """Never the fallback's error: the user's problem is the primary channel."""
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     official = _Official(raises=AuthenticationError("Škoda official API: no API key"))
     coord = _coord(mysmob_raises=_api_error(403), official=official)
@@ -148,7 +148,7 @@ async def test_the_original_error_surfaces_when_both_channels_fail() -> None:
 
 
 def test_the_covered_set_is_exactly_the_six_matching_commands() -> None:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     assert VagConnectCoordinator._SKODA_OFFICIAL_COMMANDS == frozenset({
         "command_start_charging",
@@ -199,10 +199,10 @@ def test_every_covered_official_method_takes_vin_only() -> None:
     than as a TypeError in front of a user."""
     import inspect
 
-    from custom_components.vag_connect.cariad.api.skoda_official import (
+    from custom_components.mycupra_connect.cariad.api.skoda_official import (
         SkodaOfficialClient,
     )
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     for name in VagConnectCoordinator._SKODA_OFFICIAL_COMMANDS:
         fn = getattr(SkodaOfficialClient, name, None)
@@ -223,7 +223,7 @@ def test_every_covered_official_method_takes_vin_only() -> None:
 async def test_a_mock_client_does_not_vivify_the_gate_open() -> None:
     """The gate reads the entry first. Reading the client first would pass on a
     MagicMock, and most of this suite's coordinators are MagicMocks."""
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c._cariad_client = MagicMock()  # auto-vivifies every attribute
@@ -273,7 +273,7 @@ async def test_no_armed_official_channel_changes_nothing() -> None:
 
 
 def _skoda_client(**official_attrs: Any):
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient.__new__(SkodaClient)
     off = MagicMock()
@@ -308,7 +308,7 @@ def test_a_vin_without_a_key_is_refused_before_any_request() -> None:
 
 
 def test_no_official_channel_armed_yields_nothing() -> None:
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient.__new__(SkodaClient)
     c._supplementary_official = None
@@ -323,7 +323,7 @@ def test_a_stale_retry_after_no_longer_blocks_the_read_channel() -> None:
     self-block from the attribute meant a later routine 403 — which a command
     fallback produces more of — re-armed the old 429's window and parked the
     READ channel with it."""
-    from custom_components.vag_connect.cariad.api.skoda_official import (
+    from custom_components.mycupra_connect.cariad.api.skoda_official import (
         SkodaOfficialClient,
     )
 

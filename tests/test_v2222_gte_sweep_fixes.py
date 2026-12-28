@@ -23,11 +23,11 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.config_flow import (
+from custom_components.mycupra_connect.config_flow import (
     VagConnectConfigFlow,
     VagConnectOptionsFlow,
 )
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_SCAN_INTERVAL,
     CONF_SPIN,
@@ -35,9 +35,9 @@ from custom_components.vag_connect.const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
 )
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
-_VALIDATE = "custom_components.vag_connect.config_flow._validate_credentials"
+_VALIDATE = "custom_components.mycupra_connect.config_flow._validate_credentials"
 _VIN = "WVWZZZAUZFW000000"  # repo-standard MBB test VIN (Golf GTE)
 
 

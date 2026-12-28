@@ -8,7 +8,7 @@ dataset-level captured-at freshness floor so bare value-fields rank.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _dataset_captured_ts,
     _is_monotonic,
     _is_sentinel,
@@ -74,10 +74,10 @@ class TestSentinels:
         # that family must never be dropped — neither from the flattened surface
         # nor (when unconsumed) from raw_unmapped (Scout). Previously the
         # substring sentinel match in add() could remove such a field entirely.
-        from custom_components.vag_connect.cariad.auth._eu_data_act import (
+        from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
             map_dataset_to_vehicle_data,
         )
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         # value 42 is NOT a sentinel for the remaining_charging_time family (-1),
         # and this exact key is unconsumed by the mapper → must surface in Scout.

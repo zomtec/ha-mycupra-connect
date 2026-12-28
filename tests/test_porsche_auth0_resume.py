@@ -19,7 +19,7 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.auth.porsche import PorscheAuth
+from custom_components.mycupra_connect.cariad.auth.porsche import PorscheAuth
 
 _CB = "https://security.porsche.com/auth/en-GB/app/callback"
 _PW_URL = "https://identity.porsche.com/u/login/password?state=xyz"

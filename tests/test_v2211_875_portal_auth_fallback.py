@@ -20,7 +20,7 @@ import pytest
 
 
 def _coord():
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
     coord.hass.loop = MagicMock()
@@ -43,7 +43,7 @@ def _coord():
 
 
 def _non_portal_tokens():
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.models import TokenSet
     return TokenSet(
         access_token="dead", refresh_token="dead", id_token="",
         expires_at=0.0, strategy="idk",  # NON-portal → fresh login is skipped
@@ -51,7 +51,7 @@ def _non_portal_tokens():
 
 
 def _client(get_vehicles):
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.models import VehicleData
     client = MagicMock()
     client.authenticate = AsyncMock()
     client.set_persisted_tokens = MagicMock()
@@ -61,19 +61,19 @@ def _client(get_vehicles):
 
 
 def _run(coord, client):
-    from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+    from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
     with patch.object(CariadClientFactory, "create", return_value=client), \
          patch("homeassistant.helpers.aiohttp_client.async_get_clientsession",
                return_value=MagicMock()), \
-         patch("custom_components.vag_connect.cariad.auth._token_storage."
+         patch("custom_components.mycupra_connect.cariad.auth._token_storage."
                "TokenStorage.load", new=AsyncMock(return_value=_non_portal_tokens())), \
-         patch("custom_components.vag_connect.cariad.auth._token_storage."
+         patch("custom_components.mycupra_connect.cariad.auth._token_storage."
                "TokenStorage.save", new=AsyncMock()):
         return asyncio.run(coord.async_setup())
 
 
 def test_dead_persisted_token_recovers_via_fresh_login():
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
     # get_vehicles fails once (dead refresh) then succeeds after the fresh login.
     gv = AsyncMock(side_effect=[AuthenticationError("Token refresh HTTP 403"),
                                 ["VIN123"]])
@@ -87,7 +87,7 @@ def test_dead_persisted_token_recovers_via_fresh_login():
 
 
 def test_genuine_auth_failure_still_surfaces():
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
     # Even after the fresh login, get_vehicles keeps failing → real bad creds.
     gv = AsyncMock(side_effect=AuthenticationError("still dead"))
     coord = _coord()

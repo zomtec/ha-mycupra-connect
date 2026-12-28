@@ -24,13 +24,13 @@ import threading
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad._channel_merge import (
+from custom_components.mycupra_connect.cariad._channel_merge import (
     is_held_source,
     merge_channels,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.coordinator import (
     VagConnectCoordinator,
     _has_live_contributor,
     _values_moved,

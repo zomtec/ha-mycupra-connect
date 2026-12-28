@@ -27,9 +27,9 @@ import time
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.screen import parse_ui_dump, read_fields
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump, read_fields
 
 _VW = PRESETS["volkswagen"]
 
@@ -183,7 +183,7 @@ class TestLiveOverview:
         assert read_fields(parse_ui_dump(OVERVIEW), _VW)["climatisation_active"] is False
 
     def test_sync_age_from_the_vehicle_header(self) -> None:
-        from custom_components.vag_connect.companion.screen import find_sync_age
+        from custom_components.mycupra_connect.companion.screen import find_sync_age
 
         assert find_sync_age(parse_ui_dump(OVERVIEW), _VW) == 21 * 60
 
@@ -206,7 +206,7 @@ class TestLiveChargeSheet:
         return nav.values
 
     def test_soc_state_and_range_come_off_the_detail_sheet(self) -> None:
-        from custom_components.vag_connect.companion.screen import read_selectors
+        from custom_components.mycupra_connect.companion.screen import read_selectors
 
         fields = read_selectors(parse_ui_dump(CHARGE_SHEET), self._nav_values())
         assert fields["battery_soc"] == 79
@@ -214,7 +214,7 @@ class TestLiveChargeSheet:
         assert "stopped" in str(fields["charging_state"]).lower()
 
     def test_a_car_that_is_actually_charging_reads_as_charging(self) -> None:
-        from custom_components.vag_connect.companion.screen import read_selectors
+        from custom_components.mycupra_connect.companion.screen import read_selectors
 
         charging = CHARGE_SHEET.replace(
             "Charging stopped", "Currently charging"
@@ -230,14 +230,14 @@ class TestLiveChargeSheet:
     def test_absent_values_stay_absent_rather_than_reading_zero(self) -> None:
         # The car was unplugged, so there is no target SoC, power or remaining
         # time on this sheet. None of them may be invented.
-        from custom_components.vag_connect.companion.screen import read_selectors
+        from custom_components.mycupra_connect.companion.screen import read_selectors
 
         fields = read_selectors(parse_ui_dump(CHARGE_SHEET), self._nav_values())
         for absent in ("target_soc", "charging_power_kw", "remaining_charge_time_min"):
             assert absent not in fields
 
     def test_the_sheet_offers_a_close_control_the_walk_can_use(self) -> None:
-        from custom_components.vag_connect.companion.screen import find_node_for
+        from custom_components.mycupra_connect.companion.screen import find_node_for
 
         nodes = parse_ui_dump(CHARGE_SHEET)
         assert any(
@@ -252,7 +252,7 @@ class TestLiveClimateSheet:
         return nav.values
 
     def test_target_temperature_is_the_middle_number_of_the_dial(self) -> None:
-        from custom_components.vag_connect.companion.screen import read_selectors
+        from custom_components.mycupra_connect.companion.screen import read_selectors
 
         # The dial renders three bare numbers side by side (19.5 | 20 | 20.5)
         # with no label, no id and nothing beside them. Only the middle one is
@@ -261,7 +261,7 @@ class TestLiveClimateSheet:
         assert fields["target_temperature"] == 20.0
 
     def test_outside_temperature_is_read_despite_the_text_around_it(self) -> None:
-        from custom_components.vag_connect.companion.screen import read_selectors
+        from custom_components.mycupra_connect.companion.screen import read_selectors
 
         fields = read_selectors(parse_ui_dump(CLIMATE_SHEET), self._nav_values())
         assert fields["outside_temp"] == 22.0
@@ -270,7 +270,7 @@ class TestLiveClimateSheet:
         # The Mk8 toggles choose what Start will start (UserInput in the 4.3.2
         # APK); on this idle sheet the AC toggle is checked and the CTA is
         # Start. The car is off, as the overview tile says.
-        from custom_components.vag_connect.companion.screen import read_selectors
+        from custom_components.mycupra_connect.companion.screen import read_selectors
 
         fields = read_selectors(parse_ui_dump(CLIMATE_SHEET), self._nav_values())
         assert fields["climatisation_active"] is False
@@ -282,7 +282,7 @@ class TestLiveClimateSheet:
     def test_running_sheet_reads_its_descriptions(self) -> None:
         # #968 (plainmad, real 4.3.2 "climate active" dump) — while running the
         # toggles are replaced by descriptions and the CTA id flips to Stop.
-        from custom_components.vag_connect.companion.screen import read_selectors
+        from custom_components.mycupra_connect.companion.screen import read_selectors
 
         real = _dump(
             _n(
@@ -314,7 +314,7 @@ class TestLiveClimateSheet:
         assert fields["window_heating_front"] is False
 
     def test_the_sheet_offers_its_own_up_control(self) -> None:
-        from custom_components.vag_connect.companion.screen import find_node_for
+        from custom_components.mycupra_connect.companion.screen import find_node_for
 
         nodes = parse_ui_dump(CLIMATE_SHEET)
         assert find_node_for(nodes, _VW.up_controls[0]) is not None
@@ -327,7 +327,7 @@ class TestLiveHealthReport:
         return nav.values
 
     def test_odometer_survives_both_the_comma_and_the_miles(self) -> None:
-        from custom_components.vag_connect.companion.screen import read_selectors
+        from custom_components.mycupra_connect.companion.screen import read_selectors
 
         # "22,015 mi" → 22015 miles → 35,430 km. Before the comma fix this read
         # back as 22 km: the comma was matched as a thousands separator but not
@@ -336,7 +336,7 @@ class TestLiveHealthReport:
         assert fields["odometer_km"] == 35430
 
     def test_the_service_countdown_is_days_not_the_mileage_beside_it(self) -> None:
-        from custom_components.vag_connect.companion.screen import read_selectors
+        from custom_components.mycupra_connect.companion.screen import read_selectors
 
         # "71 days / 12,100 mi" — first-number-wins returned 12,100, which then
         # failed the sanity range, so the value silently never appeared.
@@ -345,7 +345,7 @@ class TestLiveHealthReport:
         assert fields["oil_service_due_in_days"] == 71
 
     def test_the_report_offers_its_own_back_control(self) -> None:
-        from custom_components.vag_connect.companion.screen import find_node_for
+        from custom_components.mycupra_connect.companion.screen import find_node_for
 
         nodes = parse_ui_dump(HEALTH_REPORT)
         assert any(find_node_for(nodes, spec) is not None for spec in _VW.up_controls)

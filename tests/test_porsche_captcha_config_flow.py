@@ -13,13 +13,13 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.porsche import PorscheClient
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     PorscheCaptchaRequiredError,
     PorscheLoginWallError,
 )
-from custom_components.vag_connect.config_flow import _map_error, _validate_credentials
+from custom_components.mycupra_connect.config_flow import _map_error, _validate_credentials
 
 
 class _FakeNonPorscheClient:
@@ -32,7 +32,7 @@ async def test_captcha_kwargs_forwarded_for_porsche_instance():
     client = PorscheClient.__new__(PorscheClient)
     client.authenticate = AsyncMock()  # type: ignore[method-assign]
     with patch(
-        "custom_components.vag_connect.cariad.CariadClientFactory.create",
+        "custom_components.mycupra_connect.cariad.CariadClientFactory.create",
         return_value=client,
     ):
         await _validate_credentials(
@@ -52,7 +52,7 @@ async def test_captcha_kwargs_never_forwarded_to_other_brands():
     other brands' authenticate() signatures would TypeError on them."""
     client = _FakeNonPorscheClient()
     with patch(
-        "custom_components.vag_connect.cariad.CariadClientFactory.create",
+        "custom_components.mycupra_connect.cariad.CariadClientFactory.create",
         return_value=client,
     ):
         await _validate_credentials(
@@ -71,7 +71,7 @@ async def test_captcha_required_error_propagates_uncaught():
         side_effect=PorscheCaptchaRequiredError("data:image/svg+xml;base64,X", "st", "ver")
     )
     with patch(
-        "custom_components.vag_connect.cariad.CariadClientFactory.create",
+        "custom_components.mycupra_connect.cariad.CariadClientFactory.create",
         return_value=client,
     ), pytest.raises(PorscheCaptchaRequiredError) as excinfo:
         await _validate_credentials(None, "porsche", "a@b.com", "pw")
@@ -88,7 +88,7 @@ class TestLoginWallMapping:
         client = PorscheClient.__new__(PorscheClient)
         client.authenticate = AsyncMock(side_effect=PorscheLoginWallError())  # type: ignore[method-assign]
         with patch(
-            "custom_components.vag_connect.cariad.CariadClientFactory.create",
+            "custom_components.mycupra_connect.cariad.CariadClientFactory.create",
             return_value=client,
         ), pytest.raises(ValueError) as excinfo:
             await _validate_credentials(None, "porsche", "a@b.com", "pw")
@@ -108,7 +108,7 @@ class TestLoginWallMapping:
             side_effect=AuthenticationError("Porsche auth failed — wrong credentials")
         )
         with patch(
-            "custom_components.vag_connect.cariad.CariadClientFactory.create",
+            "custom_components.mycupra_connect.cariad.CariadClientFactory.create",
             return_value=client,
         ), pytest.raises(ValueError) as excinfo:
             await _validate_credentials(None, "porsche", "a@b.com", "pw")

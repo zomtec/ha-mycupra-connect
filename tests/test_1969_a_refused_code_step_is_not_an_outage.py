@@ -31,10 +31,10 @@ import json
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthProxyUnavailableError,
 )
-from custom_components.vag_connect.config_flow import _map_error
+from custom_components.mycupra_connect.config_flow import _map_error
 
 _KEY = "authproxy_refused"
 
@@ -68,7 +68,7 @@ class TestTheRaiseSiteKeepsTheReason:
         import inspect
         import textwrap
 
-        from custom_components.vag_connect.cariad.auth import _website_authproxy
+        from custom_components.mycupra_connect.cariad.auth import _website_authproxy
 
         src = textwrap.dedent(inspect.getsource(_website_authproxy))
         tree = ast.parse(src)
@@ -94,8 +94,8 @@ class TestBothFlowsSplitTheVerdict:
 
     @pytest.mark.parametrize(
         "module",
-        ["custom_components.vag_connect.config_flow",
-         "custom_components.vag_connect._vwde_reauth"],
+        ["custom_components.mycupra_connect.config_flow",
+         "custom_components.mycupra_connect._vwde_reauth"],
     )
     def test_a_4xx_raises_the_refused_key(self, module: str) -> None:
         import ast
@@ -142,8 +142,8 @@ class TestTheKeyActuallyReachesTheUser:
 
     @pytest.mark.parametrize(
         "path",
-        ["custom_components/vag_connect/strings.json"]
-        + sorted(glob.glob("custom_components/vag_connect/translations/*.json")),
+        ["custom_components/mycupra_connect/strings.json"]
+        + sorted(glob.glob("custom_components/mycupra_connect/translations/*.json")),
     )
     def test_the_text_exists_in_every_language(self, path: str) -> None:
         """House convention: a config error key is present in all 13 files."""
@@ -155,7 +155,7 @@ class TestTheKeyActuallyReachesTheUser:
     def test_the_wording_does_not_promise_it_passes(self) -> None:
         """The whole point: this key must not repeat the 'wait' advice."""
         d = json.loads(
-            io.open("custom_components/vag_connect/strings.json", encoding="utf-8").read()
+            io.open("custom_components/mycupra_connect/strings.json", encoding="utf-8").read()
         )
         text = d["config"]["error"][_KEY].lower()
         for promise in ("temporarily unavailable", "wait 5", "try again later"):
@@ -175,7 +175,7 @@ class TestTheKeyActuallyReachesTheUser:
         gives us nothing here.
         """
         d = json.loads(
-            io.open("custom_components/vag_connect/strings.json", encoding="utf-8").read()
+            io.open("custom_components/mycupra_connect/strings.json", encoding="utf-8").read()
         )
         text = d["config"]["error"][_KEY].lower()
         assert "exact reason" not in text, "the unkeepable promise is back"
@@ -210,7 +210,7 @@ class TestTheKeyActuallyReachesTheUser:
         asks the user to *test* it wastes the finding.
         """
         d = json.loads(
-            io.open("custom_components/vag_connect/strings.json", encoding="utf-8").read()
+            io.open("custom_components/mycupra_connect/strings.json", encoding="utf-8").read()
         )
         text = d["config"]["error"][_KEY].lower()
         assert "volkswagen.de" in text, "the remedy has to name the site"
@@ -235,7 +235,7 @@ class TestTheKeyActuallyReachesTheUser:
         If someone later makes the parser understand these bodies, this test
         fails and the text can be improved with it — which is the right order.
         """
-        from custom_components.vag_connect.cariad.auth._eu_data_act import (
+        from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
             _login_error,
         )
 
@@ -255,7 +255,7 @@ class TestTheKeyActuallyReachesTheUser:
 
     def test_the_german_text_is_german_and_uses_real_umlauts(self) -> None:
         d = json.loads(
-            io.open("custom_components/vag_connect/translations/de.json", encoding="utf-8").read()
+            io.open("custom_components/mycupra_connect/translations/de.json", encoding="utf-8").read()
         )
         text = d["config"]["error"][_KEY]
         assert "Passwort" in text, "de.json carries the English sentence"

@@ -19,13 +19,13 @@ from datetime import datetime
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.vehicle_cache import (
+from custom_components.mycupra_connect.cariad.vehicle_cache import (
     CARRY_FORWARD_FIELDS,
     reconcile,
     strip_runtime,
 )
-from custom_components.vag_connect.entity_base import VagConnectEntity
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
+from custom_components.mycupra_connect.entity_base import VagConnectEntity
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
 
 _ENTITY_ATTRS = VagConnectEntity.extra_state_attributes
 
@@ -206,8 +206,8 @@ def _overlay_poll(previous: dict[str, Any], fresh: dict[str, Any],
     import asyncio
     from types import SimpleNamespace
 
-    from custom_components.vag_connect.cariad.models import VehicleData
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     enriched, _ = reconcile(previous, fresh)
     data = VehicleData(vin="X")
@@ -251,7 +251,7 @@ def test_the_last_official_overwrite_drops_the_whole_map() -> None:
 def test_the_optimistic_hold_does_not_touch_the_carried_marker() -> None:
     import inspect
 
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     assert "_clear_carried_marker" not in inspect.getsource(
         VagConnectCoordinator._apply_optimistic_hold
@@ -272,7 +272,7 @@ def test_a_value_imported_from_the_export_is_not_marked_carried() -> None:
 
 
 def test_a_gap_filled_export_value_is_not_marked_carried_on_the_next_poll() -> None:
-    from custom_components.vag_connect.coordinator import _gap_fill_from_export
+    from custom_components.mycupra_connect.coordinator import _gap_fill_from_export
 
     car: dict[str, Any] = {"odometer_km": None, "fuel_level": 40}
     export = {
@@ -290,7 +290,7 @@ def test_a_gap_filled_export_value_is_not_marked_carried_on_the_next_poll() -> N
 
 
 def test_the_gap_fill_treats_the_carried_map_as_provenance() -> None:
-    from custom_components.vag_connect.coordinator import (
+    from custom_components.mycupra_connect.coordinator import (
         _PROVENANCE_MAPS,
         _gap_fill_from_export,
         _release_held,

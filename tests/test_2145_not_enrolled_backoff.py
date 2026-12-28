@@ -13,12 +13,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import (
     _SELECTIVESTATUS_UNSERVED_STRIKES,
     VWEUClient,
     _is_not_enrolled_404,
 )
-from custom_components.vag_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.exceptions import APIError
 
 _VIN = "WAUZZZF1ZPX000001"
 _URL = "https://emea.bff.cariad.digital/vehicle/v1/vehicles/x/selectivestatus"
@@ -60,7 +60,7 @@ async def test_code_2104_backs_off_on_first_hit(
 ) -> None:
     c = _client()
     c._get = AsyncMock(side_effect=_err(404, _BODY_2104))  # type: ignore[method-assign]
-    with caplog.at_level(logging.DEBUG, logger="custom_components.vag_connect"):
+    with caplog.at_level(logging.DEBUG, logger="custom_components.mycupra_connect"):
         data = await c.get_status(_VIN)  # no raise: nothing for the reporter
         calls = c._get.call_count
         data2 = await c.get_status(_VIN)

@@ -20,7 +20,7 @@ that these tests pin:
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth.porsche import _locale_params
+from custom_components.mycupra_connect.cariad.auth.porsche import _locale_params
 
 
 def test_full_locale():
@@ -82,7 +82,7 @@ def test_client_hands_its_locale_to_the_login():
     import asyncio
     from unittest.mock import MagicMock
 
-    from custom_components.vag_connect.cariad.api.porsche import PorscheClient
+    from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
 
     c = PorscheClient.__new__(PorscheClient)
     c._email, c._password = "a@b.c", "pw"
@@ -107,7 +107,7 @@ def test_authorize_sends_the_params(monkeypatch):
     """The params reach the real /authorize query, not just the helper."""
     import asyncio
 
-    from custom_components.vag_connect.cariad.auth import porsche as mod
+    from custom_components.mycupra_connect.cariad.auth import porsche as mod
 
     seen: dict = {}
 
@@ -166,7 +166,7 @@ def test_the_interactive_config_flow_login_also_gets_the_locale():
     them."""
     import inspect
 
-    from custom_components.vag_connect import config_flow as cf
+    from custom_components.mycupra_connect import config_flow as cf
 
     src = inspect.getsource(cf._validate_credentials)
     assert "_ha_language" in src and "_ha_country" in src, (

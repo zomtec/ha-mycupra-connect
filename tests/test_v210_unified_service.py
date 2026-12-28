@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""v2.10.0 - tests for the unified ``vag_connect.execute_vehicle_action`` service.
+"""v2.10.0 - tests for the unified ``mycupra_connect.execute_vehicle_action`` service.
 
 Coverage:
 
@@ -15,7 +15,7 @@ Coverage:
    in depth) and raises ``HomeAssistantError``.
 5. An unknown ``device_id`` raises ``ServiceValidationError``.
 
-The ``custom_components.vag_connect`` package imports Home Assistant at
+The ``custom_components.mycupra_connect`` package imports Home Assistant at
 top level so every test in this file is tagged ``ha_required`` and
 auto-skips when HA is not installed (see ``tests/conftest.py``).
 """
@@ -27,7 +27,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.const import DOMAIN
+from custom_components.mycupra_connect.const import DOMAIN
 
 pytestmark = pytest.mark.ha_required
 
@@ -65,13 +65,13 @@ class TestExecuteVehicleActionMap:
     }
 
     def test_map_has_expected_keys(self) -> None:
-        from custom_components.vag_connect import EXECUTE_VEHICLE_ACTION_MAP
+        from custom_components.mycupra_connect import EXECUTE_VEHICLE_ACTION_MAP
 
         assert set(EXECUTE_VEHICLE_ACTION_MAP.keys()) == self.EXPECTED_KEYS
 
     def test_every_action_has_matching_coordinator_method(self) -> None:
-        from custom_components.vag_connect import EXECUTE_VEHICLE_ACTION_MAP
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect import EXECUTE_VEHICLE_ACTION_MAP
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         missing = [
             (action, method_name)
@@ -93,12 +93,12 @@ class TestExecuteVehicleActionMap:
 
         import yaml
 
-        from custom_components.vag_connect import EXECUTE_VEHICLE_ACTION_MAP
+        from custom_components.mycupra_connect import EXECUTE_VEHICLE_ACTION_MAP
 
         yaml_path = (
             Path(__file__).resolve().parent.parent
             / "custom_components"
-            / "vag_connect"
+            / "mycupra_connect"
             / "services.yaml"
         )
         parsed = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
@@ -189,8 +189,8 @@ def _register_services_with_patched_dr(hass: MagicMock) -> None:
     crash on the MagicMock'd hass. Pytest's test isolation cleans up
     any module-level side effects between tests anyway.
     """
-    from custom_components.vag_connect import _register_services
-    from custom_components.vag_connect import dr as _dr_mod  # type: ignore[attr-defined]
+    from custom_components.mycupra_connect import _register_services
+    from custom_components.mycupra_connect import dr as _dr_mod  # type: ignore[attr-defined]
 
     _dr_mod.async_get = MagicMock(return_value=hass._device_registry)  # type: ignore[attr-defined]
     _register_services(hass)

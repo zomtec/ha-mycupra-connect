@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Additional catalogue-enum coverage from independent review."""
 import pytest
-from custom_components.vag_connect.cariad.auth._eu_data_act import map_dataset_to_vehicle_data
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import map_dataset_to_vehicle_data
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def slot(index, engine):

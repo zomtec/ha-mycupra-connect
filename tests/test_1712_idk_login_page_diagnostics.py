@@ -59,15 +59,15 @@ class _Session:
 
 
 def _idk():
-    from custom_components.vag_connect.cariad.api.vw_na import BRAND_VW_NA
-    from custom_components.vag_connect.cariad.auth.idk import IDKAuth
+    from custom_components.mycupra_connect.cariad.api.vw_na import BRAND_VW_NA
+    from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
 
     return IDKAuth(_Session(), BRAND_VW_NA)
 
 
 def _raise_for(html: str, login_url: str | None = None) -> str:
     """Return the message of the AuthenticationError the parser raises."""
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     kwargs = {} if login_url is None else {"login_url": login_url}
     with pytest.raises(AuthenticationError) as excinfo:
@@ -212,7 +212,7 @@ def test_a_parseable_legacy_page_does_not_raise_here() -> None:
 # in the archived captures.
 # ---------------------------------------------------------------------------
 def test_the_token_exchange_message_carries_the_code_when_present() -> None:
-    from custom_components.vag_connect.cariad.auth.idk import _token_exchange_detail
+    from custom_components.mycupra_connect.cariad.auth.idk import _token_exchange_detail
 
     msg = _token_exchange_detail(400, '{"error":"invalid_client"}')
     assert "400" in msg and "invalid_client" in msg

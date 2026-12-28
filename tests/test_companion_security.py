@@ -8,15 +8,15 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.companion.relay import (
+from custom_components.mycupra_connect.companion.relay import (
     AGENT_TOKEN_HEADER,
     ensure_relay_view,
     handle_agent_request,
     register_relay,
 )
-from custom_components.vag_connect.companion.screen import parse_ui_dump
-from custom_components.vag_connect.config_flow import VagConnectConfigFlow
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
+from custom_components.mycupra_connect.const import (
     CONF_ADB_HOST,
     CONF_BRAND,
     CONF_COMPANION_ADDON_TOKEN,
@@ -27,7 +27,7 @@ from custom_components.vag_connect.const import (
     CONF_VIN,
     STRATEGY_COMPANION_ADB,
 )
-from custom_components.vag_connect.diagnostics import (
+from custom_components.mycupra_connect.diagnostics import (
     _REDACT_KEYS,
     async_get_config_entry_diagnostics,
 )
@@ -116,7 +116,7 @@ async def test_generated_agent_token_can_create_entry_without_probe():
 ])
 def test_xml_declarations_are_rejected_before_parsing(declaration):
     xml = declaration + '<hierarchy><node text="&place;"/></hierarchy>'
-    with patch("custom_components.vag_connect.companion.screen.ET.fromstring") as parse:
+    with patch("custom_components.mycupra_connect.companion.screen.ET.fromstring") as parse:
         assert parse_ui_dump(xml) == []
     parse.assert_not_called()
 
@@ -205,7 +205,7 @@ async def test_relay_view_uses_supported_hass_app_key(monkeypatch, modern):
     ensure_relay_view(hass)
     view = hass.http.register_view.call_args.args[0]()
     request = SimpleNamespace(app={key: hass})
-    with patch("custom_components.vag_connect.companion.relay.handle_agent_request",
+    with patch("custom_components.mycupra_connect.companion.relay.handle_agent_request",
                new=AsyncMock(return_value=(200, {"command": None}))) as handle:
         await view.post(request)
     handle.assert_awaited_once_with(hass, request)

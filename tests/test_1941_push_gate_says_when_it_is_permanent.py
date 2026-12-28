@@ -31,12 +31,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-_LOGGER_NAME = "custom_components.vag_connect.coordinator"
+_LOGGER_NAME = "custom_components.mycupra_connect.coordinator"
 
 
 def _coordinator(client: object, *, brand: str = "volkswagen", vins=("WVW1",)):
     """A coordinator stripped to exactly what the gate reads."""
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = SimpleNamespace(

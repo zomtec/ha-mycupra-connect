@@ -28,7 +28,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_STRATEGY,
     DOMAIN,
     STRATEGY_COMPANION_ADB,
@@ -68,7 +68,7 @@ def _built_keys(
 ) -> set[str]:
     from homeassistant.helpers import entity_registry as er
 
-    from custom_components.vag_connect import sensor as sensor_mod
+    from custom_components.mycupra_connect import sensor as sensor_mod
 
     monkeypatch.setattr(er, "async_get", lambda _hass: registry)
     coord = MagicMock()

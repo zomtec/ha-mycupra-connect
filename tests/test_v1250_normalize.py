@@ -15,7 +15,7 @@ from pathlib import Path
 
 from hypothesis import given, settings, strategies as st
 
-_ROOT = Path(__file__).resolve().parent.parent / "custom_components" / "vag_connect" / "cariad"
+_ROOT = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect" / "cariad"
 
 
 def _load(name: str, file: str):

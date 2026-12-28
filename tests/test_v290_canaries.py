@@ -13,11 +13,11 @@ from pathlib import Path
 
 
 _ROOT = Path(__file__).resolve().parent.parent
-_PKG = _ROOT / "custom_components" / "vag_connect"
+_PKG = _ROOT / "custom_components" / "mycupra_connect"
 
 
 def test_canaries_module_imports() -> None:
-    from custom_components.vag_connect import _canaries
+    from custom_components.mycupra_connect import _canaries
     assert len(_canaries.ALL_CANARIES) == 6
 
 
@@ -56,7 +56,7 @@ def test_website_authproxy_carries_canary() -> None:
 def test_all_canaries_have_anchor() -> None:
     """Belt-and-braces: every value in ALL_CANARIES must appear at
     least once in the package (any file)."""
-    from custom_components.vag_connect import _canaries
+    from custom_components.mycupra_connect import _canaries
     all_text = "\n".join(
         p.read_text(encoding="utf-8")
         for p in _PKG.rglob("*.py")

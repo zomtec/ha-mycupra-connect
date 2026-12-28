@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.vag_connect import spritmonitor as sm
+from custom_components.mycupra_connect import spritmonitor as sm
 
 VIN_A = "TMBZZZNYTESTCAR01"
 VIN_B = "TMBZZZNYTESTCAR02"
@@ -458,7 +458,7 @@ def _vehicle(**values: Any) -> dict[str, Any]:
 
 
 def _push(session: _Session) -> Any:
-    from custom_components.vag_connect import spritmonitor_push as smp
+    from custom_components.mycupra_connect import spritmonitor_push as smp
 
     hass = MagicMock()
     hass.config.time_zone = "Europe/Berlin"
@@ -474,7 +474,7 @@ def _push(session: _Session) -> Any:
 
 
 def _run_polls(push: Any, polls: list[tuple[dict[str, Any], datetime]], data: dict[str, Any]) -> None:
-    from custom_components.vag_connect import spritmonitor_push as smp
+    from custom_components.mycupra_connect import spritmonitor_push as smp
 
     async def _go() -> None:
         for vehicle, now in polls:
@@ -595,7 +595,7 @@ def test_unreachable_waits_without_giving_up() -> None:
 
 
 def _flow(brand: str = "skoda", data: dict[str, Any] | None = None) -> Any:
-    from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 
     entry = MagicMock()
     entry.entry_id = "E1"
@@ -729,7 +729,7 @@ def test_a_refused_logbook_pauses_only_its_own_car() -> None:
     data["spritmonitor"]["cars"][VIN_B] = {
         **_target(vehicle=42).as_dict(), "since": (T0 - timedelta(days=1)).isoformat(),
     }
-    from custom_components.vag_connect import spritmonitor_push as smp
+    from custom_components.mycupra_connect import spritmonitor_push as smp
 
     async def _go() -> None:
         for vehicle, now in _evening():
@@ -753,7 +753,7 @@ def test_readings_are_saved_with_a_delay_and_sends_at_once() -> None:
 
 @pytest.mark.ha_required
 def test_diagnostics_never_show_the_spritmonitor_settings() -> None:
-    from custom_components.vag_connect import diagnostics
+    from custom_components.mycupra_connect import diagnostics
 
     scrubbed = diagnostics._scrub(  # noqa: SLF001
         {"spritmonitor": {"token": "secret", "cars": {VIN_A: {"label": "Skoda (M AB 1)"}}}}

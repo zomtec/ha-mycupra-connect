@@ -34,7 +34,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _coordinator(brand: str = "audi") -> VagConnectCoordinator:
@@ -169,7 +169,7 @@ def test_the_card_asks_for_the_label() -> None:
     import ast
     import pathlib
 
-    import custom_components.vag_connect.coordinator as coord_mod
+    import custom_components.mycupra_connect.coordinator as coord_mod
 
     source = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8")
     tree = ast.parse(source)

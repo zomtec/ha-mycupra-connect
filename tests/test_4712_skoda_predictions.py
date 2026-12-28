@@ -10,7 +10,7 @@ owner-only WRITE and is deliberately not wired.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.coordinator import _parse_predictive_maintenance
+from custom_components.mycupra_connect.coordinator import _parse_predictive_maintenance
 
 _PREDICTION = {
     "type": "BRAKE_PADS",

@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
 VIN = "TMBJJ7NX1M0000003"
 

@@ -34,10 +34,10 @@ from __future__ import annotations
 
 import base64
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 # The field names exactly as the five reports carry them.
 _PREFIX = "LL_TirePressMonit1UDS_ReadDataByIdentMeasuValue_"

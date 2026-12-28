@@ -12,8 +12,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.entity_base import VagConnectEntity
-from custom_components.vag_connect.device_tracker import VagConnectTracker
+from custom_components.mycupra_connect.entity_base import VagConnectEntity
+from custom_components.mycupra_connect.device_tracker import VagConnectTracker
 
 _IMG = {"MYAPN8NB": "https://img.example/car.png"}
 

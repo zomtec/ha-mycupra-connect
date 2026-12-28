@@ -14,10 +14,10 @@ leaf shipped beside it is deliberately NOT consumed — it is an identified valu
 that may yet deserve an entity, so it stays a genuine discovery under #1816
 (the no-suppression policy, see test_4712).
 """
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _map(fields: dict[str, str]) -> VehicleData:

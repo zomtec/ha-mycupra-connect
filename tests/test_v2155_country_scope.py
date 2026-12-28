@@ -39,13 +39,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
 )
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _CONFIG_FLOW_PY = (
-    _REPO_ROOT / "custom_components" / "vag_connect" / "config_flow.py"
+    _REPO_ROOT / "custom_components" / "mycupra_connect" / "config_flow.py"
 )
 
 

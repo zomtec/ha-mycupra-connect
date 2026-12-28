@@ -14,11 +14,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import (
     _SELECTIVESTATUS_UNSERVED_STRIKES,
     VWEUClient,
 )
-from custom_components.vag_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.exceptions import APIError
 
 _VIN = "WVWZZZE1ZPX000001"
 _URL = "https://emea.bff.cariad.digital/vehicle/v1/vehicles/x/selectivestatus"

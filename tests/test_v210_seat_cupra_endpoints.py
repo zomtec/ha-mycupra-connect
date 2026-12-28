@@ -40,7 +40,7 @@ pytestmark = pytest.mark.ha_required
 
 
 def _client():
-    from custom_components.vag_connect.cariad.api.seat_cupra import (
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import (
         SeatCupraClient,
     )
 
@@ -60,7 +60,7 @@ class TestNotificationsParser:
     """Pin the contract: notifications response -> VehicleData fields."""
 
     def _parse(self, notifications_resp):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="V1")
 
@@ -154,7 +154,7 @@ class TestNotificationsParser:
 
 class TestPermissionsParser:
     def _parse(self, permissions_resp):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="V1")
         if isinstance(permissions_resp, dict):
@@ -278,7 +278,7 @@ def _read_temp_c(block):
 
 class TestEngineMeasurementsParser:
     def _parse(self, engine_measurements):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="V1")
         if isinstance(engine_measurements, dict):
@@ -387,7 +387,7 @@ class TestEngineMeasurementsParser:
 
 class TestChargingModesParser:
     def _parse(self, charging_modes_resp):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="V1")
         if isinstance(charging_modes_resp, dict):
@@ -472,7 +472,7 @@ class TestSeatCupraClientNewMethods:
 
     @pytest.mark.asyncio
     async def test_get_charging_modes_soft_fails_on_404(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _client()
         client._get = AsyncMock(
@@ -483,7 +483,7 @@ class TestSeatCupraClientNewMethods:
 
     @pytest.mark.asyncio
     async def test_get_charging_profiles_soft_fails_on_403(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _client()
         client._get = AsyncMock(
@@ -545,7 +545,7 @@ class TestSeatCupraClientNewMethods:
 
     @pytest.mark.asyncio
     async def test_find_charging_stations_404_returns_empty(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _client()
         client._get = AsyncMock(
@@ -576,7 +576,7 @@ class TestSeatCupraClientNewMethods:
 class TestCoordinatorDispatch:
     @pytest.mark.asyncio
     async def test_async_update_charging_settings_calls_client_method(self):
-        from custom_components.vag_connect.coordinator import (
+        from custom_components.mycupra_connect.coordinator import (
             VagConnectCoordinator,
         )
 
@@ -606,7 +606,7 @@ class TestPhantomProtection:
     """Pin: every new field lives in the platform's _DATA_PRESENT_REQUIRED."""
 
     def test_new_sensor_keys_gated(self):
-        from custom_components.vag_connect.sensor import (
+        from custom_components.mycupra_connect.sensor import (
             _DATA_PRESENT_REQUIRED,
         )
 
@@ -624,7 +624,7 @@ class TestPhantomProtection:
             )
 
     def test_new_binary_sensor_keys_gated(self):
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _DATA_PRESENT_REQUIRED as BIN_REQUIRED,
         )
 

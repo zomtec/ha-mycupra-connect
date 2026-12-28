@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad._util import safe_error_token
+from custom_components.mycupra_connect.cariad._util import safe_error_token
 
 
 # ── The bounded token helper ────────────────────────────────────────────────
@@ -57,7 +57,7 @@ def test_non_string_input_does_not_raise() -> None:
 # ── _finalise_login ─────────────────────────────────────────────────────────
 
 def _proxy():
-    from custom_components.vag_connect.cariad.auth._website_authproxy import (
+    from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
         WebsiteAuthProxyConnector,
     )
 
@@ -72,7 +72,7 @@ def _proxy():
 
 def test_an_error_page_on_the_right_host_is_not_a_login() -> None:
     """The reported failure: the host matches, so it used to count as success."""
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     p = _proxy()
     with pytest.raises(AuthenticationError) as excinfo:
@@ -83,7 +83,7 @@ def test_an_error_page_on_the_right_host_is_not_a_login() -> None:
 
 def test_the_error_value_is_bounded_in_the_message() -> None:
     """An upstream-controlled parameter must not ride into a pasted report."""
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     p = _proxy()
     with pytest.raises(AuthenticationError) as excinfo:
@@ -111,7 +111,7 @@ def test_a_clean_landing_with_other_query_params_still_logs_in() -> None:
 
 def test_a_foreign_host_still_fails() -> None:
     """Unchanged: ending somewhere else was already a failure."""
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     p = _proxy()
     with pytest.raises(AuthenticationError):
@@ -124,7 +124,7 @@ def test_the_two_paths_now_agree() -> None:
     path apply the same rule, instead of only the latter checking."""
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _website_authproxy
+    from custom_components.mycupra_connect.cariad.auth import _website_authproxy
 
     src = inspect.getsource(_website_authproxy.WebsiteAuthProxyConnector._finalise_login)
     assert "error" in src, "the finaliser does not look at the error parameter"

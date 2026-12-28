@@ -13,7 +13,7 @@ import time
 
 
 def _client():
-    from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+    from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
     c = CariadBaseClient.__new__(CariadBaseClient)
     c._brand = type("B", (), {"name": "volkswagen"})()
     c._lock_history = []
@@ -74,7 +74,7 @@ class TestRepairIssueIntegration:
     def test_raise_function_signature(self):
         # Smoke import; the function exists and has the expected
         # positional/keyword args. We don't drive HA here.
-        from custom_components.vag_connect.repairs import (
+        from custom_components.mycupra_connect.repairs import (
             raise_issue_account_locked,
             clear_account_locked_issue,
         )
@@ -88,7 +88,7 @@ class TestRepairIssueIntegration:
     def test_translation_keys_present_in_all_langs(self):
         import json
         from pathlib import Path
-        base = Path(__file__).resolve().parent.parent / "custom_components" / "vag_connect"
+        base = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect"
         for lang in ("en", "de", "cs", "es", "fr", "nl", "pl", "sv"):
             p = base / "translations" / f"{lang}.json"
             with open(p, encoding="utf-8") as f:

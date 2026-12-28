@@ -16,9 +16,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.plugandplay import PlugAndPlayCloudClient
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-from custom_components.vag_connect.cariad.models import BRAND_AUDI_ACPP, TokenSet
+from custom_components.mycupra_connect.cariad.api.plugandplay import PlugAndPlayCloudClient
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.models import BRAND_AUDI_ACPP, TokenSet
 
 
 class _Resp:
@@ -103,6 +103,6 @@ async def test_persistent_401_raises_auth_error_not_apierror():
 
 
 def test_acpp_polls_hourly_by_default():
-    from custom_components.vag_connect.const import recommended_scan_interval
+    from custom_components.mycupra_connect.const import recommended_scan_interval
     assert recommended_scan_interval("audi_acpp") == 60      # dongle syncs on-drive
     assert recommended_scan_interval("skoda") == 30          # unchanged

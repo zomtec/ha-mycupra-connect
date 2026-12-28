@@ -14,20 +14,20 @@ import logging
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.charge_target import find_charge_target_row
-from custom_components.vag_connect.companion.climate import ClimateController
-from custom_components.vag_connect.companion.departure import (
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.charge_target import find_charge_target_row
+from custom_components.mycupra_connect.companion.climate import ClimateController
+from custom_components.mycupra_connect.companion.departure import (
     departure_rows,
     read_timer_details,
 )
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.screen import UiNode
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.screen import UiNode
 
 VW = PRESETS["volkswagen"]
 PARKING = next(n for n in VW.nav_reads if n.name == "parking_position")
 SECRET = "Teststrasse 12 47.123456, 8.654321"
-_PKG = "custom_components.vag_connect.companion"
+_PKG = "custom_components.mycupra_connect.companion"
 
 
 def _text(text: str) -> UiNode:

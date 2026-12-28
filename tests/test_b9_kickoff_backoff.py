@@ -15,10 +15,10 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
-_SCRAPER = "custom_components.vag_connect.cariad.auth._data_act_scraper.DataActScraper"
+_SCRAPER = "custom_components.mycupra_connect.cariad.auth._data_act_scraper.DataActScraper"
 _SESS = "homeassistant.helpers.aiohttp_client.async_get_clientsession"
 _VIN = "WVWZZZAUZFW000000"
 

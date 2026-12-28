@@ -15,7 +15,7 @@ import json
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 
-from custom_components.vag_connect.cariad._util import json_safe
+from custom_components.mycupra_connect.cariad._util import json_safe
 
 
 class TestJsonSafePrimitives:

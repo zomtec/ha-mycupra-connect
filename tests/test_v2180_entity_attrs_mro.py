@@ -29,17 +29,17 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.binary_sensor import (
+from custom_components.mycupra_connect.binary_sensor import (
     VagAbrpDataChangedSensor,
     VagConnectBinarySensor,
 )
-from custom_components.vag_connect.device_tracker import VagConnectTracker
-from custom_components.vag_connect.entity_base import VagConnectEntity
-from custom_components.vag_connect.image import (
+from custom_components.mycupra_connect.device_tracker import VagConnectTracker
+from custom_components.mycupra_connect.entity_base import VagConnectEntity
+from custom_components.mycupra_connect.image import (
     VagRenderImageEntity,
     VagSkodaWidgetImageEntity,
 )
-from custom_components.vag_connect.sensor import ReporterSensor, VagConnectSensor
+from custom_components.mycupra_connect.sensor import ReporterSensor, VagConnectSensor
 
 _PLATFORM_CLASSES = [
     VagConnectSensor,
@@ -69,7 +69,7 @@ def test_no_platform_reintroduces_an_override() -> None:
     import ast
     import pathlib
 
-    root = pathlib.Path(__file__).resolve().parents[1] / "custom_components/vag_connect"
+    root = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
     offenders = []
     for path in sorted(root.glob("*.py")):
         if path.name == "entity_base.py":

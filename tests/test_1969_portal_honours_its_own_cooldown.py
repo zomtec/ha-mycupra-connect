@@ -22,12 +22,12 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad._util import retry_after_seconds
-from custom_components.vag_connect.cariad.auth import _eu_data_act as mod
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad._util import retry_after_seconds
+from custom_components.mycupra_connect.cariad.auth import _eu_data_act as mod
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     UpstreamUnavailableError,
 )
 
@@ -180,7 +180,7 @@ class TestTheParserIsSharedNotCopied:
         """One implementation. #1850's staticmethod shape is kept on purpose."""
         import inspect
 
-        from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
 
         attr = inspect.getattr_static(CariadBaseClient, "_retry_after_seconds")
         assert isinstance(attr, staticmethod), "the shape #1850 pins was lost"

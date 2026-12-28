@@ -23,12 +23,12 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock
 
-from custom_components.vag_connect.cariad.api.graphql import (
+from custom_components.mycupra_connect.cariad.api.graphql import (
     _PREFERRED_ORDER,
     VehicleImageFetcher,
 )
-from custom_components.vag_connect.cariad.auth import _website_authproxy
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth import _website_authproxy
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     _STATIC_IMAGES_TTL_S,
     _STATIC_MASTER_TTL_S,
     WebsiteAuthProxyConnector,

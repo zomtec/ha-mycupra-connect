@@ -9,7 +9,7 @@ genuine reading.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.vw_na import _na_range_km
+from custom_components.mycupra_connect.cariad.api.vw_na import _na_range_km
 
 
 def test_negative_sentinel_is_screened_to_none() -> None:

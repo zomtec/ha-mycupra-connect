@@ -17,8 +17,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth import _audi_market_config as mc
-from custom_components.vag_connect.cariad.models import (
+from custom_components.mycupra_connect.cariad.auth import _audi_market_config as mc
+from custom_components.mycupra_connect.cariad.models import (
     MYAUDI_APP_VERSION,
     MYAUDI_USER_AGENT,
 )

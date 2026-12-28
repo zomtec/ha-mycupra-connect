@@ -35,12 +35,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect._vwde_reauth import VwDeReauthMixin
-from custom_components.vag_connect.cariad.auth import _website_authproxy as wap
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect._vwde_reauth import VwDeReauthMixin
+from custom_components.mycupra_connect.cariad.auth import _website_authproxy as wap
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     WebsiteConsentRequiredError,
     WebsiteLoginIncompleteError,
 )
@@ -59,7 +59,7 @@ HOOK_CONSENT = "https://consent.vwgroup.io/hooks/marketing?state=SECRETSTATE"
 OTHER_STOP = "https://identity.vwgroup.io/u/login/identifier?state=SECRETSTATE"
 PORTAL_OK = "https://www.volkswagen.de/de/besitzer-und-nutzer/myvolkswagen.html"
 
-COMPONENT = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+COMPONENT = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 
 
 class _Resp:
@@ -201,7 +201,7 @@ def test_options_code_step_names_the_consent_page(
 
 
 def test_setup_code_step_names_the_consent_page() -> None:
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
 
     stub = MagicMock()
     stub._wap_connector = _connector(IDENTITY_CONSENT)
@@ -213,7 +213,7 @@ def test_setup_code_step_names_the_consent_page() -> None:
 
 
 def test_setup_code_step_keeps_the_general_message_for_another_stop() -> None:
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
 
     stub = MagicMock()
     stub._wap_connector = _connector(OTHER_STOP)
@@ -225,7 +225,7 @@ def test_setup_code_step_keeps_the_general_message_for_another_stop() -> None:
 
 
 def test_repair_code_step_names_the_consent_page() -> None:
-    from custom_components.vag_connect.repairs import (
+    from custom_components.mycupra_connect.repairs import (
         _SupplementaryReauthRepairFlow,
     )
 
@@ -271,7 +271,7 @@ def _no_network(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.usefixtures("_no_network")
 def test_setup_password_step_names_the_consent_page() -> None:
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
 
     stub = MagicMock()
     stub._wap_close_session = AsyncMock()
@@ -292,7 +292,7 @@ def test_options_password_step_names_the_consent_page() -> None:
 
 
 def test_the_key_passes_the_setup_allowlist() -> None:
-    from custom_components.vag_connect.config_flow import _map_error
+    from custom_components.mycupra_connect.config_flow import _map_error
 
     assert _map_error("website_consent_required") == "website_consent_required"
 

@@ -16,19 +16,19 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import aiohttp
 import pytest
 
-from custom_components.vag_connect.cariad.api import base
-from custom_components.vag_connect.cariad.api.base import (
+from custom_components.mycupra_connect.cariad.api import base
+from custom_components.mycupra_connect.cariad.api.base import (
     _LOCKOUT_429_S,
     _LOCKOUT_430_S,
     _SKODA_430_PROBE_S,
 )
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import APIError
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 _URL = "https://example.invalid/x"
-_SLEEP = "custom_components.vag_connect.cariad.api.base.asyncio.sleep"
+_SLEEP = "custom_components.mycupra_connect.cariad.api.base.asyncio.sleep"
 
 
 def _resp(status: int, headers: dict[str, str] | None = None) -> AsyncMock:

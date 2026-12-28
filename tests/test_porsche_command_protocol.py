@@ -18,8 +18,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.porsche import PorscheClient
-from custom_components.vag_connect.cariad.exceptions import SpinError, VehicleCommandError
+from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
+from custom_components.mycupra_connect.cariad.exceptions import SpinError, VehicleCommandError
 
 _VIN = "WP0ZZZ99ZTS300001"
 
@@ -292,7 +292,7 @@ class TestCommandStatusPolling:
             return next(clock, 100)
 
         monkeypatch.setattr(
-            "custom_components.vag_connect.cariad.api.porsche.time.monotonic",
+            "custom_components.mycupra_connect.cariad.api.porsche.time.monotonic",
             _fake_monotonic,
         )
         monkeypatch.setattr(asyncio, "sleep", AsyncMock())

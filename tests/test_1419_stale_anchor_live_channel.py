@@ -15,13 +15,13 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from custom_components.vag_connect.cariad._channel_merge import merge_channels
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad._channel_merge import merge_channels
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     map_charging_to_vehicle_data,
     map_maintenance_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.coordinator import _capture_age_s
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.coordinator import _capture_age_s
 
 # 98 h-old portal snapshot vs a live vw.de read from a few minutes ago.
 _NOW = datetime.now(tz=timezone.utc)

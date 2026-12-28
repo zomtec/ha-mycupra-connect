@@ -27,11 +27,11 @@ import pytest
 
 _TRANSLATIONS = (
     Path(__file__).resolve().parents[1]
-    / "custom_components" / "vag_connect" / "translations"
+    / "custom_components" / "mycupra_connect" / "translations"
 )
 _STRINGS = (
     Path(__file__).resolve().parents[1]
-    / "custom_components" / "vag_connect" / "strings.json"
+    / "custom_components" / "mycupra_connect" / "strings.json"
 )
 
 

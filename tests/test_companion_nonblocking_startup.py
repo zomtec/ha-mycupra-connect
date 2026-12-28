@@ -21,8 +21,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.const import (
     CONF_ADB_HOST,
     CONF_STRATEGY,
     CONF_VIN,
@@ -33,7 +33,7 @@ VIN = "WVWZZZE1ZMP000968"
 
 
 def _coord(entry_data: dict[str, Any], restored: dict[str, Any] | None = None) -> Any:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
@@ -82,11 +82,11 @@ def _client(status: Any = None) -> MagicMock:
 
 
 def _run_setup(coord: Any, client: MagicMock) -> bool:
-    from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+    from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
 
     with patch.object(CariadClientFactory, "create", return_value=client), \
          patch(
-             "custom_components.vag_connect.companion.CompanionClient",
+             "custom_components.mycupra_connect.companion.CompanionClient",
              return_value=client,
          ), \
          patch(
@@ -181,8 +181,8 @@ class TestNonCompanionSetupUnchanged:
 def _poll_coord(entry_data: dict[str, Any]) -> tuple[Any, list[float]]:
     """A coordinator wired for exactly one real poll pass; returns the sleeps
     taken before that pass pushed its update."""
-    from custom_components.vag_connect.cariad._error_reporter import ErrorRingBuffer
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.cariad._error_reporter import ErrorRingBuffer
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.vehicles = {VIN: {"vin": VIN}}
@@ -224,7 +224,7 @@ def _poll_coord(entry_data: dict[str, Any]) -> tuple[Any, list[float]]:
 
 
 async def _run_one_poll(coord: Any, **kwargs: Any) -> None:
-    import custom_components.vag_connect.coordinator as mod
+    import custom_components.mycupra_connect.coordinator as mod
 
     orig_sleep = mod.asyncio.sleep
 

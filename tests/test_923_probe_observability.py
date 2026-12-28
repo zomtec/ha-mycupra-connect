@@ -17,8 +17,8 @@ import asyncio
 from typing import Any
 from unittest.mock import AsyncMock
 
-from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
 

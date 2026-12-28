@@ -14,12 +14,12 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect.config_flow import (
+from custom_components.mycupra_connect.config_flow import (
     CONF_SWITCH_VWDE_ONLY,
     VagConnectConfigFlow,
     VagConnectOptionsFlow,
 )
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_PASSWORD,
     CONF_READ_ONLY,
@@ -38,7 +38,7 @@ from custom_components.vag_connect.const import (
     STRATEGY_COMPANION_ADB,
     vehicle_unique_id,
 )
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 COOKIES = [{"name": "auth0", "value": "x", "domain": ".volkswagen.de"}]
 
@@ -241,7 +241,7 @@ def test_coordinator_persists_cookies_for_converted_entry() -> None:
     client._website_proxy = None
     client.get_website_proxy_cookies.return_value = [{"name": "fresh", "value": "y"}]
     coord = _coord(new, client)
-    with patch("custom_components.vag_connect.coordinator._self_update_entry") as upd:
+    with patch("custom_components.mycupra_connect.coordinator._self_update_entry") as upd:
         coord._persist_website_cookies()
     upd.assert_called_once()
     assert upd.call_args.kwargs["data"][CONF_WEBSITE_COOKIES] == [{"name": "fresh", "value": "y"}]

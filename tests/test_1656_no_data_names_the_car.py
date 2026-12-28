@@ -15,7 +15,7 @@ falls back to the brand name, i.e. the previous wording.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN_A = "WVWZZZE1ZMP111111"
 VIN_B = "WVWZZZE1ZMP222222"

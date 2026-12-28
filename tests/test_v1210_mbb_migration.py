@@ -32,7 +32,7 @@ import pytest
 class TestIsCariadWrapper404:
     def test_full_user_report_body_detected(self):
         """Verbatim body from 2026-05-07 user-report log."""
-        from custom_components.vag_connect.cariad._mbb import (
+        from custom_components.mycupra_connect.cariad._mbb import (
             is_cariad_wrapper_404,
         )
         body = (
@@ -46,14 +46,14 @@ class TestIsCariadWrapper404:
 
     def test_retry_true_alone_detected(self):
         """Truncated bodies may only have retry:true marker."""
-        from custom_components.vag_connect.cariad._mbb import (
+        from custom_components.mycupra_connect.cariad._mbb import (
             is_cariad_wrapper_404,
         )
         assert is_cariad_wrapper_404('{"error":{"retry":true}}') is True
         assert is_cariad_wrapper_404("{'error':{'retry': true}}") is True
 
     def test_upstream_marker_alone_detected(self):
-        from custom_components.vag_connect.cariad._mbb import (
+        from custom_components.mycupra_connect.cariad._mbb import (
             is_cariad_wrapper_404,
         )
         body = '{"error":{"info":"Upstream service responded"}}'
@@ -62,13 +62,13 @@ class TestIsCariadWrapper404:
     def test_genuine_404_without_markers_not_detected(self):
         """Plain 404 without Cariad's wrapper markers — could be a
         real integration bug. NOT detected as MBB-backed."""
-        from custom_components.vag_connect.cariad._mbb import (
+        from custom_components.mycupra_connect.cariad._mbb import (
             is_cariad_wrapper_404,
         )
         assert is_cariad_wrapper_404('{"error":{"message":"Not Found"}}') is False
 
     def test_empty_body_not_detected(self):
-        from custom_components.vag_connect.cariad._mbb import (
+        from custom_components.mycupra_connect.cariad._mbb import (
             is_cariad_wrapper_404,
         )
         assert is_cariad_wrapper_404("") is False
@@ -76,7 +76,7 @@ class TestIsCariadWrapper404:
 
     def test_case_insensitive_marker(self):
         """Defensive: backend may change casing in future."""
-        from custom_components.vag_connect.cariad._mbb import (
+        from custom_components.mycupra_connect.cariad._mbb import (
             is_cariad_wrapper_404,
         )
         assert is_cariad_wrapper_404("UPSTREAM SERVICE RESPONDED") is True
@@ -89,12 +89,12 @@ class TestIsCariadWrapper404:
 
 class TestMBBBackendCache:
     def test_initial_get_returns_none(self):
-        from custom_components.vag_connect.cariad._mbb import MBBBackendCache
+        from custom_components.mycupra_connect.cariad._mbb import MBBBackendCache
         cache = MBBBackendCache()
         assert cache.get("VIN1") is None
 
     def test_set_then_get_returns_backend(self):
-        from custom_components.vag_connect.cariad._mbb import MBBBackendCache
+        from custom_components.mycupra_connect.cariad._mbb import MBBBackendCache
         cache = MBBBackendCache()
         cache.set("VIN1", "mbb")
         assert cache.get("VIN1") == "mbb"
@@ -102,13 +102,13 @@ class TestMBBBackendCache:
         assert cache.get("VIN2") == "cariad"
 
     def test_invalid_backend_raises(self):
-        from custom_components.vag_connect.cariad._mbb import MBBBackendCache
+        from custom_components.mycupra_connect.cariad._mbb import MBBBackendCache
         cache = MBBBackendCache()
         with pytest.raises(ValueError, match="must be 'cariad' or 'mbb'"):
             cache.set("VIN1", "unknown_backend")
 
     def test_per_vin_isolation(self):
-        from custom_components.vag_connect.cariad._mbb import MBBBackendCache
+        from custom_components.mycupra_connect.cariad._mbb import MBBBackendCache
         cache = MBBBackendCache()
         cache.set("VIN_AUDI_A4", "mbb")
         cache.set("VIN_AUDI_E_TRON", "cariad")
@@ -116,7 +116,7 @@ class TestMBBBackendCache:
         assert cache.get("VIN_AUDI_E_TRON") == "cariad"
 
     def test_clear_wipes_everything(self):
-        from custom_components.vag_connect.cariad._mbb import MBBBackendCache
+        from custom_components.mycupra_connect.cariad._mbb import MBBBackendCache
         cache = MBBBackendCache()
         cache.set("VIN1", "mbb")
         cache.set("VIN2", "cariad")
@@ -132,22 +132,22 @@ class TestMBBBackendCache:
 
 class TestMBBURLBuilders:
     def test_audi_brand_segment(self):
-        from custom_components.vag_connect.cariad._mbb import mbb_brand_segment
+        from custom_components.mycupra_connect.cariad._mbb import mbb_brand_segment
         assert mbb_brand_segment("audi") == "Audi"
         assert mbb_brand_segment("AUDI") == "Audi"
 
     def test_volkswagen_brand_segment(self):
-        from custom_components.vag_connect.cariad._mbb import mbb_brand_segment
+        from custom_components.mycupra_connect.cariad._mbb import mbb_brand_segment
         assert mbb_brand_segment("volkswagen") == "VW"
         assert mbb_brand_segment("vw_eu") == "VW"
 
     def test_unknown_brand_defaults_to_vw(self):
-        from custom_components.vag_connect.cariad._mbb import mbb_brand_segment
+        from custom_components.mycupra_connect.cariad._mbb import mbb_brand_segment
         assert mbb_brand_segment("unknown") == "VW"
 
     def test_build_mbb_wake_url_audi_de(self):
         """Verbatim URL pattern from upstream audi_services.py:478"""
-        from custom_components.vag_connect.cariad._mbb import build_mbb_wake_url
+        from custom_components.mycupra_connect.cariad._mbb import build_mbb_wake_url
         url = build_mbb_wake_url(
             read_base="https://msg.volkswagen.de",
             brand="audi",
@@ -160,7 +160,7 @@ class TestMBBURLBuilders:
         )
 
     def test_build_mbb_wake_url_vw_de(self):
-        from custom_components.vag_connect.cariad._mbb import build_mbb_wake_url
+        from custom_components.mycupra_connect.cariad._mbb import build_mbb_wake_url
         url = build_mbb_wake_url(
             read_base="https://msg.volkswagen.de",
             brand="volkswagen",
@@ -173,7 +173,7 @@ class TestMBBURLBuilders:
         )
 
     def test_build_mbb_wake_url_other_country(self):
-        from custom_components.vag_connect.cariad._mbb import build_mbb_wake_url
+        from custom_components.mycupra_connect.cariad._mbb import build_mbb_wake_url
         url = build_mbb_wake_url(
             read_base="https://msg.volkswagen.de",
             brand="audi",
@@ -190,9 +190,9 @@ class TestMBBURLBuilders:
 
 class TestMBBConstants:
     def test_setter_base_is_mal_1a(self):
-        from custom_components.vag_connect.cariad._mbb import MBB_SETTER_BASE
+        from custom_components.mycupra_connect.cariad._mbb import MBB_SETTER_BASE
         assert MBB_SETTER_BASE == "https://mal-1a.prd.ece.vwg-connect.com"
 
     def test_default_read_base_is_msg_vw(self):
-        from custom_components.vag_connect.cariad._mbb import MBB_DEFAULT_READ_BASE
+        from custom_components.mycupra_connect.cariad._mbb import MBB_DEFAULT_READ_BASE
         assert MBB_DEFAULT_READ_BASE == "https://msg.volkswagen.de"

@@ -27,7 +27,7 @@ import pytest
 from aiohttp import ClientError, ClientTimeout, TooManyRedirects
 from yarl import URL
 
-from custom_components.vag_connect.cariad.auth._http2 import (
+from custom_components.mycupra_connect.cariad.auth._http2 import (
     H2Session,
     H2TooManyRedirects,
     H2TransportError,
@@ -329,7 +329,7 @@ async def test_httpx_is_handed_the_h2_bucket_and_never_aiohttps(monkeypatch) -> 
         client_context,
     )
 
-    from custom_components.vag_connect.cariad.auth import _http2
+    from custom_components.mycupra_connect.cariad.auth import _http2
 
     captured: dict[str, object] = {}
     real_client = _http2.httpx.AsyncClient
@@ -379,7 +379,7 @@ def test_the_context_is_no_longer_built_by_hand() -> None:
     """
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _http2
+    from custom_components.mycupra_connect.cariad.auth import _http2
 
     src = inspect.getsource(_http2)
     assert "run_in_executor" not in src

@@ -2,8 +2,7 @@
 
 > Audience: end-users who already have VW Group Connect installed and want
 > to surface the entities on a Lovelace dashboard. Covers the most
-> frequent "Add to Dashboard does nothing" troubleshooting plus the
-> dedicated VW Group Connect Lovelace card.
+> frequent "Add to Dashboard does nothing" troubleshooting.
 
 ---
 
@@ -16,7 +15,7 @@ If you just want to drop a sensor onto a card you already have:
 3. Click **+ Add Card** → pick the card type (Entities, Glance,
    Gauge, Sensor)
 4. Search for your VAG entity by VIN (last 6 chars) or
-   `vag_connect` substring
+   `mycupra_connect` substring
 
 If you went via **Settings → Devices → VW Group Connect → \[entity\] →
 Add to Dashboard** instead and your target view didn't appear, see
@@ -73,53 +72,6 @@ quick-workflow. Workaround:
 1. Navigate to the view
 2. Edit Mode (pencil top-right) → **+ Add Card**
 3. Select the entity manually from the picker
-
----
-
-## 🎨 Dedicated VW Group Connect Lovelace Card (BETA)
-
-We maintain a separate Lovelace card optimised for VW Group Connect:
-
-**Repo:** https://github.com/its-me-prash/vag-connect-cards
-
-### Status (as of v2.2.x)
-
-- ✅ **Functional:** PHEV-range-triple, charging-state badge,
-  connection-state indicator, vehicle-render display all work
-- ⚠️ **Cosmetic — BETA:** the card currently ships with a
-  **Mercedes-style background** because the original design
-  inspiration came from a Mercedes HA card. **VAG-themed redesign
-  is in progress** — purely cosmetic, no functional impact
-- 🧪 **Iterating UX:** feedback drives the design direction; please
-  open issues on the card repo with screenshots if something
-  doesn't look right
-
-### Install
-
-1. HACS → Frontend (or Integrations on older HACS)
-2. **+ Explore & Add Repositories** → search `vag-connect-cards`
-3. If not yet listed: **Custom Repositories** → paste
-   `https://github.com/its-me-prash/vag-connect-cards` → Category:
-   Plugin → Add
-4. Install + restart HA
-5. Add to a Lovelace view via **+ Add Card → Custom: VAG Vehicle
-   Card** (or via YAML — see card-repo README)
-
-### When NOT to use the dedicated card
-
-- You want a single-purpose tile (just charge %, just range) →
-  use stock Gauge / Sensor cards
-- You're on a strict-policy install that disallows custom cards →
-  stock cards work everywhere
-- You want full UX-customisation freedom → use Mushroom + templates
-
-### Issues / Feature Requests
-
-Card-specific issues go to the card repo:
-https://github.com/its-me-prash/vag-connect-cards/issues
-
-Integration-specific issues (sensors missing, wrong values, etc.)
-stay here on the integration repo.
 
 ---
 
@@ -204,7 +156,7 @@ lock.q4_e_tron_central_locking
 **Quickest way to discover them:**
 
 1. *Developer Tools → States* (left sidebar bottom)
-2. Filter: `vag_connect` (or your model name / VIN-last-6)
+2. Filter: `mycupra_connect` (or your model name / VIN-last-6)
 3. Copy the `entity_id` column
 
 ---

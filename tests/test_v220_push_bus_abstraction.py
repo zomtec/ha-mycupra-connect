@@ -35,7 +35,7 @@ from __future__ import annotations
 def _make_manager():
     """Minimal PushManager subclass for exercising the inherited
     backoff methods (no live connection)."""
-    from custom_components.vag_connect.cariad.push.base import PushManager
+    from custom_components.mycupra_connect.cariad.push.base import PushManager
 
     class _Stub(PushManager):
         async def start(self) -> None:  # pragma: no cover
@@ -54,28 +54,28 @@ class TestBackoffConstantsExtracted:
     """The constants must live in base.py, not in per-brand modules."""
 
     def test_initial_backoff_in_base(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PUSH_INITIAL_BACKOFF_S,
         )
 
         assert PUSH_INITIAL_BACKOFF_S == 5.0
 
     def test_max_backoff_in_base(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PUSH_MAX_BACKOFF_S,
         )
 
         assert PUSH_MAX_BACKOFF_S == 600.0
 
     def test_multiplier_in_base(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PUSH_BACKOFF_MULTIPLIER,
         )
 
         assert PUSH_BACKOFF_MULTIPLIER == 2.0
 
     def test_fast_retry_threshold_in_base(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PUSH_FAST_RETRY_THRESHOLD,
         )
 
@@ -88,7 +88,7 @@ class TestPerBrandDuplicatesRemoved:
     def test_skoda_no_local_backoff_constants(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.push import skoda_mqtt
+        from custom_components.mycupra_connect.cariad.push import skoda_mqtt
 
         src = inspect.getsource(skoda_mqtt)
         # The old module-level names must NOT appear (would be dead code)
@@ -100,7 +100,7 @@ class TestPerBrandDuplicatesRemoved:
     def test_cupra_no_local_backoff_constants(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.push import cupra_seat_fcm
+        from custom_components.mycupra_connect.cariad.push import cupra_seat_fcm
 
         src = inspect.getsource(cupra_seat_fcm)
         assert "_INITIAL_BACKOFF_S = " not in src
@@ -109,7 +109,7 @@ class TestPerBrandDuplicatesRemoved:
     def test_audi_no_local_backoff_constants(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.push import audi_vw_fcm
+        from custom_components.mycupra_connect.cariad.push import audi_vw_fcm
 
         src = inspect.getsource(audi_vw_fcm)
         assert "_INITIAL_BACKOFF_S = " not in src
@@ -118,7 +118,7 @@ class TestPerBrandDuplicatesRemoved:
     def test_no_brand_has_local_advance_backoff(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.push import (
+        from custom_components.mycupra_connect.cariad.push import (
             audi_vw_fcm,
             cupra_seat_fcm,
             skoda_mqtt,
@@ -138,7 +138,7 @@ class TestPerBrandDuplicatesRemoved:
     def test_no_brand_imports_random_module(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.push import (
+        from custom_components.mycupra_connect.cariad.push import (
             audi_vw_fcm,
             cupra_seat_fcm,
             skoda_mqtt,
@@ -156,7 +156,7 @@ class TestInitialBackoffState:
     """``__init__`` of PushManager must set the initial backoff state."""
 
     def test_initial_backoff_seconds_matches_constant(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PUSH_INITIAL_BACKOFF_S,
         )
 
@@ -173,7 +173,7 @@ class TestAdvanceBackoffBehaviour:
     the pre-refactor per-brand implementations."""
 
     def test_single_advance_grows_below_cap(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PUSH_INITIAL_BACKOFF_S,
         )
 
@@ -194,7 +194,7 @@ class TestAdvanceBackoffBehaviour:
         assert mgr._consecutive_fast_retries == 2
 
     def test_backoff_caps_at_max(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PUSH_MAX_BACKOFF_S,
         )
 
@@ -209,7 +209,7 @@ class TestAdvanceBackoffBehaviour:
         assert mgr._backoff_seconds > PUSH_MAX_BACKOFF_S * 0.85
 
     def test_backoff_never_below_initial(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PUSH_INITIAL_BACKOFF_S,
         )
 
@@ -223,7 +223,7 @@ class TestResetBackoffBehaviour:
     """``_reset_backoff`` returns state to initial values."""
 
     def test_reset_after_advance_returns_to_initial(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PUSH_INITIAL_BACKOFF_S,
         )
 
@@ -237,7 +237,7 @@ class TestResetBackoffBehaviour:
         assert mgr._consecutive_fast_retries == 0
 
     def test_reset_when_already_reset_is_noop(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PUSH_INITIAL_BACKOFF_S,
         )
 
@@ -252,8 +252,8 @@ class TestAllManagersInheritMethods:
     redefine them locally."""
 
     def test_skoda_inherits_advance_backoff(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import PushManager
-        from custom_components.vag_connect.cariad.push.skoda_mqtt import (
+        from custom_components.mycupra_connect.cariad.push.base import PushManager
+        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import (
             SkodaPushManager,
         )
 
@@ -264,8 +264,8 @@ class TestAllManagersInheritMethods:
         )
 
     def test_cupra_inherits_advance_backoff(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import PushManager
-        from custom_components.vag_connect.cariad.push.cupra_seat_fcm import (
+        from custom_components.mycupra_connect.cariad.push.base import PushManager
+        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
             CupraSeatPushManager,
         )
 
@@ -275,10 +275,10 @@ class TestAllManagersInheritMethods:
         )
 
     def test_audi_inherits_advance_backoff(self) -> None:
-        from custom_components.vag_connect.cariad.push.audi_vw_fcm import (
+        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
             AudiVWPushManager,
         )
-        from custom_components.vag_connect.cariad.push.base import PushManager
+        from custom_components.mycupra_connect.cariad.push.base import PushManager
 
         assert (
             AudiVWPushManager._advance_backoff

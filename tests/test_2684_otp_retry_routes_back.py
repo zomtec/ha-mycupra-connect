@@ -23,7 +23,7 @@ import asyncio
 import inspect
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect import config_flow, repairs
+from custom_components.mycupra_connect import config_flow, repairs
 
 
 def _run(coro):

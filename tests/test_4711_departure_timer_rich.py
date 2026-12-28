@@ -28,7 +28,7 @@ import voluptuous as vol
 
 def _vw_eu(cohort: bool):
     """VWEUClient stub: only the attrs command_set_departure_timer touches."""
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     client = VWEUClient.__new__(VWEUClient)
     client._test_cohort = cohort
@@ -115,7 +115,7 @@ class TestVwEuCohortGating:
 
 class TestOtherBrandsIgnoreRich:
     def test_vw_na_accepts_and_ignores_rich(self):
-        from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+        from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
         client = VWNAClient.__new__(VWNAClient)
         client._base = "https://na.example.test"
@@ -136,7 +136,7 @@ class TestOtherBrandsIgnoreRich:
             assert k not in body
 
     def test_porsche_accepts_and_ignores_rich(self):
-        from custom_components.vag_connect.cariad.api.porsche import PorscheClient
+        from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
 
         client = PorscheClient.__new__(PorscheClient)
         client._command = AsyncMock()  # type: ignore[method-assign]
@@ -174,7 +174,7 @@ class TestOtherBrandsIgnoreRich:
 
 class TestSkodaReadOnly:
     def test_skoda_has_no_departure_timer_setter(self):
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
         assert not hasattr(SkodaClient, "command_set_departure_timer")
         # The read side is present and untouched.
@@ -187,7 +187,7 @@ class TestSkodaReadOnly:
 
 def _departure_schema() -> vol.Schema:
     """Pull the real set_departure_timer vol schema out of _register_services."""
-    from custom_components.vag_connect import _register_services
+    from custom_components.mycupra_connect import _register_services
 
     captured: dict = {}
 

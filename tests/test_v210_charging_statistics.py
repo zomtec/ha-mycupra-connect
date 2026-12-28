@@ -28,7 +28,7 @@ pytestmark = pytest.mark.ha_required
 
 
 def _client():
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     client = SeatCupraClient.__new__(SeatCupraClient)
     client._user_id = "test-user"
@@ -59,7 +59,7 @@ class TestGetFromChargingHost:
 
     @pytest.mark.asyncio
     async def test_soft_fails_on_401(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _client()
         with patch.object(
@@ -72,7 +72,7 @@ class TestGetFromChargingHost:
 
     @pytest.mark.asyncio
     async def test_soft_fails_on_403(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _client()
         with patch.object(
@@ -85,7 +85,7 @@ class TestGetFromChargingHost:
 
     @pytest.mark.asyncio
     async def test_soft_fails_on_404(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _client()
         with patch.object(
@@ -100,7 +100,7 @@ class TestGetFromChargingHost:
 
     @pytest.mark.asyncio
     async def test_propagates_5xx(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         client = _client()
         with patch.object(
@@ -143,7 +143,7 @@ class TestChargingStatisticsParser:
         contract by replaying the same field-by-field logic so an accidental
         future refactor in seat_cupra.py is caught by this test.
         """
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="V1")
         v = lambda obj, *path: _val(obj, *path)  # noqa: E731
@@ -387,7 +387,7 @@ class TestSensorGating:
     """The new fields live in _DATA_PRESENT_REQUIRED for phantom protection."""
 
     def test_all_new_keys_gated(self) -> None:
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         for key in (
             "last_charging_session_start",

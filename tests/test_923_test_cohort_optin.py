@@ -10,13 +10,13 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.const import CONF_TEST_COHORT
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.const import CONF_TEST_COHORT
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
-_REPAIRS = "custom_components.vag_connect.repairs"
+_REPAIRS = "custom_components.mycupra_connect.repairs"
 
 
 # ── connector: self-limiting probe gate ─────────────────────────────────────
@@ -158,8 +158,8 @@ def test_probe_failure_never_breaks_cohort_apply() -> None:
 
 
 def test_options_save_reapplies_cohort_live() -> None:
-    from custom_components.vag_connect import _async_update_listener
-    from custom_components.vag_connect.const import (
+    from custom_components.mycupra_connect import _async_update_listener
+    from custom_components.mycupra_connect.const import (
         CONF_BRAND, CONF_PASSWORD, CONF_USERNAME,
     )
     coord = SimpleNamespace(

@@ -21,7 +21,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._data_act_scraper import (
+from custom_components.mycupra_connect.cariad.auth._data_act_scraper import (
     DataActScraper,
 )
 
@@ -147,7 +147,7 @@ async def test_both_rejected_reports_no_feed() -> None:
 async def test_a_401_is_not_retried_as_a_format_problem() -> None:
     """An expired session must surface as an expired session, not be spent on
     a second doomed attempt."""
-    from custom_components.vag_connect.cariad.auth._data_act_scraper import (
+    from custom_components.mycupra_connect.cariad.auth._data_act_scraper import (
         DataActSessionExpiredError,
     )
 

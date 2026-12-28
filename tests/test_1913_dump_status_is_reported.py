@@ -29,8 +29,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.companion import transport as tmod
-from custom_components.vag_connect.companion.transport import (
+from custom_components.mycupra_connect.companion import transport as tmod
+from custom_components.mycupra_connect.companion.transport import (
     CompanionTransportError,
     NetworkAdbTransport,
 )

@@ -18,7 +18,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from custom_components.vag_connect.cariad.api.skoda_official import (
+from custom_components.mycupra_connect.cariad.api.skoda_official import (
     SkodaOfficialClient,
     SkodaOfficialKeyRejected,
 )
@@ -162,7 +162,7 @@ def test_label_and_message_never_carry_the_key() -> None:
 # -- the failover caller surfaces the reason in probe_outcomes --------------
 
 def test_failover_outcome_carries_the_reason() -> None:
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     session = _Session({"key-a": (401, {}, {"type": f"{_P}/api-key-expired"})})
     c = SkodaClient(session, "u@t.invalid", "pw")  # type: ignore[arg-type]

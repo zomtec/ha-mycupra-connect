@@ -20,7 +20,7 @@ poll. Nothing has to reach the phone, so NAT, changing IPs, client isolation and
 wireless debugging all stop mattering.
 
 This document specifies that protocol. It is the contract between
-`custom_components/vag_connect/companion/relay.py` and any agent app; an agent
+`custom_components/mycupra_connect/companion/relay.py` and any agent app; an agent
 written against this file alone will work.
 
 > [!IMPORTANT]
@@ -36,7 +36,7 @@ written against this file alone will work.
 One endpoint, one direction, one command in flight:
 
 ```
-POST /api/vag_connect/companion_agent
+POST /api/mycupra_connect/companion_agent
 X-Agent-Token: <the entry's agent token>
 Content-Type: application/json
 ```

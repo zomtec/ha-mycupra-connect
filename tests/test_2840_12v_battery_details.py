@@ -16,14 +16,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad._channel_merge import merge_channels
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad._channel_merge import merge_channels
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _uds_envelope,
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.sensor import (
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.sensor import (
     _DATA_PRESENT_REQUIRED,
     SENSOR_DESCRIPTIONS,
     VagConnectSensor,

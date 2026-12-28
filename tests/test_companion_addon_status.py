@@ -16,9 +16,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.companion.transport import CompanionTransportError
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
-from custom_components.vag_connect.sensor import (
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.sensor import (
     _ADDON_STATUS_OPTIONS,
     VagCompanionAddonStatusSensor,
     _companion_addon_status_value,

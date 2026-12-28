@@ -9,14 +9,14 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.const import CONF_SKODA_OFFICIAL_KEYS
+from custom_components.mycupra_connect.const import CONF_SKODA_OFFICIAL_KEYS
 
 
 def _flow(entry_id="e1", vins=("VIN1",)):
-    from custom_components.vag_connect.repairs import _SkodaOfficialKeyRepairFlow
+    from custom_components.mycupra_connect.repairs import _SkodaOfficialKeyRepairFlow
     f = _SkodaOfficialKeyRepairFlow(entry_id, list(vins))
     f.flow_id = "t"  # satisfy FlowHandler.async_show_form / async_create_entry
-    f.handler = "vag_connect"
+    f.handler = "mycupra_connect"
     return f
 
 
@@ -71,7 +71,7 @@ def test_form_shown_without_input():
 # ── factory routing ───────────────────────────────────────────────────────────
 
 def test_factory_routes_manual_key_and_splits_vins():
-    from custom_components.vag_connect.repairs import (
+    from custom_components.mycupra_connect.repairs import (
         _AuthRepairFlow,
         _SkodaOfficialKeyRepairFlow,
         async_create_fix_flow,
@@ -93,7 +93,7 @@ def test_factory_routes_manual_key_and_splits_vins():
 # ── coordinator reconcile: raise when missing, clear when covered ──────────────
 
 def _coord(entry_data):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c.hass = MagicMock()
     c.entry = MagicMock()
@@ -105,9 +105,9 @@ def _coord(entry_data):
 def test_reconcile_raises_when_a_vin_has_no_key():
     c = _coord({})
     with patch(
-        "custom_components.vag_connect.repairs.raise_issue_skoda_official_manual_key"
+        "custom_components.mycupra_connect.repairs.raise_issue_skoda_official_manual_key"
     ) as raise_, patch(
-        "custom_components.vag_connect.repairs.clear_issue_skoda_official_manual_key"
+        "custom_components.mycupra_connect.repairs.clear_issue_skoda_official_manual_key"
     ) as clear_:
         c._reconcile_skoda_manual_key_repair(["VIN1", "VIN2"])
     raise_.assert_called_once()
@@ -118,9 +118,9 @@ def test_reconcile_raises_when_a_vin_has_no_key():
 def test_reconcile_clears_when_all_vins_have_keys():
     c = _coord({CONF_SKODA_OFFICIAL_KEYS: {"VIN1": {"key": "k"}}})
     with patch(
-        "custom_components.vag_connect.repairs.raise_issue_skoda_official_manual_key"
+        "custom_components.mycupra_connect.repairs.raise_issue_skoda_official_manual_key"
     ) as raise_, patch(
-        "custom_components.vag_connect.repairs.clear_issue_skoda_official_manual_key"
+        "custom_components.mycupra_connect.repairs.clear_issue_skoda_official_manual_key"
     ) as clear_:
         c._reconcile_skoda_manual_key_repair(["VIN1"])
     clear_.assert_called_once()

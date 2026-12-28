@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Porsche ``vag_connect.unlock_trunk`` service (My Porsche 20.26.37).
+"""Porsche ``mycupra_connect.unlock_trunk`` service (My Porsche 20.26.37).
 
 APK grounding: ``TRUNK_UNLOCK`` exists as a command key in both captured
 builds; 20.26.37 ships it as a real user action (an "Unlock tailgate" action
@@ -24,10 +24,10 @@ import pytest
 
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "WP0ZZZ99ZTS300001"
-_ROOT = Path(__file__).resolve().parents[1] / "custom_components/vag_connect"
+_ROOT = Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
 _LANGS = ("cs", "da", "de", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "sv")
 
 
@@ -127,7 +127,7 @@ class TestCapabilityGate:
         capability list at all — so the gate answers ``None`` for Porsche and
         the command is attempted. If a future live capture adds a Porsche cap
         row, this test is the reminder to re-check the gate direction."""
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
 
         assert cap_id_for("porsche", "command_unlock_trunk") is None
         assert cap_id_for("volkswagen", "command_unlock_trunk") == "access"
@@ -137,7 +137,7 @@ class TestServiceRegistration:
     def test_service_registered_with_vin_schema(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import custom_components.vag_connect as vag
+        import custom_components.mycupra_connect as vag
 
         registered: dict[str, object] = {}
         schemas: dict[str, object] = {}
@@ -158,7 +158,7 @@ class TestServiceRegistration:
     async def test_handler_dispatches_to_coordinator(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import custom_components.vag_connect as vag
+        import custom_components.mycupra_connect as vag
 
         handlers: dict[str, object] = {}
         hass = MagicMock()
@@ -183,7 +183,7 @@ class TestServiceRegistration:
     ) -> None:
         """Same service-side read-only enforcement as ``unlock`` — a YAML
         automation must not be able to bypass it."""
-        import custom_components.vag_connect as vag
+        import custom_components.mycupra_connect as vag
 
         handlers: dict[str, object] = {}
         hass = MagicMock()

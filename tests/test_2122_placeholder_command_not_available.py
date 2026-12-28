@@ -27,14 +27,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-import custom_components.vag_connect.cariad.api as api_pkg
-from custom_components.vag_connect.cariad.api.audi import AudiClient
-from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.cariad.api.skoda_official import SkodaOfficialClient
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+import custom_components.mycupra_connect.cariad.api as api_pkg
+from custom_components.mycupra_connect.cariad.api.audi import AudiClient
+from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.api.skoda_official import SkodaOfficialClient
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 _BASE_COMMANDS = sorted(n for n in CariadBaseClient.__dict__ if n.startswith("command_"))
 
@@ -206,7 +206,7 @@ def _added(
     the platforms are forwarded, so this gate is already decidable here, unlike
     a gate that waits for the capability document fetched in the background.
     """
-    module = importlib.import_module(f"custom_components.vag_connect.{module_name}")
+    module = importlib.import_module(f"custom_components.mycupra_connect.{module_name}")
     coord = _platform_coord(client)
     coord.vehicles = {"VIN0000000000TEST": vehicle or {"has_battery": True}}
     entry = MagicMock()
@@ -295,7 +295,7 @@ class _FakeRegistry:
         self.removed: list[str] = []
 
     def async_get_entity_id(self, platform: str, domain: str, unique_id: str) -> str | None:
-        assert domain == "vag_connect"
+        assert domain == "mycupra_connect"
         hit = self.entries.get((platform, unique_id))
         return hit[0] if hit else None
 
@@ -361,7 +361,7 @@ def test_an_entity_of_another_entry_is_never_removed() -> None:
 def test_cleanup_keys_are_the_keys_the_platforms_build() -> None:
     # A renamed entity key would make the cleanup miss silently; every listed
     # key must be one the platform really creates where the command exists.
-    from custom_components.vag_connect.entity_base import UNSENDABLE_CONTROLS
+    from custom_components.mycupra_connect.entity_base import UNSENDABLE_CONTROLS
 
     for platform, controls in UNSENDABLE_CONTROLS.items():
         keys = {getattr(e, "_key", None) for e in _added(platform, "volkswagen", _bare(VWEUClient), _CARE)}
@@ -386,7 +386,7 @@ def _real_entity_registry() -> Any:
 
 def _owned_by(entry_id: str) -> Any:
     entry = MagicMock(entry_id=entry_id, disabled_by=None)
-    entry.domain = "vag_connect"
+    entry.domain = "mycupra_connect"
     return entry
 
 
@@ -395,10 +395,10 @@ def test_cleanup_against_a_real_entity_registry() -> None:
     # this pins the four registry calls against the installed Home Assistant.
     registry = _real_entity_registry()
     mine = registry.async_get_or_create(
-        "select", "vag_connect", f"{_VIN}_charge_mode_select", config_entry=_owned_by("ENTRY_A"),
+        "select", "mycupra_connect", f"{_VIN}_charge_mode_select", config_entry=_owned_by("ENTRY_A"),
     )
     theirs = registry.async_get_or_create(
-        "number", "vag_connect", f"{_VIN}_min_soc", config_entry=_owned_by("ENTRY_B"),
+        "number", "mycupra_connect", f"{_VIN}_min_soc", config_entry=_owned_by("ENTRY_B"),
     )
     with patch("homeassistant.helpers.entity_registry.async_get", return_value=registry):
         _built("select", "skoda", _bare(SkodaClient), _CARE)

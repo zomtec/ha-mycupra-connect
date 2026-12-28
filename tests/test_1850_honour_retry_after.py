@@ -37,16 +37,16 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.base import (
+from custom_components.mycupra_connect.cariad.api.base import (
     _LOCKOUT_429_S,
     _LOCKOUT_430_S,
     _RETRY_AFTER_MIN_S,
 )
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import APIError
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
-_SLEEP = "custom_components.vag_connect.cariad.api.base.asyncio.sleep"
+_SLEEP = "custom_components.mycupra_connect.cariad.api.base.asyncio.sleep"
 
 
 def _resp(status: int, headers: dict[str, str] | None = None) -> AsyncMock:
@@ -190,7 +190,7 @@ def test_a_short_hold_is_not_logged_as_zero_minutes() -> None:
     on to say "to avoid a multi-hour account lock". The one line a reporter
     pastes claimed both no wait and a multi-hour threat at once.
     """
-    from custom_components.vag_connect.cariad.api.base import _format_duration
+    from custom_components.mycupra_connect.cariad.api.base import _format_duration
 
     assert _format_duration(_RETRY_AFTER_MIN_S) == "30s"
     assert _format_duration(45) == "45s"
@@ -209,7 +209,7 @@ def test_the_lockout_warning_states_the_duration_it_actually_set(
     import logging
 
     client, _ = _client_with([_resp(200)])
-    with caplog.at_level(logging.WARNING, logger="custom_components.vag_connect.cariad.api.base"):
+    with caplog.at_level(logging.WARNING, logger="custom_components.mycupra_connect.cariad.api.base"):
         client._enter_rate_lockout(_RETRY_AFTER_MIN_S, 429, "api.example/x")
     logged = " ".join(r.getMessage() for r in caplog.records)
     assert "30s" in logged, logged
@@ -253,7 +253,7 @@ def test_the_parser_has_no_instance_to_remember_anything_with() -> None:
     """
     import inspect
 
-    from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+    from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
 
     attr = inspect.getattr_static(CariadBaseClient, "_retry_after_seconds")
     assert isinstance(attr, staticmethod), (
@@ -316,7 +316,7 @@ async def test_a_plain_success_is_unaffected() -> None:
 
 def test_the_header_is_parsed_off_the_response_argument() -> None:
     """The parsing itself, including the forms that must read as absent."""
-    from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+    from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
 
     parse = CariadBaseClient._retry_after_seconds
     assert parse({"Retry-After": "90"}) == 90

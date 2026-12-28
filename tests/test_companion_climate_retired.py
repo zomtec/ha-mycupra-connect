@@ -9,13 +9,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect import number as number_mod
-from custom_components.vag_connect import select as select_mod
-from custom_components.vag_connect import sensor as sensor_mod
-from custom_components.vag_connect import switch as switch_mod
-from custom_components.vag_connect.companion.client import CompanionClient
-from custom_components.vag_connect.companion.entity_twins import RETIRED_COMPANION_CLIMATE
-from custom_components.vag_connect.const import DOMAIN, vehicle_unique_id
+from custom_components.mycupra_connect import number as number_mod
+from custom_components.mycupra_connect import select as select_mod
+from custom_components.mycupra_connect import sensor as sensor_mod
+from custom_components.mycupra_connect import switch as switch_mod
+from custom_components.mycupra_connect.companion.client import CompanionClient
+from custom_components.mycupra_connect.companion.entity_twins import RETIRED_COMPANION_CLIMATE
+from custom_components.mycupra_connect.const import DOMAIN, vehicle_unique_id
 
 VIN = "WVWZZZTESTVIN0001"
 VEHICLE = {

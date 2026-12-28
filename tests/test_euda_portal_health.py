@@ -8,7 +8,7 @@ last_no_data_reason + capture-age onto a small enum the sensor localizes.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.coordinator import (
     PORTAL_HEALTH_STATES,
     _portal_health,
 )

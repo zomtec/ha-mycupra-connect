@@ -30,8 +30,8 @@ import threading
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.cariad.vehicle_cache import (
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.vehicle_cache import (
     CARRY_FORWARD_FIELDS,
     POSITION_FIELDS,
     POSITION_MAX_AGE_S,
@@ -55,7 +55,7 @@ class TestSetupPathDataLoss:
     """#702 — a no-data setup poll must keep last-known-good visible."""
 
     def _coord(self, restored: dict | None = None):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
         coord.hass.loop = MagicMock()
@@ -85,7 +85,7 @@ class TestSetupPathDataLoss:
         return client
 
     def _run(self, coord, client):
-        from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
         with patch.object(CariadClientFactory, "create", return_value=client), \
              patch(
                  "homeassistant.helpers.aiohttp_client.async_get_clientsession",
@@ -280,7 +280,7 @@ class TestIsSetPrecedence:
     """A container being populated does not mean the thing is switched on."""
 
     def _map(self, payload: dict) -> VehicleData:
-        from custom_components.vag_connect.cariad.auth._eu_data_act import (
+        from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
             map_dataset_to_vehicle_data,
         )
         return map_dataset_to_vehicle_data(payload, VehicleData(vin="X"))
@@ -332,7 +332,7 @@ class TestIsSetPrecedence:
 
 
 def test_vw_eu_records_the_backend_capture_time() -> None:
-    from custom_components.vag_connect.cariad.models import VehicleData as VD
+    from custom_components.mycupra_connect.cariad.models import VehicleData as VD
     d = VD(vin="X")
     parking = {"data": {
         "lat": 47.39, "lon": 8.05,
@@ -351,7 +351,7 @@ def test_vw_eu_records_the_backend_capture_time() -> None:
 
 def test_device_tracker_exposes_the_capture_time() -> None:
     import inspect
-    from custom_components.vag_connect import device_tracker
+    from custom_components.mycupra_connect import device_tracker
     src = inspect.getsource(device_tracker)
     assert '"position_captured_at",' in src, (
         "the carried position must expose its age, otherwise a user cannot "

@@ -14,12 +14,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 NEWER = "2026-11-29T22:53:24Z"
 OLDER = "2026-11-28T10:49:43Z"

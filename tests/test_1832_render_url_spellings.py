@@ -44,7 +44,7 @@ import json
 
 import pytest
 
-from custom_components.vag_connect.diagnostics import (
+from custom_components.mycupra_connect.diagnostics import (
     _RAW_REDACT_KEYS,
     _REDACT_KEYS,
     _scrub,
@@ -257,7 +257,7 @@ class TestTheSweepThatFoundTheContainers:
 
     @staticmethod
     def _segments():
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
         )
         segs = set()

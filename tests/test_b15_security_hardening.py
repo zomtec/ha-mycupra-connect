@@ -17,7 +17,7 @@ from unittest.mock import MagicMock
 # ── 1. IDK redirect-hop URLs are redacted to host+path ────────────────────────
 
 def test_idk_safe_url_strips_secret_query() -> None:
-    from custom_components.vag_connect.cariad.auth.idk import _safe_url
+    from custom_components.mycupra_connect.cariad.auth.idk import _safe_url
     leaky = (
         "https://identity.vwgroup.io/oidc/v1/callback"
         "?code=eyJHVGE_REAL_AUTH_JWT_LEADING_CHARS&user_id=3fa85f64-real-uuid"
@@ -32,7 +32,7 @@ def test_idk_safe_url_strips_secret_query() -> None:
 
 
 def test_idk_safe_url_handles_junk() -> None:
-    from custom_components.vag_connect.cariad.auth.idk import _safe_url
+    from custom_components.mycupra_connect.cariad.auth.idk import _safe_url
     assert _safe_url("") == "<empty-url>"
     # never raises, even on nonsense
     assert isinstance(_safe_url("::not a url::"), str)
@@ -50,7 +50,7 @@ class _Cookie:
 
 
 def _connector(cookies):
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
     c = EUDataActConnector.__new__(EUDataActConnector)

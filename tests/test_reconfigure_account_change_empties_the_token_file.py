@@ -40,10 +40,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._token_storage import (
+from custom_components.mycupra_connect.cariad.auth._token_storage import (
     storage_key_for_entry,
 )
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_BRAND,
     CONF_PASSWORD,
     CONF_SPIN,
@@ -52,7 +52,7 @@ from custom_components.vag_connect.const import (
 
 _ENTRY_ID = "eid"
 _KEY = storage_key_for_entry(_ENTRY_ID)
-_VALIDATE = "custom_components.vag_connect.config_flow._validate_credentials"
+_VALIDATE = "custom_components.mycupra_connect.config_flow._validate_credentials"
 
 
 class _Store:
@@ -96,7 +96,7 @@ def _entry(brand: str, username: str) -> MagicMock:
 
 
 def _flow(entry: MagicMock) -> Any:
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
 
     flow = VagConnectConfigFlow()
     flow.hass = MagicMock()

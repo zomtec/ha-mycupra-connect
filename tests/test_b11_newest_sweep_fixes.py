@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import asdict
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 # ── #1343: the new field is real and is emitted into the vehicle dict ────────
@@ -33,7 +33,7 @@ def test_vehicledata_enum_defaults_none() -> None:
 
 class TestSkodaChargeCurrentEnumFallback:
     def _entity(self, vehicle: dict):
-        from custom_components.vag_connect.select import VagSkodaChargeCurrentSelect
+        from custom_components.mycupra_connect.select import VagSkodaChargeCurrentSelect
         coord = MagicMock()
         coord.data = {"VINX": vehicle}
         coord.vehicles = {"VINX": vehicle}

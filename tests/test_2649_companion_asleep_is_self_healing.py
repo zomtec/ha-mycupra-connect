@@ -14,8 +14,8 @@ exception type) and a bare ``RuntimeError`` (its base) are still reported.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.companion.transport import CompanionTransportError
-from custom_components.vag_connect.coordinator import _is_selfhealing_poll_error
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.coordinator import _is_selfhealing_poll_error
 
 
 def test_2649_uiautomator_no_dump_is_self_healing() -> None:

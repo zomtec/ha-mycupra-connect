@@ -28,7 +28,7 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
     _extract_template_model,
     _login_fields,
@@ -36,11 +36,11 @@ from custom_components.vag_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     UpstreamUnavailableError,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 # ── login form-field extraction ────────────────────────────────────────────

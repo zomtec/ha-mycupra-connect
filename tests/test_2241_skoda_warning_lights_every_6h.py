@@ -24,7 +24,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.skoda import (
+from custom_components.mycupra_connect.cariad.api.skoda import (
     _WARNING_LIGHTS_EVERY_S,
     APIError,
     SkodaClient,

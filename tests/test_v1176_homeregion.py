@@ -4,7 +4,7 @@
 
 Scaffolding-only release. The helper is built + tested + documented
 but not yet wired into ``vw_eu.py`` URL builders. Wire-up plan is at
-the top of ``custom_components/vag_connect/cariad/_home_region.py``.
+the top of ``custom_components/mycupra_connect/cariad/_home_region.py``.
 
 Tests cover:
 - Cache hit/miss/expiry
@@ -23,7 +23,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad._home_region import (
+from custom_components.mycupra_connect.cariad._home_region import (
     DEFAULT_BASE,
     DISCOVERY_BASE,
     HomeRegionCache,
@@ -50,7 +50,7 @@ class TestHomeRegionCache:
 
     def test_expiry_drops_entry(self, monkeypatch):
         """Entries past TTL should be evicted on next get()."""
-        from custom_components.vag_connect.cariad import _home_region as mod
+        from custom_components.mycupra_connect.cariad import _home_region as mod
         cache = HomeRegionCache()
         cache.set("VIN_EXPIRED_TEST", "https://stale.example")
 
@@ -152,7 +152,7 @@ class TestResolveHomeRegionFallback:
 
     @pytest.mark.asyncio
     async def test_404_returns_default(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         client = AsyncMock()
         client._get = AsyncMock(side_effect=APIError(404, "url", ""))
         result = await resolve_home_region(client, "WAUZZZ8X3KA000001")
@@ -207,5 +207,5 @@ class TestDefaultBaseConsistency:
         """If DEFAULT_BASE drifts from vw_eu._BASE, the wire-in plan
         documented in _home_region.py becomes incorrect. Lock the
         invariant."""
-        from custom_components.vag_connect.cariad.api.vw_eu import _BASE as VW_BASE
+        from custom_components.mycupra_connect.cariad.api.vw_eu import _BASE as VW_BASE
         assert DEFAULT_BASE == VW_BASE

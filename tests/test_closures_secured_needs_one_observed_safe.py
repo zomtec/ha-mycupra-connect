@@ -45,10 +45,10 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 VIN = "WVWZZZAUZFW000000"
 
@@ -175,7 +175,7 @@ def test_the_gate_is_in_the_source() -> None:
     """
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _eu_data_act
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act
 
     src = inspect.getsource(_eu_data_act.map_dataset_to_vehicle_data)
     assert "if 2 in _safe_present:" in src

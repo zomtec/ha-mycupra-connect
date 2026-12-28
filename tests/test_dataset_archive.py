@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from custom_components.vag_connect.cariad.dataset_archive import (
+from custom_components.mycupra_connect.cariad.dataset_archive import (
     DatasetArchive,
     _hash_vin,
 )

@@ -15,8 +15,8 @@ from unittest.mock import MagicMock
 
 
 def _client():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.models import TokenSet
     client = VWEUClient(MagicMock(), "u@t.de", "pw")
     client._tokens = TokenSet("acc", "ref", "id")
     return client
@@ -57,7 +57,7 @@ class TestClimateModeRead:
 
 class TestClimateModeSensorWiring:
     def test_sensor_registered_and_data_present_gated(self):
-        from custom_components.vag_connect import sensor as sensor_mod
+        from custom_components.mycupra_connect import sensor as sensor_mod
 
         keys = {desc.key for desc in sensor_mod.SENSOR_DESCRIPTIONS}
         assert "climate_mode" in keys
@@ -67,7 +67,7 @@ class TestClimateModeSensorWiring:
     def test_sensor_is_diagnostic_disabled_by_default(self):
         from homeassistant.helpers.entity import EntityCategory
 
-        from custom_components.vag_connect import sensor as sensor_mod
+        from custom_components.mycupra_connect import sensor as sensor_mod
 
         desc = next(d for d in sensor_mod.SENSOR_DESCRIPTIONS if d.key == "climate_mode")
         assert desc.entity_category == EntityCategory.DIAGNOSTIC

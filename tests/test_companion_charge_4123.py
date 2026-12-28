@@ -13,12 +13,12 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import (
+from custom_components.mycupra_connect.companion.channel import (
     CompanionChannel,
     CompanionWriteBlocked,
 )
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.screen import (
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.screen import (
     UiNode,
     find_compose_charge_cta,
     parse_ui_dump,

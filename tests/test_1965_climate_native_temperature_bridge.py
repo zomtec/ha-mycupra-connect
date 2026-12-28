@@ -44,8 +44,8 @@ import pathlib
 import pytest
 
 _ROOT = pathlib.Path(__file__).resolve().parents[1]
-_CLIMATE = _ROOT / "custom_components/vag_connect/climate.py"
-_HTTP2 = _ROOT / "custom_components/vag_connect/cariad/auth/_http2.py"
+_CLIMATE = _ROOT / "custom_components/mycupra_connect/climate.py"
+_HTTP2 = _ROOT / "custom_components/mycupra_connect/cariad/auth/_http2.py"
 _FLOOR_TEST = _ROOT / "tests/test_1858_repairs_import_floor.py"
 
 _DEPRECATED = ("_attr_temperature_unit", "current_temperature", "target_temperature")

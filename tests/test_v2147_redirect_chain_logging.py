@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
 

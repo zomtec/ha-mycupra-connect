@@ -28,9 +28,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api import porsche as porsche_mod
-from custom_components.vag_connect.cariad.api.porsche import PorscheClient
-from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+from custom_components.mycupra_connect.cariad.api import porsche as porsche_mod
+from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
+from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
 _VIN = "WP0ZZZ99ZTS300001"
 
@@ -223,7 +223,7 @@ def _number_keys(brand: str, vehicle: dict) -> set[str]:
     """Run the number platform's per-VIN builder and return the keys it makes."""
     from unittest.mock import MagicMock, patch
 
-    from custom_components.vag_connect import number as number_mod
+    from custom_components.mycupra_connect import number as number_mod
 
     coord = MagicMock()
     coord.is_read_only.return_value = False

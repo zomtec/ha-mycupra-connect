@@ -18,7 +18,7 @@ the public API. The spec is the authority for this surface; the app is not.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.skoda_official import (
+from custom_components.mycupra_connect.cariad.api.skoda_official import (
     SkodaOfficialClient,
 )
 

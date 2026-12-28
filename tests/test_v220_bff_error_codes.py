@@ -11,12 +11,12 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad._bff_error_codes import (
+from custom_components.mycupra_connect.cariad._bff_error_codes import (
     bff_error_name,
     decode_bff_error,
     reason_for_bff_code,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     CommandFailureReason,
     classify_command_failure,

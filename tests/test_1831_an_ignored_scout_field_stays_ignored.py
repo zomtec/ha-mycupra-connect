@@ -45,8 +45,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad import _reporter_pipeline as rp
-from custom_components.vag_connect.cariad._unexpected_keys import UnexpectedField
+from custom_components.mycupra_connect.cariad import _reporter_pipeline as rp
+from custom_components.mycupra_connect.cariad._unexpected_keys import UnexpectedField
 
 
 def _f(path: str, sample: str = "") -> UnexpectedField:
@@ -88,7 +88,7 @@ def test_jobstatus_is_not_removed_from_the_data() -> None:
     """Repair suppression only. The field must stay in raw_unmapped_fields so
     the FLASHING-vs-export-job question can still be answered from a user's
     diagnostics; dropping it would close the question by deletion."""
-    from custom_components.vag_connect.cariad.auth import _eu_data_act as eda
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act as eda
 
     noise = {leaf.lower() for leaf in eda._ENVELOPE_NOISE_LEAVES}
     assert "jobstatus" not in noise, (

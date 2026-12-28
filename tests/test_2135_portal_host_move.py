@@ -13,19 +13,19 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth import (
+from custom_components.mycupra_connect.cariad.auth import (
     _data_act_portal,
     _data_act_scraper,
     _eu_data_act,
 )
-from custom_components.vag_connect.cariad.auth._data_act_portal import (
+from custom_components.mycupra_connect.cariad.auth._data_act_portal import (
     _is_portal_url,
 )
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
     _is_login_host,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 from tests.test_v2120_eu_data_act_connector import _FakeResp, _FakeSession
 
 _NEW = "eu-data-act.vwgroup-datahub.com"

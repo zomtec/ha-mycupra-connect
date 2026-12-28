@@ -19,7 +19,7 @@ The integration reads the app over ADB and will later operate it.
 
 | Path | Responsibility |
 |------|----------------|
-| `custom_components/vag_connect/companion/` | Reads and operates the app over ADB |
+| `custom_components/mycupra_connect/companion/` | Reads and operates the app over ADB |
 | `companion/presets.py` | Screen presets per brand; My CUPRA is `_CUPRA` |
 | `companion/screen.py` | Parses `uiautomator dump` output |
 | `companion/transport.py` | ADB connection to the phone |

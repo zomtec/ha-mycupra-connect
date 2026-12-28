@@ -69,7 +69,7 @@ class _FakeTokens:
 
 
 def _client(spin: str = "1234"):
-    from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
     client = VWNAClient.__new__(VWNAClient)
     client._base = "https://example.test"
@@ -91,7 +91,7 @@ def _client(spin: str = "1234"):
 
 
 def _api_error(status: int, body: str = "forbidden"):
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     return APIError(status, "https://example.test/x", body)
 
@@ -347,7 +347,7 @@ class TestTokenCaching:
 class TestBare403Persistence:
     @pytest.mark.asyncio
     async def test_persistent_bare_403_surfaces_after_threshold(self):
-        from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+        from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
         client = _client(spin="")  # no S-PIN: reads go plain, stay bare-403
         # All data reads bare-403; privileges succeed with an ACTIVE sub so the

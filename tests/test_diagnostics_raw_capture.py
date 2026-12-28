@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.diagnostics import _scrub, _scrub_raw
+from custom_components.mycupra_connect.diagnostics import _scrub, _scrub_raw
 
 # A synthetic JWT used to check token-as-key masking (not a real token).
 _SYNTH_JWT = (
@@ -118,7 +118,7 @@ def test_uuid_key_is_kept_structural() -> None:
 
 
 def test_vwna_client_has_raw_responses_bucket() -> None:
-    from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
     c = VWNAClient(MagicMock(), "synth@example.com", "pw")
     assert c.last_raw_responses == {}
@@ -129,7 +129,7 @@ def test_diagnostics_source_wires_raw_responses() -> None:
 
     src = (
         Path(__file__).resolve().parents[1]
-        / "custom_components/vag_connect/diagnostics.py"
+        / "custom_components/mycupra_connect/diagnostics.py"
     ).read_text(encoding="utf-8")
     assert '"raw_responses": raw_responses' in src
     assert "_scrub_raw(payload)" in src
@@ -138,7 +138,7 @@ def test_diagnostics_source_wires_raw_responses() -> None:
 def test_vwde_authproxy_captures_raw_with_vin_stripped_from_key() -> None:
     # #923 / #966 — the vw.de channel returns early from get_status, so it must
     # capture its own raw responses; the KEY must not leak the VIN.
-    from custom_components.vag_connect.cariad.auth._website_authproxy import (
+    from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
         WebsiteAuthProxyConnector,
     )
 
@@ -160,14 +160,14 @@ def test_vw_eu_surfaces_website_raw_responses() -> None:
 
     src = (
         Path(__file__).resolve().parents[1]
-        / "custom_components/vag_connect/cariad/api/vw_eu.py"
+        / "custom_components/mycupra_connect/cariad/api/vw_eu.py"
     ).read_text(encoding="utf-8")
     # the early-return vw.de path must copy the connector's raw responses out
     assert "self.last_raw_responses = dict(getattr(web," in src
 
 
 def test_porsche_client_has_raw_responses_bucket() -> None:
-    from custom_components.vag_connect.cariad.api.porsche import PorscheClient
+    from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
 
     c = PorscheClient(MagicMock(), "synth@example.com", "pw")
     assert c.last_raw_responses == {}
@@ -180,7 +180,7 @@ def test_scout_raw_capture_wired_across_all_brands() -> None:
     from pathlib import Path
 
     api = (
-        Path(__file__).resolve().parents[1] / "custom_components/vag_connect/cariad/api"
+        Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect/cariad/api"
     )
     for brand in ("skoda", "seat_cupra", "vw_eu", "vw_na", "porsche"):
         src = (api / f"{brand}.py").read_text(encoding="utf-8")

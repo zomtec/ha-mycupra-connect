@@ -65,19 +65,19 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.base import CariadBaseClient
-from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-from custom_components.vag_connect.cariad.auth._auth0 import AUTH0_BRANDS
-from custom_components.vag_connect.cariad.auth._device_grant import (
+from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
+from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+from custom_components.mycupra_connect.cariad.auth._auth0 import AUTH0_BRANDS
+from custom_components.mycupra_connect.cariad.auth._device_grant import (
     DAG_ENABLED_BRANDS,
     MBB_DAG_BRANDS,
     PORTAL_DAG_BRANDS,
 )
-from custom_components.vag_connect.cariad.auth._eu_data_act import EUDataActConnector
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-from custom_components.vag_connect.cariad.auth.porsche import PorscheAuth
-from custom_components.vag_connect.cariad.exceptions import DeviceLoginExpiredError
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import EUDataActConnector
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.auth.porsche import PorscheAuth
+from custom_components.mycupra_connect.cariad.exceptions import DeviceLoginExpiredError
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 # What a code sign-in stores as the username: the account id. Synthetic.
 _ACCOUNT_ID = "0a1b2c3d-dead-beef-cafe-000000000000"
@@ -98,7 +98,7 @@ _OWN_SIGN_IN = ["volkswagen_na", "porsche"]
 
 _CONFIG_FLOW = (
     Path(__file__).resolve().parents[1]
-    / "custom_components" / "vag_connect" / "config_flow.py"
+    / "custom_components" / "mycupra_connect" / "config_flow.py"
 )
 
 

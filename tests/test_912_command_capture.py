@@ -14,8 +14,8 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock
 
-import custom_components.vag_connect.cariad.api.vw_eu as vw_eu_mod
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient, _BFF_OK_STATES
+import custom_components.mycupra_connect.cariad.api.vw_eu as vw_eu_mod
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient, _BFF_OK_STATES
 
 _PEND = {"requests": [{"id": "req1", "status": "successful"}]}
 

@@ -162,7 +162,7 @@ class TestConsentExceptionImport:
     third-party tools) doesn't break across upgrades."""
 
     def test_marketing_consent_error_importable(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             MarketingConsentError,
         )
         err = MarketingConsentError()

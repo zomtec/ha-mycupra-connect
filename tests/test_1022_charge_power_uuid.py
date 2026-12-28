@@ -12,11 +12,11 @@ ship the field name without a mapped encoding UUID.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
     _walk_fields,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _NAME = "battery_state_report.charge_power"
 _FLOAT_UUID = "c8cb205f-01c6-3c81-bda1-059b99ae6515"   # already kW

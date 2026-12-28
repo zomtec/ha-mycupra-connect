@@ -21,14 +21,14 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.const import (
     CONF_DATA_ACT_IDENTIFIERS,
     CONF_PORTAL_FALLBACK_NOTICE,
 )
-from custom_components.vag_connect.coordinator import _note_portal_fallback
+from custom_components.mycupra_connect.coordinator import _note_portal_fallback
 
-_CREATE = "custom_components.vag_connect.repairs.ir.async_create_issue"
+_CREATE = "custom_components.mycupra_connect.repairs.ir.async_create_issue"
 _ENTRY_ID = "01ABCDEFGHIJKLMNOPQRSTUVWX"
 _VIN = "WAUZZZ00000000000"
 # A native (not portal-created) entry whose strategy chain ended on the portal.

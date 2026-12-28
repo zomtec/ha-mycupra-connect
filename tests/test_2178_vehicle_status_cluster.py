@@ -16,7 +16,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._data_act_scraper import (
+from custom_components.mycupra_connect.cariad.auth._data_act_scraper import (
     _DEFAULT_DATA_CLUSTERS,
     DataActScraper,
     DataActSessionExpiredError,

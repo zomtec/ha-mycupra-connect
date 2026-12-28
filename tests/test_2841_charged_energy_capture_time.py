@@ -13,8 +13,8 @@ import random
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth import _eu_data_act as eda
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.auth import _eu_data_act as eda
+from custom_components.mycupra_connect.cariad.models import VehicleData
 from tests.test_2096_pair_capture_times import (
     CHARGING,
     MARKERS,

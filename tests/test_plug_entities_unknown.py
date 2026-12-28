@@ -15,15 +15,15 @@ import asyncio
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.binary_sensor import (
+from custom_components.mycupra_connect.binary_sensor import (
     VagConnectBinarySensor,
     async_setup_entry as bs_setup,
 )
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.sensor import async_setup_entry as s_setup
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.sensor import async_setup_entry as s_setup
 
 
 def _coord(vehicle: dict) -> Any:
@@ -144,7 +144,7 @@ def test_mapper_guard_scheduled_plan_at_zero_power_leaves_plug_none() -> None:
 def test_exempt_keys_are_electric_only_descriptions() -> None:
     # The exemption relies on the description's own condition="electric" to keep
     # the entity off combustion cars; pin that so dropping it cannot go unseen.
-    from custom_components.vag_connect import binary_sensor, sensor
+    from custom_components.mycupra_connect import binary_sensor, sensor
 
     for mod, descs in ((binary_sensor, binary_sensor.BINARY_DESCRIPTIONS),
                        (sensor, sensor.SENSOR_DESCRIPTIONS)):
@@ -157,7 +157,7 @@ def test_exempt_keys_are_electric_only_descriptions() -> None:
 def test_exemption_sets_are_exactly_the_plug_keys() -> None:
     # Widening the set would silently bring back the "unknown" flood the
     # hide-empty option exists to prevent.
-    from custom_components.vag_connect import binary_sensor, sensor
+    from custom_components.mycupra_connect import binary_sensor, sensor
 
     assert binary_sensor._SPAWN_WITHOUT_DATA == frozenset({"plug_connected"})
     assert sensor._SPAWN_WITHOUT_DATA == frozenset({"plug_state"})

@@ -11,18 +11,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
-from custom_components.vag_connect.companion.client import CompanionClient
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.resources import (
+from custom_components.mycupra_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
+from custom_components.mycupra_connect.companion.client import CompanionClient
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.resources import (
     extract_app_strings,
     find_battery_control,
     find_battery_tile,
     read_battery_resources,
 )
-from custom_components.vag_connect.companion.screen import find_node_for, parse_ui_dump, read_fields, read_selectors
-from custom_components.vag_connect.companion.transport import CompanionTransportError
-from custom_components.vag_connect.switch import VagChargingSwitch
+from custom_components.mycupra_connect.companion.screen import find_node_for, parse_ui_dump, read_fields, read_selectors
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.switch import VagChargingSwitch
 
 FIXTURES = Path(__file__).parent / "fixtures" / "companion_battery"
 VW = PRESETS["volkswagen"]
@@ -295,7 +295,7 @@ async def test_client_exposes_existing_phev_entities_and_charge_commands():
 def test_overview_is_recognised_by_its_anchor_id(name):
     # The 4.3.2 ``rangeTile`` container has no text of its own; requiring one
     # meant the walk back after a charge command never knew it was home.
-    from custom_components.vag_connect.companion.screen import has_anchor
+    from custom_components.mycupra_connect.companion.screen import has_anchor
 
     assert has_anchor(parse_ui_dump(dump(name)), VW)
 
@@ -319,7 +319,7 @@ async def test_command_readback_walks_only_its_own_detail_path():
 
 
 def test_settings_auto_release_switch_is_read():
-    from custom_components.vag_connect.companion.resources import read_settings_resources
+    from custom_components.mycupra_connect.companion.resources import read_settings_resources
 
     nodes = parse_ui_dump(dump("tiguan_settings_switches"))
     assert read_settings_resources(nodes, STRINGS) == {"auto_unlock_when_charged": True}
@@ -329,7 +329,7 @@ def test_settings_auto_release_switch_is_read():
 
 
 def test_settings_switches_absent_without_their_rows():
-    from custom_components.vag_connect.companion.resources import read_settings_resources
+    from custom_components.mycupra_connect.companion.resources import read_settings_resources
 
     assert read_settings_resources(parse_ui_dump(dump("tiguan_settings")), STRINGS) == {}
 
@@ -386,7 +386,7 @@ def test_charge_mode_uses_the_installed_language():
     ("Something new", None),
 ])
 def test_charge_mode_labels_map_to_the_cloud_values(label, wire):
-    from custom_components.vag_connect.companion.resources import read_charge_mode
+    from custom_components.mycupra_connect.companion.resources import read_charge_mode
 
     xml = (
         '<hierarchy><node text="" resource-id="" content-desc="Charging method. '
@@ -402,7 +402,7 @@ def test_charge_mode_labels_map_to_the_cloud_values(label, wire):
 def test_companion_charge_mode_sensor_shows_the_select_options(raw, shown):
     from unittest.mock import MagicMock
 
-    from custom_components.vag_connect.sensor import VagCompanionChargeModeSensor
+    from custom_components.mycupra_connect.sensor import VagCompanionChargeModeSensor
 
     vin = "WVWZZZAUZFW000000"
     sensor = VagCompanionChargeModeSensor.__new__(VagCompanionChargeModeSensor)

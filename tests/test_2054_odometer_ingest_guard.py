@@ -30,7 +30,7 @@ higher-risk option.)
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 _T0 = "2026-10-24T14:00:00+00:00"
 _T15M = "2026-10-24T14:15:00+00:00"   # +15 minutes (one poll)

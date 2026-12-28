@@ -16,24 +16,24 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
-from custom_components.vag_connect.companion.app_sync import find_sync_button
-from custom_components.vag_connect.companion.channel import (
+from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
+from custom_components.mycupra_connect.companion.app_sync import find_sync_button
+from custom_components.mycupra_connect.companion.channel import (
     _RATE_LIMIT_BACKOFF_S,
     CompanionChannel,
     CompanionWriteBlocked,
 )
-from custom_components.vag_connect.companion.client import CompanionClient
-from custom_components.vag_connect.companion.presets import ACTION_TO_COMMAND, PRESETS
-from custom_components.vag_connect.companion.screen import find_node_for, parse_ui_dump
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.companion.client import CompanionClient
+from custom_components.mycupra_connect.companion.presets import ACTION_TO_COMMAND, PRESETS
+from custom_components.mycupra_connect.companion.screen import find_node_for, parse_ui_dump
+from custom_components.mycupra_connect.const import (
     CONF_COMPANION_APP_SYNC_INTERVAL,
     CONF_SCAN_INTERVAL,
     CONF_STRATEGY,
     DOMAIN,
     STRATEGY_COMPANION_ADB,
 )
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 from tests.test_entities import _device_info_dict
 
 FIXTURES = Path(__file__).parent / "fixtures" / "companion_app_sync"
@@ -357,7 +357,7 @@ async def test_a_refused_sync_never_raises():
 
 @pytest.mark.asyncio
 async def test_loop_waits_a_full_interval_then_syncs_and_reads_back(monkeypatch):
-    import custom_components.vag_connect.coordinator as mod
+    import custom_components.mycupra_connect.coordinator as mod
 
     clock = [1000.0]
     sleeps: list[float] = []
@@ -394,7 +394,7 @@ def _entry(options=None, data=None):
 
 
 def _number(entry=None):
-    from custom_components.vag_connect.number import VagConnectAppSyncIntervalNumber
+    from custom_components.mycupra_connect.number import VagConnectAppSyncIntervalNumber
 
     coord = MagicMock()
     coord.hass.config_entries.async_update_entry = MagicMock()
@@ -411,7 +411,7 @@ def test_slider_range_step_and_default():
 def test_slider_lives_on_the_settings_device_next_to_the_poll_interval():
     from homeassistant.helpers.device_registry import DeviceEntryType
 
-    from custom_components.vag_connect.number import VagConnectScanIntervalNumber
+    from custom_components.mycupra_connect.number import VagConnectScanIntervalNumber
 
     num = _number()
     poll = VagConnectScanIntervalNumber(num._coordinator, num._entry)
@@ -423,7 +423,7 @@ def test_slider_lives_on_the_settings_device_next_to_the_poll_interval():
 
 
 def test_slider_and_poll_interval_are_independent():
-    from custom_components.vag_connect.number import VagConnectScanIntervalNumber
+    from custom_components.mycupra_connect.number import VagConnectScanIntervalNumber
 
     entry = _entry(options={CONF_SCAN_INTERVAL: 15, CONF_COMPANION_APP_SYNC_INTERVAL: 120})
     num = _number(entry)
@@ -476,7 +476,7 @@ async def test_slider_writes_a_snapped_clamped_value(asked, stored):
 
 
 def test_slider_only_for_a_companion_preset_with_the_button():
-    from custom_components.vag_connect.number import _companion_can_sync
+    from custom_components.mycupra_connect.number import _companion_can_sync
 
     coord = MagicMock()
     coord.is_companion.return_value = True
@@ -640,7 +640,7 @@ async def test_a_read_closes_leftover_alerts_and_reads_on():
 
 
 def test_known_alerts_are_recognised_through_the_app_tables():
-    from custom_components.vag_connect.companion.resources import find_app_alert
+    from custom_components.mycupra_connect.companion.resources import find_app_alert
 
     for name in ("alert_power_budget", "alert_vehicle_data_unavailable"):
         assert find_app_alert(parse_ui_dump((FIXTURES / f"{name}.xml").read_text(encoding="utf-8")), {})
@@ -652,7 +652,7 @@ def test_known_alerts_are_recognised_through_the_app_tables():
 
 @pytest.mark.asyncio
 async def test_loop_reads_right_after_a_refused_sync(monkeypatch):
-    import custom_components.vag_connect.coordinator as mod
+    import custom_components.mycupra_connect.coordinator as mod
 
     clock = [1000.0]
     monkeypatch.setattr(time, "monotonic", lambda: clock[0])
@@ -675,7 +675,7 @@ async def test_loop_reads_right_after_a_refused_sync(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_loop_does_nothing_while_off_and_restarts_the_count(monkeypatch):
-    import custom_components.vag_connect.coordinator as mod
+    import custom_components.mycupra_connect.coordinator as mod
 
     clock = [1000.0]
     monkeypatch.setattr(time, "monotonic", lambda: clock[0])
@@ -717,7 +717,7 @@ def _sensor(cls, vehicle):
     "2026-10-05T12:59:06+00:00", datetime(2026, 10, 5, 12, 59, 6, tzinfo=timezone.utc),
 ])
 def test_last_vehicle_sync_shows_the_app_time_live_or_restored(stored):
-    from custom_components.vag_connect.sensor import VagLastVehicleSyncSensor
+    from custom_components.mycupra_connect.sensor import VagLastVehicleSyncSensor
 
     sensor = _sensor(VagLastVehicleSyncSensor, {"companion_app_synced_at": stored})
     assert sensor.native_value == datetime(2026, 10, 5, 12, 59, 6, tzinfo=timezone.utc)
@@ -725,7 +725,7 @@ def test_last_vehicle_sync_shows_the_app_time_live_or_restored(stored):
 
 
 def test_last_vehicle_sync_ignores_the_cloud_last_seen_at():
-    from custom_components.vag_connect.sensor import VagLastVehicleSyncSensor
+    from custom_components.mycupra_connect.sensor import VagLastVehicleSyncSensor
 
     sensor = _sensor(VagLastVehicleSyncSensor, {"last_seen_at": "2026-10-04T16:09:36+00:00"})
     assert sensor.native_value is None
@@ -737,7 +737,7 @@ def test_last_vehicle_sync_ignores_the_cloud_last_seen_at():
 def test_app_request_status_sensor(state, shown):
     from homeassistant.components.sensor import SensorDeviceClass
 
-    from custom_components.vag_connect.sensor import VagAppRequestStatusSensor
+    from custom_components.mycupra_connect.sensor import VagAppRequestStatusSensor
 
     sensor = _sensor(VagAppRequestStatusSensor, {"companion_request_state": state})
     assert sensor.device_class == SensorDeviceClass.ENUM
@@ -848,8 +848,8 @@ def test_the_overview_tile_does_not_narrate_the_battery_level():
     # accessibility sentence, so the charge sheet is the only place to read it.
     channel = CompanionChannel(TilePhone(), VW, time_fn=time.monotonic)
     channel._app_strings = STRINGS
-    from custom_components.vag_connect.companion.resources import read_battery_resources
-    from custom_components.vag_connect.companion.screen import read_fields
+    from custom_components.mycupra_connect.companion.resources import read_battery_resources
+    from custom_components.mycupra_connect.companion.screen import read_fields
 
     overview = nodes("tiguan_overview_synchronised")
     fields = {**read_fields(overview, VW), **read_battery_resources(overview, STRINGS)}
@@ -884,7 +884,7 @@ def _setup_entry(data=None, options=None, strategy=STRATEGY_COMPANION_ADB):
 
 
 def test_setup_pins_the_sync_off_for_a_companion_entry_without_a_value():
-    from custom_components.vag_connect import _pin_companion_app_sync_off
+    from custom_components.mycupra_connect import _pin_companion_app_sync_off
 
     hass, entry = _setup_entry()
     _pin_companion_app_sync_off(hass, entry)
@@ -900,7 +900,7 @@ def test_setup_pins_the_sync_off_for_a_companion_entry_without_a_value():
     ({CONF_COMPANION_APP_SYNC_INTERVAL: 180}, {CONF_COMPANION_APP_SYNC_INTERVAL: 240}),
 ])
 def test_setup_keeps_a_value_the_user_set(data, options):
-    from custom_components.vag_connect import _pin_companion_app_sync_off
+    from custom_components.mycupra_connect import _pin_companion_app_sync_off
 
     hass, entry = _setup_entry(data, options)
     _pin_companion_app_sync_off(hass, entry)
@@ -909,7 +909,7 @@ def test_setup_keeps_a_value_the_user_set(data, options):
 
 
 def test_setup_leaves_other_channels_alone():
-    from custom_components.vag_connect import _pin_companion_app_sync_off
+    from custom_components.mycupra_connect import _pin_companion_app_sync_off
 
     hass, entry = _setup_entry(strategy="hybrid_full")
     _pin_companion_app_sync_off(hass, entry)
@@ -918,7 +918,7 @@ def test_setup_leaves_other_channels_alone():
 
 @pytest.mark.asyncio
 async def test_loop_never_syncs_with_the_default_config(monkeypatch):
-    import custom_components.vag_connect.coordinator as mod
+    import custom_components.mycupra_connect.coordinator as mod
 
     clock = [1000.0]
     monkeypatch.setattr(time, "monotonic", lambda: clock[0])
@@ -940,7 +940,7 @@ async def test_loop_never_syncs_with_the_default_config(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_a_button_press_restarts_the_loops_interval(monkeypatch):
-    import custom_components.vag_connect.coordinator as mod
+    import custom_components.mycupra_connect.coordinator as mod
 
     clock = [1000.0]
     monkeypatch.setattr(time, "monotonic", lambda: clock[0])
@@ -968,7 +968,7 @@ async def test_a_button_press_restarts_the_loops_interval(monkeypatch):
 @pytest.mark.parametrize("skip", ["read_only", "unsupported"])
 async def test_a_skipped_sync_still_waits_a_full_interval(monkeypatch, skip):
     # The loop must yield and sleep when no attempt is made, never spin.
-    import custom_components.vag_connect.coordinator as mod
+    import custom_components.mycupra_connect.coordinator as mod
 
     clock = [1000.0]
     monkeypatch.setattr(time, "monotonic", lambda: clock[0])
@@ -1014,7 +1014,7 @@ WALL0 = 1_791_000_000.0
 
 async def _run_loop(monkeypatch, coord, *, minutes=180, on_minute=None):
     """Run the loop on fake clocks; return the minutes at which it tapped."""
-    import custom_components.vag_connect.coordinator as mod
+    import custom_components.mycupra_connect.coordinator as mod
 
     clock = [0.0]
     monkeypatch.setattr(time, "monotonic", lambda: 1000.0 + clock[0])
@@ -1062,7 +1062,7 @@ async def test_after_a_restart_a_recent_sync_is_waited_out(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_a_persisted_tap_the_car_never_answered_still_holds_the_next_one(monkeypatch):
-    from custom_components.vag_connect.const import CONF_COMPANION_LAST_WRITE_AT
+    from custom_components.mycupra_connect.const import CONF_COMPANION_LAST_WRITE_AT
 
     coord = _coord(
         data={CONF_COMPANION_LAST_WRITE_AT: WALL0 - 10 * 60},

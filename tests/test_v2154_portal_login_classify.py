@@ -30,11 +30,11 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
     classify_portal_login_failure,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     EmailTwoFactorRequiredError,
     MarketingConsentError,
@@ -273,7 +273,7 @@ class _OptionsFlowProbe:
 
 
 def _make_probe(exc: BaseException | None) -> Any:
-    from custom_components.vag_connect import config_flow as cf
+    from custom_components.mycupra_connect import config_flow as cf
 
     probe = _OptionsFlowProbe(exc)
     probe._oportal_test_login = cf.VagConnectOptionsFlow._oportal_test_login.__get__(  # type: ignore[attr-defined]
@@ -301,7 +301,7 @@ async def test_caller_maps_typed_exception(
 ) -> None:
     """config_flow._oportal_test_login maps each typed exception to its
     distinct code (and only genuine bad creds → invalid_credentials)."""
-    import custom_components.vag_connect.cariad.auth._eu_data_act as eda
+    import custom_components.mycupra_connect.cariad.auth._eu_data_act as eda
 
     async def _fake_login(self: Any, email: str, password: str) -> None:
         raise exc
@@ -317,7 +317,7 @@ async def test_caller_maps_typed_exception(
 def test_map_error_passes_portal_interaction_required() -> None:
     """_map_error keeps portal_interaction_required (non-credential) instead
     of collapsing it to cannot_connect."""
-    from custom_components.vag_connect.config_flow import _map_error
+    from custom_components.mycupra_connect.config_flow import _map_error
 
     assert _map_error("portal_interaction_required") == "portal_interaction_required"
     assert _map_error("invalid_credentials") == "invalid_credentials"

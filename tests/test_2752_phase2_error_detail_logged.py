@@ -31,12 +31,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._mbboauth import _refresh_error
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-from custom_components.vag_connect.config_flow import VagConnectConfigFlow
-from custom_components.vag_connect.const import DOMAIN
+from custom_components.mycupra_connect.cariad.auth._mbboauth import _refresh_error
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
+from custom_components.mycupra_connect.const import DOMAIN
 
-_LOGGER_NAME = "custom_components.vag_connect.config_flow"
+_LOGGER_NAME = "custom_components.mycupra_connect.config_flow"
 
 # The live MBB rejection, account UUID replaced by a placeholder (as in #1809).
 _UNKNOWN_USER_BODY = json.dumps(
@@ -119,7 +119,7 @@ def test_mbb_mint_detail_stays_redacted_in_the_warning(
         raise redacted
 
     monkeypatch.setattr(
-        "custom_components.vag_connect.cariad.auth._mbboauth.mint_mbb_bearer",
+        "custom_components.mycupra_connect.cariad.auth._mbboauth.mint_mbb_bearer",
         _boom_mint,
     )
 

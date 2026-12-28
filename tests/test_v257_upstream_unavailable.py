@@ -21,7 +21,7 @@ class TestUpstreamUnavailableErrorClass:
     """The exception class itself — shape contract."""
 
     def test_class_exists_and_is_distinct_from_auth(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             AuthenticationError,
             CariadError,
             UpstreamUnavailableError,
@@ -33,7 +33,7 @@ class TestUpstreamUnavailableErrorClass:
         assert not issubclass(UpstreamUnavailableError, AuthenticationError)
 
     def test_carries_status_and_brand(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             UpstreamUnavailableError,
         )
         err = UpstreamUnavailableError(502, brand="audi")
@@ -44,7 +44,7 @@ class TestUpstreamUnavailableErrorClass:
         """The whole point of this exception is so the user does not
         misdiagnose a server outage as a credentials failure. Make sure
         the message stays explicit."""
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             UpstreamUnavailableError,
         )
         msg = str(UpstreamUnavailableError(502, brand="audi"))
@@ -57,14 +57,14 @@ class TestUpstreamUnavailableErrorClass:
         assert "reconfigur" in msg.lower()
 
     def test_message_includes_status_code(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             UpstreamUnavailableError,
         )
         msg = str(UpstreamUnavailableError(503, brand="volkswagen"))
         assert "503" in msg
 
     def test_message_works_without_brand(self) -> None:
-        from custom_components.vag_connect.cariad.exceptions import (
+        from custom_components.mycupra_connect.cariad.exceptions import (
             UpstreamUnavailableError,
         )
         # brand="" is the default — should still produce a sensible message
@@ -78,14 +78,14 @@ class TestConfigFlowMapping:
     dedicated `upstream_unavailable` error key — not `invalid_credentials`."""
 
     def test_map_error_accepts_upstream_unavailable(self) -> None:
-        from custom_components.vag_connect.config_flow import _map_error
+        from custom_components.mycupra_connect.config_flow import _map_error
         # Must NOT fall through to cannot_connect
         assert _map_error("upstream_unavailable") == "upstream_unavailable"
 
     def test_map_error_known_keys_include_upstream(self) -> None:
         """Heuristic check that the allow-list in _map_error wasn't
         accidentally regressed when we added upstream_unavailable."""
-        from custom_components.vag_connect.config_flow import _map_error
+        from custom_components.mycupra_connect.config_flow import _map_error
         # All these should pass through unchanged
         # #2158 — "missing_library" left the allow-list: nothing raises it and
         # no dialog has a text for it.
@@ -97,7 +97,7 @@ class TestConfigFlowMapping:
             assert _map_error(key) == key
 
     def test_unknown_keys_still_fall_back_to_cannot_connect(self) -> None:
-        from custom_components.vag_connect.config_flow import _map_error
+        from custom_components.mycupra_connect.config_flow import _map_error
         # Unknown keys must still fall through — defense-in-depth
         # for typo prevention.
         assert _map_error("totally_made_up_error") == "cannot_connect"
@@ -112,7 +112,7 @@ class TestStringsJsonHasNewKey:
         from pathlib import Path
         here = Path(__file__).resolve().parent.parent
         strings = json.loads(
-            (here / "custom_components" / "vag_connect" / "strings.json").read_text(
+            (here / "custom_components" / "mycupra_connect" / "strings.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -132,7 +132,7 @@ class TestAllTranslationsHaveNewKey:
         import json
         from pathlib import Path
         here = Path(__file__).resolve().parent.parent
-        translations_dir = here / "custom_components" / "vag_connect" / "translations"
+        translations_dir = here / "custom_components" / "mycupra_connect" / "translations"
         missing = []
         for lang in ("cs", "de", "en", "es", "fr", "nl", "pl", "sv", "it", "nb", "da", "fi"):
             data = json.loads((translations_dir / f"{lang}.json").read_text(encoding="utf-8"))

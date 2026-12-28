@@ -38,14 +38,14 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.repairs import raise_issue_stale_data
+from custom_components.mycupra_connect.repairs import raise_issue_stale_data
 
 # Synthetic, per CONTRIBUTING: real shape, zeroed serial. The reporter's
 # own masked tail went in here first and the VIN guard refused it -- the
 # second time today, and the guard was right both times. His tail stays in
 # the docstring, where it is prose rather than a literal.
 _VIN = "WVWZZZAUZFW000000"
-_IR = "custom_components.vag_connect.repairs.ir"
+_IR = "custom_components.mycupra_connect.repairs.ir"
 
 
 def _raise(**kw: Any) -> dict:
@@ -92,7 +92,7 @@ def test_a_label_that_leaked_a_full_vin_would_be_caught() -> None:
     )
     # The real guard: the coordinator builds the label with _device_name, which
     # uses only the last 6 characters when no model is known.
-    from custom_components.vag_connect.entity_base import _device_name
+    from custom_components.mycupra_connect.entity_base import _device_name
 
     label = _device_name({"vin": _VIN}, "audi")
     assert _VIN not in label
@@ -105,7 +105,7 @@ def test_a_label_that_leaked_a_full_vin_would_be_caught() -> None:
 def test_the_label_matches_the_device_page() -> None:
     """Same helper, not a second implementation — otherwise the card and the
     device list drift and the user is back to matching VINs by eye."""
-    from custom_components.vag_connect.entity_base import _device_name
+    from custom_components.mycupra_connect.entity_base import _device_name
 
     veh = {"vin": _VIN, "model": "Q4 e-tron"}
     assert _device_name(veh, "audi") == "Audi Q4 e-tron"
@@ -128,7 +128,7 @@ def test_the_coordinator_passes_a_label_built_from_that_helper() -> None:
     """
     import inspect
 
-    from custom_components.vag_connect import coordinator as _coord
+    from custom_components.mycupra_connect import coordinator as _coord
 
     src = inspect.getsource(_coord)
     assert "car=self._car_label(" in src, (
@@ -144,7 +144,7 @@ def test_the_coordinator_passes_a_label_built_from_that_helper() -> None:
 
 
 def _cards() -> list[tuple[str, dict]]:
-    from custom_components.vag_connect import const
+    from custom_components.mycupra_connect import const
 
     root = pathlib.Path(const.__file__).parent
     files = [root / "strings.json", *sorted((root / "translations").glob("*.json"))]

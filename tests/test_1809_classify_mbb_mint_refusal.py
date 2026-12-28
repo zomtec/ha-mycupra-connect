@@ -29,13 +29,13 @@ from __future__ import annotations
 
 import json
 
-from custom_components.vag_connect.cariad.auth._mbboauth import _refresh_error
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.auth._mbboauth import _refresh_error
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     AuthenticationError,
     TokenRefreshRetryError,
 )
-from custom_components.vag_connect.config_flow import classify_mbb_mint_failure
+from custom_components.mycupra_connect.config_flow import classify_mbb_mint_failure
 
 # The live rejection, with the account UUID replaced by a placeholder.
 _UNKNOWN_USER_BODY = json.dumps(
@@ -181,7 +181,7 @@ def test_a_register_refusal_is_classifiable() -> None:
 
     import pytest
 
-    from custom_components.vag_connect.cariad.auth._mbboauth import register
+    from custom_components.mycupra_connect.cariad.auth._mbboauth import register
 
     with pytest.raises(AuthenticationError) as err:
         asyncio.run(register(_session_answering(400, _UNKNOWN_USER_BODY), "id-token"))
@@ -196,7 +196,7 @@ def test_the_coordinator_deletes_the_notices_of_the_other_reasons() -> None:
     from pathlib import Path
 
     src = (
-        Path(__file__).parents[1] / "custom_components" / "vag_connect" / "coordinator.py"
+        Path(__file__).parents[1] / "custom_components" / "mycupra_connect" / "coordinator.py"
     ).read_text(encoding="utf-8")
     block = src[src.index("_blocked_reason = str("):]
     block = block[: block.index("translation_key=_issue_key")]

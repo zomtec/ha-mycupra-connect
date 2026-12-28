@@ -23,16 +23,16 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect import image as mod
-from custom_components.vag_connect.cariad._util import hash_vin
-from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
-from custom_components.vag_connect.const import CONF_CACHE_RENDER_IMAGES
+from custom_components.mycupra_connect import image as mod
+from custom_components.mycupra_connect.cariad._util import hash_vin
+from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
+from custom_components.mycupra_connect.const import CONF_CACHE_RENDER_IMAGES
 
 #: Synthetic VINs, per the repository's own rule.
 VIN = "WVWZZZAUZFW000000"
 OTHER = "WVWZZZAUZFW000001"
 OPT = "cache_render_images"
-INTEGRATION = Path(__file__).resolve().parent.parent / "custom_components" / "vag_connect"
+INTEGRATION = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect"
 
 SIDE_URL = "https://mediaservice.example/side.png"
 

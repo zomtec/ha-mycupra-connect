@@ -116,7 +116,7 @@ class TestRetryAfterContract:
     integration is tested in CI via HA env."""
 
     def test_retry_after_field_exists_on_feature_state(self) -> None:
-        from custom_components.vag_connect.coordinator import FeatureState
+        from custom_components.mycupra_connect.coordinator import FeatureState
         s = FeatureState()
         # Field exists, defaults to None
         assert hasattr(s, "retry_after")
@@ -124,7 +124,7 @@ class TestRetryAfterContract:
 
     def test_record_success_clears_retry_after(self) -> None:
         """When the command succeeds, retry_after should clear."""
-        from custom_components.vag_connect.coordinator import FeatureState
+        from custom_components.mycupra_connect.coordinator import FeatureState
         from datetime import datetime, timezone, timedelta
         s = FeatureState()
         # Simulate a previous failure scheduling retry

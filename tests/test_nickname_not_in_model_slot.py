@@ -22,8 +22,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 # Visibly invented: zeroed serial.
 VIN = "WVWZZZ00000000001"
@@ -58,10 +58,10 @@ async def _garage(entry: dict) -> VWEUClient:
 
 def _scout_title(model: str | None) -> str:
     """Build the public Scout issue title the way coordinator.py does."""
-    from custom_components.vag_connect.cariad._reporter_pipeline import (
+    from custom_components.mycupra_connect.cariad._reporter_pipeline import (
         ensure_unexpected_keys_issue,
     )
-    from custom_components.vag_connect.cariad._unexpected_keys import (
+    from custom_components.mycupra_connect.cariad._unexpected_keys import (
         UnexpectedField,
     )
 
@@ -69,7 +69,7 @@ def _scout_title(model: str | None) -> str:
         UnexpectedField("a.b", '"x"', "vehicle-status", "2026-04-29T10:00:00")
     ]
     with patch(
-        "custom_components.vag_connect.cariad._reporter_pipeline.ir.async_create_issue"
+        "custom_components.mycupra_connect.cariad._reporter_pipeline.ir.async_create_issue"
     ) as mock_create:
         ensure_unexpected_keys_issue(
             hass=object(),

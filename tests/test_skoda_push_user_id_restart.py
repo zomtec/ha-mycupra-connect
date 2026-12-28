@@ -23,7 +23,7 @@ def _id_token(sub: str) -> str:
 
 
 def _client(user_id, id_token):
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient.__new__(SkodaClient)
     c._user_id = user_id
@@ -48,7 +48,7 @@ def test_already_captured_id_is_not_re_decoded():
 
 
 def test_sub_decoder_is_defensive():
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     assert SkodaClient._sub_from_id_token(None) is None
     assert SkodaClient._sub_from_id_token("") is None

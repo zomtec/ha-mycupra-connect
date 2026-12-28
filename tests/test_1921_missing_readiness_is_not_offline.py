@@ -36,11 +36,11 @@ import pathlib
 
 import pytest
 
-from custom_components.vag_connect.cariad import models
+from custom_components.mycupra_connect.cariad import models
 
 
 def _vw_eu_source() -> str:
-    from custom_components.vag_connect.cariad.api import vw_eu
+    from custom_components.mycupra_connect.cariad.api import vw_eu
 
     return inspect.getsource(vw_eu)
 
@@ -84,7 +84,7 @@ def test_the_contract_is_still_written_down() -> None:
 
 def test_a_missing_readiness_reading_stays_unknown() -> None:
     """The reported case, driven through the real parser."""
-    from custom_components.vag_connect.cariad.api import vw_eu
+    from custom_components.mycupra_connect.cariad.api import vw_eu
 
     client = vw_eu.VWEUClient.__new__(vw_eu.VWEUClient)
     result = client._parse_status("WVWZZZAUZFW000000", {}, {})
@@ -97,7 +97,7 @@ def test_a_missing_readiness_reading_stays_unknown() -> None:
 def test_a_reading_that_did_arrive_is_still_honoured(value: bool) -> None:
     """The guard must not throw away the answer when there is one — including
     an explicit False, which is a real offline and must survive."""
-    from custom_components.vag_connect.cariad.api import vw_eu
+    from custom_components.mycupra_connect.cariad.api import vw_eu
 
     client = vw_eu.VWEUClient.__new__(vw_eu.VWEUClient)
     # The full six-segment path. ``_val(d, 'a', 'b', 'c')`` walks
@@ -212,7 +212,7 @@ def test_every_connector_guards_the_assignment(module_name: str) -> None:
     """Including the one this issue fixed, so it cannot quietly regress, and
     so a later "cleanup" that unifies the four on the *wrong* implementation
     fails loudly."""
-    import custom_components.vag_connect.cariad.api as api_pkg
+    import custom_components.mycupra_connect.cariad.api as api_pkg
 
     path = pathlib.Path(api_pkg.__file__).parent / f"{module_name}.py"
     guarded, why = _is_online_is_guarded(path.read_text(encoding="utf-8"))
@@ -229,7 +229,7 @@ def test_every_connector_is_covered_by_this_check() -> None:
     fifth brand connector added later would otherwise inherit the defect and
     no test would mention it.
     """
-    import custom_components.vag_connect.cariad.api as api_pkg
+    import custom_components.mycupra_connect.cariad.api as api_pkg
 
     api_dir = pathlib.Path(api_pkg.__file__).parent
     writers = [

@@ -27,8 +27,8 @@ import threading
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.entity_base import (
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.entity_base import (
     _CONNECTION_STATUS_KEYS,
     VagConnectEntity,
 )
@@ -75,7 +75,7 @@ def _snapshot_after_a_good_poll() -> dict:
 
 
 def _bare_coordinator(client: object) -> object:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord._cariad_client = client
@@ -116,7 +116,7 @@ def test_a_supplementary_portal_is_used_too() -> None:
 
 
 def _refresh_coordinator() -> object:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
@@ -160,7 +160,7 @@ def test_the_poll_loops_no_data_branch_refreshes_the_diagnostics() -> None:
     helper before the snapshot goes out. Matched on the republish line that
     follows the supplementary revive, which only the no-data branch has.
     """
-    import custom_components.vag_connect.coordinator as coord_mod
+    import custom_components.mycupra_connect.coordinator as coord_mod
 
     lines = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8").splitlines()
     anchors = [

@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect import diagnostics as D
+from custom_components.mycupra_connect import diagnostics as D
 
 _MARK = "MARKER-VALUE-DO-NOT-LEAK"
 

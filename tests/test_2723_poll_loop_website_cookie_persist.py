@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import inspect
 
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def test_poll_loop_persists_the_website_cookies() -> None:

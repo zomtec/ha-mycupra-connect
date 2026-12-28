@@ -12,8 +12,8 @@ missing, the burst allowance only. Equal or lower never takes over.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._channel_merge import merge_channels
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad._channel_merge import merge_channels
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _PORTAL = "eu_data_act"
 _LIVE = "website_authproxy"
@@ -100,10 +100,10 @@ def test_live_primary_portal_higher_keeps_live():
 
 
 def test_tibber_style_never_counts_as_live_does_not_take_over():
-    from custom_components.vag_connect.cariad._channel_merge import (
+    from custom_components.mycupra_connect.cariad._channel_merge import (
         never_counts_as_live,
     )
-    import custom_components.vag_connect.cariad._channel_merge as cm
+    import custom_components.mycupra_connect.cariad._channel_merge as cm
     nm = next(iter(cm._GAP_FILL_ONLY_SOURCES))
     assert never_counts_as_live(nm)
     m = merge_channels([(_PORTAL, _v(23974)), (nm, _v(24043))])

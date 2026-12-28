@@ -37,12 +37,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     AuthenticationError,
 )
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 _URL = "https://example.invalid/vehicles"
 
@@ -159,7 +159,7 @@ def test_the_sign_in_is_billed_so_a_storm_is_refused() -> None:
     directly, outside this accounting. Four recoveries in an hour must cost
     four slots and then be refused, not proceed.
     """
-    from custom_components.vag_connect.cariad.api import base as _base
+    from custom_components.mycupra_connect.cariad.api import base as _base
 
     c, sign_ins = _client(_Wire())
 
@@ -214,7 +214,7 @@ def test_the_proactive_remint_is_still_gated_to_one_strategy() -> None:
     """
     import inspect
 
-    from custom_components.vag_connect.cariad.api import base as _base
+    from custom_components.mycupra_connect.cariad.api import base as _base
 
     src = inspect.getsource(_base.CariadBaseClient._request_locked)
     idx = src.index("_DEVICE_GRANT_REMINT_SKEW_S")

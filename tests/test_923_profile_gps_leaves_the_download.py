@@ -28,9 +28,9 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect import diagnostics as D
+from custom_components.mycupra_connect import diagnostics as D
 
-_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 
 _LAT = 48.14
 _LON = 11.58

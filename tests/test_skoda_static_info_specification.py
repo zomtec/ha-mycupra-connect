@@ -11,7 +11,7 @@ top-level value and falls back to ``specification``.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.coordinator import _static_info_model_year
+from custom_components.mycupra_connect.coordinator import _static_info_model_year
 
 
 def test_skoda_real_shape_reads_from_vehiclespecification() -> None:

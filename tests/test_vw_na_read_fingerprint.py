@@ -22,7 +22,7 @@ _SECRET_TOKEN = "eyJhbGciOiJSUzI1NiJ9.SECRETTOKENPAYLOAD.sig"
 
 
 def _client():
-    from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
     client = VWNAClient.__new__(VWNAClient)
     client._base = "https://example.test"
@@ -47,7 +47,7 @@ async def test_fingerprint_emitted_on_non_403_empty_read(caplog):
     client.get_subscription_privileges = AsyncMock(return_value={})  # type: ignore[method-assign]
 
     with caplog.at_level(
-        logging.DEBUG, logger="custom_components.vag_connect.cariad.api.vw_na"
+        logging.DEBUG, logger="custom_components.mycupra_connect.cariad.api.vw_na"
     ):
         await client.get_status(_SECRET_VIN)
 
@@ -73,7 +73,7 @@ async def test_fingerprint_reports_carnet_and_privileges_status(caplog):
     )  # type: ignore[method-assign]
 
     with caplog.at_level(
-        logging.DEBUG, logger="custom_components.vag_connect.cariad.api.vw_na"
+        logging.DEBUG, logger="custom_components.mycupra_connect.cariad.api.vw_na"
     ):
         await client.get_status(_SECRET_VIN)
 
@@ -90,7 +90,7 @@ async def test_fingerprint_silent_when_debug_disabled(caplog):
     client.get_subscription_privileges = AsyncMock(return_value={})  # type: ignore[method-assign]
 
     with caplog.at_level(
-        logging.INFO, logger="custom_components.vag_connect.cariad.api.vw_na"
+        logging.INFO, logger="custom_components.mycupra_connect.cariad.api.vw_na"
     ):
         await client.get_status(_SECRET_VIN)
 

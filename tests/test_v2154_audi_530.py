@@ -17,8 +17,8 @@ from unittest.mock import MagicMock
 
 
 def _audi_client() -> object:
-    from custom_components.vag_connect.cariad.api.audi import AudiClient
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.api.audi import AudiClient
+    from custom_components.mycupra_connect.cariad.models import TokenSet
 
     client = AudiClient(MagicMock(), "u@t.de", "pw")
     client._tokens = TokenSet("acc", "ref", "id")
@@ -26,8 +26,8 @@ def _audi_client() -> object:
 
 
 def _vw_client() -> object:
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.models import TokenSet
 
     client = VWEUClient(MagicMock(), "u@t.de", "pw")
     client._tokens = TokenSet("acc", "ref", "id")
@@ -36,8 +36,8 @@ def _vw_client() -> object:
 
 def test_audi_routes_status_through_vw_eu_reader() -> None:
     # AudiClient does not override _parse_status / _val — it inherits VWEUClient.
-    from custom_components.vag_connect.cariad.api.audi import AudiClient
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.audi import AudiClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     assert issubclass(AudiClient, VWEUClient)
     assert AudiClient._parse_status is VWEUClient._parse_status
@@ -128,7 +128,7 @@ def test_530_automation_wins_over_fallback() -> None:
 def test_530_scout_no_longer_reports_consumed_paths() -> None:
     # Once consumed, the two 5-segment leaves must be in EXPECTED_KEYS so the
     # Vehicle Data Scout does not re-report them.
-    from custom_components.vag_connect.cariad._unexpected_keys import detect_unexpected
+    from custom_components.mycupra_connect.cariad._unexpected_keys import detect_unexpected
 
     raw = {
         "chargingProfiles": {

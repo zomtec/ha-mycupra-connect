@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from custom_components.vag_connect.companion.presets import PRESETS, coerce
+from custom_components.mycupra_connect.companion.presets import PRESETS, coerce
 
 
 def test_range_km_keeps_metric() -> None:

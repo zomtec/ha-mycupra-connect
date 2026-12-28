@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from custom_components.vag_connect.cariad._drivepulse_source import (
+from custom_components.mycupra_connect.cariad._drivepulse_source import (
     CHANNEL,
     EVENT_TRIP_END,
     EVENT_TRIP_START,

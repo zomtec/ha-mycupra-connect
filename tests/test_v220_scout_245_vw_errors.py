@@ -73,7 +73,7 @@ class TestScout245ErrorContainersSilenced:
 
     @pytest.mark.parametrize("path", ERROR_PATTERNS)
     def test_error_container_silenced(self, path: str) -> None:
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -85,7 +85,7 @@ class TestScout245ErrorContainersSilenced:
     @pytest.mark.parametrize("child", ERROR_CHILD_KEYS)
     def test_error_child_silenced(self, path: str, child: str) -> None:
         # Wildcard `<path>.*` must cover all 6 standard child keys
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -101,7 +101,7 @@ class TestScout245TirePressureSilenced:
     """1-key tirePressureStatus container + wildcards for future children."""
 
     def test_container_silenced(self) -> None:
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -110,7 +110,7 @@ class TestScout245TirePressureSilenced:
         assert _path_matches("measurements.tirePressureStatus", keys)
 
     def test_value_wrapper_silenced(self) -> None:
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -126,7 +126,7 @@ class TestScout245TirePressureSilenced:
         # would require additional ``.value.*.*`` wildcards, which we
         # intentionally DON'T add yet — we'll see what shape the
         # backend actually ships, then silence with knowledge.
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -156,7 +156,7 @@ class TestExistingPatternsUnaffected:
         ],
     )
     def test_legacy_error_path_still_silenced(self, path: str) -> None:
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -176,7 +176,7 @@ class TestNoSiblingsAccidentallySilenced:
         # match `access.accessStatus.error.message` (TRUE) but NOT
         # `access.accessStatus.value.doors` (which is a real data
         # path silenced by its own entry).
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -204,7 +204,7 @@ class TestNoBehaviourChangeForOtherBrands:
         # brands have different endpoint shapes. Just verify the
         # brand registries are still loadable (= no syntax breakage
         # spilled into other sections during my edit).
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
         )
 
@@ -216,7 +216,7 @@ class TestNoBehaviourChangeForOtherBrands:
         # (no scout-warner instrumentation) so it's intentionally
         # absent from EXPECTED_KEYS. This is NOT a regression — just
         # a constraint to remember when adding cross-brand entries.
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
         )
 

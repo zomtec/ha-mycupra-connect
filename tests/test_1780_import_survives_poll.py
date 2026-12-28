@@ -14,7 +14,7 @@ untouched — the deliberate fresh-or-unknown rule still holds for it.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 TS = "2026-11-01T10:00:00+00:00"
 

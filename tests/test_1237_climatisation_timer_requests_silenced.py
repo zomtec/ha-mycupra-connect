@@ -13,7 +13,7 @@ already parsed" reply is actually true.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._unexpected_keys import detect_unexpected
+from custom_components.mycupra_connect.cariad._unexpected_keys import detect_unexpected
 
 
 def test_climatisation_timer_requests_is_not_flagged() -> None:

@@ -13,8 +13,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.coordinator import (
     _parse_consents,
     _parse_departure_timers,
     _parse_predictive_maintenance,
@@ -71,7 +71,7 @@ def test_client_routes() -> None:
 
 @pytest.mark.asyncio
 async def test_refresh_is_skoda_only() -> None:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c.entry = MagicMock()

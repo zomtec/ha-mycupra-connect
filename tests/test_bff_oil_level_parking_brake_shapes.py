@@ -19,12 +19,12 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad._unexpected_keys import detect_unexpected
-from custom_components.vag_connect.cariad.api.vw_eu import (
+from custom_components.mycupra_connect.cariad._unexpected_keys import detect_unexpected
+from custom_components.mycupra_connect.cariad.api.vw_eu import (
     _SELECTIVE_STATUS_JOBS,
     VWEUClient,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _TS = "2026-01-01T00:00:00Z"
 

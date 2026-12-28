@@ -17,15 +17,15 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.binary_sensor import BINARY_DESCRIPTIONS
-from custom_components.vag_connect.image import _RENDER_TKEYS
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+from custom_components.mycupra_connect.binary_sensor import BINARY_DESCRIPTIONS
+from custom_components.mycupra_connect.image import _RENDER_TKEYS
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
 
 # ── vw_na robust recursive garage walk ───────────────────────────────────────
 
 def _vwna_client():
-    from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
     c = VWNAClient.__new__(VWNAClient)
     c._base = "https://x"
     c._vin_to_uuid = {}
@@ -77,7 +77,7 @@ def test_vwna_ignores_non_17char_vin() -> None:
 # ── select.py read-only guard ────────────────────────────────────────────────
 
 def test_select_setup_skipped_when_read_only() -> None:
-    from custom_components.vag_connect.select import async_setup_entry
+    from custom_components.mycupra_connect.select import async_setup_entry
     coord = MagicMock()
     coord.is_read_only = MagicMock(return_value=True)
     entry = MagicMock()

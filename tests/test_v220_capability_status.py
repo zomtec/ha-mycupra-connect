@@ -15,12 +15,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad._capability_status import (
+from custom_components.mycupra_connect.cariad._capability_status import (
     capability_status_reason,
     category_for_status,
 )
-from custom_components.vag_connect.const import CONF_BRAND
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.const import CONF_BRAND
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 # ── pure module: category_for_status ────────────────────────────────────

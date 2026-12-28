@@ -16,12 +16,12 @@ import json as _json
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth.porsche import (
+from custom_components.mycupra_connect.cariad.auth.porsche import (
     _SCOPE,
     _X_CLIENT,
     PorscheAuth,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     PorscheCaptchaRequiredError,
     TokenExpiredError,

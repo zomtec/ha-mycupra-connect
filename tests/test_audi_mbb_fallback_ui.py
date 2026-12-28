@@ -18,7 +18,7 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_MBB_COMMAND_CLIENT_ID,
     CONF_MBB_COMMAND_FALLBACK,
     CONF_MBB_COMMAND_TOKENS,
@@ -26,7 +26,7 @@ from custom_components.vag_connect.const import (
 
 
 def _armed_flow(entry_data: dict):
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
     flow = VagConnectConfigFlow()
     flow._dag_mbb_fallback = True
     flow._dag_tokens = SimpleNamespace(
@@ -80,7 +80,7 @@ def test_fallback_finish_stores_optional_spin_and_vins():
     flow._dag_user_input = {"mbb_vins": "WVWZZZ0000000001, WVWZZZ0000000002",
                             "spin": "1234"}
     asyncio.run(flow.async_step_browser_login_finish())
-    from custom_components.vag_connect.const import CONF_MBB_VINS, CONF_SPIN
+    from custom_components.mycupra_connect.const import CONF_MBB_VINS, CONF_SPIN
     new_data = flow.hass.config_entries.async_update_entry.call_args[1]["data"]
     assert new_data[CONF_MBB_VINS] == ["WVWZZZ0000000001", "WVWZZZ0000000002"]
     assert new_data[CONF_SPIN] == "1234"
@@ -90,7 +90,7 @@ def test_fresh_flow_has_clean_fallback_state():
     # b15 structural — the opt-in state is declared in __init__ (matching the
     # other _dag_* flow state), so a fresh flow never leaks a stale fallback
     # target into another login path, and no getattr guards are needed.
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
     flow = VagConnectConfigFlow()
     assert flow._dag_mbb_fallback is False
     assert flow._mbb_fallback_entry_id is None

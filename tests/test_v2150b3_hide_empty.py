@@ -9,7 +9,7 @@ import asyncio
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.entity_base import register_dynamic_spawner
+from custom_components.mycupra_connect.entity_base import register_dynamic_spawner
 
 
 def _spawner_setup(build: Any) -> tuple[Any, list[Any], list[Any]]:
@@ -69,7 +69,7 @@ def _entry(coord: Any, hide: bool) -> Any:
 
 
 def _setup_count(hide: bool) -> int:
-    from custom_components.vag_connect.sensor import async_setup_entry
+    from custom_components.mycupra_connect.sensor import async_setup_entry
     vehicle = {
         "vin": "X", "has_battery": True, "has_combustion": False,
         "battery_soc": 80, "odometer_km": 1000,  # the only real data
@@ -89,7 +89,7 @@ class TestHideEmptyGating:
 
     def test_populated_sensor_present_when_hidden(self) -> None:
         # with hide on, a sensor whose data IS present must still be created
-        from custom_components.vag_connect.sensor import async_setup_entry
+        from custom_components.mycupra_connect.sensor import async_setup_entry
         vehicle = {"vin": "X", "has_battery": True, "has_combustion": False,
                    "battery_soc": 55}
         added: list[Any] = []

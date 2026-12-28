@@ -22,7 +22,7 @@ _URL = "https://example.test/lockunlock/v1/vehicle/uuid-1"
 
 
 def _client():
-    from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
     c = VWNAClient.__new__(VWNAClient)
     c._base = "https://example.test"
@@ -31,14 +31,14 @@ def _client():
 
 
 def _api_error(status: int):
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     return APIError(status, _URL, "boom")
 
 
 @pytest.mark.asyncio
 async def test_lock_500_becomes_actionable_capability_error():
-    from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
     c = _client()
     c._carnet_command = AsyncMock(side_effect=_api_error(500))  # type: ignore[method-assign]
@@ -51,7 +51,7 @@ async def test_lock_500_becomes_actionable_capability_error():
 
 @pytest.mark.asyncio
 async def test_unlock_500_also_actionable():
-    from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
     c = _client()
     c._carnet_command = AsyncMock(side_effect=_api_error(500))  # type: ignore[method-assign]
@@ -61,7 +61,7 @@ async def test_unlock_500_also_actionable():
 
 @pytest.mark.asyncio
 async def test_non_500_propagates_unchanged():
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     c = _client()
     c._carnet_command = AsyncMock(side_effect=_api_error(403))  # type: ignore[method-assign]

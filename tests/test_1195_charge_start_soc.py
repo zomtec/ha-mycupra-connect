@@ -14,12 +14,12 @@ longer mistaken for the live reading.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _CHARGE_START_SOC_UUIDS,
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _LIVE_UUID = "506cb83e-f99f-3af3-bbeb-0429b69a78d9"
 _CHARGE_START_UUID = "93b55324-6628-36df-8f76-8eba797fc59c"

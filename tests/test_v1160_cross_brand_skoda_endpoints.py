@@ -33,7 +33,7 @@ class TestDepartureTimerTimeEntity:
     """VagDepartureTimerTime native_value parses + async_set_value dispatches."""
 
     def _entity(self, raw_time):
-        from custom_components.vag_connect.time import VagDepartureTimerTime
+        from custom_components.mycupra_connect.time import VagDepartureTimerTime
         coord = MagicMock()
         coord.is_read_only = MagicMock(return_value=False)
         coord.async_set_departure_timer = AsyncMock()
@@ -104,12 +104,12 @@ class TestParseChargingProfiles:
     """Pure parser: profiles list flattening + currentVehiclePositionProfile."""
 
     def test_empty_response_returns_empty(self):
-        from custom_components.vag_connect.coordinator import _parse_charging_profiles
+        from custom_components.mycupra_connect.coordinator import _parse_charging_profiles
         assert _parse_charging_profiles({}) == {}
         assert _parse_charging_profiles(None) == {}
 
     def test_profiles_flattened_with_settings(self):
-        from custom_components.vag_connect.coordinator import _parse_charging_profiles
+        from custom_components.mycupra_connect.coordinator import _parse_charging_profiles
         resp = {
             "chargingProfiles": [{
                 "id": 1,
@@ -143,7 +143,7 @@ class TestParseChargingProfiles:
         assert p["location_lon"] == 8.21
 
     def test_current_vehicle_position_profile_extracted(self):
-        from custom_components.vag_connect.coordinator import _parse_charging_profiles
+        from custom_components.mycupra_connect.coordinator import _parse_charging_profiles
         resp = {
             "chargingProfiles": [],
             "currentVehiclePositionProfile": {
@@ -159,7 +159,7 @@ class TestParseChargingProfiles:
         assert out["next_charging_time"] == "22:00"
 
     def test_missing_current_profile_no_active_fields(self):
-        from custom_components.vag_connect.coordinator import _parse_charging_profiles
+        from custom_components.mycupra_connect.coordinator import _parse_charging_profiles
         resp = {
             "chargingProfiles": [{"id": 1, "name": "Home", "settings": {}}],
             # No currentVehiclePositionProfile
@@ -169,7 +169,7 @@ class TestParseChargingProfiles:
         assert "next_charging_time" not in out
 
     def test_garbage_profiles_skipped(self):
-        from custom_components.vag_connect.coordinator import _parse_charging_profiles
+        from custom_components.mycupra_connect.coordinator import _parse_charging_profiles
         resp = {"chargingProfiles": ["not-a-dict", None, 42, {
             "id": 99, "name": "Real",
             "settings": {"targetStateOfChargeInPercent": 90},
@@ -183,7 +183,7 @@ class TestGetChargingProfilesURL:
     """SkodaClient.get_charging_profiles hits the right URL."""
 
     def test_url_no_params(self):
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
         client = SkodaClient.__new__(SkodaClient)
         client._get = AsyncMock(return_value={"chargingProfiles": []})
         asyncio.run(
@@ -198,7 +198,7 @@ class TestRefreshChargingProfilesBrandRestriction:
     """Coordinator.refresh_charging_profiles is no-op for non-Skoda."""
 
     def _coord(self, brand="skoda"):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
         coord.entry.data = {"brand": brand}

@@ -30,7 +30,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.coordinator import (
     _capture_age_s,
     _drop_anchored_sleep_s,
     _has_live_contributor,
@@ -212,8 +212,8 @@ class TestTheContributorTest:
         gate: a token added to the labels without a decision here fails right
         away.
         """
-        from custom_components.vag_connect._channel_labels import _CHANNEL_LABELS
-        from custom_components.vag_connect.cariad._channel_merge import (
+        from custom_components.mycupra_connect._channel_labels import _CHANNEL_LABELS
+        from custom_components.mycupra_connect.cariad._channel_merge import (
             _GAP_FILL_ONLY_SOURCES,
             _HELD_PUSH_SOURCES,
         )

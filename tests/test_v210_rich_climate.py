@@ -37,7 +37,7 @@ import pytest
 
 
 def _vw_client():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
     client = VWEUClient.__new__(VWEUClient)
     # _base_for_vin reads this; empty dict -> default _BASE.
     client._vehicle_bases = {}
@@ -177,12 +177,12 @@ class TestSeatGrouping:
 
 class TestAudiInheritance:
     def test_audi_inherits_method(self):
-        from custom_components.vag_connect.cariad.api.audi import AudiClient
+        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
         assert hasattr(AudiClient, "command_start_climate_control")
 
     def test_audi_inherits_from_vweu(self):
-        from custom_components.vag_connect.cariad.api.audi import AudiClient
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
         assert issubclass(AudiClient, VWEUClient)
         # Inherited identity: same function object.
         assert (
@@ -198,7 +198,7 @@ class TestAudiInheritance:
 
 class TestBaseStub:
     def test_base_raises(self):
-        from custom_components.vag_connect.cariad.api.base import (
+        from custom_components.mycupra_connect.cariad.api.base import (
             CariadBaseClient,
         )
         client = CariadBaseClient.__new__(CariadBaseClient)
@@ -214,7 +214,7 @@ class TestBaseStub:
 
 
 def _coord(brand: str):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
     coord.entry.data = {"brand": brand}
@@ -305,7 +305,7 @@ class TestCoordinatorBrandRouting:
 
 class TestCommandClassMap:
     def test_rich_climate_in_climate_class(self):
-        from custom_components.vag_connect.coordinator import (
+        from custom_components.mycupra_connect.coordinator import (
             VagConnectCoordinator,
         )
         assert (

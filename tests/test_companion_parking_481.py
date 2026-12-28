@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.resources import VEHICLE_LOCATION
-from custom_components.vag_connect.companion.screen import UiNode, parse_ui_dump
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.resources import VEHICLE_LOCATION
+from custom_components.mycupra_connect.companion.screen import UiNode, parse_ui_dump
 
 VW = PRESETS['volkswagen']
 STEP = next(n for n in VW.nav_reads if n.name == 'parking_position').path[1]

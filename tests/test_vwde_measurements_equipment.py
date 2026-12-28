@@ -18,13 +18,13 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad import _authproxy as ap
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad import _authproxy as ap
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
     _stamp_captured,
     map_measurements_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 # Synthetic test VIN — never a real car.
 VIN = "WVWZZZTESTVHN0001"
@@ -270,7 +270,7 @@ async def test_measurements_backs_off_after_a_refusal() -> None:
 
 def test_historical_locked_safe_counts_as_locked() -> None:
     """The one-time export says LOCKED_SAFE, not LOCKED; both mean locked."""
-    from custom_components.vag_connect.cariad.auth import _eu_data_act as euda
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act as euda
 
     fields: dict[str, str] = {}
     for part in ("front_left", "front_right", "rear_left", "rear_right"):

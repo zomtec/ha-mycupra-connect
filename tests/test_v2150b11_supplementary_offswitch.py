@@ -12,8 +12,8 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
+from custom_components.mycupra_connect.const import (
     CONF_SCAN_INTERVAL,
     CONF_SUPPLEMENTARY_AUTHPROXY,
     CONF_SUPPLEMENTARY_AUTHPROXY_COOKIES,

@@ -27,7 +27,7 @@ class TestScout220Silencing:
     """The EXPECTED_KEYS table must now silence the new paths."""
 
     def test_air_conditioning_without_external_power_silenced(self) -> None:
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -36,7 +36,7 @@ class TestScout220Silencing:
         assert _path_matches("airConditioningWithoutExternalPower", keys)
 
     def test_secondary_engine_range_container_silenced(self) -> None:
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -46,7 +46,7 @@ class TestScout220Silencing:
         assert _path_matches("secondaryEngineRange", keys)
 
     def test_secondary_engine_range_children_silenced(self) -> None:
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
             _path_matches,
         )
@@ -67,7 +67,7 @@ class TestScout220ParserWiring:
     """Verify the Skoda mysmob parser populates the new dataclass fields."""
 
     def _make_device(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         return VehicleData(vin="TEST123")
 
@@ -159,7 +159,7 @@ class TestScout220BinarySensorRegistration:
     phantom-protection gate so non-Skoda brands don't see it."""
 
     def test_air_conditioning_without_external_power_described(self) -> None:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             BINARY_DESCRIPTIONS,
         )
 
@@ -167,7 +167,7 @@ class TestScout220BinarySensorRegistration:
         assert "air_conditioning_without_external_power" in keys
 
     def test_air_conditioning_without_external_power_phantom_gated(self) -> None:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _DATA_PRESENT_REQUIRED,
         )
 
@@ -178,19 +178,19 @@ class TestScout220SensorRegistration:
     """Both new sensors must be described AND phantom-gated."""
 
     def test_secondary_engine_type_described(self) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {desc.key for desc in SENSOR_DESCRIPTIONS}
         assert "secondary_engine_type" in keys
 
     def test_secondary_engine_fuel_level_described(self) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {desc.key for desc in SENSOR_DESCRIPTIONS}
         assert "secondary_engine_fuel_level_pct" in keys
 
     def test_secondary_engine_sensors_phantom_gated(self) -> None:
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert "secondary_engine_type" in _DATA_PRESENT_REQUIRED
         assert "secondary_engine_fuel_level_pct" in _DATA_PRESENT_REQUIRED

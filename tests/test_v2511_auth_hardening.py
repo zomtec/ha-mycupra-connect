@@ -15,7 +15,7 @@ Three patches under test:
    ``f4d0934f-...`` is now in the Audi fallback chain.
 
 All tests are pure-data (no HA dep) — they import from
-``custom_components.vag_connect.cariad.*`` but never instantiate a HA
+``custom_components.mycupra_connect.cariad.*`` but never instantiate a HA
 runtime. Run via standard pytest.
 """
 
@@ -30,7 +30,7 @@ class TestBrandConfigAndroidPackageName:
     """BrandConfig now carries an android_package_name per brand."""
 
     def test_brand_config_has_field(self) -> None:
-        from custom_components.vag_connect.cariad.models import BrandConfig
+        from custom_components.mycupra_connect.cariad.models import BrandConfig
         # Field exists, defaults to empty string for back-compat
         bc = BrandConfig(
             name="x", client_id="y", redirect_uri="z://", user_agent="ua",
@@ -40,7 +40,7 @@ class TestBrandConfigAndroidPackageName:
         assert bc.android_package_name == ""
 
     def test_audi_package_name(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRAND_AUDI
+        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI
         assert BRAND_AUDI.android_package_name == "de.myaudi.mobile.assistant"
 
     def test_vw_package_name(self) -> None:
@@ -49,12 +49,12 @@ class TestBrandConfigAndroidPackageName:
         the app's X-Android-Package-Name on the attestation path); the old
         de.volkswagen.weconnect was a mix-up with the de.volkswagen.* legacy
         family (corrected 2026-11-18, #2187)."""
-        from custom_components.vag_connect.cariad.models import BRAND_VW_EU
+        from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
         assert BRAND_VW_EU.android_package_name == "com.volkswagen.weconnect"
         assert BRAND_VW_EU.android_package_name != "de.myaudi.mobile.assistant"
 
     def test_seat_cupra_skoda_have_distinct_package_names(self) -> None:
-        from custom_components.vag_connect.cariad.models import (
+        from custom_components.mycupra_connect.cariad.models import (
             BRAND_SEAT, BRAND_CUPRA, BRAND_SKODA,
         )
         names = {
@@ -75,7 +75,7 @@ class TestCariadTokenHeaders:
         """v2.7.0b2: android_package_name only transmitted when
         include_assertion=True. Default 5-header set omits the assertion
         trio entirely."""
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _cariad_token_headers,
         )
         headers = _cariad_token_headers(
@@ -89,7 +89,7 @@ class TestCariadTokenHeaders:
         """v2.7.0b2 — default flipped to 5-header set (upstream
         parity). x-android-package-name is no longer in the default
         output. Opt-in via include_assertion=True."""
-        from custom_components.vag_connect.cariad.auth.idk import (
+        from custom_components.mycupra_connect.cariad.auth.idk import (
             _cariad_token_headers,
         )
         headers = _cariad_token_headers("test-ua")
@@ -106,7 +106,7 @@ class TestAudiMarketConfigDerivation:
     """``derive_token_url_from_market_config()`` covers the URL-shape variants."""
 
     def test_oidc_suffix_derivation(self) -> None:
-        from custom_components.vag_connect.cariad.auth._audi_market_config import (
+        from custom_components.mycupra_connect.cariad.auth._audi_market_config import (
             derive_token_url_from_market_config,
         )
         cfg = {
@@ -118,7 +118,7 @@ class TestAudiMarketConfigDerivation:
         assert url == "https://emea.bff.cariad.digital/auth/v1/idk/oidc/token"
 
     def test_well_known_suffix_derivation(self) -> None:
-        from custom_components.vag_connect.cariad.auth._audi_market_config import (
+        from custom_components.mycupra_connect.cariad.auth._audi_market_config import (
             derive_token_url_from_market_config,
         )
         cfg = {
@@ -130,20 +130,20 @@ class TestAudiMarketConfigDerivation:
         assert url == "https://identity.vwgroup.io/token"
 
     def test_missing_key_returns_none(self) -> None:
-        from custom_components.vag_connect.cariad.auth._audi_market_config import (
+        from custom_components.mycupra_connect.cariad.auth._audi_market_config import (
             derive_token_url_from_market_config,
         )
         assert derive_token_url_from_market_config({}) is None
 
     def test_non_string_value_returns_none(self) -> None:
-        from custom_components.vag_connect.cariad.auth._audi_market_config import (
+        from custom_components.mycupra_connect.cariad.auth._audi_market_config import (
             derive_token_url_from_market_config,
         )
         cfg = {"idkLoginServiceConfigurationURLProduction": 12345}
         assert derive_token_url_from_market_config(cfg) is None  # type: ignore[dict-item]
 
     def test_unknown_suffix_returns_none(self) -> None:
-        from custom_components.vag_connect.cariad.auth._audi_market_config import (
+        from custom_components.mycupra_connect.cariad.auth._audi_market_config import (
             derive_token_url_from_market_config,
         )
         cfg = {"idkLoginServiceConfigurationURLProduction": "https://example.invalid/foo"}
@@ -155,7 +155,7 @@ class TestAudiMarketConfigCacheAccess:
     """``cached_audi_market_config()`` returns ``{}`` until something is fetched."""
 
     def test_empty_when_no_fetch_yet(self) -> None:
-        from custom_components.vag_connect.cariad.auth._audi_market_config import (
+        from custom_components.mycupra_connect.cariad.auth._audi_market_config import (
             cached_audi_market_config, _AUDI_MARKET_CACHE,
         )
         # Force-clear the cache so this test is order-independent.
@@ -171,7 +171,7 @@ class TestAlternateClientIds:
     """``_ALTERNATE_CLIENT_IDS["audi"]`` now includes evcc's f4d0934f-..."""
 
     def test_audi_has_evcc_alternate(self) -> None:
-        from custom_components.vag_connect.cariad.auth._auth_config_resolver import (
+        from custom_components.mycupra_connect.cariad.auth._auth_config_resolver import (
             _ALTERNATE_CLIENT_IDS,
         )
         audi_alts = _ALTERNATE_CLIENT_IDS["audi"]
@@ -185,7 +185,7 @@ class TestAlternateClientIds:
 
     def test_audi_retains_apk_alternate(self) -> None:
         """The retro-mining APK alternate must still be present."""
-        from custom_components.vag_connect.cariad.auth._auth_config_resolver import (
+        from custom_components.mycupra_connect.cariad.auth._auth_config_resolver import (
             _ALTERNATE_CLIENT_IDS,
         )
         audi_alts = _ALTERNATE_CLIENT_IDS["audi"]
@@ -199,7 +199,7 @@ class TestC95F4FD2DeprecationFlag:
     """The one-shot deprecation flag exists and starts False."""
 
     def test_flag_class_exists(self) -> None:
-        from custom_components.vag_connect.cariad.auth._auth_config_resolver import (
+        from custom_components.mycupra_connect.cariad.auth._auth_config_resolver import (
             _PriorPairDeprecation,
         )
         # The class exists with a `warned` attribute
@@ -213,7 +213,7 @@ class TestResolverChain:
     """End-to-end chain verification — pure-data, no network."""
 
     def test_audi_chain_contains_all_known_candidates(self) -> None:
-        from custom_components.vag_connect.cariad.auth._auth_config_resolver import (
+        from custom_components.mycupra_connect.cariad.auth._auth_config_resolver import (
             AuthConfigResolver,
         )
         r = AuthConfigResolver(
@@ -237,7 +237,7 @@ class TestResolverChain:
         assert chain[-1] == "09b6cbec-cd19-4589-82fd-363dfa8c24da@apps_vw-dilab_com"
 
     def test_chain_dedupes_preserving_order(self) -> None:
-        from custom_components.vag_connect.cariad.auth._auth_config_resolver import (
+        from custom_components.mycupra_connect.cariad.auth._auth_config_resolver import (
             AuthConfigResolver,
         )
         r = AuthConfigResolver(

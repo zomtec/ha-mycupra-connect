@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth import _mbboauth
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.auth import _mbboauth
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
 
 class _FakeResp:

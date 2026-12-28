@@ -9,11 +9,11 @@ diagnostics dump show how old the climate reading is.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _point(name: str, value: str, ts: str | None = None) -> dict:
@@ -79,7 +79,7 @@ def _portal_export(*points: dict) -> VehicleData:
     import json
     import zipfile
 
-    from custom_components.vag_connect.cariad.auth._eu_data_act import parse_export_zip
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import parse_export_zip
 
     raw = io.BytesIO()
     with zipfile.ZipFile(raw, "w") as export:

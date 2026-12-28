@@ -19,11 +19,11 @@ exactly what his car reports on either shoulder of an `invalid` episode.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._util import drop_charge_sentinel
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad._util import drop_charge_sentinel
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 # The tokens every backend uses to mean "no reading right now".
 _SENTINELS = ("invalid", "unavailable", "unsupported", "error", "unknown")
@@ -73,7 +73,7 @@ def test_portal_real_value_kept() -> None:
 # ── path 2: CARIAD BFF — VW EU / Audi / Bentley / Lambo (the reporter's car) ─
 
 def _bff(charge_type: str) -> VehicleData:
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     client = VWEUClient.__new__(VWEUClient)
     client._vehicle_metadata = {}
@@ -95,7 +95,7 @@ def test_bff_real_value_kept() -> None:
 # ── path 3: Škoda ───────────────────────────────────────────────────────────
 
 def _skoda_charge_type(charge_type: str):
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     client = SkodaClient.__new__(SkodaClient)
     charging = {"status": {"chargeType": charge_type}}
@@ -113,7 +113,7 @@ def test_skoda_sentinel_dropped_and_real_kept() -> None:
 def test_seat_cupra_sentinel_does_not_shadow_a_legacy_spelling() -> None:
     """A sentinel in the first slot must not win the or-chain and hide a real
     value carried under a legacy spelling."""
-    from custom_components.vag_connect.cariad._util import first_not_none
+    from custom_components.mycupra_connect.cariad._util import first_not_none
 
     chg = {"type": "invalid", "chargeType": "AC"}
     resolved = first_not_none(
@@ -125,7 +125,7 @@ def test_seat_cupra_sentinel_does_not_shadow_a_legacy_spelling() -> None:
 
 
 def test_seat_cupra_all_sentinels_resolve_to_none() -> None:
-    from custom_components.vag_connect.cariad._util import first_not_none
+    from custom_components.mycupra_connect.cariad._util import first_not_none
 
     chg = {"type": "invalid", "chargeType": "unavailable"}
     resolved = first_not_none(

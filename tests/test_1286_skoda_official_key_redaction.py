@@ -9,7 +9,7 @@ It leaked in PLAINTEXT in the diagnostics download users attach to public issues
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.diagnostics import _scrub
+from custom_components.mycupra_connect.diagnostics import _scrub
 
 _SECRET = "msk_409c1f3c3928_zzSECRETzz"
 _VIN = "TMBJJ7NE9L0123456"

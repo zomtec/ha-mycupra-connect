@@ -20,13 +20,13 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.api import vw_eu as _vw
-from custom_components.vag_connect.cariad.api.vw_eu import (
+from custom_components.mycupra_connect.cariad.api import vw_eu as _vw
+from custom_components.mycupra_connect.cariad.api.vw_eu import (
     VWEUClient,
     _iso_z_to_dt,
     _settings_value_matches,
 )
-from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
 _T0 = "2026-12-12T20:37:11Z"   # @HWE70's measured capture times
 _T1 = "2026-12-12T20:55:29Z"   # 18 min later — a genuine fresh capture

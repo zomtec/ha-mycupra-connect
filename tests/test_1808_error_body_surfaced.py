@@ -43,7 +43,7 @@ _JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.dBjftJeZ4CVPmB92K27uhbUJU1p1r"
 
 def _api_error(status: int = 400, body: str = "", url: str = ""):
     """An ``APIError`` shaped exactly like the one ``base._request`` raises."""
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     return APIError(
         status,
@@ -63,7 +63,7 @@ def _raised(exc: BaseException) -> BaseException:
 
 def _record(exception: BaseException, **kw):
     """Record one error into a fresh buffer and return the record."""
-    from custom_components.vag_connect.cariad._error_reporter import (
+    from custom_components.mycupra_connect.cariad._error_reporter import (
         ErrorRingBuffer,
         record_error,
     )
@@ -163,14 +163,14 @@ class TestRepeatCollapsing:
     """20 identical records used to evict every other clue."""
 
     def _buf(self):
-        from custom_components.vag_connect.cariad._error_reporter import (
+        from custom_components.mycupra_connect.cariad._error_reporter import (
             ErrorRingBuffer,
         )
 
         return ErrorRingBuffer()
 
     def _put(self, buf, exc, **kw):
-        from custom_components.vag_connect.cariad._error_reporter import (
+        from custom_components.mycupra_connect.cariad._error_reporter import (
             record_error,
         )
 
@@ -266,7 +266,7 @@ class TestRenderedReport:
     """A fix nobody can see in the issue body is not a fix."""
 
     def _body(self, records):
-        from custom_components.vag_connect.cariad._reporter_pipeline import (
+        from custom_components.mycupra_connect.cariad._reporter_pipeline import (
             build_error_report,
         )
 
@@ -288,7 +288,7 @@ class TestRenderedReport:
         assert "Seen:" not in self._body([rec])
 
     def test_diagnostics_export_carries_the_repeat_count(self):
-        from custom_components.vag_connect.cariad._error_reporter import (
+        from custom_components.mycupra_connect.cariad._error_reporter import (
             ErrorRingBuffer,
             record_error,
             serialise_for_diagnostics,

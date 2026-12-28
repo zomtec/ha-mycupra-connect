@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 
 
 # ── the seam does not change what runs ──────────────────────────────────────
@@ -39,13 +39,13 @@ def test_the_seam_hands_over_the_library_that_is_actually_installed() -> None:
     whatever Home Assistant has aliased into place is what we use."""
     import voluptuous
 
-    from custom_components.vag_connect._vol import vol
+    from custom_components.mycupra_connect._vol import vol
 
     assert vol is voluptuous
 
 
 def test_the_seam_still_builds_and_validates_a_schema() -> None:
-    from custom_components.vag_connect._vol import vol
+    from custom_components.mycupra_connect._vol import vol
 
     schema = vol.Schema({vol.Required("vin"): str})
     assert schema({"vin": "X"}) == {"vin": "X"}

@@ -12,7 +12,7 @@ backup config; the retry wiring lives in ``config_flow._do_request_device_code``
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._device_grant import (
+from custom_components.mycupra_connect.cariad.auth._device_grant import (
     MBB_DAG_CLIENT_ID,
     MBB_DAG_CLIENT_ID_BACKUP,
     MBB_DAG_SCOPE,

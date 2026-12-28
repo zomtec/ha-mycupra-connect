@@ -28,7 +28,7 @@ import pytest
 
 from homeassistant.const import CONF_USERNAME
 
-_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 _STRINGS = json.loads((_ROOT / "strings.json").read_text(encoding="utf-8"))
 
 _PLACEHOLDER = re.compile(r"\{(\w+)\}")
@@ -74,12 +74,12 @@ def _cards_printing(placeholder: str) -> set[str]:
 
 def _raise(reason: str, *, entry: object | None, brand: str | None = "volkswagen"):
     """Run the real function, return the kwargs it passed to the registry."""
-    from custom_components.vag_connect import repairs
+    from custom_components.mycupra_connect import repairs
 
     hass = MagicMock()
     hass.config_entries.async_get_entry.return_value = entry
     with patch(
-        "custom_components.vag_connect.repairs.ir.async_create_issue"
+        "custom_components.mycupra_connect.repairs.ir.async_create_issue"
     ) as created:
         repairs.raise_issue_auth_required(
             hass, entry_id="01ABC", reason=reason, brand=brand

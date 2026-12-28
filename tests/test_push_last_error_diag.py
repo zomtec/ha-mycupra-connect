@@ -10,7 +10,7 @@ dump is self-service.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.push.base import PushManager, PushManagerState
+from custom_components.mycupra_connect.cariad.push.base import PushManager, PushManagerState
 
 
 class _DummyPush(PushManager):
@@ -57,7 +57,7 @@ def test_reason_survives_until_trip():
 
 
 def _coord(managers: dict):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord._skoda_push = managers.get("skoda_mqtt")
     coord._cupra_seat_push = managers.get("cupra_seat_fcm")

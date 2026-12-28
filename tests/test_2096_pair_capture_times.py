@@ -31,13 +31,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad._channel_merge import merge_channels
-from custom_components.vag_connect.cariad.auth import _eu_data_act as eda
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad._channel_merge import merge_channels
+from custom_components.mycupra_connect.cariad.auth import _eu_data_act as eda
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 SOC_TS_KEY = "3f5a294b-b672-3963-83d8-bfb54e5b943d"
 ODO_TS_KEY = "067f539c-85fe-3067-9c29-d63e177e3712"
@@ -143,7 +143,7 @@ def _vehicle(d: VehicleData) -> dict[str, Any]:
 
 
 def _attrs(vehicle: dict[str, Any], data_key: str) -> dict[str, Any]:
-    from custom_components.vag_connect.sensor import (
+    from custom_components.mycupra_connect.sensor import (
         VagConnectSensor,
         VagSensorDescription,
     )
@@ -269,7 +269,7 @@ def test_the_age_release_of_a_held_soc_fires_without_a_pair(
 ) -> None:
     """#2134 reads the stamps of the leaf SoC and of the odometer; on an export
     that has no time entries both are the inherited ones, as before."""
-    from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+    from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
     from tests.test_2134_hv_hold_release import _prev
 
     items = [MARKER_16, LEAF_SOC, ODO_VALUE, ODO_STATE]
@@ -286,7 +286,7 @@ def test_the_age_release_of_a_held_soc_fires_without_a_pair(
 
 
 def test_the_age_release_fires_through_the_mapping_with_a_pair() -> None:
-    from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+    from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
     from tests.test_2134_hv_hold_release import _HELD_TS, _prev
 
     odo_stamp = _p(ODO_TS_KEY, "timestamp", "2026-11-16T09:00:00Z")
@@ -300,7 +300,7 @@ def test_the_age_release_fires_through_the_mapping_with_a_pair() -> None:
 def test_capture_age_and_last_seen_equal_the_control(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from custom_components.vag_connect.coordinator import _capture_age_s
+    from custom_components.mycupra_connect.coordinator import _capture_age_s
 
     for items in (_unpaired(), _two_snapshots(False), _two_snapshots(True)):
         got = _map(items)
@@ -415,8 +415,8 @@ def test_the_other_odometer_leaves_with_their_own_stamp_are_shown(leaf: str) -> 
 
 # ── the map travels and is dropped with field_captured_ts ────────────────────
 def test_the_map_is_listed_with_the_provenance_maps() -> None:
-    from custom_components.vag_connect.cariad.vehicle_cache import _PROVENANCE_MAPS
-    from custom_components.vag_connect.coordinator import (
+    from custom_components.mycupra_connect.cariad.vehicle_cache import _PROVENANCE_MAPS
+    from custom_components.mycupra_connect.coordinator import (
         _PROVENANCE_MAPS as COORD_MAPS,
     )
 
@@ -435,8 +435,8 @@ def test_a_live_channel_superseding_the_value_drops_the_flag() -> None:
 
 
 def test_strip_held_drops_the_flag_with_the_stamp() -> None:
-    from custom_components.vag_connect.cariad import _channel_merge as cm
-    from custom_components.vag_connect.cariad.vehicle_cache import strip_held
+    from custom_components.mycupra_connect.cariad import _channel_merge as cm
+    from custom_components.mycupra_connect.cariad.vehicle_cache import strip_held
 
     owner = sorted(cm._HELD_PUSH_SOURCES)[0]
     snap = {
@@ -451,7 +451,7 @@ def test_strip_held_drops_the_flag_with_the_stamp() -> None:
 
 
 def test_a_held_soc_keeps_its_own_flag_not_the_fresh_leafs() -> None:
-    from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+    from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
     from tests.test_2134_hv_hold_release import _fresh, _prev
 
     held = _prev()  # held 55, stamp recorded as its own
@@ -469,7 +469,7 @@ def test_a_held_soc_keeps_its_own_flag_not_the_fresh_leafs() -> None:
 
 
 def test_a_carried_soc_keeps_its_flag() -> None:
-    from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+    from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
     from tests.test_2134_hv_hold_release import _prev
 
     prev = _prev()
@@ -481,7 +481,7 @@ def test_a_carried_soc_keeps_its_flag() -> None:
 
 
 def test_the_import_gap_fill_carries_the_flag_per_key() -> None:
-    from custom_components.vag_connect.coordinator import _gap_fill_from_export
+    from custom_components.mycupra_connect.coordinator import _gap_fill_from_export
 
     current = {"battery_soc": 80, "odometer_km": None,
                "field_sources": {"battery_soc": "mbb"},
@@ -498,7 +498,7 @@ def test_the_import_gap_fill_carries_the_flag_per_key() -> None:
 
 
 def test_the_imported_value_carried_across_polls_keeps_its_flag() -> None:
-    from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+    from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
     prev = {"odometer_km": 999, "field_imported_from_export": ["odometer_km"],
             "field_sources": {"odometer_km": "eu_data_act"},

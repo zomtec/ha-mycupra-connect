@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from custom_components.vag_connect.coordinator import evcc_charge_status
+from custom_components.mycupra_connect.coordinator import evcc_charge_status
 
 
 def test_charging_is_C() -> None:
@@ -55,7 +55,7 @@ def test_never_returns_unknown_for_any_charging_car() -> None:
 
 
 def test_sensor_registered_electric_diagnostic_disabled_and_phantom_gated() -> None:
-    from custom_components.vag_connect.sensor import (
+    from custom_components.mycupra_connect.sensor import (
         _DATA_PRESENT_REQUIRED,
         SENSOR_DESCRIPTIONS,
     )
@@ -67,6 +67,6 @@ def test_sensor_registered_electric_diagnostic_disabled_and_phantom_gated() -> N
 
 
 def test_translation_in_all_locales() -> None:
-    trans = Path("custom_components/vag_connect/translations")
+    trans = Path("custom_components/mycupra_connect/translations")
     for f in trans.glob("*.json"):
         assert '"evcc_charge_status"' in f.read_text(encoding="utf-8"), f.name

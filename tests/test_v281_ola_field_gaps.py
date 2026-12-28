@@ -20,7 +20,7 @@ pytestmark = pytest.mark.ha_required
 
 
 def _client():
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     client = SeatCupraClient.__new__(SeatCupraClient)
     client._user_id = "test-user"
@@ -55,7 +55,7 @@ class TestAdblueLevel:
     """maintenance.adblueLevel + legacy 0x02040C0001 code key."""
 
     def test_human_field_name(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         # Replicate the parser inline (the test pins the contract)
         maintenance = {"adblueLevel": 67}
@@ -68,7 +68,7 @@ class TestAdblueLevel:
         assert d.adblue_level_pct == 67
 
     def test_legacy_code_key(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         maintenance = {"0x02040C0001": {"value": "42"}}
         adblue_lvl = (
@@ -83,7 +83,7 @@ class TestAdblueLevel:
         assert d.adblue_level_pct == 42
 
     def test_missing_stays_none(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         assert d.adblue_level_pct is None
 
@@ -92,7 +92,7 @@ class TestParkingLight:
     """status.lights as string ('on') or dict (parkingLightState)."""
 
     def test_string_form_on(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         lights_raw = "on"
         if isinstance(lights_raw, str):
@@ -100,7 +100,7 @@ class TestParkingLight:
         assert d.parking_light is True
 
     def test_string_form_off(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         lights_raw = "off"
         if isinstance(lights_raw, str):
@@ -108,7 +108,7 @@ class TestParkingLight:
         assert d.parking_light is False
 
     def test_dict_form(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         lights_raw = {"parkingLightState": "On"}
         if isinstance(lights_raw, dict):
@@ -132,7 +132,7 @@ class TestExternalPower:
         ],
     )
     def test_states(self, raw: str, expected: bool) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         d.external_power = raw.lower() in (
             "available", "ready", "stationokay",
@@ -155,7 +155,7 @@ class TestEnergyFlow:
         ],
     )
     def test_states(self, raw: str, expected: bool) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         d.energy_flow = raw.lower() in (
             "charging", "discharging", "v2l_active", "preconditioning",
@@ -167,7 +167,7 @@ class TestCngFields:
     """mycar.engines.{primary,secondary} fuelType == cng."""
 
     def test_primary_cng(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         primary = {"fuelType": "cng", "levelPct": 58, "range": 220}
         if (primary.get("fuelType") or "").lower() == "cng":
@@ -177,7 +177,7 @@ class TestCngFields:
         assert d.cng_range_km == 220
 
     def test_non_cng_leaves_none(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         primary = {"fuelType": "petrol", "levelPct": 45}
         if (primary.get("fuelType") or "").lower() == "cng":
@@ -192,7 +192,7 @@ class TestPrimaryEngineRange:
         "key", ["range", "rangeInKm", "distanceInKm"],
     )
     def test_variants(self, key: str) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         primary = {key: 420}
         prim_range = (
@@ -207,7 +207,7 @@ class TestPrimaryEngineRange:
 
 class TestChargingPreferredMode:
     def test_known_value(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         services = {"charging": {"preferredChargeMode": "preferredChargingTimes"}}
         pref = services.get("charging", {}).get("preferredChargeMode")
@@ -216,7 +216,7 @@ class TestChargingPreferredMode:
         assert d.charging_preferred_mode == "preferredChargingTimes"
 
     def test_empty_string_stays_none(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         pref = ""
         if isinstance(pref, str) and pref.strip():
@@ -226,7 +226,7 @@ class TestChargingPreferredMode:
 
 class TestAreaAlarm:
     def test_present_block_flags_true(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         area_alarm_block = {"timestamp": 12345, "kind": "geofence"}
         if isinstance(area_alarm_block, dict) and area_alarm_block:
@@ -234,7 +234,7 @@ class TestAreaAlarm:
         assert d.area_alarm is True
 
     def test_explicit_empty_dict_false(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         area_alarm_block: dict = {}
         if isinstance(area_alarm_block, dict) and area_alarm_block:
@@ -246,7 +246,7 @@ class TestAreaAlarm:
 
 class TestSeatHeatingAggregate:
     def test_any_seat_on(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         seat_block = {
             "frontLeft": "off",
@@ -265,7 +265,7 @@ class TestSeatHeatingAggregate:
         assert d.seat_heating is True
 
     def test_all_seats_off(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         seat_block = {"frontLeft": "off", "frontRight": "off"}
         flipped = False
@@ -283,7 +283,7 @@ class TestPhantomGates:
     """All 11 new keys must be in their respective _DATA_PRESENT_REQUIRED."""
 
     def test_5_sensor_keys_gated(self) -> None:
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
         expected = {
             "adblue_level_pct",
             "cng_level_pct",
@@ -294,7 +294,7 @@ class TestPhantomGates:
         assert expected.issubset(_DATA_PRESENT_REQUIRED)
 
     def test_6_binary_sensor_keys_gated(self) -> None:
-        from custom_components.vag_connect.binary_sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.binary_sensor import _DATA_PRESENT_REQUIRED
         expected = {
             "seat_heating",
             "parking_light",
@@ -310,7 +310,7 @@ class TestVehicleDataDefaults:
     """All 11 fields default to None on a fresh VehicleData."""
 
     def test_all_default_none(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="V1")
         assert d.adblue_level_pct is None
         assert d.cng_level_pct is None

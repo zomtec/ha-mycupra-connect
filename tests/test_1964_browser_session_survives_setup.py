@@ -37,12 +37,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     DeviceLoginExpiredError,
     TokenRefreshRetryError,
 )
-from custom_components.vag_connect.cariad.models import TokenSet, VehicleData
+from custom_components.mycupra_connect.cariad.models import TokenSet, VehicleData
 
 _TRANSIENT = TokenRefreshRetryError("the refresh answered 503")
 _REFUSED = AuthenticationError("the vehicle list answered 401")
@@ -61,7 +61,7 @@ def _session(strategy: str) -> TokenSet:
 
 
 def _coord(password: str, brand: str = "audi") -> Any:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
@@ -99,7 +99,7 @@ def _setup(
     sign-in and the result goes to ``on_tokens_changed``, the callback
     ``_notify_tokens_changed`` calls after every sign-in.
     """
-    from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+    from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
 
     saved: list[str] = []
 
@@ -125,9 +125,9 @@ def _setup(
     with patch.object(CariadClientFactory, "create", return_value=client), \
          patch("homeassistant.helpers.aiohttp_client.async_get_clientsession",
                return_value=MagicMock()), \
-         patch("custom_components.vag_connect.cariad.auth._token_storage."
+         patch("custom_components.mycupra_connect.cariad.auth._token_storage."
                "TokenStorage.load", new=AsyncMock(return_value=_session(stored))), \
-         patch("custom_components.vag_connect.cariad.auth._token_storage."
+         patch("custom_components.mycupra_connect.cariad.auth._token_storage."
                "TokenStorage.save", new=_save):
         try:
             out.result = asyncio.run(coord.async_setup())
@@ -163,7 +163,7 @@ def test_a_failure_that_names_its_own_cause_keeps_its_reason() -> None:
     that names what the user has to do (here: accept the terms) leaves as it
     came, so its own notice is shown. The password chain is not run for it
     either."""
-    from custom_components.vag_connect.cariad.exceptions import TermsAndConditionsError
+    from custom_components.mycupra_connect.cariad.exceptions import TermsAndConditionsError
 
     out = _setup([TermsAndConditionsError(), ["VIN123"]])
     out.client.authenticate.assert_not_awaited()
@@ -248,7 +248,7 @@ def _client(password: str, strategy: str | None) -> tuple[Any, list[str]]:
     """A brand client shaped for ``authenticate``'s own preconditions, whose
     password sign-in is walled and whose portal sign-in works: the state of
     the brand the report is about."""
-    from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+    from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
 
     me = CariadBaseClient.__new__(CariadBaseClient)
     me._brand = SimpleNamespace(name="audi")

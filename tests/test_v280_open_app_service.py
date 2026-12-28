@@ -1,12 +1,12 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""v2.8.0 quick-win B - tests for the ``vag_connect.open_app`` service.
+"""v2.8.0 quick-win B - tests for the ``mycupra_connect.open_app`` service.
 
 Coverage:
 
 1. ``_build_deeplink_url`` returns the brand base for the default
    ``open`` action and appends the action path for non-default actions.
-2. The service handler fires the ``vag_connect_open_app`` event with
+2. The service handler fires the ``mycupra_connect_open_app`` event with
    ``{vin, brand, deeplink_url, action}`` when called with a valid VIN.
 3. The service handler raises ``ServiceValidationError`` when the VIN
    does not belong to any loaded config entry.
@@ -24,7 +24,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.const import DEEPLINK_SCHEMES, DOMAIN
+from custom_components.mycupra_connect.const import DEEPLINK_SCHEMES, DOMAIN
 
 # Module-level marker: the services module pulls in homeassistant.core
 # + homeassistant.exceptions, so without HA installed the whole file
@@ -46,7 +46,7 @@ class TestBuildDeeplinkUrl:
     """
 
     def _build(self, brand: str, action: str) -> str:
-        from custom_components.vag_connect.services import _build_deeplink_url
+        from custom_components.mycupra_connect.services import _build_deeplink_url
 
         return _build_deeplink_url(brand, action)
 
@@ -66,7 +66,7 @@ class TestBuildDeeplinkUrl:
         ``DEEPLINK_SCHEMES`` so the service never silently no-ops on
         a legitimate config entry.
         """
-        from custom_components.vag_connect.const import BRANDS
+        from custom_components.mycupra_connect.const import BRANDS
 
         missing = sorted(set(BRANDS) - set(DEEPLINK_SCHEMES))
         assert missing == [], f"brands without deeplink scheme: {missing}"
@@ -106,7 +106,7 @@ async def _call_service(hass: MagicMock, **call_data: Any) -> None:
     the same wiring the integration uses at runtime, then captures the
     registered callable and calls it with a synthesised ``ServiceCall``.
     """
-    from custom_components.vag_connect.services import (
+    from custom_components.mycupra_connect.services import (
         async_register_open_app_service,
     )
 
@@ -135,7 +135,7 @@ async def test_open_app_fires_event_with_brand_and_url() -> None:
 
     hass.bus.async_fire.assert_called_once()
     event_name, payload = hass.bus.async_fire.call_args.args
-    assert event_name == "vag_connect_open_app"
+    assert event_name == "mycupra_connect_open_app"
     assert payload == {
         "vin": vin,
         "brand": "audi",

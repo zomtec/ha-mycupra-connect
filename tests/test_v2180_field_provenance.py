@@ -16,11 +16,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad._channel_merge import (
+from custom_components.mycupra_connect.cariad._channel_merge import (
     annotate_provenance,
     merge_channels,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def test_single_channel_still_gets_provenance() -> None:
@@ -144,7 +144,7 @@ def test_annotate_does_not_attribute_its_own_bookkeeping() -> None:
 
 
 def _coord(suppliers):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     client = MagicMock()
@@ -164,7 +164,7 @@ async def test_poll_without_supplementary_still_records_provenance() -> None:
 @pytest.mark.asyncio
 async def test_client_without_supplementary_support_still_records_provenance() -> None:
     # Brands whose client has no supplementary_readers at all.
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     client = MagicMock(spec=[])  # no supplementary_readers attribute

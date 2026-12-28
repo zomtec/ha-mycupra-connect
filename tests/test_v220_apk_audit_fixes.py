@@ -10,9 +10,9 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
-from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
+from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
 
 def _url_body(client: object) -> tuple[str, dict]:

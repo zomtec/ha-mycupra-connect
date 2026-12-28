@@ -81,7 +81,7 @@ def _no_real_backoff(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _connector(status: int, payload: Any = None):
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
 
@@ -96,7 +96,7 @@ def test_a_portal_outage_raises_upstream_unavailable_not_authentication(
     status: int,
 ) -> None:
     """The whole point: an outage must not look like a credentials problem."""
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         AuthenticationError,
         UpstreamUnavailableError,
     )
@@ -112,7 +112,7 @@ def test_a_portal_outage_raises_upstream_unavailable_not_authentication(
 
 def test_the_outage_message_says_it_is_not_the_password() -> None:
     """Users reconfigured their integrations over this; the text matters."""
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         UpstreamUnavailableError,
     )
 
@@ -127,10 +127,10 @@ def test_the_outage_message_says_it_is_not_the_password() -> None:
 def test_the_retries_still_happen_before_giving_up() -> None:
     """The change is the exception type, not the retry behaviour: a 5xx is
     still retried twice before anything is raised."""
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         _PORTAL_RETRY_DELAYS,
     )
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         UpstreamUnavailableError,
     )
 
@@ -147,7 +147,7 @@ def test_a_real_session_problem_still_raises_authentication_error(
     status: int,
 ) -> None:
     """401/403 is genuinely the session: the re-login path must keep firing."""
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     conn, _ = _connector(status)
     with pytest.raises(AuthenticationError):
@@ -179,7 +179,7 @@ def test_enumeration_404_is_an_outage_not_a_dead_session(status: int) -> None:
 
     The metadata path is NOT changed, and the test below pins that.
     """
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         UpstreamUnavailableError,
     )
 
@@ -200,7 +200,7 @@ def test_a_hard_call_that_does_not_declare_the_status_still_raises_auth(
     the test above pass and silently reverse that decision; this one fails if
     anyone does.
     """
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     conn, _ = _connector(status)
     with pytest.raises(AuthenticationError):
@@ -221,8 +221,8 @@ def test_a_successful_enumeration_still_returns_the_vins() -> None:
 def test_the_coordinator_treats_the_outage_as_self_healing() -> None:
     """It must not reach the public Error Reporter: it is VW's server, not a
     bug in this integration."""
-    from custom_components.vag_connect.coordinator import _is_selfhealing_poll_error
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.coordinator import _is_selfhealing_poll_error
+    from custom_components.mycupra_connect.cariad.exceptions import (
         UpstreamUnavailableError,
     )
 
@@ -235,14 +235,14 @@ def test_the_vw_eu_caller_does_not_replay_the_password_on_an_outage() -> None:
     no credential replay and no session-expired Repair."""
     import inspect
 
-    from custom_components.vag_connect.cariad.api import vw_eu
+    from custom_components.mycupra_connect.cariad.api import vw_eu
 
     src = inspect.getsource(vw_eu)
     # The re-login branch keys on AuthenticationError only ...
     assert "except AuthenticationError:" in src
     # ... and UpstreamUnavailableError must not be a subclass of it, or the
     # branch would still catch the outage.
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         AuthenticationError,
         UpstreamUnavailableError,
     )

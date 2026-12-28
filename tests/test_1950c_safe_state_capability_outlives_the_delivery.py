@@ -36,7 +36,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from custom_components.vag_connect.cariad.vehicle_cache import (
+from custom_components.mycupra_connect.cariad.vehicle_cache import (
     CAPABILITY_FIELDS,
     CARRY_FORWARD_FIELDS,
     STATIC_MASTER_FIELDS,
@@ -143,7 +143,7 @@ def test_the_per_delivery_ingredient_is_not_carried_forward() -> None:
 
 def test_neither_field_is_an_entity() -> None:
     """Both are ingredients. A description would turn them into sensors."""
-    from custom_components.vag_connect import binary_sensor, sensor
+    from custom_components.mycupra_connect import binary_sensor, sensor
 
     for modul in (binary_sensor, sensor):
         quelle = __import__("inspect").getsource(modul)
@@ -159,7 +159,7 @@ def test_the_mapper_sets_both_ingredients() -> None:
     while nothing ever sets the fields, and the fix would be inert."""
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _eu_data_act
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act
 
     quelle = inspect.getsource(_eu_data_act)
     assert "d.safe_state_implemented = True" in quelle, (

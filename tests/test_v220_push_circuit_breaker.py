@@ -27,7 +27,7 @@ from datetime import datetime, timedelta, timezone
 
 def _make_manager():
     """Minimal PushManager subclass for testing the breaker mixin."""
-    from custom_components.vag_connect.cariad.push.base import PushManager
+    from custom_components.mycupra_connect.cariad.push.base import PushManager
 
     class _Stub(PushManager):
         async def start(self) -> None:  # pragma: no cover (not exercised)
@@ -85,7 +85,7 @@ class TestStrikeCounting:
         # Test the contract: only explicit _record_success() or
         # reset_circuit_breaker() can clear TRIPPED. The breaker
         # doesn't recover just because no failures arrive.
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
         )
 
@@ -101,7 +101,7 @@ class TestManualReset:
     """``reset_circuit_breaker()`` clears trip state."""
 
     def test_reset_after_trip_returns_to_stopped(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
         )
 
@@ -137,7 +137,7 @@ class TestAutoReset:
     """Lazy property-getter transition after the cooldown window."""
 
     def test_state_getter_resets_after_cooldown(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             CIRCUIT_BREAKER_AUTO_RESET_SEC,
             PushManagerState,
         )
@@ -157,7 +157,7 @@ class TestAutoReset:
         assert mgr._tripped_at is None
 
     def test_state_getter_doesnt_reset_before_cooldown(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
         )
 
@@ -174,7 +174,7 @@ class TestTuningConstants:
     """The constants are part of the public contract — locked at 3 & 3600s."""
 
     def test_max_strikes_is_three(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             CIRCUIT_BREAKER_MAX_STRIKES,
         )
 
@@ -183,7 +183,7 @@ class TestTuningConstants:
         assert CIRCUIT_BREAKER_MAX_STRIKES == 3
 
     def test_auto_reset_is_one_hour(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             CIRCUIT_BREAKER_AUTO_RESET_SEC,
         )
 
@@ -195,7 +195,7 @@ class TestNewEnumValue:
     """``TRIPPED`` must be in the enum + retain str-value contract."""
 
     def test_tripped_state_exists(self) -> None:
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
         )
 
@@ -205,7 +205,7 @@ class TestNewEnumValue:
         # Subtle but important: TRIPPED has different recovery semantics
         # from UNAVAILABLE (auto-retry indefinitely) and DISABLED (user
         # opt-out, requires user action). Don't conflate.
-        from custom_components.vag_connect.cariad.push.base import (
+        from custom_components.mycupra_connect.cariad.push.base import (
             PushManagerState,
         )
 

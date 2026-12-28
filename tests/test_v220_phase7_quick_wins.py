@@ -31,28 +31,28 @@ class TestModelFields:
     """The 4 new dataclass fields exist with correct types."""
 
     def test_ignition_on_field_exists(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, "ignition_on")
         assert d.ignition_on is None  # default
 
     def test_primary_engine_soc_pct_field_exists(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, "primary_engine_soc_pct")
         assert d.primary_engine_soc_pct is None
 
     def test_steering_wheel_position_field_exists(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, "steering_wheel_position")
         assert d.steering_wheel_position is None
 
     def test_battery_temp_max_field_exists(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, "battery_temp_max")
@@ -63,7 +63,7 @@ class TestSkodaParserIgnitionOn:
     """Mirror of skoda.py readiness block — `ignitionOn` reading."""
 
     def _parse(self, readiness):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         if not isinstance(readiness, dict):
@@ -135,7 +135,7 @@ class TestVWEuBatteryTempMax:
 
     def test_kelvin_to_celsius_room_temp(self) -> None:
         # 295 K ≈ 21.85 °C
-        from custom_components.vag_connect.cariad._util import safe_float
+        from custom_components.mycupra_connect.cariad._util import safe_float
 
         raw_k = 295.0
         k = safe_float(raw_k)
@@ -147,14 +147,14 @@ class TestVWEuBatteryTempMax:
         # banker's rounding (round-half-to-even), so round(-10.15, 1)
         # = -10.1 (NOT -10.2). This is the actual production behaviour
         # of the parser; the test asserts what really happens.
-        from custom_components.vag_connect.cariad._util import safe_float
+        from custom_components.mycupra_connect.cariad._util import safe_float
 
         k = safe_float(263.0)
         c = round(k - 273.15, 1) if k is not None else None
         assert c == -10.1
 
     def test_none_input_yields_none(self) -> None:
-        from custom_components.vag_connect.cariad._util import safe_float
+        from custom_components.mycupra_connect.cariad._util import safe_float
 
         raw_k = None
         k = safe_float(raw_k)
@@ -163,7 +163,7 @@ class TestVWEuBatteryTempMax:
 
     def test_string_input_handled_by_safe_float(self) -> None:
         # Defensive: backend could ship "295.5" string
-        from custom_components.vag_connect.cariad._util import safe_float
+        from custom_components.mycupra_connect.cariad._util import safe_float
 
         k = safe_float("295.5")
         c = round(k - 273.15, 1) if k is not None else None
@@ -174,7 +174,7 @@ class TestEntityRegistration:
     """All 4 entities described + phantom-gated."""
 
     def test_ignition_on_binary_sensor_described(self) -> None:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             BINARY_DESCRIPTIONS,
         )
 
@@ -182,7 +182,7 @@ class TestEntityRegistration:
         assert "ignition_on" in keys
 
     def test_ignition_on_phantom_gated(self) -> None:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _DATA_PRESENT_REQUIRED,
         )
 
@@ -197,7 +197,7 @@ class TestEntityRegistration:
         ],
     )
     def test_sensor_described(self, key: str) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert key in keys, f"sensor description missing: {key}"
@@ -211,7 +211,7 @@ class TestEntityRegistration:
         ],
     )
     def test_sensor_phantom_gated(self, key: str) -> None:
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert key in _DATA_PRESENT_REQUIRED, (
             f"missing phantom gate: {key}"
@@ -226,7 +226,7 @@ class TestTranslationCoverage:
         import json
         from pathlib import Path
 
-        path = Path(f"custom_components/vag_connect/translations/{lang}.json")
+        path = Path(f"custom_components/mycupra_connect/translations/{lang}.json")
         data = json.loads(path.read_text(encoding="utf-8"))
         for key in (
             "primary_engine_soc_pct",
@@ -244,7 +244,7 @@ class TestTranslationCoverage:
         import json
         from pathlib import Path
 
-        path = Path(f"custom_components/vag_connect/translations/{lang}.json")
+        path = Path(f"custom_components/mycupra_connect/translations/{lang}.json")
         data = json.loads(path.read_text(encoding="utf-8"))
         assert "ignition_on" in data["entity"]["binary_sensor"]
 
@@ -253,7 +253,7 @@ class TestTranslationCoverage:
         from pathlib import Path
 
         data = json.loads(
-            Path("custom_components/vag_connect/strings.json").read_text(
+            Path("custom_components/mycupra_connect/strings.json").read_text(
                 encoding="utf-8"
             )
         )

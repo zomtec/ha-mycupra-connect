@@ -40,12 +40,12 @@ class TestParseTripStatistics:
         return {"tripDataList": {"tripData": list(trips)}}
 
     def test_parse_empty_response_returns_empty_dict(self):
-        from custom_components.vag_connect.coordinator import _parse_trip_statistics
+        from custom_components.mycupra_connect.coordinator import _parse_trip_statistics
         out = _parse_trip_statistics({}, {})
         assert out == {"_shortterm_count": 0, "_longterm_count": 0}
 
     def test_parse_short_term_picks_highest_overall_mileage(self):
-        from custom_components.vag_connect.coordinator import _parse_trip_statistics
+        from custom_components.mycupra_connect.coordinator import _parse_trip_statistics
         short = self._short(
             {"overallMileage": 100, "mileage": 5, "averageFuelConsumption": 80,
              "averageElectricEngineConsumption": 0, "traveltime": 12,
@@ -67,7 +67,7 @@ class TestParseTripStatistics:
 
     def test_consumption_division_by_ten(self):
         """Backend returns averageFuelConsumption × 10 — divider must apply."""
-        from custom_components.vag_connect.coordinator import _parse_trip_statistics
+        from custom_components.mycupra_connect.coordinator import _parse_trip_statistics
         short = self._short(
             {"overallMileage": 1, "mileage": 10,
              "averageFuelConsumption": 78,
@@ -79,7 +79,7 @@ class TestParseTripStatistics:
         assert out["last_trip_avg_electric_consumption_kwh_100km"] == 14.5
 
     def test_long_term_aggregates_into_lifetime_fields(self):
-        from custom_components.vag_connect.coordinator import _parse_trip_statistics
+        from custom_components.mycupra_connect.coordinator import _parse_trip_statistics
         long = self._short({
             "overallMileage": 12345, "averageFuelConsumption": 70,
             "averageElectricEngineConsumption": 0,
@@ -89,7 +89,7 @@ class TestParseTripStatistics:
         assert out["lifetime_avg_fuel_consumption_l_100km"] == 7.0
 
     def test_recent_trips_capped_at_five(self):
-        from custom_components.vag_connect.coordinator import _parse_trip_statistics
+        from custom_components.mycupra_connect.coordinator import _parse_trip_statistics
         trips = [
             {"overallMileage": i, "mileage": 1, "averageFuelConsumption": 50}
             for i in range(20)
@@ -98,7 +98,7 @@ class TestParseTripStatistics:
         assert len(out["recent_trips"]) == 5
 
     def test_garbage_response_is_safe(self):
-        from custom_components.vag_connect.coordinator import _parse_trip_statistics
+        from custom_components.mycupra_connect.coordinator import _parse_trip_statistics
         # not a dict
         assert _parse_trip_statistics("oops", None) == {
             "_shortterm_count": 0, "_longterm_count": 0
@@ -117,7 +117,7 @@ class TestGetTripStatisticsURL:
     """VWEUClient.get_trip_statistics hits the right URL with type param."""
 
     def test_url_and_query_param(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
         client = VWEUClient.__new__(VWEUClient)
         client._get = AsyncMock(return_value={"tripDataList": {"tripData": []}})
@@ -135,7 +135,7 @@ class TestRefreshTripStatisticsBrandRestriction:
     """Coordinator.refresh_trip_statistics is no-op for non-CARIAD brands."""
 
     def _coord(self, brand="audi"):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
         coord.entry.data = {"brand": brand}
@@ -191,7 +191,7 @@ class TestAudiEngineStart:
     """AudiClient.command_engine_start two-step S-PIN flow."""
 
     def _client(self, spin="9999"):
-        from custom_components.vag_connect.cariad.api.audi import AudiClient
+        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
         client = AudiClient.__new__(AudiClient)
         client._spin = spin
         client._request = AsyncMock(return_value={"userPromptProof": "TOKEN_ABC"})
@@ -224,7 +224,7 @@ class TestAudiEngineStart:
         assert "WVWZZZ1JZCW000123" in url
 
     def test_engine_start_no_spin_raises(self):
-        from custom_components.vag_connect.cariad.exceptions import SpinError
+        from custom_components.mycupra_connect.cariad.exceptions import SpinError
 
         client = self._client(spin="")
         with pytest.raises(SpinError):
@@ -233,7 +233,7 @@ class TestAudiEngineStart:
             )
 
     def test_engine_start_missing_proof_in_response_raises(self):
-        from custom_components.vag_connect.cariad.exceptions import SpinError
+        from custom_components.mycupra_connect.cariad.exceptions import SpinError
 
         client = self._client()
         client._request = AsyncMock(return_value={})  # no userPromptProof
@@ -260,7 +260,7 @@ class TestPpcClimateBody:
     """command_start_climate uses different body shape based on ppe_mode."""
 
     def _client(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
         client = VWEUClient.__new__(VWEUClient)
         client._tokens = None
         client._post_command_with_fallback_paths = AsyncMock(return_value=None)
@@ -333,7 +333,7 @@ class TestCapabilityMapEngineStart:
     (the inheritance dict was COPIED before the audi-only patch)."""
 
     def test_audi_has_engine_start(self):
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
         # ``engineControl`` is the id the myAudi app's engine start checks;
         # the earlier guess ``engineRemoteStart`` stays as a second id.
         expected = ("engineControl", "engineRemoteStart")
@@ -341,18 +341,18 @@ class TestCapabilityMapEngineStart:
         assert cap_id_for("audi", "command_engine_stop") == expected
 
     def test_volkswagen_does_not_have_engine_start(self):
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
         assert cap_id_for("volkswagen", "command_engine_start") is None
         assert cap_id_for("volkswagen", "command_engine_stop") is None
 
     def test_audi_inheritance_was_copied_not_aliased(self):
         """Adding an audi-only cap-id must NOT leak into VW EU's table."""
-        from custom_components.vag_connect.cariad._capabilities import CAPABILITY_MAP
+        from custom_components.mycupra_connect.cariad._capabilities import CAPABILITY_MAP
         assert "command_engine_start" not in CAPABILITY_MAP["volkswagen"]
         assert "command_engine_start" in CAPABILITY_MAP["audi"]
 
     def test_trip_stats_cap_id_present_on_vw_and_audi(self):
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
         assert cap_id_for("volkswagen", "command_trip_stats") == "tripStatistics"
         assert cap_id_for("audi", "command_trip_stats") == "tripStatistics"
         # Other brands don't have trip stats
@@ -370,7 +370,7 @@ class TestScoutPathsSkoda:
     predictiveMaintenance.setting wildcard registered for skoda."""
 
     def test_primary_engine_range_children_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import EXPECTED_KEYS
+        from custom_components.mycupra_connect.cariad._unexpected_keys import EXPECTED_KEYS
         skoda_dr = EXPECTED_KEYS["skoda"]["driving-range"]
         assert "primaryEngineRange.engineType" in skoda_dr
         assert "primaryEngineRange.currentSoCInPercent" in skoda_dr
@@ -378,7 +378,7 @@ class TestScoutPathsSkoda:
         assert "primaryEngineRange.remainingRangeInKm" in skoda_dr
 
     def test_predictive_maintenance_setting_wildcard_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import EXPECTED_KEYS
+        from custom_components.mycupra_connect.cariad._unexpected_keys import EXPECTED_KEYS
         skoda_m = EXPECTED_KEYS["skoda"]["maintenance"]
         assert "predictiveMaintenance.setting" in skoda_m
         assert "predictiveMaintenance.setting.*" in skoda_m
@@ -393,7 +393,7 @@ class TestEngineCommandClass:
     """Engine start/stop share the same lock class so they serialize."""
 
     def test_engine_start_and_stop_share_class(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         cmd_class = VagConnectCoordinator._COMMAND_CLASS
         assert cmd_class["command_engine_start"] == "engine"
         assert cmd_class["command_engine_stop"] == "engine"

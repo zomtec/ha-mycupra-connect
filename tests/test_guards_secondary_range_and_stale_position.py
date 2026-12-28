@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 
 def _ago(**kw: float) -> str:
@@ -26,7 +26,7 @@ def _ago(**kw: float) -> str:
 
 
 def _keys(vehicle: dict) -> set[str]:
-    from custom_components.vag_connect.sensor import async_setup_entry
+    from custom_components.mycupra_connect.sensor import async_setup_entry
 
     coord = MagicMock()
     coord.vehicles = {"X": vehicle}

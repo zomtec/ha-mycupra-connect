@@ -19,7 +19,7 @@ class TestProbeInventory:
     """Per-brand probe lists must be populated, well-formed and unique."""
 
     def test_all_probe_brands_have_probes(self) -> None:
-        from custom_components.vag_connect.cariad.api._v3_probes import (
+        from custom_components.mycupra_connect.cariad.api._v3_probes import (
             PROBES_BY_BRAND,
         )
         expected = {
@@ -43,7 +43,7 @@ class TestProbeInventory:
         authorised, which the generic runner cannot do). Do not re-add
         speculative NA probes here without a captured response to ground them.
         """
-        from custom_components.vag_connect.cariad.api._v3_probes import (
+        from custom_components.mycupra_connect.cariad.api._v3_probes import (
             PROBES_BY_BRAND, probes_for_brand,
         )
         assert "volkswagen_na" not in PROBES_BY_BRAND
@@ -51,7 +51,7 @@ class TestProbeInventory:
             assert probes_for_brand(brand) == ()
 
     def test_probe_names_unique_within_brand(self) -> None:
-        from custom_components.vag_connect.cariad.api._v3_probes import (
+        from custom_components.mycupra_connect.cariad.api._v3_probes import (
             PROBES_BY_BRAND,
         )
         for brand, probes in PROBES_BY_BRAND.items():
@@ -67,7 +67,7 @@ class TestProbeInventory:
         - 'garage' in path: brand-account capability listing
         - 'oidc' in path: v2.5.7 R6 OIDC health-probe (openid-configuration)
         """
-        from custom_components.vag_connect.cariad.api._v3_probes import (
+        from custom_components.mycupra_connect.cariad.api._v3_probes import (
             PROBES_BY_BRAND,
         )
         for brand, probes in PROBES_BY_BRAND.items():
@@ -82,7 +82,7 @@ class TestProbeInventory:
                 )
 
     def test_base_urls_cover_brands_that_have_probes(self) -> None:
-        from custom_components.vag_connect.cariad.api._v3_probes import (
+        from custom_components.mycupra_connect.cariad.api._v3_probes import (
             BASE_URL_BY_BRAND, PROBES_BY_BRAND,
         )
         # v2.29.x — every brand that still has probes must have a base URL.
@@ -93,7 +93,7 @@ class TestProbeInventory:
             )
 
     def test_probe_helpers_return_correct_types(self) -> None:
-        from custom_components.vag_connect.cariad.api._v3_probes import (
+        from custom_components.mycupra_connect.cariad.api._v3_probes import (
             base_url_for_brand, probes_for_brand,
         )
         # Known brand
@@ -132,7 +132,7 @@ class _StubClient:
 def test_probe_constants_have_sane_defaults() -> None:
     """v2.5.2 — guardrail thresholds must stay within reasonable ranges so
     later refactors don't accidentally turn probes aggressive."""
-    from custom_components.vag_connect.cariad.api.base import (
+    from custom_components.mycupra_connect.cariad.api.base import (
         _PROBE_BUDGET_S, _PROBE_CB_THRESHOLD, _PROBE_INTERVAL_S,
         _PROBE_TIMEOUT_S, _PROBE_TOKEN_GUARD,
     )
@@ -145,11 +145,11 @@ def test_probe_constants_have_sane_defaults() -> None:
 
 def test_auth_storm_signal_is_internal() -> None:
     """``_AuthStormSignal`` is internal-only and must subclass Exception."""
-    from custom_components.vag_connect.cariad.api.base import _AuthStormSignal
+    from custom_components.mycupra_connect.cariad.api.base import _AuthStormSignal
     assert issubclass(_AuthStormSignal, Exception)
     # NOT a subclass of AuthenticationError — that would poison the
     # production _request retry logic.
-    from custom_components.vag_connect.cariad.exceptions import (
+    from custom_components.mycupra_connect.cariad.exceptions import (
         AuthenticationError,
     )
     assert not issubclass(_AuthStormSignal, AuthenticationError)
@@ -177,7 +177,7 @@ def test_coordinator_calls_run_v3_probe_pass_when_present() -> None:
     that would silently break the probe pass.
     """
     import inspect
-    import custom_components.vag_connect.coordinator as coord  # noqa: PLC0415
+    import custom_components.mycupra_connect.coordinator as coord  # noqa: PLC0415
     src = inspect.getsource(coord)
     assert "run_v3_probe_pass" in src, (
         "coordinator must call client.run_v3_probe_pass() in the poll loop"
@@ -196,7 +196,7 @@ def test_skoda_probes_drop_the_paths_the_app_does_not_have() -> None:
     ``api/v1/vehicle-information/{vin}/software-version/update-status``,
     ``api/v1/vehicle-health-report/warning-lights/{vin}`` (poll) — are already
     read, so nothing is replaced."""
-    from custom_components.vag_connect.cariad.api._v3_probes import (  # noqa: PLC0415
+    from custom_components.mycupra_connect.cariad.api._v3_probes import (  # noqa: PLC0415
         probes_for_brand,
     )
 
@@ -220,7 +220,7 @@ def test_skoda_probe_drops_the_charging_history_the_app_removed() -> None:
     history`` (``ChargingApi`` lost it together with its three DTOs), so the
     background probe for it goes. The fallback read in the coordinator is a
     separate path and is not touched here."""
-    from custom_components.vag_connect.cariad.api._v3_probes import (  # noqa: PLC0415
+    from custom_components.mycupra_connect.cariad.api._v3_probes import (  # noqa: PLC0415
         probes_for_brand,
     )
 

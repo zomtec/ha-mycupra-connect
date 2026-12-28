@@ -16,7 +16,7 @@ import asyncio
 import json
 from typing import Any
 
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
     _refusal_detail,
 )

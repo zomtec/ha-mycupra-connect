@@ -20,7 +20,7 @@ frozen feed would stop being reported, which is what the Repair is for.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.coordinator import _age_s, _values_moved
+from custom_components.mycupra_connect.coordinator import _age_s, _values_moved
 
 
 # --- the liveness probe -----------------------------------------------------
@@ -116,7 +116,7 @@ def test_a_future_stamp_yields_a_negative_age_not_an_alarm():
 def test_the_verdict_and_the_repair_use_the_liveness_rule():
     import inspect
 
-    from custom_components.vag_connect import coordinator as mod
+    from custom_components.mycupra_connect import coordinator as mod
 
     src = inspect.getsource(mod)
     assert "_moved = _values_moved(_prev_snap, data)" in src

@@ -7,7 +7,7 @@ file. Empty ones stay visibly empty so "no data" never looks like "hidden".
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.diagnostics import _scrub
+from custom_components.mycupra_connect.diagnostics import _scrub
 
 
 def test_vwde_profile_metadata_is_redacted():

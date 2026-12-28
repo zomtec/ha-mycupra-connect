@@ -14,11 +14,11 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from custom_components.vag_connect.cariad.vehicle_cache import (
+from custom_components.mycupra_connect.cariad.vehicle_cache import (
     CARRY_FORWARD_FIELDS,
     reconcile,
 )
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.coordinator import (
     _parse_fueling,
     _parse_predictive_maintenance,
 )

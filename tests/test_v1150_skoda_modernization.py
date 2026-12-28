@@ -35,13 +35,13 @@ class TestParseChargingHistory:
     """Pure parser: total kWh sum, sort-by-startAt, recent_sessions cap."""
 
     def test_empty_response_returns_empty(self):
-        from custom_components.vag_connect.coordinator import _parse_charging_history
+        from custom_components.mycupra_connect.coordinator import _parse_charging_history
         assert _parse_charging_history({}) == {}
         assert _parse_charging_history(None) == {}
         assert _parse_charging_history({"periods": "garbage"}) == {}
 
     def test_total_kwh_sums_across_periods(self):
-        from custom_components.vag_connect.coordinator import _parse_charging_history
+        from custom_components.mycupra_connect.coordinator import _parse_charging_history
         resp = {
             "periods": [
                 {"sessions": [
@@ -60,7 +60,7 @@ class TestParseChargingHistory:
         assert out["total_charged_energy_kwh"] == 45.5
 
     def test_last_session_picked_by_start_at_desc(self):
-        from custom_components.vag_connect.coordinator import _parse_charging_history
+        from custom_components.mycupra_connect.coordinator import _parse_charging_history
         resp = {"periods": [{"sessions": [
             {"startAt": "2026-04-29T08:00:00Z", "chargedInKWh": 12.5,
              "durationInMinutes": 45, "currentType": "AC"},
@@ -77,7 +77,7 @@ class TestParseChargingHistory:
         assert out["last_charging_session_start"] == "2026-05-02T09:00:00Z"
 
     def test_recent_sessions_capped_at_5(self):
-        from custom_components.vag_connect.coordinator import _parse_charging_history
+        from custom_components.mycupra_connect.coordinator import _parse_charging_history
         sessions = [
             {"startAt": f"2026-04-{20 + i:02d}T08:00:00Z",
              "chargedInKWh": 1.0,
@@ -89,7 +89,7 @@ class TestParseChargingHistory:
         assert len(out["recent_charging_sessions"]) == 5
 
     def test_garbage_session_entries_skipped(self):
-        from custom_components.vag_connect.coordinator import _parse_charging_history
+        from custom_components.mycupra_connect.coordinator import _parse_charging_history
         resp = {"periods": [{"sessions": [
             "not-a-dict",
             {"startAt": "2026-05-01T09:00:00Z", "chargedInKWh": 5.0,
@@ -106,7 +106,7 @@ class TestGetChargingHistoryURL:
     """SkodaClient.get_charging_history hits the right URL with params."""
 
     def test_url_and_default_params(self):
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
         client = SkodaClient.__new__(SkodaClient)
         client._get = AsyncMock(return_value={"periods": []})
         asyncio.run(
@@ -118,7 +118,7 @@ class TestGetChargingHistoryURL:
         )
 
     def test_custom_limit(self):
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
         client = SkodaClient.__new__(SkodaClient)
         client._get = AsyncMock(return_value={})
         asyncio.run(
@@ -132,7 +132,7 @@ class TestRefreshChargingHistoryBrandRestriction:
     """Coordinator.refresh_charging_history is no-op for non-Skoda."""
 
     def _coord(self, brand="skoda"):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
         coord.entry.data = {"brand": brand}
@@ -210,7 +210,7 @@ class TestSoftwareVersionParsing:
         # We test parsing logic standalone — re-create the dispatch
         # block from get_status via direct field assignment as that's
         # the actual code path.
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="VINX")
         sw_update = {
             "status": "NO_UPDATE_AVAILABLE",
@@ -234,7 +234,7 @@ class TestSoftwareVersionParsing:
 
     def test_unknown_enum_treated_as_update_available(self):
         """Forward-compat: unknown SoftwareStatus enum values default to True."""
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="VINX")
         sw_status = "UPDATE_IN_PROGRESS"  # myskoda hasn't published this yet
         d.software_update_status = sw_status
@@ -254,7 +254,7 @@ class TestLocationQueryStringScrub:
     """v1.15.0 — _mask_location_qs scrubs lat/lon from URL query strings."""
 
     def test_redacts_when_gps_round_off(self):
-        from custom_components.vag_connect.diagnostics import _mask_location_qs
+        from custom_components.mycupra_connect.diagnostics import _mask_location_qs
         url = "/v1/maps/positions?latitude=48.13743&longitude=11.57549"
         out = _mask_location_qs(url, gps_round=False)
         assert "REDACTED" in out
@@ -262,7 +262,7 @@ class TestLocationQueryStringScrub:
         assert "11.57" not in out
 
     def test_rounds_when_gps_round_on(self):
-        from custom_components.vag_connect.diagnostics import _mask_location_qs
+        from custom_components.mycupra_connect.diagnostics import _mask_location_qs
         url = "/v1/maps/positions?latitude=48.13743&longitude=11.57549"
         out = _mask_location_qs(url, gps_round=True)
         # Rounded to 1 decimal
@@ -272,12 +272,12 @@ class TestLocationQueryStringScrub:
         assert "48.13743" not in out
 
     def test_no_op_when_no_latitude(self):
-        from custom_components.vag_connect.diagnostics import _mask_location_qs
+        from custom_components.mycupra_connect.diagnostics import _mask_location_qs
         url = "/v1/charging/VIN/history?userTimezone=UTC"
         assert _mask_location_qs(url) == url
 
     def test_handles_negative_coords(self):
-        from custom_components.vag_connect.diagnostics import _mask_location_qs
+        from custom_components.mycupra_connect.diagnostics import _mask_location_qs
         url = "?latitude=-33.8&longitude=151.2"
         out = _mask_location_qs(url, gps_round=True)
         assert "-33.8" in out
@@ -287,22 +287,22 @@ class TestStableHash:
     """SHA-256 pseudonym for cross-referencing repeat reporters."""
 
     def test_deterministic(self):
-        from custom_components.vag_connect.diagnostics import _stable_hash
+        from custom_components.mycupra_connect.diagnostics import _stable_hash
         a = _stable_hash("user-12345")
         b = _stable_hash("user-12345")
         assert a == b
         assert len(a) == 12
 
     def test_different_inputs_different_outputs(self):
-        from custom_components.vag_connect.diagnostics import _stable_hash
+        from custom_components.mycupra_connect.diagnostics import _stable_hash
         assert _stable_hash("user-A") != _stable_hash("user-B")
 
     def test_empty_returns_empty(self):
-        from custom_components.vag_connect.diagnostics import _stable_hash
+        from custom_components.mycupra_connect.diagnostics import _stable_hash
         assert _stable_hash("") == ""
 
     def test_salt_changes_output(self):
-        from custom_components.vag_connect.diagnostics import _stable_hash
+        from custom_components.mycupra_connect.diagnostics import _stable_hash
         a = _stable_hash("user-X")
         b = _stable_hash("user-X", salt="different")
         assert a != b
@@ -312,27 +312,27 @@ class TestUserIdHashingInScrub:
     """user_id / account_id get hashed (not just REDACTED) so reports cross-link."""
 
     def test_user_id_gets_sha256_prefix(self):
-        from custom_components.vag_connect.diagnostics import _scrub
+        from custom_components.mycupra_connect.diagnostics import _scrub
         out = _scrub({"user_id": "abc-123-def-456"})
         assert isinstance(out["user_id"], str)
         assert out["user_id"].startswith("sha256:")
         assert "abc-123" not in out["user_id"]
 
     def test_account_id_same_treatment(self):
-        from custom_components.vag_connect.diagnostics import _scrub
+        from custom_components.mycupra_connect.diagnostics import _scrub
         out = _scrub({"accountId": "xyz789"})
         assert out["accountId"].startswith("sha256:")
 
     def test_repeat_user_id_yields_same_hash(self):
         """Stable across calls so a repeat reporter cross-links."""
-        from custom_components.vag_connect.diagnostics import _scrub
+        from custom_components.mycupra_connect.diagnostics import _scrub
         a = _scrub({"user_id": "stable-user"})
         b = _scrub({"user_id": "stable-user"})
         assert a["user_id"] == b["user_id"]
 
     def test_string_value_with_lat_lon_url_scrubbed(self):
         """v1.15.0 — string values containing query-string GPS get scrubbed."""
-        from custom_components.vag_connect.diagnostics import _scrub
+        from custom_components.mycupra_connect.diagnostics import _scrub
         out = _scrub({
             "error": "API failed for /maps/positions?latitude=48.0&longitude=11.0"
         })
@@ -360,17 +360,17 @@ class TestSkodaCapabilityMap:
         ("command_battery_charging_care", "BATTERY_CHARGING_CARE"),
     ])
     def test_skoda_cap_registered(self, command_id, cap_id):
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
         assert cap_id_for("skoda", command_id) == cap_id
 
     def test_readiness_dropped_no_such_enum_member(self):
         # There is no READINESS member in the real enum — it was a guess, now
         # unmapped (None -> never hides a future readiness entity).
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
         assert cap_id_for("skoda", "command_readiness") is None
 
     def test_existing_skoda_caps_grounded(self):
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
         assert cap_id_for("skoda", "command_lock") == ("ACCESS", "ACCESS_WITHOUT_SPIN")
         assert cap_id_for("skoda", "command_flash") == "HONK_AND_FLASH"
 
@@ -385,7 +385,7 @@ class TestCapabilityStatusTolerance:
     response shapes (errors[] top-level + extended status enum values)."""
 
     def _coord(self, caps_for_vin):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.vehicle_capabilities = {"VINX": caps_for_vin}
         return coord
@@ -393,7 +393,7 @@ class TestCapabilityStatusTolerance:
     def test_top_level_errors_block_returns_none(self):
         """When the entire capabilities document failed, we bail to None
         instead of falsely gating every entity (myskoda PR #543 schema)."""
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = self._coord({
             "errors": [{"type": "MISSING_RENDER"}],
             "capabilities": [],
@@ -404,7 +404,7 @@ class TestCapabilityStatusTolerance:
         assert result is None
 
     def test_no_errors_block_normal_path_works(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = self._coord({
             "capabilities": [{"id": "honk-and-flash", "active": True}],
         })
@@ -414,7 +414,7 @@ class TestCapabilityStatusTolerance:
         assert result is True
 
     def test_empty_errors_list_treated_as_no_errors(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = self._coord({
             "errors": [],  # explicit empty
             "capabilities": [{"id": "honk-and-flash", "active": True}],
@@ -432,7 +432,7 @@ class TestCapabilityStatusTolerance:
     def test_transient_status_values_treated_as_gated(self, status_value):
         """v1.15.0 — new transient status values from myskoda still gate
         (non-empty status[] = "right now no")."""
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = self._coord({
             "capabilities": [{
                 "id": "honk-and-flash",

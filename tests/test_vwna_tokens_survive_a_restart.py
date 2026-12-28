@@ -43,14 +43,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
-from custom_components.vag_connect.cariad.auth._token_storage import TokenStorage
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
+from custom_components.mycupra_connect.cariad.auth._token_storage import TokenStorage
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 _VIN = "WVWZZZE1ZTP000001"  # synthetic, padded counter serial
 _SUB = "00000000-0000-4000-8000-000000000001"  # synthetic account id
-_KEY = "vag_connect_tokens_test"
+_KEY = "mycupra_connect_tokens_test"
 _HTTP = "homeassistant.helpers.aiohttp_client"
 
 
@@ -368,7 +368,7 @@ def test_this_brand_writes_a_payload_version_older_releases_do_not_read() -> Non
     anything else, which makes them sign in. That is the outcome wanted for a
     downgrade: handed a readable file, they call a method this brand's client
     did not have then, and the entry never comes up."""
-    from custom_components.vag_connect.cariad.auth._token_storage import (
+    from custom_components.mycupra_connect.cariad.auth._token_storage import (
         payload_version_for_brand,
     )
 
@@ -378,7 +378,7 @@ def test_this_brand_writes_a_payload_version_older_releases_do_not_read() -> Non
 def test_every_other_brand_keeps_the_version_older_releases_read() -> None:
     """A downgrade must not cost any other brand its stored tokens. For an
     entry without a password that would be the end of the entry."""
-    from custom_components.vag_connect.cariad.auth._token_storage import (
+    from custom_components.mycupra_connect.cariad.auth._token_storage import (
         payload_version_for_brand,
     )
 
@@ -421,7 +421,7 @@ def test_a_verifier_is_masked_in_a_diagnostics_download() -> None:
     """Nothing puts a token set into the download today. The tokens are
     registered for masking anyway, in case a later change does, and the
     verifier now travels with them."""
-    from custom_components.vag_connect.diagnostics import _scrub, _scrub_raw
+    from custom_components.mycupra_connect.diagnostics import _scrub, _scrub_raw
 
     payload = {
         "tokens": {"refresh_token": "plain-refresh", "code_verifier": "plain-one"},
@@ -436,7 +436,7 @@ def test_a_verifier_is_masked_in_a_diagnostics_download() -> None:
 
 # ── 6. through the coordinator's own setup ───────────────────────────────────
 def _coordinator() -> Any:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()

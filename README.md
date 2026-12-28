@@ -39,7 +39,7 @@ The patterns for these values come from screens of a CUPRA Born. The Tavascan is
 
 ## Installation
 
-Copy `custom_components/vag_connect` into the `custom_components` directory of your Home Assistant configuration and restart Home Assistant. It cannot be installed next to the original integration, because both use the domain `vag_connect`.
+Copy `custom_components/mycupra_connect` into the `custom_components` directory of your Home Assistant configuration and restart Home Assistant.
 
 The badge above shows the oldest supported Home Assistant version.
 

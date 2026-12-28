@@ -20,15 +20,15 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from custom_components.vag_connect.cariad._authproxy import (
+from custom_components.mycupra_connect.cariad._authproxy import (
     _MEASUREMENTS_PROBE_SUBPATHS,
     build_measurements_url,
     parse_range_measurements,
 )
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 VIN = "WVWZZZAUZ1234567"
 

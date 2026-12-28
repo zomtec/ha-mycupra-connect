@@ -21,10 +21,10 @@ is empty. BEV-safe — a BEV never reports a fuel reading.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _map(fields: dict) -> VehicleData:
@@ -177,7 +177,7 @@ class TestPhantomCacheHeal:
     heal drops a cached electric range that contradicts the drivetrain."""
 
     def test_reconcile_drops_contradictory_cached_electric_range(self) -> None:
-        from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+        from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
         previous = {  # what the pre-fix build left in .storage after one post-fix poll
             "electric_range_km": 710,
@@ -206,7 +206,7 @@ class TestPhantomCacheHeal:
         """Regression lock: a genuine EV's cached electric range (has_battery
         True) is still carried forward across a partial poll — the heal must not
         touch it."""
-        from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+        from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
         previous = {
             "electric_range_km": 320,

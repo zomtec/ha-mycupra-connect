@@ -28,11 +28,11 @@ import glob
 import json
 import os
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 # The real reported values, per reporter.
 REPORTED = {
@@ -148,7 +148,7 @@ def test_it_is_carried_forward_like_its_lifetime_siblings() -> None:
     omits the block must not blank this to "unknown" — the #1310 reasoning that
     put the lifetime_* memories in the carry-forward set. Found missing by an
     adversarial review of this change."""
-    from custom_components.vag_connect.cariad.vehicle_cache import (
+    from custom_components.mycupra_connect.cariad.vehicle_cache import (
         CARRY_FORWARD_FIELDS,
         MONOTONIC_INCREASING_FIELDS,
     )
@@ -210,7 +210,7 @@ def test_the_sensor_is_measurement_until_the_reset_question_is_answered() -> Non
     )
     from homeassistant.const import UnitOfLength
 
-    from custom_components.vag_connect.sensor import (
+    from custom_components.mycupra_connect.sensor import (
         _DATA_PRESENT_REQUIRED,
         SENSOR_DESCRIPTIONS,
     )
@@ -238,7 +238,7 @@ def test_the_entity_name_names_the_refuel_memory_in_every_language() -> None:
     "cycle distance" would throw that grounding away.
     """
     base = os.path.join(
-        os.path.dirname(__file__), "..", "custom_components", "vag_connect"
+        os.path.dirname(__file__), "..", "custom_components", "mycupra_connect"
     )
     #: the refuel/fill-up word each language uses
     word = {
@@ -261,7 +261,7 @@ def test_the_entity_name_names_the_refuel_memory_in_every_language() -> None:
 
 def test_the_name_is_translated_everywhere() -> None:
     base = os.path.join(
-        os.path.dirname(__file__), "..", "custom_components", "vag_connect"
+        os.path.dirname(__file__), "..", "custom_components", "mycupra_connect"
     )
     files = [os.path.join(base, "strings.json")] + glob.glob(
         os.path.join(base, "translations", "*.json")

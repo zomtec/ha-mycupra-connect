@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth import eu_data_dictionary as dd
+from custom_components.mycupra_connect.cariad.auth import eu_data_dictionary as dd
 
 # What @zdimic1's and @derschneewolf's cars actually send.
 AS_SENT = (

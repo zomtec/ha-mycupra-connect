@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
-from custom_components.vag_connect.coordinator import _capture_age_s
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.coordinator import _capture_age_s
 
 H = 3600.0
 PORTAL = "eu_data_act"

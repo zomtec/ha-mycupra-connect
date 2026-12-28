@@ -18,9 +18,9 @@ import pytest
 from aiohttp.client_exceptions import NonHttpUrlRedirectClientError
 from yarl import URL
 
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
 
 def _client(redirect_uri: str = "myaudi:///") -> IDKAuth:

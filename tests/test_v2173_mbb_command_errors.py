@@ -23,15 +23,15 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     CommandFailureReason,
     SpinError,
     VehicleCommandError,
     classify_command_failure,
 )
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 _VIN = "WVWZZZAUZFW000000"  # repo-standard MBB test VIN (Golf GTE)
 
@@ -68,7 +68,7 @@ def _bff_client() -> VWEUClient:
 
 
 def _patch_home_region(monkeypatch) -> None:
-    import custom_components.vag_connect.cariad._home_region as _hr
+    import custom_components.mycupra_connect.cariad._home_region as _hr
 
     monkeypatch.setattr(
         _hr, "resolve_home_region",

@@ -12,7 +12,7 @@ from unittest.mock import MagicMock
 import pytest
 import voluptuous as vol
 
-from custom_components.vag_connect.trigger_detect import (
+from custom_components.mycupra_connect.trigger_detect import (
     EVENT_KEYS,
     VehicleTransitionDetector,
 )
@@ -132,7 +132,7 @@ def test_listener_exception_never_breaks_feed() -> None:
 
 @_needs_platform
 def test_trigger_platform_registers_all_events() -> None:
-    from custom_components.vag_connect import trigger as trig
+    from custom_components.mycupra_connect import trigger as trig
     got = asyncio.run(trig.async_get_triggers(MagicMock()))
     assert set(got) == set(EVENT_KEYS)
     # every value is a concrete Trigger subclass
@@ -142,7 +142,7 @@ def test_trigger_platform_registers_all_events() -> None:
 
 @_needs_platform
 def test_condition_platform_registers_expected() -> None:
-    from custom_components.vag_connect import condition as cond
+    from custom_components.mycupra_connect import condition as cond
     got = asyncio.run(cond.async_get_conditions(MagicMock()))
     assert set(got) == {
         "is_charging", "is_plugged_in", "is_locked", "is_preconditioning",
@@ -153,7 +153,7 @@ def test_condition_platform_registers_expected() -> None:
 
 
 def test_condition_any_vehicle_matches() -> None:
-    from custom_components.vag_connect import condition as cond
+    from custom_components.mycupra_connect import condition as cond
     coord = MagicMock()
     coord.vehicles = {"V1": {"is_charging": False}, "V2": {"is_charging": True}}
     entry = MagicMock()
@@ -179,7 +179,7 @@ def _hass_with_coord(coord: MagicMock) -> MagicMock:
 
 
 def test_resolve_target_vins_from_option() -> None:
-    from custom_components.vag_connect import trigger as trig
+    from custom_components.mycupra_connect import trigger as trig
     cfg = SimpleNamespace(options={"vin": "V2"}, target=None)
     assert trig._resolve_target_vins(MagicMock(), cfg) == {"V2"}
 
@@ -191,7 +191,7 @@ def test_resolve_target_vins_none_when_unset() -> None:
     no vehicle" -- the two outcomes were indistinguishable and both callers
     read them as "all vehicles". None now means only the first.
     """
-    from custom_components.vag_connect import trigger as trig
+    from custom_components.mycupra_connect import trigger as trig
     cfg = SimpleNamespace(options=None, target=None)
     assert trig._resolve_target_vins(MagicMock(), cfg) is None
     # a differently-shaped (experimental) config still degrades to "all vehicles"
@@ -199,8 +199,8 @@ def test_resolve_target_vins_none_when_unset() -> None:
 
 
 def test_resolve_target_vins_from_device_id(monkeypatch: pytest.MonkeyPatch) -> None:
-    from custom_components.vag_connect import trigger as trig
-    from custom_components.vag_connect.const import DOMAIN
+    from custom_components.mycupra_connect import trigger as trig
+    from custom_components.mycupra_connect.const import DOMAIN
     device = SimpleNamespace(
         # the vehicle VIN + the per-entry settings device (which must be ignored)
         identifiers={(DOMAIN, "V2"), (DOMAIN, "entry1_settings"), ("other", "x")},
@@ -219,7 +219,7 @@ def test_resolve_target_vins_from_device_id(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_vin_option_validated_and_uppercased() -> None:
-    from custom_components.vag_connect import trigger as trig
+    from custom_components.mycupra_connect import trigger as trig
     # lowercase input is normalised to uppercase so it matches the coordinator's
     # upper-cased VIN keys
     out = asyncio.run(
@@ -243,7 +243,7 @@ def test_vin_option_validated_and_uppercased() -> None:
 
 @_needs_platform
 def test_trigger_unset_vin_fires_for_all_vehicles() -> None:
-    from custom_components.vag_connect import trigger as trig
+    from custom_components.mycupra_connect import trigger as trig
     det = VehicleTransitionDetector()
     coord = MagicMock()
     coord.register_transition_listener = det.register
@@ -259,7 +259,7 @@ def test_trigger_unset_vin_fires_for_all_vehicles() -> None:
 
 @_needs_platform
 def test_trigger_vin_option_fires_only_that_vehicle() -> None:
-    from custom_components.vag_connect import trigger as trig
+    from custom_components.mycupra_connect import trigger as trig
     det = VehicleTransitionDetector()
     coord = MagicMock()
     coord.register_transition_listener = det.register
@@ -277,8 +277,8 @@ def test_trigger_vin_option_fires_only_that_vehicle() -> None:
 def test_trigger_device_id_fires_only_that_vehicle(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from custom_components.vag_connect import trigger as trig
-    from custom_components.vag_connect.const import DOMAIN
+    from custom_components.mycupra_connect import trigger as trig
+    from custom_components.mycupra_connect.const import DOMAIN
     device = SimpleNamespace(identifiers={(DOMAIN, "V2")})
     registry = MagicMock()
     registry.async_get.return_value = device
@@ -299,7 +299,7 @@ def test_trigger_device_id_fires_only_that_vehicle(
 
 
 def test_condition_vin_scopes_to_one_vehicle() -> None:
-    from custom_components.vag_connect import condition as cond
+    from custom_components.mycupra_connect import condition as cond
     coord = MagicMock()
     coord.vehicles = {"V1": {"is_charging": True}, "V2": {"is_charging": False}}
     hass = _hass_with_coord(coord)
@@ -313,7 +313,7 @@ def test_condition_vin_scopes_to_one_vehicle() -> None:
 
 @_needs_platform
 def test_condition_check_honours_vin_option() -> None:
-    from custom_components.vag_connect import condition as cond
+    from custom_components.mycupra_connect import condition as cond
     coord = MagicMock()
     coord.vehicles = {"V1": {"is_charging": True}, "V2": {"is_charging": False}}
     hass = _hass_with_coord(coord)

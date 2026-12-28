@@ -17,8 +17,8 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad._capabilities import cap_id_for
-from custom_components.vag_connect.cariad.api.skoda import (
+from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
+from custom_components.mycupra_connect.cariad.api.skoda import (
     _BASE,
     APIError,
     SkodaClient,
@@ -207,7 +207,7 @@ def test_capability_id_is_mapped_for_the_gate() -> None:
 
 
 def _soh_sensor(vehicle: dict[str, Any]) -> Any:
-    from custom_components.vag_connect.sensor import VagConnectSensor
+    from custom_components.mycupra_connect.sensor import VagConnectSensor
 
     sensor = VagConnectSensor.__new__(VagConnectSensor)
     sensor.entity_description = MagicMock()

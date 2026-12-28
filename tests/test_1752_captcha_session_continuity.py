@@ -27,14 +27,14 @@ import aiohttp
 import pytest
 from yarl import URL
 
-from custom_components.vag_connect import config_flow as cf
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect import config_flow as cf
+from custom_components.mycupra_connect.cariad.exceptions import (
     PorscheCaptchaRequiredError,
 )
-from custom_components.vag_connect.const import CONF_BRAND, DOMAIN
+from custom_components.mycupra_connect.const import CONF_BRAND, DOMAIN
 
-_FACTORY = "custom_components.vag_connect.cariad.CariadClientFactory"
-_VALIDATE = "custom_components.vag_connect.config_flow._validate_credentials"
+_FACTORY = "custom_components.mycupra_connect.cariad.CariadClientFactory"
+_VALIDATE = "custom_components.mycupra_connect.config_flow._validate_credentials"
 _IDP = URL("https://identity.porsche.com/")
 _IMG = "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="
 

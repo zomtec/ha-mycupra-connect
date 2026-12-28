@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import inspect
 
-from custom_components.vag_connect import sensor as sensor_mod
+from custom_components.mycupra_connect import sensor as sensor_mod
 
 
 def test_battery_soc_requires_data_to_be_present() -> None:
@@ -71,7 +71,7 @@ def test_the_spawner_still_promises_to_add_it_later() -> None:
     level until you restart Home Assistant" for every EV, which is far worse
     than one empty row on one car. That is worth failing a test over.
     """
-    from custom_components.vag_connect import entity_base
+    from custom_components.mycupra_connect import entity_base
 
     src = inspect.getsource(entity_base.register_dynamic_spawner)
     assert "re-evaluated on every coordinator update" in src, (

@@ -40,7 +40,7 @@ from __future__ import annotations
 
 class TestAudiNaTokenEndpoint:
     def test_legacy_exchange_uses_the_bff_proxy_not_the_raw_idp(self) -> None:
-        from custom_components.vag_connect.cariad.api.audi_na import _NA_TOKEN_URL
+        from custom_components.mycupra_connect.cariad.api.audi_na import _NA_TOKEN_URL
 
         # The BFF proxy accepts the public PKCE client; the raw IDP token
         # endpoint demands a client_secret we do not (and cannot) have.
@@ -52,7 +52,7 @@ class TestAudiNaTokenEndpoint:
 
     def test_authorize_still_targets_the_na_idp(self) -> None:
         # Only the TOKEN step moved. The code is still issued by the NA IDP.
-        from custom_components.vag_connect.cariad.api.audi_na import (
+        from custom_components.mycupra_connect.cariad.api.audi_na import (
             _NA_AUTHORIZE_URL,
             _NA_IDP_BASE,
         )
@@ -64,8 +64,8 @@ class TestAudiNaTokenEndpoint:
         # The device_code grant is accepted without client auth on the raw IDP,
         # so the QR path stays where it is. The two flows differ on purpose:
         # asserting they match is what this file used to do, and it is wrong.
-        from custom_components.vag_connect.cariad.api.audi_na import _NA_TOKEN_URL
-        from custom_components.vag_connect.cariad.auth._device_grant import (
+        from custom_components.mycupra_connect.cariad.api.audi_na import _NA_TOKEN_URL
+        from custom_components.mycupra_connect.cariad.auth._device_grant import (
             _NA_IDP_TOKEN_URL,
         )
 
@@ -75,7 +75,7 @@ class TestAudiNaTokenEndpoint:
     def test_us_reads_target_the_na_bff(self) -> None:
         # The US market config supplies na.bff at runtime. A live device-grant
         # bearer gets 200 there and 401 "expected user token" from emea.bff.
-        from custom_components.vag_connect.cariad.api.audi_na import (
+        from custom_components.mycupra_connect.cariad.api.audi_na import (
             BRAND_AUDI_NA,
             _NA_BFF_BASE,
         )

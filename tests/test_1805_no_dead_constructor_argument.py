@@ -40,8 +40,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._http2 import H2Session
-from custom_components.vag_connect.cariad.auth._website_authproxy import (
+from custom_components.mycupra_connect.cariad.auth._http2 import H2Session
+from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
     WebsiteAuthProxyConnector,
 )
 
@@ -168,7 +168,7 @@ def test_no_caller_still_passes_a_brand() -> None:
     up in the suite until a user hit it."""
     import pathlib
 
-    import custom_components.vag_connect as pkg
+    import custom_components.mycupra_connect as pkg
 
     offenders: list[str] = []
     for path in pathlib.Path(pkg.__file__).parent.rglob("*.py"):

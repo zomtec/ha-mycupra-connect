@@ -47,7 +47,7 @@ Drop these snippets into your dashboard and get:
 
 1. Find your vehicle's entity-id prefix:
    - Developer Tools → States
-   - Filter `vag_connect`
+   - Filter `mycupra_connect`
    - You'll see entities like `sensor.audi_q4_battery_soc` — the
      **prefix** here is `audi_q4`
 2. Copy [`99-full-dashboard.yaml`](99-full-dashboard.yaml) into a new
@@ -105,9 +105,6 @@ Update HA if you're on an older release.
   guide ("Add to Dashboard" troubleshooting, view setup)
 - [Bubble Card docs](https://github.com/Clooos/Bubble-Card/wiki) —
   full reference for all card types and styling options
-- [`its-me-prash/vag-connect-cards`](https://github.com/its-me-prash/vag-connect-cards) —
-  dedicated VW Group Connect Lovelace card (BETA — alternative to
-  Bubble Card if you want a single-purpose VAG dashboard)
 
 ---
 

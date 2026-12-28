@@ -14,8 +14,8 @@ separate follow-up so miles are never mislabelled as km.)
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.companion.presets import _VW
-from custom_components.vag_connect.companion.screen import (
+from custom_components.mycupra_connect.companion.presets import _VW
+from custom_components.mycupra_connect.companion.screen import (
     UiNode,
     _rid_matches,
     read_selectors,

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.sensor import VagConnectSensor, VagSensorDescription
+from custom_components.mycupra_connect.sensor import VagConnectSensor, VagSensorDescription
 
 
 def _coord(vehicle: dict) -> MagicMock:

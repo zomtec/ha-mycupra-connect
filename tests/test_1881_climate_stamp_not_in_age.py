@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from custom_components.vag_connect.coordinator import _capture_age_s
+from custom_components.mycupra_connect.coordinator import _capture_age_s
 
 H = 3600.0
 

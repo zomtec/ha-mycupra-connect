@@ -38,14 +38,14 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.api import porsche as porsche_api
-from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
-from custom_components.vag_connect.cariad.auth import _audi_market_config
-from custom_components.vag_connect.cariad.auth import _device_grant
-from custom_components.vag_connect.cariad.auth._token_storage import TokenStorage
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api import porsche as porsche_api
+from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
+from custom_components.mycupra_connect.cariad.auth import _audi_market_config
+from custom_components.mycupra_connect.cariad.auth import _device_grant
+from custom_components.mycupra_connect.cariad.auth._token_storage import TokenStorage
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 _SUB = "00000000-0000-4000-8000-000000000001"  # synthetic account id
 _VIN = "WVWZZZE1ZTP000001"  # synthetic, padded counter serial

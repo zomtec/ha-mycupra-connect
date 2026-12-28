@@ -26,13 +26,13 @@ import re
 
 import pytest
 
-from custom_components.vag_connect.cariad._unexpected_keys import (
+from custom_components.mycupra_connect.cariad._unexpected_keys import (
     detect_unexpected,
     is_integer_encoded_coordinate,
     is_sensitive_coordinate_value,
     mask_value,
 )
-from custom_components.vag_connect.diagnostics import _scrub, _scrub_raw
+from custom_components.mycupra_connect.diagnostics import _scrub, _scrub_raw
 
 # A run of 4+ digits still carrying its full precision was not redacted.
 _PRECISE_INT = re.compile(r"\d{4,}")

@@ -36,7 +36,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad import exceptions as exc
+from custom_components.mycupra_connect.cariad import exceptions as exc
 
 _VIN = "WVWZZZE1ZTP000001"
 
@@ -64,7 +64,7 @@ _OLD_CHAIN = [
 @pytest.mark.parametrize(("err", "reason"), _OLD_CHAIN,
                          ids=[type(e).__name__ for e, _ in _OLD_CHAIN])
 def test_refusal_reason_matches_the_old_except_chain(err, reason):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     assert VagConnectCoordinator._auth_refusal_reason(err) == reason
 
 
@@ -74,8 +74,8 @@ def test_refusal_reason_matches_the_old_except_chain(err, reason):
 
 
 def _coord(*, vwde: bool = True, snapshot: bool = True):
-    from custom_components.vag_connect.const import CONF_SUPPLEMENTARY_AUTHPROXY
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.const import CONF_SUPPLEMENTARY_AUTHPROXY
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()
     coord.hass.loop = MagicMock()
@@ -102,7 +102,7 @@ def _coord(*, vwde: bool = True, snapshot: bool = True):
 
 
 def _portal_tokens():
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.models import TokenSet
     return TokenSet(
         access_token="eu-data-act-portal-cookie-session", refresh_token="",
         id_token="", expires_at=4102444800.0, strategy="data_act_portal",
@@ -135,14 +135,14 @@ def _client(refusal: BaseException | None, *, listed: Any = (_VIN,),
 
 
 def _run(coord, client, tokens: Any = "portal"):
-    from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
+    from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
     loaded = _portal_tokens() if tokens == "portal" else tokens
     with patch.object(CariadClientFactory, "create", return_value=client), \
          patch("homeassistant.helpers.aiohttp_client.async_get_clientsession",
                return_value=MagicMock()), \
-         patch("custom_components.vag_connect.cariad.auth._token_storage."
+         patch("custom_components.mycupra_connect.cariad.auth._token_storage."
                "TokenStorage.load", new=AsyncMock(return_value=loaded)), \
-         patch("custom_components.vag_connect.cariad.auth._token_storage."
+         patch("custom_components.mycupra_connect.cariad.auth._token_storage."
                "TokenStorage.save", new=AsyncMock()):
         return asyncio.run(coord.async_setup())
 
@@ -163,7 +163,7 @@ def test_only_a_stored_portal_session_goes_on(strategy):
     """Without the stored portal session the client is not read-only, and a
     run on volkswagen.de would offer command entities that fail and are left
     behind once the reauth reloads the entry. Such an entry fails as before."""
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.models import TokenSet
     tokens = None if strategy is None else TokenSet(
         access_token="x", refresh_token="", id_token="",
         expires_at=4102444800.0, strategy=strategy)
@@ -256,7 +256,7 @@ def _strategy_client(portal_error: BaseException, brand: str = "volkswagen"):
     (as with a correct password on VW and Audi EU), then the portal fails."""
     from types import SimpleNamespace
 
-    from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+    from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
 
     me = CariadBaseClient.__new__(CariadBaseClient)
     me._brand = SimpleNamespace(name=brand)
@@ -316,7 +316,7 @@ def test_setup_retries_a_portal_outage_behind_the_attestation_wall():
 
 
 def _kickoff_coord(refusal):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
     coord.entry.options = MagicMock()
@@ -388,7 +388,7 @@ def _entry():
 
 
 def _setup_entry(refusal):
-    from custom_components.vag_connect import async_setup_entry
+    from custom_components.mycupra_connect import async_setup_entry
     hass, entry = _hass(), _entry()
     coord = MagicMock()
     coord.async_setup = AsyncMock(return_value=True)
@@ -396,11 +396,11 @@ def _setup_entry(refusal):
     coord.primary_refusal_reason = refusal
     coord.async_start_push_managers = AsyncMock()
     calls: list[tuple[str, Any]] = []
-    with patch("custom_components.vag_connect.VagConnectCoordinator",
+    with patch("custom_components.mycupra_connect.VagConnectCoordinator",
                return_value=coord), \
-         patch("custom_components.vag_connect.repairs.clear_auth_issues",
+         patch("custom_components.mycupra_connect.repairs.clear_auth_issues",
                side_effect=lambda h, e: calls.append(("clear", e))), \
-         patch("custom_components.vag_connect.repairs.raise_issue_auth_required",
+         patch("custom_components.mycupra_connect.repairs.raise_issue_auth_required",
                side_effect=lambda h, e, r, brand=None: calls.append(("raise", r))):
         assert asyncio.run(async_setup_entry(hass, entry)) is True
     return entry, calls
@@ -420,12 +420,12 @@ def test_no_refusal_no_notice():
 
 
 def _failed_setup_entry(failure):
-    from custom_components.vag_connect import async_setup_entry
+    from custom_components.mycupra_connect import async_setup_entry
     coord = MagicMock()
     coord.async_setup = AsyncMock(return_value=False)
     coord.vehicles = {}
     coord.setup_failure = failure
-    with patch("custom_components.vag_connect.VagConnectCoordinator",
+    with patch("custom_components.mycupra_connect.VagConnectCoordinator",
                return_value=coord):
         asyncio.run(async_setup_entry(_hass(), _entry()))
 
@@ -538,7 +538,7 @@ class _Session:
 
 
 async def _login(status: int = 200, **session_kw: Any) -> BaseException:
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
     conn = EUDataActConnector(_Session(status, **session_kw))  # type: ignore[arg-type]
@@ -597,7 +597,7 @@ async def test_a_4xx_login_landing_stays_an_interaction(status):
 
 @pytest.mark.parametrize("status", [None, "503", True, 503.0])
 def test_only_an_int_status_counts_as_a_server_error(status):
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         _raise_if_server_error,
     )
     _raise_if_server_error(status, "volkswagen")  # must not raise
@@ -621,7 +621,7 @@ class _MarkerSession(_Session):
 
 
 async def test_a_5xx_landing_is_a_server_error_whatever_the_page_says():
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
     conn = EUDataActConnector(_MarkerSession())  # type: ignore[arg-type]
@@ -651,7 +651,7 @@ class _DataSession:
 
 
 async def test_the_portal_data_call_names_the_brand_too():
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
     conn = EUDataActConnector(_DataSession(404))  # type: ignore[arg-type]
@@ -696,7 +696,7 @@ class _TermsOutageSession(_Session):
 
 
 async def test_a_5xx_terms_page_is_not_accepted_but_reported_as_an_outage():
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
     conn = EUDataActConnector(_TermsOutageSession())  # type: ignore[arg-type]
@@ -717,7 +717,7 @@ async def test_a_5xx_terms_page_is_not_accepted_but_reported_as_an_outage():
 async def test_a_login_timeout_names_the_brand(cause):
     from aiohttp import ClientConnectionError
 
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
     conn = EUDataActConnector(_Session())  # type: ignore[arg-type]

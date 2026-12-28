@@ -11,13 +11,13 @@ from homeassistant.components.climate import HVACMode
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from custom_components.vag_connect.climate import (
+from custom_components.mycupra_connect.climate import (
     PRESET_AIR_CONDITIONING,
     PRESET_WINDOW_HEATING,
     VagClimate,
     VagCompanionClimate,
 )
-from custom_components.vag_connect.companion.client import CompanionClient
+from custom_components.mycupra_connect.companion.client import CompanionClient
 
 VIN = "WVWZZZTESTVIN0001"
 

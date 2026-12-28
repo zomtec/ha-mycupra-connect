@@ -29,7 +29,7 @@ class TestModelFieldExists:
     expansion uses the same dataclass field — pure cross-brand."""
 
     def test_field_exists(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, "primary_engine_fuel_level_pct")
@@ -41,8 +41,8 @@ class TestEngineWalkerBothPositions:
 
     def _walk(self, raw):
         # Mirror of production logic in vw_eu.py
-        from custom_components.vag_connect.cariad._util import safe_int
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad._util import safe_int
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         combustion_types = {"gasoline", "petrol", "diesel", "gas", "cng", "lpg"}
@@ -200,7 +200,7 @@ class TestSourceLevelWiring:
     def _source(self) -> str:
         import inspect
 
-        from custom_components.vag_connect.cariad.api import vw_eu
+        from custom_components.mycupra_connect.cariad.api import vw_eu
 
         return inspect.getsource(vw_eu)
 
@@ -225,13 +225,13 @@ class TestCrossBrandCoverageMatrix:
     def test_field_referenced_in_skoda(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.api import skoda
+        from custom_components.mycupra_connect.cariad.api import skoda
 
         assert "primary_engine_fuel_level_pct" in inspect.getsource(skoda)
 
     def test_field_referenced_in_vw_eu(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.api import vw_eu
+        from custom_components.mycupra_connect.cariad.api import vw_eu
 
         assert "primary_engine_fuel_level_pct" in inspect.getsource(vw_eu)

@@ -35,13 +35,13 @@ ENTRY = "01ABCDEFGHIJKLMNOPQRSTUVWX"
 def test_the_repair_is_fixable_and_carries_its_entry() -> None:
     """``is_fixable`` is what makes Home Assistant draw the Fix button, and the
     flow factory can only route the click if the issue carries entry + reason."""
-    from custom_components.vag_connect.repairs import (
+    from custom_components.mycupra_connect.repairs import (
         raise_issue_supplementary_reauth,
     )
 
     hass = MagicMock()
     with patch(
-        "custom_components.vag_connect.repairs.ir.async_create_issue"
+        "custom_components.mycupra_connect.repairs.ir.async_create_issue"
     ) as create:
         raise_issue_supplementary_reauth(hass, ENTRY)
 
@@ -58,7 +58,7 @@ def test_the_factory_routes_the_click_to_its_own_flow() -> None:
     reach the volkswagen.de step."""
     import asyncio
 
-    from custom_components.vag_connect.repairs import (
+    from custom_components.mycupra_connect.repairs import (
         _AuthRepairFlow,
         async_create_fix_flow,
     )
@@ -80,7 +80,7 @@ def test_the_other_repairs_still_route_as_before() -> None:
     """Unchanged: a credentials problem still goes to the generic auth flow."""
     import asyncio
 
-    from custom_components.vag_connect.repairs import (
+    from custom_components.mycupra_connect.repairs import (
         _AuthRepairFlow,
         async_create_fix_flow,
     )
@@ -127,7 +127,7 @@ def _run(coro: Any) -> Any:
 
 def _repair_flow(entry: Any = _SENTINEL_ENTRY) -> tuple[Any, MagicMock]:
     """A repair flow with a stub hass. Returns (flow, hass)."""
-    from custom_components.vag_connect.repairs import (
+    from custom_components.mycupra_connect.repairs import (
         _SupplementaryReauthRepairFlow,
     )
 
@@ -200,7 +200,7 @@ def test_a_wrong_code_keeps_the_issue_open() -> None:
 
 def test_only_a_successful_login_writes_the_cookies_and_resolves() -> None:
     """The whole point. Cookies written AND the issue resolved, in that order."""
-    from custom_components.vag_connect.const import (
+    from custom_components.mycupra_connect.const import (
         CONF_SUPPLEMENTARY_AUTHPROXY,
         CONF_SUPPLEMENTARY_AUTHPROXY_COOKIES,
     )
@@ -232,9 +232,9 @@ def test_a_deleted_entry_aborts_instead_of_crashing() -> None:
 def test_the_login_is_shared_with_the_options_flow_not_copied() -> None:
     """One implementation. A second copy would drift from the error
     classification that several reports hardened."""
-    from custom_components.vag_connect._vwde_reauth import VwDeReauthMixin
-    from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
-    from custom_components.vag_connect.repairs import (
+    from custom_components.mycupra_connect._vwde_reauth import VwDeReauthMixin
+    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
+    from custom_components.mycupra_connect.repairs import (
         _SupplementaryReauthRepairFlow,
     )
 
@@ -251,7 +251,7 @@ def test_every_step_the_flow_can_show_has_strings_in_all_languages() -> None:
     import json
     from pathlib import Path
 
-    root = Path("custom_components/vag_connect")
+    root = Path("custom_components/mycupra_connect")
     files = [root / "strings.json"] + sorted((root / "translations").glob("*.json"))
     assert len(files) >= 13, f"only {len(files)} string files found"
     for path in files:
@@ -269,7 +269,7 @@ def test_the_options_flow_jumps_straight_to_the_vwde_step() -> None:
     find the tick box — the six steps would become five, not one."""
     import asyncio
 
-    from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 
     entry = MagicMock()
     entry.data = {}
@@ -295,7 +295,7 @@ def test_without_the_marker_the_options_form_is_unchanged() -> None:
     session."""
     import asyncio
 
-    from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 
     entry = MagicMock()
     entry.data = {}
@@ -324,7 +324,7 @@ def test_only_the_exact_marker_triggers_the_jump(marker: Any) -> None:
     """A stray payload must not reroute the options flow."""
     import asyncio
 
-    from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 
     entry = MagicMock()
     entry.data = {}
@@ -362,8 +362,8 @@ def test_a_fixable_issue_carries_no_description_anywhere() -> None:
     import json
     import pathlib as _p
 
-    files = [_p.Path("custom_components/vag_connect/strings.json")] + sorted(
-        _p.Path("custom_components/vag_connect/translations").glob("*.json")
+    files = [_p.Path("custom_components/mycupra_connect/strings.json")] + sorted(
+        _p.Path("custom_components/mycupra_connect/translations").glob("*.json")
     )
     assert len(files) >= 13, "locale files missing — the check would be vacuous"
     offenders = [
@@ -387,7 +387,7 @@ def test_the_notice_no_longer_instructs_a_navigation() -> None:
 
     s = json.loads(
         pathlib.Path(
-            "custom_components/vag_connect/strings.json"
+            "custom_components/mycupra_connect/strings.json"
         ).read_text(encoding="utf-8")
     )
     issue = s["issues"]["supplementary_reauth"]
@@ -408,7 +408,7 @@ def test_every_translation_carries_the_fix_flow_strings() -> None:
 
     missing = []
     for p in sorted(
-        pathlib.Path("custom_components/vag_connect/translations").glob("*.json")
+        pathlib.Path("custom_components/mycupra_connect/translations").glob("*.json")
     ):
         d = json.loads(p.read_text(encoding="utf-8"))
         issue = (d.get("issues") or {}).get("supplementary_reauth")

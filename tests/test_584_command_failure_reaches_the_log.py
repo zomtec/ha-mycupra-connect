@@ -41,13 +41,13 @@ import pytest
 
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.vag_connect import coordinator as _coord
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect import coordinator as _coord
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     VehicleCommandError,
 )
 
-_LOG = "custom_components.vag_connect.coordinator"
+_LOG = "custom_components.mycupra_connect.coordinator"
 # Synthetic, per CONTRIBUTING: the shape is real, the serial is zeroed.
 # The reporter's own masked tail went in here first and the repo's VIN
 # guard refused the commit -- which is the guard doing its job, and worth

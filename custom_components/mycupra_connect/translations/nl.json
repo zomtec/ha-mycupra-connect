@@ -1,0 +1,3340 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "VW Group Connect instellen",
+        "description": "Hoe wil je je aanmelden?\n\n**Browser-login (aanbevolen)** — open een URL op je telefoon of laptop, meld je aan bij je Brand ID-account en keur het apparaat goed. Er wordt nooit een wachtwoord opgeslagen in Home Assistant. Beschikbaar voor Audi, SEAT en CUPRA.\n\n**E-mail + wachtwoord (verouderd)** — voer je Brand ID-inloggegevens rechtstreeks in. Vereist voor Volkswagen EU, Škoda en Porsche.",
+        "menu_options": {
+          "browser_login": "Browser-login (aanbevolen)",
+          "email_password": "E-mail + wachtwoord (verouderd)",
+          "website_authproxy": "Volkswagen.de-website (bèta — alleen-lezen)",
+          "mbb_login": "Volkswagen EU — Duurzame login (MBB, tweerichtings-alpha)"
+        }
+      },
+      "mbb_login": {
+        "title": "Volkswagen EU — Duurzame login (MBB, BETA)",
+        "description": "**Experimenteel, opt-in — alleen Volkswagen EU.** Een bevestiging in de browser (geen wachtwoord opgeslagen in Home Assistant) maakt via de oude MBB-backend een duurzaam, vernieuwbaar token aan. Anders dan het alleen-lezen portaal overleeft dit herstarts en ondersteunt het tweerichtings vergrendelen/ontgrendelen op afstand. **Voer je VIN in** (het MBB-token kan je garage niet zelf opsommen) en voeg je S-PIN toe om vergrendelen/ontgrendelen mogelijk te maken. In het volgende scherm zie je een korte code en een URL om op een willekeurig apparaat te openen.",
+        "data": {
+          "mbb_vins": "VIN (voertuigidentificatienummer)",
+          "spin": "S-PIN",
+          "scan_interval": "Bijwerkinterval"
+        },
+        "data_description": {
+          "mbb_vins": "Je 17-cijferige VIN (op de voorruit / het kentekenbewijs). Meerdere auto's: scheiden met een komma. Verplicht — het duurzame MBB-token werkt per VIN maar kan je garage niet opsommen.",
+          "spin": "Optionele 4-cijferige beveiligings-PIN — vereist voor vergrendelen/ontgrendelen op afstand.",
+          "scan_interval": "Minuten tussen het ophalen van voertuiggegevens."
+        }
+      },
+      "website_authproxy": {
+        "title": "Volkswagen.de-website (BÈTA, alleen-lezen)",
+        "description": "**Experimental, opt-in.** Reads your Volkswagen via the volkswagen.de website login instead of the app backend. Volkswagen only, read-only (no remote commands). Sign in with your Volkswagen ID email and password. If your account uses email verification you will be asked for the code next. **Vereiste:** je Volkswagen ID moet de hoofdgebruiker van het voertuig zijn — bevestig je identiteit één keer op volkswagen.de (myVolkswagen → je voertuig). Zonder dit geeft de website geen voertuiggegevens.",
+        "data": {
+          "username": "E-mailadres",
+          "password": "Wachtwoord",
+          "scan_interval": "Update-interval"
+        },
+        "data_description": {
+          "username": "Het e-mailadres van je Volkswagen ID / myVolkswagen-account.",
+          "password": "Je Volkswagen ID-wachtwoord.",
+          "scan_interval": "Hoe vaak gegevens worden opgehaald (minuten). Minimum: 5."
+        }
+      },
+      "website_authproxy_otp": {
+        "title": "E-mailverificatiecode",
+        "description": "Er is een verificatiecode verstuurd naar het e-mailadres van **{username}**.\n\nVoer de code in om het aanmelden bij het Volkswagen.de-website-kanaal (bèta) te voltooien.",
+        "data": {
+          "mfa_code": "Verificatiecode"
+        },
+        "data_description": {
+          "mfa_code": "Code uit je inbox — enkele minuten geldig."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw inloggen — {brand}",
+        "description": "De sessie voor **{username}** is verlopen.\n\nVoer uw wachtwoord opnieuw in.",
+        "data": {
+          "username": "E-mailadres",
+          "password": "Wachtwoord",
+          "spin": "S-PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "VW Group Connect opnieuw configureren",
+        "description": "Wijzig inloggegevens of instellingen zonder de integratie te verwijderen.",
+        "data": {
+          "brand": "Voertuigmerk",
+          "username": "E-mailadres",
+          "password": "Wachtwoord",
+          "spin": "S-PIN",
+          "country": "Regio (alleen Volkswagen VS/Canada)",
+          "scan_interval": "Update-interval",
+          "enable_mbb_commands": "Duurzame tweerichtingscommando's (MBB) inschakelen — Car-Net Volkswagen / oudere Audi"
+        }
+      },
+      "mfa": {
+        "title": "Tweestapsverificatie",
+        "description": "Er is een bevestigingscode verzonden naar **{username}**.\n\nVoer de code in uit uw e-mail of authenticator-app.",
+        "data": {
+          "mfa_code": "Bevestigingscode"
+        },
+        "data_description": {
+          "mfa_code": "6-cijferige code — geldig een paar minuten."
+        }
+      },
+      "porsche_captcha": {
+        "title": "Captcha vereist",
+        "description": "Porsche vereist het oplossen van een captcha om verder te gaan met aanmelden.\n\n{captcha_img}\n\nLos het één keer op met je beste gok — herhaalde mislukte pogingen hebben bij Porsche al tot accountblokkeringen wegens verdachte activiteit geleid.\n\nJe antwoord gaat alleen naar de aanmeldservice van Porsche, nooit naar derden of naar dit project. Laadt de afbeelding niet of blijf je fouten krijgen, dan kun je het melden: {report_url}",
+        "data": {
+          "captcha_code": "Captcha-code"
+        },
+        "data_description": {
+          "captcha_code": "Voer de tekens in die in de afbeelding hierboven worden weergegeven."
+        }
+      },
+      "email_password": {
+        "title": "Aanmelden met e-mail + wachtwoord (verouderd)",
+        "description": "Verbind je voertuig met Home Assistant.\n\nKies je merk en voer de inloggegevens van de app van je fabrikant in.",
+        "data": {
+          "brand": "Merk van het voertuig",
+          "username": "E-mailadres",
+          "password": "Wachtwoord",
+          "spin": "S-PIN",
+          "country": "Regio (alleen Volkswagen VS/Canada)",
+          "scan_interval": "Update-interval",
+          "enable_mbb_commands": "Duurzame tweerichtingscommando's (MBB) inschakelen — Car-Net Volkswagen / oudere Audi"
+        },
+        "data_description": {
+          "enable_mbb_commands": "De duurzame manier om afstandsbedieningscommando's (vergrendelen/ontgrendelen, klimaat) naar een Volkswagen te sturen — via de oudere Car-Net/MBB-backend, dus het overleeft herstarts. Voor Car-Net-auto's (de meeste PHEV/verbranding, van vóór ID); nieuwere ID/MEB-modellen komen niet in aanmerking, laat het daar dus uit. Uitlezingen komen nog steeds van het portaal hierboven; dit voegt alleen het commandokanaal en een eenmalige browserbevestiging toe (er wordt geen extra wachtwoord opgeslagen).",
+          "brand": "Kies je merk — myAudi, WeConnect ID, MyŠkoda, SEAT, CUPRA, VW US/CA of Porsche.",
+          "username": "E-mailadres uit de app van de fabrikant.",
+          "password": "Wachtwoord uit de app.",
+          "spin": "Alleen nodig voor vergrendelen. App → Beveiliging → S-PIN.",
+          "scan_interval": "Hoe vaak gegevens worden opgehaald. Standaard: 5 min. Minimum: 3 min."
+        }
+      },
+      "browser_login": {
+        "title": "Browser-login — kies je merk",
+        "description": "Kies het merk van het voertuig dat je wilt verbinden. Op het volgende scherm zie je een korte code en een URL die je op elk apparaat met een browser kunt openen.",
+        "data": {
+          "brand": "Merk van het voertuig",
+          "spin": "S-PIN",
+          "scan_interval": "Update-interval",
+          "use_browser_auth0": "Experimenteel: inloggen via de browser (Auth0)"
+        },
+        "data_description": {
+          "brand": "Alleen merken met browser-login-ondersteuning worden getoond. Gebruik 'E-mail + wachtwoord' voor Porsche.",
+          "scan_interval": "Minuten tussen de gegevensopvragingen van het voertuig.",
+          "spin": "Optionele 4-cijferige beveiligings-PIN voor acties op afstand (vergrendelen, ontgrendelen, klimaat).",
+          "use_browser_auth0": "Alleen SEAT en CUPRA: gebruik de browser-login (Auth0) in plaats van de apparaatcode-login. Deze route is daarvoor nog niet geverifieerd — testers, meld je resultaat. Audi gebruikt haar altijd."
+        }
+      },
+      "browser_login_pending": {
+        "title": "Inlogcode aanvragen…",
+        "description": "De IDP om een eenmalige apparaatcode vragen."
+      },
+      "browser_login_approve": {
+        "title": "Goedkeuren in je browser",
+        "description": "Scan de QR-code met je telefoon of open de URL op een willekeurig apparaat. Meld je aan bij je Brand ID-account als daarom wordt gevraagd, bevestig de code, vink daarna het vakje hieronder aan en klik op Verzenden.",
+        "data": {
+          "qr_code": "Scan met je telefooncamera om de inlogpagina te openen",
+          "verification_url": "Of open deze URL in een willekeurige browser",
+          "user_code": "Code om te bevestigen in de browser",
+          "approved_in_browser": "Ik heb goedgekeurd in de browser"
+        },
+        "data_description": {
+          "qr_code": "Richt je telefooncamera op de QR-code. De inlogpagina opent in de browser van je telefoon, vooraf ingevuld met de onderstaande code.",
+          "verification_url": "Als je niet kunt scannen: kopieer deze link, open hem op een willekeurig apparaat en meld je aan bij je Brand ID-account.",
+          "user_code": "Bevestig na het aanmelden deze code in de browser om Home Assistant goed te keuren.",
+          "approved_in_browser": "Laat aangevinkt. Klik pas op Verzenden nadat je bent aangemeld en de code in de browser hebt bevestigd."
+        }
+      },
+      "companion_adb": {
+        "title": "Reservetelefoon (ADB) — experimenteel",
+        "description": "Lees je auto uit en bedien hem door de officiële app op een reserve-Android-telefoon via ADB aan te sturen. Dit is EXPERIMENTEEL en optioneel (opt-in). Je hebt een tweede telefoon nodig die ingelogd blijft in de merk-app, met ADB via Wi-Fi ingeschakeld. Een oudere telefoon (Android 10 of ouder) maakt hier rechtstreeks verbinding; een moderne telefoon (Android 11+, draadloos debuggen) heeft de 'VW Group App ADB Bridge'-add-on nodig, waar je dit vervolgens op richt. Volkswagen is geverifieerd; de andere merken zijn voorlopig alleen-lezen totdat een schermindeling van een echt apparaat is bevestigd. Er wordt niets geroot en er worden geen app-tokens uitgelezen — de integratie leest alleen het scherm en tikt op knoppen.",
+        "data": {
+          "brand": "Merk van het voertuig",
+          "adb_host": "IP-adres van de telefoon",
+          "adb_port": "ADB-poort",
+          "vin": "VIN (de auto die de app toont)",
+          "spin": "S-PIN (optioneel)",
+          "companion_use_addon": "Verbinden via de ADB Bridge-add-on",
+          "companion_addon_token": "Add-on-token",
+          "companion_use_relay": "Companion-agent-app gebruiken (de telefoon belt Home Assistant)",
+          "companion_agent_token": "Agent-token"
+        },
+        "data_description": {
+          "adb_host": "Het adres van de telefoon in je netwerk, bijv. 192.168.1.42.",
+          "adb_port": "Meestal 5555 voor ADB via Wi-Fi.",
+          "vin": "Het VIN van 17 tekens van de auto die in de app wordt getoond.",
+          "spin": "Wordt alleen gebruikt als je vergrendelen toestaat in de opties. ⚠️ De S-PIN wordt als leesbare tekst opgeslagen in de configuratie en back-ups van Home Assistant, en de auto kan dan zonder code vanuit Home Assistant worden ontgrendeld. Laat leeg om er elke keer om gevraagd te worden.",
+          "companion_use_addon": "Vink dit aan voor een telefoon met Android 11 of nieuwer, die alleen draadloos debuggen biedt. Voer dan hierboven het adres van de ADD-ON in in plaats van dat van de telefoon.",
+          "companion_addon_token": "Required for new add-on connections. Set the same api_token in the add-on. The bridge uses plain HTTP; use a trusted network.",
+          "companion_use_relay": "Vink dit aan als de telefoon de companion-agent-app draait. De telefoon belt dan Home Assistant, dus ADB, draadloos debuggen en een vast IP zijn niet nodig — laat het adresveld leeg.",
+          "companion_agent_token": "A random token is generated for you. Copy it into the agent app; use a different token for every vehicle. Custom tokens need at least 32 characters and 16 distinct characters, with no character making up more than half."
+        }
+      },
+      "audi_mbb_fallback": {
+        "title": "Audi — commando's op afstand blijven werken (reserveverbinding)",
+        "description": "Dit voegt een reserveverbinding toe zodat de commando's op afstand van je Audi — vergrendelen/ontgrendelen, klimaat en laden — blijven werken, zelfs als Audi ooit verandert hoe de app zich aanmeldt. In het dagelijks gebruik verandert er niets: je Audi gebruikt zijn normale verbinding, en de reserve springt alleen bij als de normale geen commando's meer accepteert. Instellen kost één snelle bevestiging in de browser (er wordt geen wachtwoord opgeslagen). Kies de Audi die je al hebt toegevoegd met de QR-/app-login. Het werkt op de meeste benzine-, diesel- en plug-in-hybride Audi's; enkele van de nieuwste volledig elektrische modellen worden niet ondersteund en worden automatisch afgewezen.",
+        "data": {
+          "entry_id": "Welke Audi",
+          "mbb_vins": "Voertuig-ID (VIN) — meestal leeg laten",
+          "spin": "S-PIN (alleen nodig voor vergrendelen/ontgrendelen)"
+        },
+        "data_description": {
+          "mbb_vins": "Laat dit leeg, tenzij de installatie erom vraagt.",
+          "spin": "Je Audi S-PIN — de code die je gebruikt voor vergrendelen/ontgrendelen op afstand."
+        }
+      },
+      "auth0": {
+        "title": "Inloggen met {brand} in de browser",
+        "description": "{note}Deze integratie kan niet meer met alleen e-mail en wachtwoord bij {brand} inloggen — de laatste stap vereist nu een apparaatcontrole die alleen de officiële app doorstaat. De eigen inlogpagina van het merk werkt nog wel:\n\n1. Open deze link, bij voorkeur in een privévenster van je browser: [{authorization_url}]({authorization_url})\n2. Log in met je {brand}-account.\n3. Je browser wordt daarna doorgestuurd naar een callback-adres dat niet kan laden. **Die verbindingsfout is verwacht.**\n4. Kopieer het volledige adres uit de adresbalk van de browser — of, als de browser er geen toont, de code-waarde daaruit — en plak het hieronder.\n\nDe link geldt alleen voor deze poging; mislukt die, dan verschijnt een nieuwe.",
+        "data": {
+          "callback_url": "Adres uit de browser, of de code-waarde"
+        },
+        "data_description": {
+          "callback_url": "Bevat code= en state=."
+        }
+      },
+      "reauth_auth0": {
+        "title": "Opnieuw inloggen met {brand} in de browser",
+        "description": "{note}Deze integratie kan niet meer met alleen e-mail en wachtwoord bij {brand} inloggen — de laatste stap vereist nu een apparaatcontrole die alleen de officiële app doorstaat. De eigen inlogpagina van het merk werkt nog wel:\n\n1. Open deze link, bij voorkeur in een privévenster van je browser: [{authorization_url}]({authorization_url})\n2. Log in met je {brand}-account.\n3. Je browser wordt daarna doorgestuurd naar een callback-adres dat niet kan laden. **Die verbindingsfout is verwacht.**\n4. Kopieer het volledige adres uit de adresbalk van de browser — of, als de browser er geen toont, de code-waarde daaruit — en plak het hieronder.\n\nDe link geldt alleen voor deze poging; mislukt die, dan verschijnt een nieuwe.",
+        "data": {
+          "callback_url": "Adres uit de browser, of de code-waarde"
+        },
+        "data_description": {
+          "callback_url": "Bevat code= en state=."
+        }
+      },
+      "reauth_auth0_menu": {
+        "title": "Opnieuw inloggen",
+        "description": "Inloggen met e-mail + wachtwoord werkt voor dit merk niet meer (apparaatcontrole). Inloggen via de eigen inlogpagina van het merk in een browser werkt nog wel. Hoe wil je opnieuw inloggen?",
+        "menu_options": {
+          "reauth_auth0": "Inloggen via de browser (aanbevolen)",
+          "reauth_credentials": "E-mail + wachtwoord invoeren (alleen EU Data Act-portaal)"
+        }
+      },
+      "audi_headless": {
+        "title": "Inloggen met {brand}",
+        "description": "Voer het e-mailadres en wachtwoord van je {brand}-account in. Het inloggen gebeurt rechtstreeks — er hoeft geen browservenster te worden geopend en geen adres te worden geplakt. Als {brand} een captcha of een extra beveiligingsscherm toont, word je automatisch doorgestuurd naar het inloggen in de browser. Je wachtwoord wordt alleen voor dit inloggen gebruikt en niet opgeslagen.",
+        "data": {
+          "username": "E-mailadres",
+          "password": "Wachtwoord"
+        },
+        "data_description": {
+          "username": "Het e-mailadres van je {brand}-account."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbinding mislukt. Controleer inloggegevens en internetverbinding.",
+      "unknown": "Onbekende fout. Controleer de logboeken.",
+      "terms_and_conditions": "Gebruiksvoorwaarden moeten worden geaccepteerd. Log eenmaal in via de app.",
+      "marketing_consent": "Nieuwe privacytoestemming vereist. App → Profiel → Toestemmingen.",
+      "two_factor_required": "Tweestapsverificatie vereist. Log handmatig in via de app.",
+      "email_two_factor_required": "E-mail 2FA vereist. Controleer je inbox (en spam) op een 6-cijferige code, log dan handmatig in via de app.",
+      "too_many_requests": "Account tijdelijk geblokkeerd. Wacht 15 minuten.",
+      "invalid_credentials": "E-mailadres of wachtwoord onjuist.",
+      "invalid_otp": "Die e-mailcode is niet geaccepteerd. Aan je wachtwoord ligt het niet — dat is al gecontroleerd, daarom kreeg je een code. Vraag een nieuwe code aan en probeer het opnieuw; blijft het misgaan, log dan één keer op volkswagen.de in een browser in en voeg het kanaal daarna opnieuw toe.",
+      "website_login_failed": "Je e-mailadres en wachtwoord zijn niet het probleem — de aanmelding bij volkswagen.de kwam daar voorbij en liep pas in een latere stap vast (bijvoorbeeld een verlopen sessie, een omleidingslus of een pagina die niet werd herkend). De reden staat in het Home Assistant-logboek. Een ander wachtwoord helpt niet; als het blijft gebeuren, open dan een issue met die logregel.",
+      "website_consent_required": "De aanmelding bij volkswagen.de bleef hangen bij een toestemmingsvraag van je Volkswagen-account. Je e-mailadres en wachtwoord zijn niet het probleem. Meld je één keer aan op volkswagen.de in een gewone browser, beantwoord daar de vraag en probeer het dan hier opnieuw.",
+      "portal_interaction_required": "Het EU Data Act-portaal vereist een eenmalige actie in je browser of merk-app (bijv. voorwaarden accepteren, toestemming bevestigen, onboarding/regiokeuze voltooien) voordat headless-toegang werkt. Dit is GEEN wachtwoordprobleem — open het portaal één keer in een browser, voltooi de melding en probeer het opnieuw.",
+      "upstream_unavailable": "VW backend tijdelijk onbereikbaar. Dit is een serverprobleem bij VW, GEEN inlogfout. Wacht 5–15 minuten en probeer opnieuw. Configureer de integratie NIET opnieuw.",
+      "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
+      "na_signin_attestation": "Je e-mailadres en wachtwoord kloppen — Volkswagen North America blokkeert deze login nu achter een apparaat-attestatiecontrole van Google (Play Integrity) die alleen de officiële app op een echte telefoon kan doorstaan. Je wachtwoord opnieuw invoeren helpt niet; dit is een server-side blokkade van VW, geen probleem met je inloggegevens. (Gevolgd: #1165.)",
+      "porsche_login_wall": "Je e-mailadres en wachtwoord zijn in orde — de aanmelding kwam voorbij de wachtwoordstap, maar belandde daarna op een Porsche captcha-/toestemmingsscherm (op sommige accounts gezien op my.porsche.com) dat een headless aanmelding niet kan passeren. Je wachtwoord opnieuw invoeren helpt niet; dit is een blokkade aan Porsche-zijde, geen probleem met je inloggegevens. Probeer het hooguit één keer — herhaalde pogingen hebben Porsche-accounts geblokkeerd. (Gevolgd: #1337.)",
+      "brand_not_dag_eligible": "Het geselecteerde merk ondersteunt geen browser-login. Gebruik in plaats daarvan de e-mail + wachtwoord-methode.",
+      "skoda_qr_retired": "De wachtwoordloze (QR-)login van Škoda is door Volkswagen uitgeschakeld en werkt niet meer. Ga terug en kies “E-mail + wachtwoord (verouderd)”, selecteer daar Škoda en meld je aan met je MyŠkoda-e-mailadres en -wachtwoord.",
+      "device_grant_retired": "De app-apparaatlogin van dit merk is door de fabrikant uitgeschakeld en kan niet meer automatisch worden voltooid — er is nu app-verificatie op het apparaat nodig. Audi: ga terug en kies “E-mail + wachtwoord”, en stel dan het alleen-lezen EU Data Act-portaal in, dat nog werkt. Porsche: er is nog geen alleen-lezen alternatief (gevolgd in #1337).",
+      "still_waiting_browser": "Nog steeds wachten op goedkeuring in de browser. Open de bovenstaande URL, meld je aan, bevestig de code en klik daarna opnieuw op Verzenden.",
+      "companion_cannot_connect": "Kon de telefoon niet bereiken via ADB. Controleer of hij verbonden is met het netwerk, of ADB via Wi-Fi aanstaat en of je de foutopsporingsmelding hebt geaccepteerd.",
+      "companion_needs_addon": "Dit lijkt een telefoon met Android 11 of nieuwer die draadloos debuggen gebruikt; de directe verbinding hier kan daar niet mee overweg (dat is TLS + koppelen). Installeer de add-on 'VW Group App ADB Bridge' (github.com/its-me-prash/vwgroup-app-adb-bridge) en laat de companion daarnaar wijzen. Oudere telefoons (Android 10 of ouder) verbinden hier rechtstreeks.",
+      "companion_app_not_found": "Verbonden met de telefoon, maar de merk-app is er niet op geïnstalleerd.",
+      "companion_unknown_brand": "Voor dat merk is nog geen voorinstelling voor de reservetelefoon beschikbaar.",
+      "companion_agent_token_too_short": "The agent token is too short. Use a random token with at least 32 characters, such as the generated token.",
+      "companion_host_required": "Voer het IP-adres van de telefoon in — of vink de agent-optie aan als de telefoon Home Assistant belt.",
+      "missing_captcha": "Voer de tekens in die in de afbeelding hierboven worden getoond.",
+      "captcha_retry": "Los de captcha hierboven op om door te gaan.",
+      "companion_addon_token_required": "An add-on token is required for new connections. Set api_token in the ADB Bridge add-on and enter the same token here.",
+      "companion_agent_token_weak": "The agent token is too predictable. Use the generated random token or a random token with at least 32 characters and 16 distinct characters, with no character making up more than half.",
+      "eu_signin_attestation": "Je e-mailadres en wachtwoord kloppen — het inloggen zelf werkte en de autorisatiecode kwam terug. Volkswagen weigert nu de laatste stap, het inwisselen van die code voor een token, omdat het een door Google ondertekende apparaatverklaring (Play Integrity) verlangt die alleen de officiële app op een echte telefoon kan maken. Je wachtwoord opnieuw invoeren helpt niet, opnieuw proberen ook niet. Het alleen-lezen EU Data Act-portaal, dat in dit geval normaal het overneemt, leverde ook niets — en deze melding kan niet zeggen waarom. Open het portaal in een browser: laadt het, controleer dan of het delen van gegevens voor je auto is ingeschakeld. Laadt het niet, dan ligt het portaal zelf eruit en hoeft er aan jouw kant niets te veranderen. (Gevolgd: #1712.) Audi: kies Repareren en daarna inloggen in de browser met myAudi — dat komt langs deze blokkade.",
+      "invalid_auth0_callback": "Dat is niet het adres van deze inlogpoging. Plak het volledige localhost:8080/myaudi-callback-adres uit de adresbalk, nadat je via de link hierboven bent ingelogd.",
+      "auth0_denied": "Het inloggen is op Audi's pagina geannuleerd of geweigerd. Open de link opnieuw en log in.",
+      "auth0_auth_failed": "Audi heeft de inlogcode geweigerd — een code is maar één keer bruikbaar. Open de nieuwe link hierboven en log opnieuw in."
+    },
+    "abort": {
+      "already_configured": "Dit account is al geconfigureerd.",
+      "reauth_successful": "Herauthenticatie geslaagd.",
+      "reconfigure_successful": "Configuratie succesvol bijgewerkt.",
+      "mbb_not_eligible": "Je voertuig komt niet in aanmerking voor de duurzame MBB-login: de backend gaf \"Unknown user\" terug, wat betekent dat de auto niet in het oude Car-Net/MBB-systeem is geregistreerd. Dat is het verwachte antwoord bij ID- en MEB-modellen, en het is ook wat een oudere auto antwoordt zodra het merk hem uit dat systeem heeft gehaald — het zegt dus niets over de modelklasse. Gebruik voor zulke voertuigen het EU Data Act-portaalkanaal (of de e-mail-+-wachtwoordlogin).",
+      "mbb_fallback_armed": "Reserveverbinding ingesteld. Als de normale verbinding van je Audi ooit geen commando's op afstand meer accepteert, schakelen vergrendelen/ontgrendelen, klimaat en laden automatisch over naar de reserve. In het dagelijks gebruik verandert er niets.",
+      "no_devicegrant_audi": "Geen passende Audi gevonden. Deze reserve geldt alleen voor een Audi die je met de QR-/app-login hebt toegevoegd en die de reserve nog niet heeft. Voeg je Audi eerst op die manier toe en kom dan hier terug.",
+      "porsche_login_wall": "Je inloggegevens zijn in orde — de aanmelding kwam voorbij de wachtwoordstap, maar stopte bij een Porsche captcha-/toestemmingsscherm dat niet automatisch kan worden voltooid (gezien op my.porsche.com). Dit is een blokkade aan Porsche-zijde, gevolgd in #1337, geen verkeerd wachtwoord. Probeer het niet in een lus opnieuw — herhaalde pogingen hebben Porsche-accounts geblokkeerd. Meld het als je kunt, zodat we het kunnen oplossen (diagnostische gegevens bijvoegen): {report_url}",
+      "porsche_portal_step": "Porsche heeft deze aanmelding naar zijn webportaal (my.porsche.com) gestuurd voor een eenmalige stap die de integratie niet zelf kan voltooien. Open {portal_url} in een normale browser — bij voorkeur op hetzelfde netwerk als Home Assistant — meld je aan met hetzelfde account, voltooi wat het toont (toestemming, voorwaarden, cookiemelding), kom dan terug en probeer het opnieuw. Probeer het niet in een lus opnieuw: herhaalde mislukte pogingen hebben Porsche-accounts geblokkeerd. Nog steeds vast? Meld het hier: {report_url}",
+      "porsche_captcha_failed": "De captcha kon niet worden geverifieerd en is nu verbruikt. Sluit dit venster en start het Porsche-aanmelden opnieuw voor een nieuwe. Meld het als je kunt, zodat we het kunnen oplossen (diagnostische gegevens bijvoegen): {report_url}",
+      "porsche_captcha_credentials": "Porsche heeft het aanmelden in deze stap geweigerd, dus de captcha is nu verbruikt — maar de captcha was niet het probleem: het e-mailadres of wachtwoord is niet geaccepteerd. Controleer ze en start het Porsche-aanmelden opnieuw. Probeer het niet telkens opnieuw: herhaalde mislukte pogingen hebben ertoe geleid dat Porsche accounts blokkeert. Als de inloggegevens zeker juist zijn, meld het dan zodat we het kunnen oplossen (diagnostische gegevens bijvoegen): {report_url}",
+      "porsche_captcha_cooldown": "Te veel captcha-pogingen. Herhaalde pogingen kunnen ertoe leiden dat Porsche het account tijdelijk blokkeert of je netwerk markeert; daarom is dit gestopt om je account te beschermen. Wacht een paar minuten voordat je het opnieuw probeert. Meld het als je kunt, zodat we het kunnen oplossen (diagnostische gegevens bijvoegen): {report_url}",
+      "reconfigure_failed": "Herconfiguratie mislukt: het configuratie-item kon niet worden gevonden. Probeer het opnieuw.",
+      "reauth_failed": "Herauthenticatie mislukt: het configuratie-item kon niet worden gevonden. Probeer het opnieuw."
+    },
+    "progress": {
+      "awaiting_browser_login": "Open {verification_uri} in een willekeurige browser, meld je aan met je Brand ID-account en bevestig de code {user_code}.",
+      "requesting_device_code": "Een eenmalige inlogcode aanvragen bij de IDP…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "VW Group Connect — Instellingen",
+        "data": {
+          "scan_interval": "Update-interval",
+          "spin": "S-PIN",
+          "battery_nominal_kwh": "Nominale accucapaciteit (kWh, voor State of Health)",
+          "fuel_tank_capacity": "Tankinhoud (liter, voor brandstof %)",
+          "stale_threshold_hours": "Gegevens verouderd na (uren)",
+          "confirm_timeout_s": "Time-out voor opdrachtbevestiging (seconden)",
+          "enable_reverse_geocoding": "Reverse geocoding (parkeeradres)",
+          "read_only_mode": "Alleen-lezen modus",
+          "companion_wake_sleep": "Companion: scherm wekken om op te halen, daarna weer in slaap",
+          "companion_close_app": "Companion: auto-app na elke uitlezing sluiten",
+          "companion_allow_lock": "Companion: vergrendelen en ontgrendelen toestaan (EXPERIMENTEEL)",
+          "force_ppe_climate": "Audi PPE/PPC klimaat-body (Q6/A6 e-tron, RS e-tron GT Facelift, A3 2024+ PHEV)",
+          "enable_push_mqtt": "Skoda push-updates (MQTT, EXPERIMENTEEL)",
+          "enable_push_fcm": "CUPRA/SEAT push-updates (FCM, EXPERIMENTEEL)",
+          "enable_push_audi_vw": "Audi/VW push updates (Cariad FCM, EXPERIMENTAL)",
+          "client_id_override": "OAuth client_id-overschrijving (gevorderde gebruikers)",
+          "eu_data_act_auto_kickoff": "EU Data Act: Custom Data Request automatisch starten",
+          "supplementary_authproxy": "Volkswagen.de-leeskanaal toevoegen of vernieuwen (gegevens samenvoegen)",
+          "hide_empty_entities": "Entiteiten zonder gegevens verbergen",
+          "supplementary_eu_portal": "EU Data Act-portaal-leeskanaal toevoegen of vernieuwen",
+          "remove_supplementary_authproxy": "vw.de-leeskanaal verwijderen",
+          "remove_supplementary_eu_portal": "EU Data Act-portaal-leeskanaal verwijderen",
+          "supplementary_tibber": "Tibber-leeskanaal toevoegen of vernieuwen (EV-laadgegevens)",
+          "remove_supplementary_tibber": "Tibber-leeskanaal verwijderen",
+          "link_obd_source": "Auto koppelen aan een lokale OBD-bron (DrivePulse)",
+          "remove_obd_source": "Alle koppelingen met lokale OBD-bronnen verwijderen",
+          "abrp_enable": "ABRP-telemetrie verzenden inschakelen",
+          "abrp_api_key": "ABRP-api_key (ontwikkelaarssleutel)",
+          "abrp_user_token": "ABRP-token (per voertuig)",
+          "keep_raw_datasets": "Ruwe EU Data Act-datasets bewaren (diagnose)",
+          "cache_render_images": "Kopieën van de autobeelden opslaan voor dashboardkaarten (/local/vehicles)",
+          "show_maintainer_notices": "Meldingen van het project tonen",
+          "auto_utility_meters": "Maandelijkse meters automatisch aanmaken (geladen energie, kilometerstand)",
+          "test_cohort": "Help VW Group Connect verbeteren (opt-in testgroep)",
+          "vwde_cred_relogin": "Volkswagen.de: opnieuw inloggen met het opgeslagen wachtwoord als de websessie verloopt",
+          "vweu_device_grant": "VW EU Two-Way toevoegen — commando's + live uitlezingen (BÈTA)",
+          "mbb_eudp_command_optin_vins": "Een VIN toelaten voor MBB-afstandscommando's (EXPERIMENTEEL)",
+          "remove_vweu_twoway": "VW EU Two-Way verwijderen (terug naar het vorige kanaal)",
+          "skoda_official_api_key": "Officiële Škoda API-sleutel — voegt de officiële fabrikant-API toe als live databron (en failover)",
+          "clear_skoda_official_key": "Wis de opgeslagen officiële Škoda API-sleutel (er wordt automatisch een nieuwe aangemaakt als je login dit ondersteunt)",
+          "skoda_official_mode": "Škoda officiële-API-bronmodus",
+          "switch_vwde_only": "Deze invoer alleen op Volkswagen.de zetten (niet terug te draaien, alleen lezen)",
+          "spritmonitor_setup": "Laadlog op Spritmonitor.de instellen",
+          "companion_pair": "De reservetelefoon koppelen met de add-on"
+        },
+        "data_description": {
+          "stale_threshold_hours": "Hoe oud het eigen opnametijdstip van de auto mag worden voordat \"Gegevens verouderd\" en de portaalstatus \"Verouderd\" worden ingeschakeld. Standaard 24 uur, bereik 1 tot 168. Nooit minder dan 8 update-intervallen. De reparatiemelding voor verouderde gegevens houdt een eigen ondergrens van 72 uur aan, dus een lagere waarde activeert die niet eerder.",
+          "confirm_timeout_s": "Hoe lang wordt gewacht tot de auto een vergrendel-, ontgrendel-, klimaat- of laadopdracht bevestigt voordat deze als onbevestigd wordt gemeld. Standaard 30 seconden, bereik 15 tot 300. De opdracht keert nog steeds meteen terug zodra de auto deze bevestigt of weigert, en wordt nooit opnieuw verzonden. Een hogere waarde verlengt alleen de wachttijd voor een auto die traag wakker wordt.",
+          "scan_interval": "Hoe vaak gegevens worden opgehaald (minuten). Minimum: 3.",
+          "spin": "S-PIN voor deurvergrendeling.",
+          "enable_reverse_geocoding": "Verzendt parkeer-GPS naar OpenStreetMap Nominatim om straat/stad te vinden. Standaard uit (privacy).",
+          "read_only_mode": "Indien ingeschakeld worden alleen statussensoren aangemaakt — geen schakelaars, knoppen, sloten, klimaat of schuifregelaars die commando's verzenden. Handig als je voertuigtelemetrie wilt zonder risico op onbedoelde bediening. Herlaad de integratie na inschakelen.",
+          "companion_wake_sleep": "Alleen voor Companion (ADB). Wekt het scherm van de telefoon vóór elke opvraging en laat het daarna weer slapen, zodat een vergrendelde of slapende telefoon de app toont tijdens het lezen zonder het scherm permanent aan te laten staan. Standaard uit. Herlaad de integratie na het wijzigen.",
+          "companion_close_app": "Alleen Companion (ADB). Stopt (sluit) de auto-app na elke uitlezing geforceerd, zodat de volgende uitlezing hem vers opstart in plaats van een in cache achtergebleven scherm te lezen. Nuttig op toestellen waar de app zijn waarden tussen uitlezingen bevriest. Standaard uit — een koude herstart is trager. Herlaad na wijziging.",
+          "companion_allow_lock": "Alleen Companion (ADB), VW-app 4.12.3 in het Engels. Standaard uit. Voegt een slot toe dat je S-PIN in de app intypt. ⚠️ Als hierboven een S-PIN is opgeslagen, kan iedereen en alles met toegang tot Home Assistant (personen, automatiseringen, spraakassistenten) de auto zonder code ontgrendelen, en staat de S-PIN als leesbare tekst in de configuratie en back-ups van Home Assistant. Laat het veld leeg om er elke keer om gevraagd te worden; de database van Home Assistant legt de ingetypte code dan nog steeds vast. Een geweigerde S-PIN wordt nooit opnieuw ingetypt, omdat Volkswagen die na meerdere foute pogingen blokkeert. Herlaad na het inschakelen. Uitschakelen werkt meteen.",
+          "force_ppe_climate": "Alleen voor Audi. Forceert het nieuwe PPE/PPC body-formaat bij klimaat-start. Alleen inschakelen als je een Q6 e-tron, A6 e-tron, RS e-tron GT Facelift of A3 2024+ PHEV bezit — anders geeft de API 400 terug. Integratie herladen na inschakelen.",
+          "enable_push_mqtt": "EXPERIMENTEEL: alleen Skoda. Schakelt realtime MQTT-push van de Skoda mysmob-backend in (vereist de Python-pakketten aiomqtt + firebase-messaging — momenteel lazy-imported, niet vooraf geïnstalleerd). Basisfase in v1.18.0; live-activering wacht op validatie door community-testers. Als push niet beschikbaar is, valt de integratie stilletjes terug op polling. Herlaad de integratie na het wijzigen.",
+          "enable_push_fcm": "EXPERIMENTEEL: alleen CUPRA/SEAT. Schakelt realtime Firebase Cloud Messaging-push van de OLA-backend in (vereist het Python-pakket firebase-messaging — dezelfde lazy-import als de Skoda MQTT-schakelaar in v1.18.0). Basisfase in v1.19.0; live-activering wacht op validatie door community-testers. Als push niet beschikbaar is, valt de integratie stilletjes terug op polling. Herlaad de integratie na het wijzigen.",
+          "enable_push_audi_vw": "EXPERIMENTAL: Audi/VW only. Enables real-time push notifications from Cariad FCM channel (same one myAudi/WeConnect mobile apps use — covers lock/unlock results, charging-state, climate, alarm). Requires firebase-messaging Python package (same as Skoda MQTT + CUPRA/SEAT FCM). Foundation phase in v1.23.0; live activation pending community-tester validation. If push is unavailable, the integration silently falls back to polling. Reload the integration after toggling.",
+          "client_id_override": "Noodoplossing voor gevorderde gebruikers, voor wanneer de community een nieuwe OAuth client_id in een nieuwe VW Group-APK ontdekt voordat onze dagelijkse atlas-builder deze oppikt. Plak hier de volledige UUID@apps_vw-dilab_com-tekenreeks; de resolver probeert deze bij elke authenticatie als EERSTE, met alle bestaande client_ids nog steeds als fallback in de keten. Laat leeg voor het standaardgedrag. Formaat: 8-4-4-4-12 hexadecimale tekens gevolgd door @apps_vw-dilab_com. Onjuist opgemaakte waarden worden stilletjes genegeerd.",
+          "eu_data_act_auto_kickoff": "Alleen zinvol wanneer de integratie in de alleen-lezen EU Data Act-portalmodus draait (live BFF-strategieën zijn mislukt). Wanneer AAN, controleert de coördinator bij het opstarten per VIN op een actieve 15-minuten Custom Data Request en maakt er een aan als die niet bestaat. Het starten impliceert een data-abonnement van 1 maand op je account bij het portaal, dus je kunt het hier uitschakelen. Het portaal accepteert MAXIMAAL ÉÉN actieve custom request per VIN tegelijk. Standaard aan — schakel het alleen uit als je het verzoek liever zelf op het portaal beheert.",
+          "abrp_enable": "Live telemetrie naar A Better Routeplanner sturen. Vereist een api_key en een token per voertuig. Uit = geen uitgaande oproepen.",
+          "abrp_api_key": "Een ontwikkelaars-/partnersleutel die je bij iternio registreert (wij leveren er geen). Identificeert de integratie. Wordt nooit gelogd.",
+          "abrp_user_token": "Het 'Generic'-token uit de ABRP-app: Instellingen -> je auto -> Live Data. Wordt nooit gelogd.",
+          "keep_raw_datasets": "Alleen nuttig op het EU Data Act-portaalkanaal. Indien ingeschakeld worden de laatste paar ruwe dataset-ZIP's die het portaal levert op schijf bewaard (onder .storage, per voertuig en met een groottelimiet), zodat een verkeerde of ontbrekende waarde kan worden gereproduceerd uit precies de bytes die je auto heeft verzonden. Deze bestanden bevatten je GPS-locatie, VIN en telemetrie, dus standaard staat dit uit – schakel het alleen in tijdens het oplossen van problemen.",
+          "cache_render_images": "Standaard uit. Indien ingeschakeld worden kopieën van de autobeelden opgeslagen in de map www/vehicles van je Home Assistant, zodat je eigen dashboardkaarten ze kunnen tonen op /local/vehicles/. Home Assistant serveert die map zonder inlog, dus iedereen die je Home Assistant kan bereiken, kan deze bestanden openen. De beeldentiteiten hebben de kopieën niet nodig en werken in beide gevallen. Indien uitgeschakeld wordt er niets opgeslagen en worden kopieën die deze integratie eerder heeft opgeslagen verwijderd. Een wijziging gaat in nadat de integratie opnieuw is geladen of Home Assistant opnieuw is gestart.",
+          "show_maintainer_notices": "Toont meldingen van het project als reparatiemeldingen, bijvoorbeeld wanneer een update een probleem met inloggen oplost. De ondertekende lijst wordt ongeveer twee keer per dag opgehaald uit de GitHub-repository van het project, en ook nadat Home Assistant is gestart en wanneer je deze instelling aanzet, het voertuigmerk van een invoer wijzigt of een invoer toevoegt, verwijdert, inschakelt of uitschakelt. Er worden geen gegevens uit de integratie verstuurd; GitHub ziet je IP-adres en het tijdstip. Zet je dit bij één invoer uit, dan staat het overal uit.",
+          "auto_utility_meters": "Standaard uit. Wanneer ingeschakeld maakt de integratie Home Assistant utility_meter-helpers aan die je geladen energie en kilometerstand per kalendermaand optellen, één per voertuig. De schakelaar verschijnt alleen als er al een bijpassende bronsensor bestaat. Dit zijn permanente helpers: dit weer uitschakelen stopt het aanmaken van nieuwe, maar verwijdert de reeds gemaakte niet – verwijder die via Instellingen → Apparaten en diensten → Helpers.",
+          "test_cohort": "Standaard uitgeschakeld. Zet dit aan om de integratie experimenteel gegevens van je auto te laten uitlezen — zoals de lopende poging om de GPS-locatie van Volkswagen EU-auto's terug te halen — en af en toe een melding te tonen die je kunt wegklikken, met de vraag of je een diagnosebestand wilt delen zodat een nieuwe functie voor jouw model bevestigd kan worden. 5.2.1+: er zit nooit een VIN, GPS, token of e-mailadres in. Zo worden nieuwe functies ontgrendeld voor jouw auto en voor iedereen die hetzelfde model rijdt — en je kunt het op elk moment weer uitzetten.",
+          "vwde_cred_relogin": "Standaard uit. Heeft alleen invloed op het Volkswagen.de-leeskanaal. Als het stille hervatten van de sessie mislukt, logt de integratie opnieuw in met het wachtwoord dat je al hebt opgeslagen in plaats van je te vragen het kanaal opnieuw toe te voegen. Hierdoor kan Volkswagen hooguit eens per 15 minuten een e-mailcode sturen; als er een code nodig is, kan die niet automatisch worden ingevoerd en wordt je gevraagd het kanaal opnieuw toe te voegen.",
+          "vweu_device_grant": "Alleen Volkswagen, BÈTA. Voegt tweerichtingsbediening (vergrendelen/ontgrendelen, klimaat, laden) en live CARIAD-uitlezingen toe door je aan te melden met je Volkswagen ID. Volkswagen geeft hier maar een token van 1 uur af, dus je wachtwoord wordt opgeslagen om het automatisch te vernieuwen — het wordt alleen naar de eigen loginserver van Volkswagen verzonden en nooit vastgelegd in logboeken of diagnose. Wil je liever geen wachtwoord opslaan, gebruik dan de alleen-lezen kanalen. Dit aanvinken opent de aanmeldstap.",
+          "mbb_eudp_command_optin_vins": "Alleen Volkswagen/Car-Net, EXPERIMENTEEL. Bij een auto waarvan de servicelijst van de EU Data Act-server komt, blijven afstandscommando's die de S-PIN nodig hebben standaard geblokkeerd — een verkeerde S-PIN op die server kan de voertuig-PIN blokkeren. Vul hier de VIN van je eigen auto in (meerdere gescheiden door spaties of komma's) om S-PIN-commando's ervoor toe te staan, en alleen voor een auto die je zelf kunt bevestigen. Het stopcommando dat geen S-PIN nodig heeft, wordt nooit geblokkeerd en negeert dit. Laat leeg om S-PIN-commando's geblokkeerd te houden.",
+          "spritmonitor_setup": "Legt elke afgeronde laadsessie vast als invoer in het logboek van je voertuig op Spritmonitor.de. Er wordt niets verzonden tot je in de volgende stappen een Spritmonitor-voertuig voor een auto kiest."
+        }
+      },
+      "add_vwde": {
+        "title": "Volkswagen.de-website (BÈTA, alleen-lezen)",
+        "description": "**Experimental, opt-in.** Reads your Volkswagen via the volkswagen.de website login instead of the app backend. Volkswagen only, read-only (no remote commands). Sign in with your Volkswagen ID email and password. If your account uses email verification you will be asked for the code next. **Vereiste:** je Volkswagen ID moet de hoofdgebruiker van het voertuig zijn — bevestig je identiteit één keer op volkswagen.de (myVolkswagen → je voertuig). Zonder dit geeft de website geen voertuiggegevens.",
+        "data": {
+          "username": "E-mailadres",
+          "password": "Wachtwoord",
+          "scan_interval": "Update-interval"
+        },
+        "data_description": {
+          "username": "Het e-mailadres van je Volkswagen ID / myVolkswagen-account.",
+          "password": "Je Volkswagen ID-wachtwoord.",
+          "scan_interval": "Hoe vaak gegevens worden opgehaald (minuten). Minimum: 5."
+        }
+      },
+      "add_vwde_otp": {
+        "title": "E-mailverificatiecode",
+        "description": "Er is een verificatiecode verstuurd naar het e-mailadres van **{username}**.\n\nVoer de code in om het aanmelden bij het Volkswagen.de-website-kanaal (bèta) te voltooien.",
+        "data": {
+          "mfa_code": "Verificatiecode"
+        },
+        "data_description": {
+          "mfa_code": "Code uit je inbox — enkele minuten geldig."
+        }
+      },
+      "add_portal": {
+        "title": "EU Data Act-portaal — leeskanaal",
+        "description": "Meld je aan bij het EU Data Act-portaal (e-mail + wachtwoord) om SoC, laden, kilometerstand en onderhoud toe te voegen, samengevoegd met je hoofdkanaal.",
+        "data": {
+          "username": "E-mail",
+          "password": "Wachtwoord"
+        }
+      },
+      "add_tibber": {
+        "title": "Tibber — EV-leeskanaal (OAuth2)",
+        "description": "Voeg de laadgegevens van je EV toe via de officiële Data API van Tibber, als alleen-lezen bron met de laagste prioriteit — die vult alleen gaten die de eigen kanalen van je auto leeg laten en overschrijft nooit versere gegevens. Eenmalige instelling:\n\n1. Open {manage_url} en maak een OAuth2-client aan.\n2. Stel de redirect-URI exact in op `{redirect_uri}`.\n3. Geef de lees-scopes vrij (user, homes, vehicles).\n4. Plak hieronder de client ID en de client secret.\n\nAlleen-lezen — Tibber kan je auto niet aansturen. Je auto moet al gekoppeld zijn in de Tibber-app.",
+        "data": {
+          "tibber_client_id": "Tibber client ID",
+          "tibber_client_secret": "Tibber client secret"
+        }
+      },
+      "tibber_authorize": {
+        "title": "Tibber — toegang autoriseren",
+        "description": "Open deze URL in een browser, log in bij Tibber en sta toegang toe:\n\n{authorize_url}\n\nNadat je toegang hebt toegestaan, wordt je browser doorgestuurd naar een my.home-assistant.io-pagina. Kopieer het VOLLEDIGE adres uit de adresbalk (het bevat ?code=…) en plak het hieronder.",
+        "data": {
+          "tibber_auth_response": "Doorgestuurde URL (of de code)"
+        }
+      },
+      "link_obd_source": {
+        "title": "Auto koppelen aan een lokale OBD-bron",
+        "description": "Koppel een van je auto's aan een lokaal OBD-apparaat, momenteel via de DrivePulse-integratie. De waarden vullen alleen gaten (brandstofniveau, laadniveau, actieradius, 12V-accu) en kunnen een oudere brandstofwaarde uit het EU Data Act-portaal vervangen. Het apparaat kent je VIN niet, dus je moet zelf de auto kiezen. Kies je de verkeerde auto, dan toont die de waarden van een andere auto.",
+        "data": {
+          "vehicle": "Auto",
+          "obd_device": "OBD-apparaat"
+        }
+      },
+      "add_vweu_twoway": {
+        "title": "VW EU Two-Way (commando's + live uitlezingen, BÈTA)",
+        "description": "**Experimenteel, opt-in — alleen Volkswagen.** Voegt tweerichtingsbediening (vergrendelen/ontgrendelen, klimaat, laden) en live CARIAD-uitlezingen toe door je aan te melden met je Volkswagen ID. Omdat Volkswagen via deze weg maar een token van 1 uur afgeeft, wordt je wachtwoord **opgeslagen** zodat de integratie het automatisch kan vernieuwen. Het wordt alleen naar de eigen loginserver van Volkswagen verzonden en nooit vastgelegd in logboeken of diagnose. Liever geen wachtwoord opslaan? Gebruik dan de alleen-lezen kanalen. **Vereiste:** je Volkswagen ID moet de hoofdgebruiker van het voertuig zijn.",
+        "data": {
+          "username": "E-mailadres",
+          "password": "Wachtwoord"
+        },
+        "data_description": {
+          "username": "Het e-mailadres van je Volkswagen ID / myVolkswagen-account.",
+          "password": "Je Volkswagen ID-wachtwoord. Wordt alleen gebruikt om het toegangstoken van 1 uur te vernieuwen bij de loginserver van Volkswagen; wordt nooit gelogd en uit diagnose weggelaten."
+        }
+      },
+      "switch_vwde_only": {
+        "title": "Alleen Volkswagen.de gebruiken",
+        "description": "Deze invoer leest voortaan alleen van volkswagen.de, met de opgeslagen volkswagen.de-login. De andere kanalen, zoals het EU Data Act-portaal, worden uitgeschakeld. De invoer is dan alleen-lezen: commando's op afstand zijn niet meer beschikbaar. Je voertuigen en entiteiten blijven gelijk.\n\nHier kun je dit niet ongedaan maken. Om terug te gaan voeg je het portaalkanaal opnieuw toe of stel je de invoer opnieuw in. Dit kan hier niet ongedaan worden gemaakt: om terug te gaan naar het EU Data Act-portaal als hoofdkanaal, moet de invoer opnieuw worden toegevoegd."
+      },
+      "spritmonitor": {
+        "title": "Laadlog op Spritmonitor.de",
+        "description": "Voer een API-token van Spritmonitor.de in (Change password → API Access Tokens → Create new token). Laat leeg om het verzenden voor alle auto's te stoppen.\n\nVerzonden per afgeronde laadsessie: datum, kilometerstand, energie in kWh, laadniveau aan het eind, laadduur en AC/DC. Geen locatie en geen VIN.",
+        "data": {
+          "spritmonitor_token": "API-token"
+        }
+      },
+      "spritmonitor_vehicle": {
+        "title": "Laadlog op Spritmonitor.de: voertuig",
+        "description": "Kies een auto en het Spritmonitor-voertuig waarin zijn laadsessies worden vastgelegd. Verzenden begint bij de volgende laadsessie; eerdere worden niet verzonden. Open deze stap opnieuw voor een andere auto.",
+        "data": {
+          "vehicle": "Auto",
+          "spritmonitor_send": "Laadsessies van deze auto verzenden",
+          "spritmonitor_vehicle": "Spritmonitor-voertuig"
+        },
+        "data_description": {
+          "spritmonitor_vehicle": "Alleen voertuigen met een elektriciteitstank worden getoond. Stel de batterijcapaciteit van het voertuig in op Spritmonitor.de (Edit vehicle → Battery capacity), anders worden laadsessies zonder laadniveau opgeslagen."
+        }
+      },
+      "companion_pair": {
+        "title": "De reservetelefoon koppelen",
+        "description": "Voer de zescijferige koppelcode in van het scherm voor draadloos debuggen op de telefoon. Als de add-on meer dan één telefoon ziet, geef dan ook het getoonde koppeladres op als IP:poort. Volg na het verzenden de voortgang op de statussensor van de add-on. De code wordt één keer gebruikt en nooit opgeslagen.",
+        "data": {
+          "pairing_code": "Koppelcode (zes cijfers)",
+          "pairing_address": "Koppeladres (IP:poort, optioneel)"
+        }
+      }
+    },
+    "error": {
+      "no_obd_source": "Er is geen apparaat van de DrivePulse-integratie gevonden. Stel eerst DrivePulse in en probeer het daarna opnieuw.",
+      "obd_device_in_use": "Dit apparaat is al aan een andere auto gekoppeld. Verwijder eerst die koppeling of kies een ander apparaat.",
+      "abrp_credentials_required": "Om ABRP in te schakelen moet je zowel de api_key als het voertuigtoken invoeren.",
+      "invalid_auth": "Aanmelden mislukt. Controleer je Volkswagen ID-e-mailadres en -wachtwoord.",
+      "cannot_connect": "Volkswagen niet bereikbaar. Probeer het opnieuw.",
+      "invalid_credentials": "E-mailadres of wachtwoord onjuist.",
+      "vweu_mfa_unsupported": "Dit account vereist een e-mail- of authenticatorcode, die VW EU Two-Way nog niet aankan. Gebruik in plaats daarvan de alleen-lezen kanalen.",
+      "vweu_no_bff_data": "Aangemeld, maar Volkswagen leverde op de moderne backend nog geen live gegevens voor deze auto, dus VW EU Two-Way is niet ingeschakeld en je huidige kanaal blijft ongewijzigd. Probeer het later opnieuw of deel een diagnosebestand zodat we het kunnen onderzoeken.",
+      "terms_and_conditions": "Gebruiksvoorwaarden moeten worden geaccepteerd. Log eenmaal in via de app.",
+      "website_login_failed": "Je e-mailadres en wachtwoord zijn niet het probleem — de aanmelding bij volkswagen.de kwam daar voorbij en liep pas in een latere stap vast (bijvoorbeeld een verlopen sessie, een omleidingslus of een pagina die niet werd herkend). De reden staat in het Home Assistant-logboek. Een ander wachtwoord helpt niet; als het blijft gebeuren, open dan een issue met die logregel.",
+      "website_consent_required": "De aanmelding bij volkswagen.de bleef hangen bij een toestemmingsvraag van je Volkswagen-account. Je e-mailadres en wachtwoord zijn niet het probleem. Meld je één keer aan op volkswagen.de in een gewone browser, beantwoord daar de vraag en probeer het dan hier opnieuw.",
+      "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
+      "brand_not_dag_eligible": "Het geselecteerde merk ondersteunt geen browser-login. Gebruik in plaats daarvan de e-mail + wachtwoord-methode.",
+      "eu_signin_attestation": "Je e-mailadres en wachtwoord kloppen — het inloggen zelf werkte en de autorisatiecode kwam terug. Volkswagen weigert nu de laatste stap, het inwisselen van die code voor een token, omdat het een door Google ondertekende apparaatverklaring (Play Integrity) verlangt die alleen de officiële app op een echte telefoon kan maken. Je wachtwoord opnieuw invoeren helpt niet, opnieuw proberen ook niet. Het alleen-lezen EU Data Act-portaal, dat in dit geval normaal het overneemt, leverde ook niets — en deze melding kan niet zeggen waarom. Open het portaal in een browser: laadt het, controleer dan of het delen van gegevens voor je auto is ingeschakeld. Laadt het niet, dan ligt het portaal zelf eruit en hoeft er aan jouw kant niets te veranderen. (Gevolgd: #1712.) Audi: kies Repareren en daarna inloggen in de browser met myAudi — dat komt langs deze blokkade.",
+      "invalid_otp": "Die e-mailcode is niet geaccepteerd. Aan je wachtwoord ligt het niet — dat is al gecontroleerd, daarom kreeg je een code. Vraag een nieuwe code aan en probeer het opnieuw; blijft het misgaan, log dan één keer op volkswagen.de in een browser in en voeg het kanaal daarna opnieuw toe.",
+      "marketing_consent": "Nieuwe privacytoestemming vereist. App → Profiel → Toestemmingen.",
+      "na_signin_attestation": "Je e-mailadres en wachtwoord kloppen — Volkswagen North America blokkeert deze login nu achter een apparaat-attestatiecontrole van Google (Play Integrity) die alleen de officiële app op een echte telefoon kan doorstaan. Je wachtwoord opnieuw invoeren helpt niet; dit is een server-side blokkade van VW, geen probleem met je inloggegevens. (Gevolgd: #1165.)",
+      "porsche_login_wall": "Je e-mailadres en wachtwoord zijn in orde — de aanmelding kwam voorbij de wachtwoordstap, maar belandde daarna op een Porsche captcha-/toestemmingsscherm (op sommige accounts gezien op my.porsche.com) dat een headless aanmelding niet kan passeren. Je wachtwoord opnieuw invoeren helpt niet; dit is een blokkade aan Porsche-zijde, geen probleem met je inloggegevens. Probeer het hooguit één keer — herhaalde pogingen hebben Porsche-accounts geblokkeerd. (Gevolgd: #1337.)",
+      "portal_interaction_required": "Het EU Data Act-portaal vereist een eenmalige actie in je browser of merk-app (bijv. voorwaarden accepteren, toestemming bevestigen, onboarding/regiokeuze voltooien) voordat headless-toegang werkt. Dit is GEEN wachtwoordprobleem — open het portaal één keer in een browser, voltooi de melding en probeer het opnieuw.",
+      "too_many_requests": "Account tijdelijk geblokkeerd. Wacht 15 minuten.",
+      "two_factor_required": "Tweestapsverificatie vereist. Log handmatig in via de app.",
+      "upstream_unavailable": "VW backend tijdelijk onbereikbaar. Dit is een serverprobleem bij VW, GEEN inlogfout. Wacht 5–15 minuten en probeer opnieuw. Configureer de integratie NIET opnieuw.",
+      "spritmonitor_token_refused": "Spritmonitor.de heeft dit API-token niet geaccepteerd.",
+      "spritmonitor_app_refused": "Spritmonitor.de heeft deze versie van VW Group Connect geweigerd. Werk de integratie bij.",
+      "spritmonitor_no_tank": "Je Spritmonitor.de-account heeft geen voertuig met een elektriciteitstank. Voeg het voertuig daar eerst toe, met de brandstof Electricity.",
+      "spritmonitor_unreachable": "Spritmonitor.de is niet bereikbaar. Probeer het opnieuw.",
+      "companion_pair_code_invalid": "De koppelcode moet precies zes cijfers zijn.",
+      "companion_pair_address_invalid": "Het koppeladres moet een IPv4-adres met poort zijn, bijvoorbeeld 192.168.1.9:37215.",
+      "companion_pair_failed": "Koppelen is mislukt. Zorg dat het koppelscherm van de telefoon open staat met een nieuwe code, dat er niet al een telefoon verbonden is en dat de ADB Bridge-add-on up-to-date is. De statussensor van de add-on toont meer."
+    },
+    "abort": {
+      "not_volkswagen": "Dit kanaal is alleen beschikbaar voor Volkswagen.",
+      "vweu_twoway_vw_disabled": "Volkswagen heeft de login die dit kanaal gebruikte op 2026-08-18 uitgeschakeld, dus het kan niet meer worden ingesteld. Live uitlezingen blijven werken via het EU Data Act-portaal en een duurzaam commandokanaal via de klassieke Car-Net-backend is in bèta — zie issue #584.",
+      "vwde_only_switch_unavailable": "Deze invoer kan niet worden omgezet: er is een opgeslagen Volkswagen.de-leeskanaal nodig."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "fuel_level": {
+        "name": "Brandstofniveau"
+      },
+      "battery_soc": {
+        "name": "Accuniveau"
+      },
+      "range_km": {
+        "name": "Actieradius"
+      },
+      "electric_range_km": {
+        "name": "Elektrisch bereik"
+      },
+      "combustion_range_km": {
+        "name": "Brandstofbereik"
+      },
+      "total_range_km": {
+        "name": "Totaal bereik"
+      },
+      "odometer_km": {
+        "name": "Kilometerstand"
+      },
+      "charging_state": {
+        "name": "Laadstatus"
+      },
+      "plug_state": {
+        "name": "Laadstekker",
+        "state": {
+          "connected": "Aangesloten",
+          "disconnected": "Losgekoppeld"
+        }
+      },
+      "portal_health": {
+        "name": "Status portaalfeed",
+        "state": {
+          "ok": "Live",
+          "waiting_for_portal_data": "Wachten op portaalgegevens",
+          "empty_snapshots": "Lege snapshots",
+          "delivery_not_ready": "Levering niet gereed",
+          "portal_error": "Portaalfout",
+          "stale": "Verouderd"
+        }
+      },
+      "minutes_since_last_snapshot": {
+        "name": "Minuten sinds laatste snapshot"
+      },
+      "historical_export_state": {
+        "name": "Historische export",
+        "state": {
+          "pending": "Aangevraagd — wordt voorbereid",
+          "done": "Geleverd",
+          "timed_out": "Time-out"
+        }
+      },
+      "target_soc": {
+        "name": "Laaddoel"
+      },
+      "charging_power_kw": {
+        "name": "Laadvermogen"
+      },
+      "charging_rate_kmh": {
+        "name": "Laadsnelheid"
+      },
+      "charge_complete_eta": {
+        "name": "Laden gereed"
+      },
+      "charging_type": {
+        "name": "Laadtype"
+      },
+      "climatisation_state": {
+        "name": "Airco"
+      },
+      "target_temperature": {
+        "name": "Doeltemperatuur"
+      },
+      "outside_temp": {
+        "name": "Buitentemperatuur"
+      },
+      "service_km": {
+        "name": "Volgende service"
+      },
+      "service_due_at": {
+        "name": "Servicedatum"
+      },
+      "service_due_in_days": {
+        "name": "Service over"
+      },
+      "oil_service_km": {
+        "name": "Volgende olieverversing"
+      },
+      "oil_service_at": {
+        "name": "Datum olieverversing"
+      },
+      "oil_service_due_in_days": {
+        "name": "Olieverversing over"
+      },
+      "lights_count": {
+        "name": "Lichten aan (aantal)"
+      },
+      "max_charge_current_a": {
+        "name": "Max. laadstroom"
+      },
+      "vehicle_state": {
+        "name": "Auto-status"
+      },
+      "connection_state": {
+        "name": "Verbindingsstatus"
+      },
+      "parking_address": {
+        "name": "Geparkeerd bij"
+      },
+      "parking_city": {
+        "name": "Stad"
+      },
+      "battery_temp": {
+        "name": "Accu temperatuur"
+      },
+      "voltage_12v": {
+        "name": "12V-accu"
+      },
+      "battery_12v_soc_pct": {
+        "name": "12V-accu lading"
+      },
+      "battery_12v_temperature_c": {
+        "name": "12V-accu temperatuur"
+      },
+      "battery_12v_health_pct": {
+        "name": "12V-accu gezondheid"
+      },
+      "battery_12v_current_a": {
+        "name": "12V-accu stroom"
+      },
+      "battery_12v_resistance_mohm": {
+        "name": "12V-accu interne weerstand"
+      },
+      "battery_12v_resistance_reference_mohm": {
+        "name": "12V-accu interne weerstand referentiewaarde"
+      },
+      "battery_12v_power_health_pct": {
+        "name": "12V-accu vermogensgezondheid"
+      },
+      "battery_12v_taught_capacity_ah": {
+        "name": "12V-accu aangeleerde capaciteit"
+      },
+      "outside_humidity_pct": {
+        "name": "Luchtvochtigheid buiten"
+      },
+      "outside_dew_point_c": {
+        "name": "Dauwpunt buiten"
+      },
+      "hv_cell_voltage_max_mv": {
+        "name": "Celspanning (max)"
+      },
+      "hv_cell_voltage_min_mv": {
+        "name": "Celspanning (min)"
+      },
+      "hv_battery_coolant_return_temp_c": {
+        "name": "Retourtemperatuur batterijkoelvloeistof"
+      },
+      "hv_battery_capacity_ah": {
+        "name": "Batterijcapaciteit"
+      },
+      "hv_battery_recuperation_kwh": {
+        "name": "Gerecupereerde energie"
+      },
+      "hv_battery_pack_voltage_v": {
+        "name": "Batterijspanning"
+      },
+      "hv_battery_current_a": {
+        "name": "HV-accu stroom"
+      },
+      "hv_battery_consumption_kwh": {
+        "name": "HV-accu energieverbruik"
+      },
+      "hv_battery_coolant_feed_temp_c": {
+        "name": "HV-accu aanvoertemperatuur"
+      },
+      "hv_coolant_temp_c": {
+        "name": "HV-koelvloeistoftemperatuur"
+      },
+      "hv_sac_temperature_c": {
+        "name": "HV-SAC-temperatuur"
+      },
+      "hv_coolant_pump_flow_lpm": {
+        "name": "HV-koelvloeistofpomp debiet"
+      },
+      "climate_blower_target_v": {
+        "name": "Streefspanning klimaatventilator"
+      },
+      "hv_battery_valve_1_state": {
+        "name": "HV-accu koelvloeistofventiel 1"
+      },
+      "hv_battery_valve_2_state": {
+        "name": "HV-accu koelvloeistofventiel 2"
+      },
+      "hv_cell_voltage_max_location": {
+        "name": "Positie hoogste celspanning"
+      },
+      "hv_cell_voltage_min_location": {
+        "name": "Positie laagste celspanning"
+      },
+      "hv_battery_temp_max_location": {
+        "name": "Positie warmste sensor"
+      },
+      "hv_battery_temp_min_location": {
+        "name": "Positie koudste sensor"
+      },
+      "climate_heatpump_state": {
+        "name": "Klimaatregeling en warmtepomp"
+      },
+      "wake_count_today": {
+        "name": "Wake-ups vandaag"
+      },
+      "last_trip_distance_km": {
+        "name": "Laatste Rit — Afstand"
+      },
+      "last_trip_avg_speed_kmh": {
+        "name": "Laatste Rit — Gem. Snelheid"
+      },
+      "last_trip_duration_min": {
+        "name": "Laatste Rit — Ritduur"
+      },
+      "last_trip_avg_fuel_consumption_l_100km": {
+        "name": "Laatste Rit — Gem. Brandstofverbruik"
+      },
+      "last_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Laatste Rit — Gem. Elektrisch Verbruik"
+      },
+      "companion_long_trip_distance_km": {
+        "name": "Laatste Lange Rit — Afstand"
+      },
+      "companion_long_trip_duration_min": {
+        "name": "Laatste Lange Rit — Ritduur"
+      },
+      "companion_long_trip_avg_speed_kmh": {
+        "name": "Laatste Lange Rit — Gem. Snelheid"
+      },
+      "companion_long_trip_avg_fuel_consumption_l_100km": {
+        "name": "Laatste Lange Rit — Gem. Brandstofverbruik"
+      },
+      "companion_long_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Laatste Lange Rit — Gem. Elektrisch Verbruik"
+      },
+      "software_version": {
+        "name": "Software-Versie"
+      },
+      "total_charged_energy_kwh": {
+        "name": "Totaal Geladen Energie"
+      },
+      "last_charging_session_kwh": {
+        "name": "Laatste Sessie — Energie"
+      },
+      "last_charging_session_duration_min": {
+        "name": "Laatste Sessie — Duur"
+      },
+      "last_charging_session_start": {
+        "name": "Laatste laadsessie, start"
+      },
+      "last_charging_session_current_type": {
+        "name": "Laatste laadsessie, stroomtype"
+      },
+      "last_charging_power_curve_points": {
+        "name": "Laatste laadsessie, vermogenscurvepunten"
+      },
+      "active_charging_profile_name": {
+        "name": "Actief Laadprofiel"
+      },
+      "active_charging_profile_target_soc_pct": {
+        "name": "Actief Profiel — Doel-lading"
+      },
+      "next_charging_time": {
+        "name": "Volgende Laadtijd"
+      },
+      "eu_data_act_profile_current": {
+        "name": "Stroommodi van laadprofielen (EU Data Act)"
+      },
+      "eu_data_act_profiles": {
+        "name": "Laadprofieldetails (EU Data Act)"
+      },
+      "eu_data_act_timer_slots": {
+        "name": "Gerapporteerde timers en laadvensters (EU Data Act)"
+      },
+      "eu_data_act_profile_soc": {
+        "name": "Gerapporteerde laadprofielen (EU Data Act)"
+      },
+      "charging_profiles_count": {
+        "name": "Aantal Laadprofielen"
+      },
+      "battery_care_target_soc_pct": {
+        "name": "Batterij-Zorg — Doel-lading"
+      },
+      "driving_score": {
+        "name": "Rijscore"
+      },
+      "driving_score_class": {
+        "name": "Rijscore-Klasse"
+      },
+      "departure_timer_1_time": {
+        "name": "Vertrektimer 1"
+      },
+      "departure_timer_2_time": {
+        "name": "Vertrektimer 2"
+      },
+      "departure_timer_3_time": {
+        "name": "Vertrektimer 3"
+      },
+      "departure_timer_1_weekdays": {
+        "name": "Vertrektimer 1 weekdagen"
+      },
+      "departure_timer_2_weekdays": {
+        "name": "Vertrektimer 2 weekdagen"
+      },
+      "departure_timer_3_weekdays": {
+        "name": "Vertrektimer 3 weekdagen"
+      },
+      "last_updated_at": {
+        "name": "Laatste update"
+      },
+      "last_seen_at": {
+        "name": "Voertuig laatst gemeld"
+      },
+      "last_vehicle_sync": {
+        "name": "Laatste voertuigsynchronisatie"
+      },
+      "app_request_status": {
+        "name": "Status app-verzoeken",
+        "state": {
+          "available": "Beschikbaar",
+          "restricted": "Beperkt"
+        }
+      },
+      "adblue_range_km": {
+        "name": "AdBlue bereik"
+      },
+      "api_observer_findings": {
+        "name": "API-waarnemer"
+      },
+      "raw_api_fields": {
+        "name": "Ruwe API-velden"
+      },
+      "data_source_channel": {
+        "name": "Gegevensbronkanaal"
+      },
+      "error_reporter_count": {
+        "name": "Foutmelder"
+      },
+      "requests_remaining_today": {
+        "name": "Resterende API-verzoeken"
+      },
+      "license_plate": {
+        "name": "Kenteken"
+      },
+      "equipment_count": {
+        "name": "Aantal uitrustingen"
+      },
+      "secondary_engine_range_km": {
+        "name": "Actieradius secundaire motor"
+      },
+      "secondary_engine_type": {
+        "name": "Type secundaire motor"
+      },
+      "secondary_engine_fuel_level_pct": {
+        "name": "Brandstofniveau secundaire motor"
+      },
+      "subscription_expiry_at": {
+        "name": "Abonnement verloopt"
+      },
+      "subscription_days_remaining": {
+        "name": "Abonnement resterende dagen"
+      },
+      "battery_temp_max": {
+        "name": "Accutemperatuur (Max)"
+      },
+      "departure_timer_enabled_count": {
+        "name": "Vertrektimers ingeschakeld"
+      },
+      "fuel_tank_capacity_liters": {
+        "name": "Tankinhoud"
+      },
+      "fuel_level_liters": {
+        "name": "Brandstofniveau (liter)"
+      },
+      "climate_running_requests_count": {
+        "name": "Klimaatverzoeken in behandeling"
+      },
+      "active_warning_lights_count": {
+        "name": "Actieve waarschuwingslampjes"
+      },
+      "last_lock_action": {
+        "name": "Laatste vergrendelingsactie"
+      },
+      "last_lock_action_at": {
+        "name": "Tijd laatste vergrendeling"
+      },
+      "maintenance_report_captured_at": {
+        "name": "Onderhoudsrapport bijgewerkt"
+      },
+      "primary_engine_fuel_level_pct": {
+        "name": "Brandstofniveau (primair)"
+      },
+      "car_type": {
+        "name": "Voertuigtype"
+      },
+      "climate_timer_enabled_count": {
+        "name": "Klimaattimers ingeschakeld"
+      },
+      "primary_engine_type": {
+        "name": "Type primaire motor"
+      },
+      "steering_wheel_position": {
+        "name": "Stuurpositie"
+      },
+      "primary_engine_soc_pct": {
+        "name": "12V-accu lading"
+      },
+      "next_charging_timer_id": {
+        "name": "Volgende timer (ID)"
+      },
+      "next_charging_timer_target_soc_reachable": {
+        "name": "Volgende timer — Doel-lading haalbaar"
+      },
+      "capabilities_count": {
+        "name": "Aantal functies"
+      },
+      "tire_pressure_front_left_bar": {
+        "name": "Bandenspanning Voor Links"
+      },
+      "tire_pressure_front_right_bar": {
+        "name": "Bandenspanning Voor Rechts"
+      },
+      "tire_pressure_rear_left_bar": {
+        "name": "Bandenspanning Achter Links"
+      },
+      "tire_pressure_rear_right_bar": {
+        "name": "Bandenspanning Achter Rechts"
+      },
+      "lifetime_distance_km": {
+        "name": "Totale Afstand"
+      },
+      "lifetime_avg_fuel_consumption_l_100km": {
+        "name": "Gemiddeld Brandstofverbruik (Totaal)"
+      },
+      "lifetime_avg_electric_consumption_kwh_100km": {
+        "name": "Gemiddeld Stroomverbruik (Totaal)"
+      },
+      "last_alarm_at": {
+        "name": "Laatste Alarm"
+      },
+      "heater_source": {
+        "name": "Verwarmingsbron"
+      },
+      "climate_ready_at": {
+        "name": "Klimaat Klaar Om"
+      },
+      "warning_messages": {
+        "name": "Voertuig waarschuwingen"
+      },
+      "service_campaigns": {
+        "name": "Serviceacties"
+      },
+      "auxiliary_heating_remaining_min": {
+        "name": "Standkachel resterende tijd"
+      },
+      "auxiliary_heating_status": {
+        "name": "Status standkachel"
+      },
+      "brake_fluid_change_due_at": {
+        "name": "Vervanging remvloeistof vereist"
+      },
+      "brake_pads_front_inspection_due_at": {
+        "name": "Inspectie remblokken voor vereist"
+      },
+      "brake_pads_rear_inspection_due_at": {
+        "name": "Inspectie remblokken achter vereist"
+      },
+      "preferred_workshop_address": {
+        "name": "Adres voorkeursgarage"
+      },
+      "preferred_workshop_name": {
+        "name": "Voorkeursgarage"
+      },
+      "preferred_workshop_phone": {
+        "name": "Telefoon voorkeursgarage"
+      },
+      "adblue_level_pct": {
+        "name": "AdBlue-niveau"
+      },
+      "cng_level_pct": {
+        "name": "CNG-tankniveau"
+      },
+      "cng_range_km": {
+        "name": "CNG-actieradius"
+      },
+      "primary_engine_range_km": {
+        "name": "Actieradius primaire motor"
+      },
+      "charging_preferred_mode": {
+        "name": "Voorkeurslaadmodus"
+      },
+      "pending_action_id": {
+        "name": "ID openstaande actie"
+      },
+      "pending_action_type": {
+        "name": "Type openstaande actie"
+      },
+      "pending_action_status": {
+        "name": "Status openstaande actie"
+      },
+      "refuel_trip_distance_km": {
+        "name": "Afstand sinds tanken"
+      },
+      "refuel_trip_duration_min": {
+        "name": "Rijtijd sinds tanken"
+      },
+      "refuel_trip_avg_speed_kmh": {
+        "name": "Gem. snelheid sinds tanken"
+      },
+      "refuel_trip_avg_fuel_consumption_l_100km": {
+        "name": "Gem. brandstofverbruik sinds tanken"
+      },
+      "refuel_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Gem. energieverbruik sinds tanken"
+      },
+      "refuel_trip_total_fuel_consumption_l": {
+        "name": "Totale brandstof sinds tanken"
+      },
+      "refuel_trip_total_electric_consumption_kwh": {
+        "name": "Totale energie sinds laden"
+      },
+      "refuel_trip_recuperation_kwh": {
+        "name": "Recuperatie sinds laden"
+      },
+      "refuel_trip_timestamp": {
+        "name": "Tankcyclus gestart"
+      },
+      "actual_charge_rate_kw": {
+        "name": "Actueel laadvermogen"
+      },
+      "hv_battery_min_temperature_c": {
+        "name": "HV-accutemperatuur (min)"
+      },
+      "hv_battery_max_temperature_c": {
+        "name": "HV-accutemperatuur (max)"
+      },
+      "charge_max_ac_setting": {
+        "name": "Max AC-stroom (instelling)"
+      },
+      "charge_max_ac_ampere": {
+        "name": "Max AC-stroom (leverbaar)"
+      },
+      "auto_release_ac_connector_state": {
+        "name": "Status automatische ontgrendeling connector"
+      },
+      "active_ventilation_state": {
+        "name": "Actieve ventilatie"
+      },
+      "active_ventilation_remaining_time_min": {
+        "name": "Actieve ventilatie resterend"
+      },
+      "battery_support_state": {
+        "name": "12V-accuondersteuning"
+      },
+      "evcc_charge_status": {
+        "name": "evcc-laadstatus"
+      },
+      "connection_state_battery_power_level": {
+        "name": "12V-accu laadniveau"
+      },
+      "last_trip_total_fuel_consumption_l": {
+        "name": "Laatste rit, totale brandstof"
+      },
+      "last_trip_total_electric_consumption_kwh": {
+        "name": "Laatste rit, totale energie"
+      },
+      "notifications_count": {
+        "name": "Aantal meldingen"
+      },
+      "last_notification_subject": {
+        "name": "Laatste melding, onderwerp"
+      },
+      "last_notification_severity": {
+        "name": "Laatste melding, ernst"
+      },
+      "engine_oil_temperature_c": {
+        "name": "Motorolietemperatuur"
+      },
+      "engine_coolant_temperature_c": {
+        "name": "Koelvloeistoftemperatuur"
+      },
+      "last_trip_reset_at": {
+        "name": "Laatste ritreset"
+      },
+      "battery_temp_c": {
+        "name": "Batterijtemperatuur"
+      },
+      "charging_settings_pending": {
+        "name": "Laadinstellingen in behandeling"
+      },
+      "charging_status_pending": {
+        "name": "Laadopdrachten in behandeling"
+      },
+      "charging_mode_pending": {
+        "name": "Laadmoduswijzigingen in behandeling"
+      },
+      "charging_care_pending": {
+        "name": "Batterij-Zorg wijzigingen in behandeling"
+      },
+      "climate_remaining_time_min": {
+        "name": "Klimaat resterende tijd"
+      },
+      "climate_without_external_power": {
+        "name": "Klimaat zonder externe voeding"
+      },
+      "climate_zone_front_left": {
+        "name": "Klimaatzone linksvoor"
+      },
+      "climate_zone_front_right": {
+        "name": "Klimaatzone rechtsvoor"
+      },
+      "climate_zone_rear_left": {
+        "name": "Klimaatzone linksachter"
+      },
+      "climate_zone_rear_right": {
+        "name": "Klimaatzone rechtsachter"
+      },
+      "climatisation_settings_pending": {
+        "name": "Klimaatinstellingen in behandeling"
+      },
+      "climatisation_status_pending": {
+        "name": "Klimaatopdrachten in behandeling"
+      },
+      "connection_active": {
+        "name": "Verbinding actief"
+      },
+      "connection_battery_power_level": {
+        "name": "Batterijniveau (verbinding)"
+      },
+      "daily_power_budget_warning": {
+        "name": "Waarschuwing dagelijks energiebudget"
+      },
+      "insufficient_battery_level_warning": {
+        "name": "Waarschuwing batterijniveau te laag"
+      },
+      "nav_target_soc_pct": {
+        "name": "Doellaadniveau (navigatie)"
+      },
+      "parking_map_url_dark": {
+        "name": "Parkeerkaart-URL (donker)"
+      },
+      "parking_map_url_light": {
+        "name": "Parkeerkaart-URL (licht)"
+      },
+      "charge_power_limitation_reason": {
+        "name": "Reden beperking laadvermogen"
+      },
+      "plug_led_color": {
+        "name": "Kleur laadstekker-LED"
+      },
+      "remaining_charge_time_nav_min": {
+        "name": "Resterende laadtijd (navigatie)"
+      },
+      "vehicle_nickname": {
+        "name": "Voertuigbijnaam"
+      },
+      "lifetime_avg_speed_kmh": {
+        "name": "Gemiddelde snelheid totaal"
+      },
+      "lifetime_travel_time_min": {
+        "name": "Rijtijd totaal"
+      },
+      "monthly_mileage_km": {
+        "name": "Maandelijkse kilometers"
+      },
+      "remaining_charge_time_min": {
+        "name": "Resterende laadtijd"
+      },
+      "charging_scenario": {
+        "name": "Laadscenario"
+      },
+      "immediate_charge_action_state": {
+        "name": "Directe laadactie"
+      },
+      "profile_charge_reason": {
+        "name": "Laadreden"
+      },
+      "charge_session_energy_kwh": {
+        "name": "Geladen energie"
+      },
+      "remaining_charge_time_bulk_min": {
+        "name": "Resterende tijd tot 80% (snellaad)"
+      },
+      "odometer_state": {
+        "name": "Status kilometerstand"
+      },
+      "instrument_cluster_time": {
+        "name": "Voertuigklok"
+      },
+      "hv_battery_state": {
+        "name": "HV-accustatus"
+      },
+      "data_error_detail": {
+        "name": "Datafout"
+      },
+      "error_reason": {
+        "name": "Foutredencode"
+      },
+      "external_power_supply_state": {
+        "name": "Externe voeding"
+      },
+      "charging_reason": {
+        "name": "Laadreden"
+      },
+      "charging_error_code": {
+        "name": "Laadfoutcode"
+      },
+      "remaining_time_target_soc": {
+        "name": "Resterende-tijd laaddoel"
+      },
+      "charge_led_color": {
+        "name": "Kleur LED laadpoort"
+      },
+      "charge_led_pattern": {
+        "name": "Patroon LED laadpoort"
+      },
+      "last_report_id": {
+        "name": "Rapport-ID"
+      },
+      "climate_energy_consumption_kwh": {
+        "name": "Klimaatverbruik"
+      },
+      "residual_energy_consumption_kwh": {
+        "name": "Verbruik boordnet"
+      },
+      "battery_climatization_energy_kwh": {
+        "name": "Energie accuklimatisering"
+      },
+      "last_trip_avg_recuperation_kwh_100km": {
+        "name": "Recuperatie rit (gem.)"
+      },
+      "lifetime_avg_recuperation_kwh_100km": {
+        "name": "Recuperatie totaal (gem.)"
+      },
+      "last_trip_avg_aux_consumption_kwh_100km": {
+        "name": "Verbruik nevenverbruikers laatste rit (gem.)"
+      },
+      "lifetime_avg_aux_consumption_kwh_100km": {
+        "name": "Verbruik nevenverbruikers totaal (gem.)"
+      },
+      "lifetime_avg_gas_consumption_kg_100km": {
+        "name": "Gasverbruik totaal (gem.)"
+      },
+      "lifetime_range_gain_km": {
+        "name": "Gewonnen actieradius totaal"
+      },
+      "lifetime_zero_emission_km": {
+        "name": "Emissievrije afstand totaal"
+      },
+      "last_trip_avg_gas_consumption_kg_100km": {
+        "name": "Gasverbruik laatste rit (gem.)"
+      },
+      "last_trip_range_gain_km": {
+        "name": "Gewonnen actieradius laatste rit"
+      },
+      "last_trip_zero_emission_km": {
+        "name": "Emissievrije afstand laatste rit"
+      },
+      "charger_update_trigger": {
+        "name": "Trigger lader-update"
+      },
+      "report_trigger": {
+        "name": "Rapport-trigger"
+      },
+      "portal_delivery_trigger": {
+        "name": "Trigger van gegevenslevering"
+      },
+      "climate_mode": {
+        "name": "Klimaatmodus"
+      },
+      "climate_start_mode": {
+        "name": "Startmodus klimaatregeling",
+        "state": {
+          "air_conditioning": "Airconditioning",
+          "window_heating": "Ruitverwarming"
+        }
+      },
+      "active_target_soc": {
+        "name": "Actief laaddoel"
+      },
+      "charge_time_display": {
+        "name": "Laadtijd-details"
+      },
+      "eu_data_act_cruising_ranges": {
+        "name": "Gerapporteerde motoractieradiussen (EU Data Act)"
+      },
+      "eu_data_act_plug_details": {
+        "name": "Gerapporteerde laadstekkerdetails (EU Data Act)"
+      },
+      "eu_data_act_consumption_values": {
+        "name": "Gerapporteerde verbruikswaarden (EU Data Act)"
+      },
+      "charging_plug1_flap_lock_state": {
+        "name": "Laadklep 1 vergrendeling"
+      },
+      "charging_plug1_flap_state": {
+        "name": "Laadklep 1"
+      },
+      "charging_plug1_infrastructure_state": {
+        "name": "Laadpunt 1 status"
+      },
+      "charging_plug1_lock_state": {
+        "name": "Laadstekker 1 vergrendeling"
+      },
+      "flap_state": {
+        "name": "Laad-/tankklep"
+      },
+      "flap_lock_state": {
+        "name": "Klepvergrendeling"
+      },
+      "flap_error_state": {
+        "name": "Klepfoutstatus"
+      },
+      "plug_lock_state": {
+        "name": "Laadstekkervergrendeling"
+      },
+      "charging_plug2_connectionstate": {
+        "name": "Laadaansluiting 2 verbinding"
+      },
+      "charging_plug2_flap_lock_state": {
+        "name": "Laadklep 2 vergrendeling"
+      },
+      "charging_plug2_flap_state": {
+        "name": "Laadklep 2"
+      },
+      "charging_plug2_infrastructure_state": {
+        "name": "Laadpunt 2 status"
+      },
+      "charging_plug2_lock_state": {
+        "name": "Laadstekker 2 vergrendeling"
+      },
+      "battery_available_kwh": {
+        "name": "Beschikbare accu-energie"
+      },
+      "battery_cap_kwh": {
+        "name": "Accucapaciteit (energie)"
+      },
+      "battery_soh_pct": {
+        "name": "Accugezondheid (State of Health)"
+      },
+      "trip_total_cost": {
+        "name": "Totale ritkosten"
+      },
+      "trip_fuel_cost": {
+        "name": "Brandstofkosten rit"
+      },
+      "trip_electricity_cost": {
+        "name": "Stroomkosten rit"
+      },
+      "trip_cng_cost": {
+        "name": "CNG-kosten rit"
+      },
+      "oil_level_pct": {
+        "name": "Oliepeil (procent)"
+      },
+      "dataset_key": {
+        "name": "Datasetsleutel"
+      },
+      "charge_mode_selection": {
+        "name": "Geselecteerde laadmodus"
+      },
+      "max_charge_current_ac": {
+        "name": "Max. AC-laadstroom"
+      },
+      "auto_unlock_charge_port": {
+        "name": "Laadklep automatisch ontgrendelen"
+      },
+      "charge_bulk_threshold_pct": {
+        "name": "Snellaaddrempel"
+      },
+      "charge_rate_unit": {
+        "name": "Eenheid laadsnelheid"
+      },
+      "lifetime_trip_distance_km": {
+        "name": "Langetermijn-ritafstand"
+      },
+      "lifetime_trip_start_odometer_km": {
+        "name": "Kilometerstand bij start (langetermijn)"
+      },
+      "lifetime_trip_total_electric_consumption_kwh": {
+        "name": "Langetermijn-rit, totaal elektriciteitsverbruik"
+      },
+      "lifetime_trip_total_fuel_consumption_l": {
+        "name": "Langetermijn-rit, totaal brandstofverbruik"
+      },
+      "last_trip_start_odometer_km": {
+        "name": "Kilometerstand bij start laatste rit"
+      },
+      "oil_level_liters": {
+        "name": "Oliepeil (liter)"
+      },
+      "oil_level_additional_pct": {
+        "name": "Aanvullend oliepeil"
+      },
+      "tyre_pressure_diff_fl": {
+        "name": "Bandenspanningsafwijking linksvoor"
+      },
+      "tyre_pressure_diff_fr": {
+        "name": "Bandenspanningsafwijking rechtsvoor"
+      },
+      "tyre_pressure_diff_rl": {
+        "name": "Bandenspanningsafwijking linksachter"
+      },
+      "tyre_pressure_diff_rr": {
+        "name": "Bandenspanningsafwijking rechtsachter"
+      },
+      "tyre_pressure_diff_spare": {
+        "name": "Bandenspanningsafwijking reservewiel"
+      },
+      "tyre_pressure_actual_fl": {
+        "name": "Bandenspanning linksvoor"
+      },
+      "tyre_pressure_actual_fr": {
+        "name": "Bandenspanning rechtsvoor"
+      },
+      "tyre_pressure_actual_rl": {
+        "name": "Bandenspanning linksachter (werkelijk)"
+      },
+      "tyre_pressure_actual_rr": {
+        "name": "Bandenspanning rechtsachter (werkelijk)"
+      },
+      "tyre_pressure_actual_spare": {
+        "name": "Bandenspanning reservewiel (werkelijk)"
+      },
+      "tyre_pressure_required_fl": {
+        "name": "Bandenspanning linksvoor (streefwaarde)"
+      },
+      "tyre_pressure_required_fr": {
+        "name": "Bandenspanning rechtsvoor (streefwaarde)"
+      },
+      "tyre_pressure_required_rl": {
+        "name": "Bandenspanning linksachter (streefwaarde)"
+      },
+      "tyre_pressure_required_rr": {
+        "name": "Bandenspanning rechtsachter (streefwaarde)"
+      },
+      "tyre_pressure_required_spare": {
+        "name": "Bandenspanning reservewiel (streefwaarde)"
+      },
+      "parking_lights_state": {
+        "name": "Parkeerlichten"
+      },
+      "aux_battery_energy_pct": {
+        "name": "Niveau hulpaccu"
+      },
+      "aux_battery_bem_alert_at": {
+        "name": "Waarschuwingstijd hulpaccu"
+      },
+      "current_speed_kmh": {
+        "name": "Snelheid"
+      },
+      "ignition_state": {
+        "name": "Contact"
+      },
+      "brake_pressure_indication": {
+        "name": "Remdrukindicatie"
+      },
+      "dashboard_warnings_raw": {
+        "name": "Waarschuwingslampjes (ruw)"
+      },
+      "dashboard_warnings_last_at": {
+        "name": "Waarschuwingslampjes laatst vastgelegd"
+      },
+      "climate_error_code": {
+        "name": "Foutcode klimaatregeling"
+      },
+      "window_heating_error_code": {
+        "name": "Foutcode ruitverwarming"
+      },
+      "lpg_range_km": {
+        "name": "LPG-bereik"
+      },
+      "engine_status": {
+        "name": "Motorstatus"
+      },
+      "trip_avg_aux_consumption_kwh": {
+        "name": "Gem. nevenverbruik"
+      },
+      "departure_charge_kwh": {
+        "name": "Lading tot vertrek"
+      },
+      "tire_pressure_fl_state": {
+        "name": "Bandenstatus linksvoor"
+      },
+      "tire_pressure_fl_errorcode": {
+        "name": "Bandenfoutcode linksvoor"
+      },
+      "tire_pressure_fr_state": {
+        "name": "Bandenstatus rechtsvoor"
+      },
+      "tire_pressure_fr_errorcode": {
+        "name": "Bandenfoutcode rechtsvoor"
+      },
+      "tire_pressure_rl_state": {
+        "name": "Bandenstatus linksachter"
+      },
+      "tire_pressure_rl_errorcode": {
+        "name": "Bandenfoutcode linksachter"
+      },
+      "tire_pressure_rr_state": {
+        "name": "Bandenstatus rechtsachter"
+      },
+      "tire_pressure_rr_errorcode": {
+        "name": "Bandenfoutcode rechtsachter"
+      },
+      "next_charge_timer_start_at": {
+        "name": "Volgende laadstart"
+      },
+      "next_charge_timer_finish_at": {
+        "name": "Volgend laadeinde"
+      },
+      "next_charge_target_reachability": {
+        "name": "Laaddoel haalbaar"
+      },
+      "next_charge_timer_number": {
+        "name": "Volgende laadtimer (nummer)"
+      },
+      "ascent_slope_consumption": {
+        "name": "Hellingverbruik (omhoog)"
+      },
+      "descent_slope_consumption": {
+        "name": "Hellingverbruik (omlaag)"
+      },
+      "report_type": {
+        "name": "Rapporttype"
+      },
+      "result_app": {
+        "name": "Resultaat app-gegevens"
+      },
+      "result_master": {
+        "name": "Resultaat stamgegevens"
+      },
+      "update_reason": {
+        "name": "Reden laatste update"
+      },
+      "start_stop_action": {
+        "name": "Laad start/stop-actie"
+      },
+      "start_stop_modification": {
+        "name": "Start/stop-wijziging"
+      },
+      "bidi_max_charge_level_pct": {
+        "name": "Bidirectioneel laden max. laadniveau"
+      },
+      "bidi_min_charge_level_pct": {
+        "name": "Bidirectioneel laden min. laadniveau"
+      },
+      "bidi_energy_used": {
+        "name": "Bidirectioneel energieverbruik"
+      },
+      "bidi_energy_used_threshold": {
+        "name": "Limiet bidirectioneel energieverbruik"
+      },
+      "bidi_cycles": {
+        "name": "Bidirectionele laadcycli"
+      },
+      "bidi_cycles_threshold": {
+        "name": "Limiet bidirectionele laadcycli"
+      },
+      "bidi_operating_hours": {
+        "name": "Bidirectionele bedrijfsuren"
+      },
+      "bidi_operating_hours_threshold": {
+        "name": "Limiet bidirectionele bedrijfsuren"
+      },
+      "bidi_quota": {
+        "name": "Bidirectioneel laadquotum"
+      },
+      "bidi_quota_threshold": {
+        "name": "Limiet bidirectioneel laadquotum"
+      },
+      "sunroof_position_pct": {
+        "name": "Schuifdakpositie"
+      },
+      "spoiler_position_pct": {
+        "name": "Spoilerpositie"
+      },
+      "battery_care_score": {
+        "name": "Batterijzorg-score"
+      },
+      "battery_care_score_threshold": {
+        "name": "Drempel batterijzorg-score"
+      },
+      "cyclic_trip_distance_km": {
+        "name": "Afstand sinds tanken"
+      },
+      "cyclic_trip_avg_speed_kmh": {
+        "name": "Gem. snelheid sinds tanken"
+      },
+      "cyclic_trip_duration_min": {
+        "name": "Rijtijd sinds tanken"
+      },
+      "cyclic_trip_start_mileage_km": {
+        "name": "Kilometerstand bij tanken"
+      },
+      "cyclic_trip_avg_fuel_consumption_l_100km": {
+        "name": "Gem. brandstofverbruik sinds tanken"
+      },
+      "cyclic_trip_avg_electric_consumption_kwh_100km": {
+        "name": "Gem. elektrisch verbruik sinds tanken"
+      },
+      "cyclic_trip_avg_aux_consumption_kwh_100km": {
+        "name": "Gem. verbruik nevenverbruikers sinds tanken"
+      },
+      "cyclic_trip_avg_gas_consumption_kg_100km": {
+        "name": "Gem. gasverbruik sinds tanken"
+      },
+      "cyclic_trip_avg_recuperation_kwh_100km": {
+        "name": "Gem. recuperatie sinds tanken"
+      },
+      "cyclic_trip_range_gain_km": {
+        "name": "Gewonnen actieradius sinds tanken"
+      },
+      "cyclic_trip_zero_emission_km": {
+        "name": "Emissievrije afstand sinds tanken"
+      },
+      "terminal_state": {
+        "name": "Klemstatus"
+      },
+      "terminal_15_state": {
+        "name": "Klem 15 (contact)"
+      },
+      "terminal_s_state": {
+        "name": "Klem S (accessoires)"
+      },
+      "climatisation_duration_raw": {
+        "name": "Klimaatregelingsduur (ruw)"
+      },
+      "battery_care_notification": {
+        "name": "Accuzorg-melding"
+      },
+      "cabin_temp": {
+        "name": "Interieurtemperatuur"
+      },
+      "charge_target_time": {
+        "name": "Streeftijd laden"
+      },
+      "max_number_users": {
+        "name": "Max. aantal gebruikers"
+      },
+      "charging_profiles_pending": {
+        "name": "Laadprofiel wijzigingen in behandeling"
+      },
+      "climatisation_timers_pending": {
+        "name": "Klimaattimer wijzigingen in behandeling"
+      },
+      "calibration_need_detected": {
+        "name": "Accukalibratie nodig"
+      },
+      "calibration_request_initial": {
+        "name": "Kalibratieverzoek"
+      },
+      "calibration_request_escalation_1": {
+        "name": "Kalibratieherinnering"
+      },
+      "calibration_request_escalation_2": {
+        "name": "Laatste kalibratieherinnering"
+      },
+      "calibration_request_method": {
+        "name": "Kalibratiemethode"
+      },
+      "calibration_failure": {
+        "name": "Kalibratiefout"
+      },
+      "calibration_failure_reason": {
+        "name": "Reden kalibratiefout"
+      },
+      "preferred_charge_mode": {
+        "name": "Voorkeurslaadmodus"
+      },
+      "last_refuel_quantity": {
+        "name": "Laatste tankbeurt hoeveelheid"
+      },
+      "last_refuel_cost": {
+        "name": "Laatste tankbeurt kosten"
+      },
+      "last_refuel_currency": {
+        "name": "Valuta laatste tankbeurt"
+      },
+      "last_refuel_fuel_type": {
+        "name": "Laatste brandstof"
+      },
+      "last_refuel_station": {
+        "name": "Laatste tankstation"
+      },
+      "last_refuel_at": {
+        "name": "Tijd laatste tankbeurt"
+      },
+      "parking_location": {
+        "name": "Parkeerlocatie"
+      },
+      "parking_cost": {
+        "name": "Parkeerkosten"
+      },
+      "parking_currency": {
+        "name": "Parkeervaluta"
+      },
+      "parking_started_at": {
+        "name": "Parkeren gestart"
+      },
+      "parking_ended_at": {
+        "name": "Parkeren beëindigd"
+      },
+      "reminder_technical_inspection": {
+        "name": "Inspectieherinnering"
+      },
+      "reminder_seasonal_tyre_change": {
+        "name": "Bandenwissel-herinnering"
+      },
+      "reminder_first_aid_kit": {
+        "name": "EHBO-kit herinnering"
+      },
+      "reminder_tyre_repair_kit": {
+        "name": "Bandenreparatieset-herinnering"
+      },
+      "brake_pads_prediction": {
+        "name": "Voorspelling remblokslijtage"
+      },
+      "exterior_color": {
+        "name": "Exterieurkleur"
+      },
+      "engine_power": {
+        "name": "Motorvermogen"
+      },
+      "engine_torque_nm": {
+        "name": "Koppel"
+      },
+      "engine_cylinders": {
+        "name": "Cilinders"
+      },
+      "engine_displacement_ccm": {
+        "name": "Cilinderinhoud"
+      },
+      "engine_code": {
+        "name": "Motorcode"
+      },
+      "fuel_type": {
+        "name": "Brandstoftype"
+      },
+      "data_captured_at": {
+        "name": "Gegevensstand"
+      },
+      "window_position_front_left": {
+        "name": "Raampositie linksvoor"
+      },
+      "window_position_front_right": {
+        "name": "Raampositie rechtsvoor"
+      },
+      "window_position_rear_left": {
+        "name": "Raampositie linksachter"
+      },
+      "window_position_rear_right": {
+        "name": "Raampositie rechtsachter"
+      },
+      "transmission": {
+        "name": "Transmissie"
+      },
+      "interior_color": {
+        "name": "Interieurkleur"
+      },
+      "drive_train": {
+        "name": "Aandrijving"
+      },
+      "csid": {
+        "name": "Klantenservice-ID"
+      },
+      "parked_since": {
+        "name": "Geparkeerd sinds"
+      },
+      "cloud_service_end_date": {
+        "name": "Einddatum clouddienst"
+      },
+      "last_trip_eco_score": {
+        "name": "Eco-score laatste rit"
+      },
+      "last_trip_intake_air_temp_c": {
+        "name": "Aanzuigluchttemperatuur laatste rit"
+      },
+      "trip_count": {
+        "name": "Geregistreerde ritten"
+      },
+      "score_points_total": {
+        "name": "Bestuurdersscorepunten"
+      },
+      "last_refuel_liters_added": {
+        "name": "Getankte hoeveelheid"
+      },
+      "last_refuel_tank_before_l": {
+        "name": "Tank vóór tanken"
+      },
+      "last_refuel_tank_after_l": {
+        "name": "Tank ná tanken"
+      },
+      "last_refuel_odometer_km": {
+        "name": "Kilometerstand bij tanken"
+      },
+      "data_request_created_at": {
+        "name": "Gegevensverzoek aangemaakt"
+      },
+      "last_snapshot_at": {
+        "name": "Laatste momentopname ontvangen"
+      },
+      "last_dataset_created_at": {
+        "name": "Portaalbestand aangemaakt"
+      },
+      "newer_empty_portal_files": {
+        "name": "Nieuwere lege portaalbestanden"
+      },
+      "last_no_data_at": {
+        "name": "Laatste polling zonder gegevens"
+      },
+      "no_data_count": {
+        "name": "Pollingen zonder gegevens"
+      },
+      "tpms_status": {
+        "name": "Bandenspanningscontrole",
+        "state": {
+          "measured": "Gemeten (per wiel)",
+          "indirect": "Indirect (geen drukwaarden)"
+        }
+      },
+      "readiness_software_update_status": {
+        "name": "Status software-update"
+      },
+      "connectivity_sunset_impact": {
+        "name": "Gevolg van de 2G/3G-uitschakeling"
+      },
+      "battery_capacity_spec_kwh": {
+        "name": "Accucapaciteit (specificatie)"
+      },
+      "max_charging_power_kw": {
+        "name": "Maximaal laadvermogen"
+      },
+      "short_term_avg_electric_consumption_kwh_100km": {
+        "name": "Kortetermijn gemiddeld elektriciteitsverbruik"
+      },
+      "engine_starts_count": {
+        "name": "Motorstarts"
+      },
+      "short_term_avg_fuel_consumption_l_100km": {
+        "name": "Gemiddeld brandstofverbruik (korte termijn)"
+      },
+      "heading": {
+        "name": "Rijrichting"
+      },
+      "battery_soc_charge_report": {
+        "name": "Accuniveau (laatste laadrapport)"
+      },
+      "alarm_reason": {
+        "name": "Alarmreden"
+      },
+      "companion_charge_mode": {
+        "name": "Laadmodus",
+        "state": {
+          "manual": "Handmatig",
+          "timer": "Timer",
+          "preferred_charging_times": "Voorkeurslaadtijden",
+          "only_own_current": "Alleen eigen stroom",
+          "immediate_discharging": "Nu ontladen",
+          "timer_charging_climatization": "Getimed laden met klimaatregeling"
+        }
+      },
+      "charging_location_count": {
+        "name": "Aantal laadlocaties"
+      },
+      "charging_location_current": {
+        "name": "Huidige laadlocatie",
+        "state": {
+          "none": "Geen"
+        }
+      },
+      "charging_location_1_name": {
+        "name": "Laadlocatie 1"
+      },
+      "charging_location_1_active_timers": {
+        "name": "Laadlocatie 1 actieve timers"
+      },
+      "charging_location_1_timer_1_time": {
+        "name": "Laadlocatie 1 timer 1 tijd"
+      },
+      "charging_location_1_timer_1_weekdays": {
+        "name": "Laadlocatie 1 timer 1 weekdagen"
+      },
+      "charging_location_1_timer_2_time": {
+        "name": "Laadlocatie 1 timer 2 tijd"
+      },
+      "charging_location_1_timer_2_weekdays": {
+        "name": "Laadlocatie 1 timer 2 weekdagen"
+      },
+      "charging_location_1_timer_3_time": {
+        "name": "Laadlocatie 1 timer 3 tijd"
+      },
+      "charging_location_1_timer_3_weekdays": {
+        "name": "Laadlocatie 1 timer 3 weekdagen"
+      },
+      "charging_location_2_name": {
+        "name": "Laadlocatie 2"
+      },
+      "charging_location_2_active_timers": {
+        "name": "Laadlocatie 2 actieve timers"
+      },
+      "charging_location_2_timer_1_time": {
+        "name": "Laadlocatie 2 timer 1 tijd"
+      },
+      "charging_location_2_timer_1_weekdays": {
+        "name": "Laadlocatie 2 timer 1 weekdagen"
+      },
+      "charging_location_2_timer_2_time": {
+        "name": "Laadlocatie 2 timer 2 tijd"
+      },
+      "charging_location_2_timer_2_weekdays": {
+        "name": "Laadlocatie 2 timer 2 weekdagen"
+      },
+      "charging_location_2_timer_3_time": {
+        "name": "Laadlocatie 2 timer 3 tijd"
+      },
+      "charging_location_2_timer_3_weekdays": {
+        "name": "Laadlocatie 2 timer 3 weekdagen"
+      },
+      "charging_location_3_name": {
+        "name": "Laadlocatie 3"
+      },
+      "charging_location_3_active_timers": {
+        "name": "Laadlocatie 3 actieve timers"
+      },
+      "charging_location_3_timer_1_time": {
+        "name": "Laadlocatie 3 timer 1 tijd"
+      },
+      "charging_location_3_timer_1_weekdays": {
+        "name": "Laadlocatie 3 timer 1 weekdagen"
+      },
+      "charging_location_3_timer_2_time": {
+        "name": "Laadlocatie 3 timer 2 tijd"
+      },
+      "charging_location_3_timer_2_weekdays": {
+        "name": "Laadlocatie 3 timer 2 weekdagen"
+      },
+      "charging_location_3_timer_3_time": {
+        "name": "Laadlocatie 3 timer 3 tijd"
+      },
+      "charging_location_3_timer_3_weekdays": {
+        "name": "Laadlocatie 3 timer 3 weekdagen"
+      },
+      "charging_location_4_name": {
+        "name": "Laadlocatie 4"
+      },
+      "charging_location_4_active_timers": {
+        "name": "Laadlocatie 4 actieve timers"
+      },
+      "charging_location_4_timer_1_time": {
+        "name": "Laadlocatie 4 timer 1 tijd"
+      },
+      "charging_location_4_timer_1_weekdays": {
+        "name": "Laadlocatie 4 timer 1 weekdagen"
+      },
+      "charging_location_4_timer_2_time": {
+        "name": "Laadlocatie 4 timer 2 tijd"
+      },
+      "charging_location_4_timer_2_weekdays": {
+        "name": "Laadlocatie 4 timer 2 weekdagen"
+      },
+      "charging_location_4_timer_3_time": {
+        "name": "Laadlocatie 4 timer 3 tijd"
+      },
+      "charging_location_4_timer_3_weekdays": {
+        "name": "Laadlocatie 4 timer 3 weekdagen"
+      },
+      "charging_location_5_name": {
+        "name": "Laadlocatie 5"
+      },
+      "charging_location_5_active_timers": {
+        "name": "Laadlocatie 5 actieve timers"
+      },
+      "charging_location_5_timer_1_time": {
+        "name": "Laadlocatie 5 timer 1 tijd"
+      },
+      "charging_location_5_timer_1_weekdays": {
+        "name": "Laadlocatie 5 timer 1 weekdagen"
+      },
+      "charging_location_5_timer_2_time": {
+        "name": "Laadlocatie 5 timer 2 tijd"
+      },
+      "charging_location_5_timer_2_weekdays": {
+        "name": "Laadlocatie 5 timer 2 weekdagen"
+      },
+      "charging_location_5_timer_3_time": {
+        "name": "Laadlocatie 5 timer 3 tijd"
+      },
+      "charging_location_5_timer_3_weekdays": {
+        "name": "Laadlocatie 5 timer 3 weekdagen"
+      },
+      "tyre_sensor_life_fl": {
+        "name": "Levensduur druksensor linksvoor"
+      },
+      "tyre_sensor_life_fr": {
+        "name": "Levensduur druksensor rechtsvoor"
+      },
+      "tyre_sensor_life_rl": {
+        "name": "Levensduur druksensor linksachter"
+      },
+      "tyre_sensor_life_rr": {
+        "name": "Levensduur druksensor rechtsachter"
+      },
+      "climate_humidity_pct": {
+        "name": "Luchtvochtigheid klimaatsensor"
+      },
+      "climate_power_w": {
+        "name": "Klimaatvermogen"
+      },
+      "hv_dc_charging_profile": {
+        "name": "DC-laadprofiel"
+      },
+      "hv_battery_warning": {
+        "name": "Waarschuwing HV-accu"
+      },
+      "hv_charging_signal_active": {
+        "name": "HV-laadsignaal"
+      },
+      "outside_temp_sensor_status": {
+        "name": "Status buitentemperatuursensor"
+      },
+      "companion_addon_status": {
+        "name": "Status van de ADB Bridge-add-on",
+        "state": {
+          "connected": "Telefoon verbonden",
+          "pairing": "Koppelen",
+          "needs_address": "Koppeladres vereist",
+          "pairing_failed": "Koppelen mislukt",
+          "starting": "Opstarten",
+          "adb_error": "ADB-fout",
+          "waiting_for_phone": "Wacht op een telefoon",
+          "unreachable": "Add-on niet bereikbaar"
+        }
+      }
+    },
+    "binary_sensor": {
+      "mbb_two_way_available": {
+        "name": "MBB tweerichting beschikbaar"
+      },
+      "doors_locked": {
+        "name": "Deuren vergrendeld"
+      },
+      "doors_open": {
+        "name": "Deuren open"
+      },
+      "driver_braking_active": {
+        "name": "Bestuurder remt"
+      },
+      "windows_open": {
+        "name": "Ramen open"
+      },
+      "plug_connected": {
+        "name": "Laadkabel aangesloten"
+      },
+      "is_charging": {
+        "name": "Aan het laden"
+      },
+      "climatisation_active": {
+        "name": "Klimaatregeling actief"
+      },
+      "is_driving": {
+        "name": "Onderweg"
+      },
+      "is_online": {
+        "name": "Voertuig bereikbaar"
+      },
+      "connector_locked": {
+        "name": "Laadstekker vergrendeld"
+      },
+      "trunk_locked": {
+        "name": "Kofferruimte vergrendeld"
+      },
+      "sunroof_open": {
+        "name": "Schuifdak"
+      },
+      "window_heating_front": {
+        "name": "Voorruit verwarming"
+      },
+      "window_heating_back": {
+        "name": "Achterruit verwarming"
+      },
+      "lights_on": {
+        "name": "Lichten aan"
+      },
+      "warning_active": {
+        "name": "Voertuigwaarschuwing actief"
+      },
+      "warning_engine": {
+        "name": "Motorwaarschuwing"
+      },
+      "warning_oil": {
+        "name": "Oliepeilwaarschuwing"
+      },
+      "warning_tyre": {
+        "name": "Bandenspanning waarschuwing"
+      },
+      "warning_brakes": {
+        "name": "Remwaarschuwing"
+      },
+      "warning_12v_low": {
+        "name": "12V-accu zwak"
+      },
+      "ota_update_available": {
+        "name": "Software-update beschikbaar"
+      },
+      "battery_care_enabled": {
+        "name": "Batterij-Zorg Actief"
+      },
+      "auto_unlock_when_charged": {
+        "name": "Automatisch ontgrendelen bij volle lading"
+      },
+      "climate_at_unlock": {
+        "name": "Klimaat bij ontgrendelen"
+      },
+      "window_heating_enabled": {
+        "name": "Ruitverwarming ingeschakeld"
+      },
+      "air_conditioning_without_external_power": {
+        "name": "Airco zonder externe voeding"
+      },
+      "subscription_active": {
+        "name": "Abonnement actief"
+      },
+      "ignition_on": {
+        "name": "Contact"
+      },
+      "daily_power_budget_available": {
+        "name": "Dagelijks energiebudget beschikbaar"
+      },
+      "vehicle_at_saved_location": {
+        "name": "Op opgeslagen locatie"
+      },
+      "battery_protection_limit_on": {
+        "name": "12V-accubeveiliging"
+      },
+      "tire_pressure_warning": {
+        "name": "Bandenspanning-Waarschuwing"
+      },
+      "departure_timer_1_enabled": {
+        "name": "Vertrektimer 1 Actief"
+      },
+      "departure_timer_2_enabled": {
+        "name": "Vertrektimer 2 Actief"
+      },
+      "departure_timer_3_enabled": {
+        "name": "Vertrektimer 3 Actief"
+      },
+      "departure_timer_1_repeat": {
+        "name": "Vertrektimer 1 herhalen"
+      },
+      "departure_timer_2_repeat": {
+        "name": "Vertrektimer 2 herhalen"
+      },
+      "departure_timer_3_repeat": {
+        "name": "Vertrektimer 3 herhalen"
+      },
+      "alarm_active": {
+        "name": "Alarm Actief"
+      },
+      "siren_active": {
+        "name": "Sirene Actief"
+      },
+      "camping_mode": {
+        "name": "Kampeermodus"
+      },
+      "oil_level_warning": {
+        "name": "Oliepeil"
+      },
+      "brake_fluid_warning": {
+        "name": "Remvloeistof"
+      },
+      "hibernation_mode": {
+        "name": "Slaapstand"
+      },
+      "hv_battery_consumption_overflow": {
+        "name": "Verbruiksteller omgelopen"
+      },
+      "safelock_active": {
+        "name": "Safelock actief"
+      },
+      "hv_battery_recuperation_overflow": {
+        "name": "Recuperatieteller omgelopen"
+      },
+      "seat_heating": {
+        "name": "Stoelverwarming"
+      },
+      "parking_light": {
+        "name": "Parkeerlicht"
+      },
+      "external_power": {
+        "name": "Externe voeding beschikbaar"
+      },
+      "battery_care": {
+        "name": "Batterijbeschermingsmodus"
+      },
+      "energy_flow": {
+        "name": "Energiestroom actief"
+      },
+      "area_alarm": {
+        "name": "Geofence-alarm"
+      },
+      "auto_release_ac_connector": {
+        "name": "Automatische ontgrendeling AC-connector"
+      },
+      "optimised_battery_use": {
+        "name": "Geoptimaliseerd batterijgebruik"
+      },
+      "sunroof_rear_closed": {
+        "name": "Schuifdak achter"
+      },
+      "roof_cover_closed": {
+        "name": "Cabriokap"
+      },
+      "permission_is_owner": {
+        "name": "Account is hoofdeigenaar"
+      },
+      "permission_can_command": {
+        "name": "Account kan opdrachten verzenden"
+      },
+      "external_power_available": {
+        "name": "Externe voeding beschikbaar"
+      },
+      "hood_open": {
+        "name": "Motorkap open"
+      },
+      "trunk_open": {
+        "name": "Kofferbak open"
+      },
+      "warning_inspection": {
+        "name": "Inspectie nodig"
+      },
+      "parking_brake_engaged": {
+        "name": "Parkeerrem"
+      },
+      "parking_light_left": {
+        "name": "Parkeerlicht (links)"
+      },
+      "parking_light_right": {
+        "name": "Parkeerlicht (rechts)"
+      },
+      "energy_flow_active": {
+        "name": "Energiestroom"
+      },
+      "battery_care_mode_active": {
+        "name": "Accuspaarmodus"
+      },
+      "bonnet_locked": {
+        "name": "Motorkap vergrendeld"
+      },
+      "closures_secured": {
+        "name": "Alle openingen beveiligd"
+      },
+      "service_hatch_open": {
+        "name": "Serviceluik open"
+      },
+      "spoiler_open": {
+        "name": "Spoiler uitgeklapt"
+      },
+      "oil_dipstick_active": {
+        "name": "Oliepeilstok actief"
+      },
+      "fuel_level_estimated": {
+        "name": "Brandstofniveau geschat"
+      },
+      "climatisation_at_unlock": {
+        "name": "Klimaatregeling bij ontgrendelen"
+      },
+      "mirror_heating_enabled": {
+        "name": "Spiegelverwarming"
+      },
+      "climate_zone_front_left_enabled": {
+        "name": "Klimaatzone linksvoor"
+      },
+      "climate_zone_front_right_enabled": {
+        "name": "Klimaatzone rechtsvoor"
+      },
+      "mirror_heating_active": {
+        "name": "Spiegelverwarming actief"
+      },
+      "climate_zone_active_front_left": {
+        "name": "Klimaatzone linksvoor actief"
+      },
+      "climate_zone_active_front_right": {
+        "name": "Klimaatzone rechtsvoor actief"
+      },
+      "climate_zone_active_rear_left": {
+        "name": "Klimaatzone linksachter actief"
+      },
+      "climate_zone_active_rear_right": {
+        "name": "Klimaatzone rechtsachter actief"
+      },
+      "abrp_data_changed": {
+        "name": "ABRP-gegevens gewijzigd"
+      },
+      "climatisation_without_hv_power": {
+        "name": "Klimaatregeling zonder externe stroom"
+      },
+      "door_front_left": {
+        "name": "Portier linksvoor"
+      },
+      "door_front_right": {
+        "name": "Portier rechtsvoor"
+      },
+      "door_rear_left": {
+        "name": "Portier linksachter"
+      },
+      "door_rear_right": {
+        "name": "Portier rechtsachter"
+      },
+      "door_trunk": {
+        "name": "Kofferbak"
+      },
+      "door_bonnet": {
+        "name": "Motorkap"
+      },
+      "light_left": {
+        "name": "Licht links"
+      },
+      "light_right": {
+        "name": "Licht rechts"
+      },
+      "window_front_left": {
+        "name": "Raam linksvoor"
+      },
+      "window_front_right": {
+        "name": "Raam rechtsvoor"
+      },
+      "window_rear_left": {
+        "name": "Raam linksachter"
+      },
+      "window_rear_right": {
+        "name": "Raam rechtsachter"
+      },
+      "climate_zone_front_left": {
+        "name": "Klimaatzone linksvoor"
+      },
+      "climate_zone_front_right": {
+        "name": "Klimaatzone rechtsvoor"
+      },
+      "climate_zone_rear_left": {
+        "name": "Klimaatzone linksachter"
+      },
+      "climate_zone_rear_right": {
+        "name": "Klimaatzone rechtsachter"
+      },
+      "climate_without_external_power": {
+        "name": "Klimaat zonder externe voeding"
+      },
+      "connection_active": {
+        "name": "Verbinding actief"
+      },
+      "daily_power_budget_warning": {
+        "name": "Waarschuwing dagelijks energiebudget"
+      },
+      "insufficient_battery_level_warning": {
+        "name": "Waarschuwing batterijniveau te laag"
+      },
+      "mandatory_consent_given": {
+        "name": "Verplichte toestemming gegeven"
+      },
+      "marketing_consent_given": {
+        "name": "Marketingtoestemming gegeven"
+      },
+      "workshop_mode": {
+        "name": "Werkplaatsmodus"
+      },
+      "data_source": {
+        "name": "Bron: {source}"
+      },
+      "data_stale": {
+        "name": "Gegevens verouderd"
+      },
+      "connect_contract_active": {
+        "name": "Connect-contract actief"
+      },
+      "charging_location_1_active": {
+        "name": "Laadlocatie 1 actief"
+      },
+      "charging_location_1_reduced_ac_current": {
+        "name": "Laadlocatie 1 verminderde AC-laadstroom"
+      },
+      "charging_location_1_auto_release_connector": {
+        "name": "Laadlocatie 1 AC-stekker automatisch ontgrendelen"
+      },
+      "charging_location_1_timer_1_enabled": {
+        "name": "Laadlocatie 1 timer 1 ingeschakeld"
+      },
+      "charging_location_1_timer_2_enabled": {
+        "name": "Laadlocatie 1 timer 2 ingeschakeld"
+      },
+      "charging_location_1_timer_3_enabled": {
+        "name": "Laadlocatie 1 timer 3 ingeschakeld"
+      },
+      "charging_location_2_active": {
+        "name": "Laadlocatie 2 actief"
+      },
+      "charging_location_2_reduced_ac_current": {
+        "name": "Laadlocatie 2 verminderde AC-laadstroom"
+      },
+      "charging_location_2_auto_release_connector": {
+        "name": "Laadlocatie 2 AC-stekker automatisch ontgrendelen"
+      },
+      "charging_location_2_timer_1_enabled": {
+        "name": "Laadlocatie 2 timer 1 ingeschakeld"
+      },
+      "charging_location_2_timer_2_enabled": {
+        "name": "Laadlocatie 2 timer 2 ingeschakeld"
+      },
+      "charging_location_2_timer_3_enabled": {
+        "name": "Laadlocatie 2 timer 3 ingeschakeld"
+      },
+      "charging_location_3_active": {
+        "name": "Laadlocatie 3 actief"
+      },
+      "charging_location_3_reduced_ac_current": {
+        "name": "Laadlocatie 3 verminderde AC-laadstroom"
+      },
+      "charging_location_3_auto_release_connector": {
+        "name": "Laadlocatie 3 AC-stekker automatisch ontgrendelen"
+      },
+      "charging_location_3_timer_1_enabled": {
+        "name": "Laadlocatie 3 timer 1 ingeschakeld"
+      },
+      "charging_location_3_timer_2_enabled": {
+        "name": "Laadlocatie 3 timer 2 ingeschakeld"
+      },
+      "charging_location_3_timer_3_enabled": {
+        "name": "Laadlocatie 3 timer 3 ingeschakeld"
+      },
+      "charging_location_4_active": {
+        "name": "Laadlocatie 4 actief"
+      },
+      "charging_location_4_reduced_ac_current": {
+        "name": "Laadlocatie 4 verminderde AC-laadstroom"
+      },
+      "charging_location_4_auto_release_connector": {
+        "name": "Laadlocatie 4 AC-stekker automatisch ontgrendelen"
+      },
+      "charging_location_4_timer_1_enabled": {
+        "name": "Laadlocatie 4 timer 1 ingeschakeld"
+      },
+      "charging_location_4_timer_2_enabled": {
+        "name": "Laadlocatie 4 timer 2 ingeschakeld"
+      },
+      "charging_location_4_timer_3_enabled": {
+        "name": "Laadlocatie 4 timer 3 ingeschakeld"
+      },
+      "charging_location_5_active": {
+        "name": "Laadlocatie 5 actief"
+      },
+      "charging_location_5_reduced_ac_current": {
+        "name": "Laadlocatie 5 verminderde AC-laadstroom"
+      },
+      "charging_location_5_auto_release_connector": {
+        "name": "Laadlocatie 5 AC-stekker automatisch ontgrendelen"
+      },
+      "charging_location_5_timer_1_enabled": {
+        "name": "Laadlocatie 5 timer 1 ingeschakeld"
+      },
+      "charging_location_5_timer_2_enabled": {
+        "name": "Laadlocatie 5 timer 2 ingeschakeld"
+      },
+      "charging_location_5_timer_3_enabled": {
+        "name": "Laadlocatie 5 timer 3 ingeschakeld"
+      },
+      "trailer_connected": {
+        "name": "Aanhanger aangekoppeld"
+      }
+    },
+    "switch": {
+      "lock_switch": {
+        "name": "Deurvergrendeling"
+      },
+      "climatisation_switch": {
+        "name": "Klimaatregeling"
+      },
+      "climate_seat_fl": {
+        "name": "Stoel linksvoor"
+      },
+      "climate_seat_fr": {
+        "name": "Stoel rechtsvoor"
+      },
+      "climate_seat_rl": {
+        "name": "Stoel linksachter"
+      },
+      "climate_seat_rr": {
+        "name": "Stoel rechtsachter"
+      },
+      "charging_switch": {
+        "name": "Laden"
+      },
+      "window_heating_switch": {
+        "name": "Ruitenverwarming"
+      },
+      "ventilation_switch": {
+        "name": "Cabine-Ventilatie"
+      },
+      "aux_heating_switch": {
+        "name": "Standkachel (Webasto)"
+      },
+      "departure_timer_1_switch": {
+        "name": "Vertrektimer 1"
+      },
+      "departure_timer_2_switch": {
+        "name": "Vertrektimer 2"
+      },
+      "departure_timer_3_switch": {
+        "name": "Vertrektimer 3"
+      },
+      "battery_care_switch": {
+        "name": "Batterijbehoud"
+      },
+      "camping_switch": {
+        "name": "Kampeermodus"
+      },
+      "auto_unlock_plug_switch": {
+        "name": "Laadstekker automatisch ontgrendelen"
+      },
+      "climate_at_unlock_switch": {
+        "name": "Klimaat bij ontgrendelen"
+      },
+      "window_heating_auto_switch": {
+        "name": "Automatische ruitverwarming"
+      },
+      "climate_zone_front_left_switch": {
+        "name": "Klimaatzone linksvoor"
+      },
+      "climate_zone_front_right_switch": {
+        "name": "Klimaatzone rechtsvoor"
+      },
+      "active_ventilation_switch": {
+        "name": "Actieve ventilatie"
+      },
+      "companion_read_charge_detail": {
+        "name": "Laaddetails lezen"
+      },
+      "companion_read_vehicle_health": {
+        "name": "Voertuigstatus en instellingen lezen"
+      },
+      "companion_read_climate_detail": {
+        "name": "Klimaatdetails lezen"
+      },
+      "companion_read_climate_settings": {
+        "name": "Klimaatinstellingen lezen"
+      },
+      "companion_read_departure_times": {
+        "name": "Vertrektijden lezen"
+      },
+      "companion_read_driving_data": {
+        "name": "Rijgegevens lezen"
+      },
+      "companion_read_parking_position": {
+        "name": "Parkeerpositie lezen"
+      },
+      "companion_read_charging_locations": {
+        "name": "Laadlocaties lezen"
+      }
+    },
+    "number": {
+      "target_soc_number": {
+        "name": "Laaddoel"
+      },
+      "climate_temp_number": {
+        "name": "Klimaat temperatuur"
+      },
+      "target_soc": {
+        "name": "Laaddoel"
+      },
+      "target_temperature": {
+        "name": "Klimaattemperatuur"
+      },
+      "min_soc": {
+        "name": "Minimum lading (PHEV)"
+      },
+      "max_charge_current": {
+        "name": "Max. laadstroom"
+      },
+      "auxheat_duration": {
+        "name": "Duur standkachel"
+      },
+      "auxheat_target_temp": {
+        "name": "Doeltemperatuur standkachel"
+      },
+      "battery_care_target": {
+        "name": "Doel batterijbehoud"
+      },
+      "scan_interval": {
+        "name": "Pollinterval"
+      },
+      "app_sync_interval": {
+        "name": "Synchronisatie-interval voertuig (wekt het voertuig)",
+        "state_attributes": {
+          "note": {
+            "name": "Opmerking",
+            "state": {
+              "battery_protection": "Standaard uitgeschakeld. Elke synchronisatie maakt de auto wakker en verbruikt een deel van het verzoekenbudget. Te vaak synchroniseren kan de accubescherming van de auto activeren. De app blijft dan in de noodmodus totdat de auto opnieuw wordt gestart. Het kortste interval is 60 min; stel in op 0 om synchronisatie uit te schakelen."
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "flash_button": {
+        "name": "Lichtsignaal"
+      },
+      "refresh_button": {
+        "name": "Gegevens vernieuwen"
+      },
+      "wake_button": {
+        "name": "Voertuig wekken"
+      },
+      "data_act_request_button": {
+        "name": "EU Data Act-gegevensverzoek aanmaken"
+      },
+      "historical_export_button": {
+        "name": "Historische export aanvragen"
+      },
+      "companion_refresh_button": {
+        "name": "App-schermgegevens vernieuwen"
+      },
+      "companion_reset_button": {
+        "name": "Companion-verbinding resetten"
+      },
+      "companion_force_refresh_button": {
+        "name": "Voertuiggegevens vernieuwen"
+      }
+    },
+    "climate": {
+      "climate": {
+        "name": "Standklimatisering",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "air_conditioning": "Airconditioning",
+              "window_heating": "Alleen ruitverwarming"
+            }
+          }
+        }
+      }
+    },
+    "device_tracker": {
+      "position": {
+        "name": "Locatie"
+      }
+    },
+    "select": {
+      "charge_mode_select": {
+        "name": "Laadmodus",
+        "state": {
+          "manual": "Handmatig",
+          "timer": "Timer",
+          "preferred_charging_times": "Voorkeurslaadtijden",
+          "only_own_current": "Alleen eigen stroom",
+          "immediate_discharging": "Nu ontladen",
+          "timer_charging_climatization": "Getimed laden met klimaatregeling"
+        }
+      },
+      "skoda_charge_current_select": {
+        "name": "Max. laadstroom",
+        "state": {
+          "maximum": "Maximaal",
+          "reduced": "Gereduceerd"
+        }
+      },
+      "companion_climate_start_mode": {
+        "name": "Gewenste startmodus klimaatregeling",
+        "state": {
+          "air_conditioning": "Airconditioning",
+          "window_heating": "Alleen ruitverwarming"
+        }
+      }
+    },
+    "time": {
+      "departure_timer_1_time_set": {
+        "name": "Vertrek-Timer 1 — Tijd"
+      },
+      "departure_timer_2_time_set": {
+        "name": "Vertrek-Timer 2 — Tijd"
+      },
+      "departure_timer_3_time_set": {
+        "name": "Vertrek-Timer 3 — Tijd"
+      }
+    },
+    "image": {
+      "render_icon": {
+        "name": "3/4-aanzicht (icoon)"
+      },
+      "render_small": {
+        "name": "3/4-aanzicht (klein)"
+      },
+      "render_medium": {
+        "name": "3/4-aanzicht (middel)"
+      },
+      "render_side_sm": {
+        "name": "Zijaanzicht (klein)"
+      },
+      "render_side_lg": {
+        "name": "Zijaanzicht (groot)"
+      },
+      "render_angle_hd": {
+        "name": "3/4-aanzicht (HD)"
+      },
+      "render_angle_lg": {
+        "name": "3/4-aanzicht (groot)"
+      },
+      "vehicle_render": {
+        "name": "Voertuigrender"
+      }
+    },
+    "lock": {
+      "door_lock": {
+        "name": "Deurslot"
+      }
+    },
+    "event": {
+      "push_event": {
+        "name": "Push-gebeurtenis",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "operation-request": "Bedieningsverzoek",
+              "service-event": "Service-gebeurtenis",
+              "account-event": "Account-gebeurtenis",
+              "vehicle-event": "Voertuiggebeurtenis",
+              "alarm": "Alarm",
+              "other": "Overig",
+              "lock_state": "Vergrendelingsstatus",
+              "charging_state": "Laadstatus",
+              "climate_state": "Klimaatstatus"
+            }
+          }
+        }
+      }
+    },
+    "update": {
+      "software_update": {
+        "name": "Software-update"
+      }
+    },
+    "calendar": {
+      "charging_schedule": {
+        "name": "Laadschema"
+      },
+      "service": {
+        "name": "Serviceschema"
+      }
+    }
+  },
+  "issues": {
+    "skoda_official_manual_key": {
+      "title": "Officiële Škoda-API — voeg je API-sleutel toe",
+      "fix_flow": {
+        "step": {
+          "enter_key": {
+            "title": "Een MyŠkoda API-sleutel toevoegen",
+            "description": "Home Assistant kon niet automatisch een officiële Škoda API-sleutel voor deze auto aanmaken. Maak er een aan in de MyŠkoda-app, kies vervolgens het voertuig en plak de sleutel hier. Het automatisch aanmaken blijft op de achtergrond proberen — dit is alleen de handmatige terugvaloptie.",
+            "data": {
+              "vin": "Voertuig",
+              "api_key": "MyŠkoda API-sleutel (begint met msk_)"
+            }
+          }
+        },
+        "error": {
+          "key_required": "Plak je MyŠkoda API-sleutel."
+        },
+        "abort": {
+          "entry_gone": "Die integratievermelding bestaat niet meer."
+        }
+      }
+    },
+    "invalid_credentials": {
+      "title": "Aanmelden mislukt — {brand}",
+      "description": "Home Assistant kon niet inloggen op je {brand}-account — meestal een onjuist of gewijzigd wachtwoord, al kan een tijdelijke blokkade er hetzelfde uitzien.\n\nInstellingen → Apparaten en diensten → VW Group Connect → ⋮ → Herconfigureren om je inloggegevens opnieuw in te voeren."
+    },
+    "vweu_twoway_disabled": {
+      "title": "VW EU Two-Way: uitgeschakeld door Volkswagen",
+      "description": "Op 2026-08-18 heeft Volkswagen de login uitgeschakeld die het VW EU Two-Way-kanaal (moderne CARIAD-backend) gebruikte, waardoor het token van 1 uur niet meer kan worden vernieuwd en tweerichtingscommando's via dat kanaal zijn gestopt. Dit is een wijziging aan de kant van Volkswagen — er is bij jou niets verkeerd geconfigureerd en je account loopt geen risico (de fout treedt op vóórdat er een wachtwoord wordt verzonden).\n\n**Je live uitlezingen blijven werken** via het EU Data Act-portaal, dus je sensoren worden niet beïnvloed.\n\n**Voor tweerichtingscommando's (vergrendelen/ontgrendelen, klimaat, laden):** een duurzame vervanging via de klassieke Car-Net (MBB)-backend — die Volkswagen NIET heeft uitgeschakeld — is nu in bèta. Zie issue #584 voor hoe je het inschakelt en test.\n\nJe kunt het nu inactieve kanaal op elk moment verwijderen via de opties van de integratie (VW EU Two-Way → verwijderen). Dit bericht is alleen ter informatie; de integratie blijft draaien op je leeskanalen.\n\n**Tip:** schakel per auto slechts ÉÉN tweerichtingsintegratie tegelijk in. VW beperkt het aantal verzoeken en kan een account tijdelijk blokkeren wanneer meerdere apps het tegelijk bestoken — als dat gebeurt, kan zelfs de officiële VW-app de auto niet meer bedienen, en dát is het teken dat het om een accountblokkering gaat en niet om deze integratie."
+    },
+    "two_factor_required": {
+      "title": "Tweestapsverificatie vereist — {brand}",
+      "description": "Je {brand}-account ({username}) vereist een e-mailverificatiecode.\n\n**Eenmalige oplossing:**\n1. Open de **{brand}-app** op je telefoon\n2. Log handmatig in\n3. Bevestig de code die per e-mail is verstuurd\n4. Herstart Home Assistant\n\nNa deze eenmalige stap bewaart de integratie het login-token — je hoeft dit niet te herhalen."
+    },
+    "email_two_factor_required": {
+      "title": "E-mail 2FA — controleer je inbox",
+      "description": "Je {brand}-account ({username}) vereist een **e-mailverificatiecode**.\n\n**Eenmalige oplossing:**\n1. **Controleer je e-mail** (en spam) — 6-cijferige code van VAG IDP\n2. Open de **{brand}-app**\n3. Log handmatig in en voer de code in\n4. Herstart Home Assistant"
+    },
+    "terms_and_conditions": {
+      "title": "Gebruiksvoorwaarden accepteren — {brand}",
+      "description": "Je moet voorwaarden accepteren voor {brand} ({username}). De app en het dataportaal vragen elk apart om akkoord.\n\n1. Open de {brand}-app, log in en accepteer de voorwaarden die je te zien krijgt.\n2. Open het dataportaal in een browser, log in met hetzelfde account en accepteer ook daar de voorwaarden. Het portaal kan nog om akkoord vragen als de app geen melding meer toont.\n3. Herlaad de integratie."
+    },
+    "marketing_consent": {
+      "title": "Toestemming vereist — {brand}",
+      "description": "Er is een nieuwe privacytoestemming vereist voor {brand} ({username}).\n\nOpen de app → Profiel → Toestemmingen → bevestigen → HA herstarten."
+    },
+    "too_many_requests": {
+      "title": "Account tijdelijk geblokkeerd — {brand}",
+      "description": "Het {brand}-account ({username}) is tijdelijk geblokkeerd wegens te veel verzoeken.\n\n**Wacht 15 minuten** en herstart Home Assistant.\nTip: verhoog het bijwerkinterval naar minimaal 15 minuten."
+    },
+    "auth_failed": {
+      "title": "Aanmelden mislukt — {brand}",
+      "description": "De verbinding met {brand} ({username}) is mislukt.\n\nInstellingen → Apparaten en diensten → VW Group Connect → ⋮ → Opnieuw configureren."
+    },
+    "vehicle_data_scout_findings": {
+      "title": "API-waarnemer — {count} nieuw(e) veld(en) bij {brand}",
+      "description": "De Vehicle Data Scout heeft **{count}** nieuw(e) veld(en) gevonden in het API-antwoord van {brand} die VW Group Connect nog niet uitleest.\n\nDat betekent meestal dat je auto een functie of firmware heeft die we nog niet in kaart hebben gebracht — en **juist door dit rapport door te sturen kunnen we er ondersteuning voor bouwen**, voor jouw auto en voor iedereen met hetzelfde model.\n\n**1-klik rapport:** klik hieronder op **Meer info** om een vooraf ingevulde GitHub-issue te openen.\n\n**Nog nuttiger:** voeg je diagnosegegevens toe — Instellingen → Apparaten en diensten → VW Group Connect → ⋮ → **Diagnosegegevens downloaden**. Deze bevatten nu het volledige API-antwoord met de nieuwe velden in hun context, en dat is precies wat we nodig hebben om er entiteiten van te maken.\n\n_5.2.1+: VINs gemaskeerd, GPS verwijderd, tokens, gebruikers-ID's, e-mails en kentekens weggehaald. Er wordt nooit iets gedeeld, tenzij je het zelf bijvoegt._"
+    },
+    "error_reporter_findings": {
+      "title": "Foutmelder — {count} recente fout(en) bij {brand}",
+      "description": "De Foutmelder heeft **{count}** recente integratiefout(en) voor {brand} vastgelegd.\n\nMelden helpt ons bugs te vinden die alleen op specifieke voertuigen of firmwareversies optreden.\n\n**1-klik rapport:**\n📤 Klik hieronder op **Meer info** om een vooraf ingevulde GitHub-issue te openen.\n\n**Voor Facebook / forum:** Instellingen → Apparaten → VW Group Connect → Diagnose → Downloaden — het rapport is bijgevoegd, VINs en tokens gemaskeerd.\n\n_Privacy: VINs gemaskeerd, Bearer/JWT/UUID/e-mail-tokens uit berichten en tracebacks verwijderd. Geen referenties opgenomen._"
+    },
+    "quota_low": {
+      "title": "API-quotum laag — {remaining} verzoeken over vandaag",
+      "description": "Je VAG-account nadert de dagelijkse limiet voor API-verzoeken ({remaining} van {limit} over, {pct}%).\n\nOm een quotum-lockout te voorkomen (de backend van de fabrikant kan het account tijdelijk opschorten wanneer de daglimiet wordt bereikt), overweeg je het volgende:\n\n1. **Verhoog het update-interval** — Instellingen → Apparaten en services → VW Group Connect → Configureren → Update-interval (momenteel meestal 5–10 min)\n2. **Verminder andere VAG-integraties** die op hetzelfde account draaien (elke telt mee voor hetzelfde quotum)\n3. **Wacht op de dagelijkse reset** — meestal rond middernacht in de tijdzone van de fabrikant\n\nDeze waarschuwing verdwijnt automatisch wanneer het resterende aantal weer toeneemt."
+    },
+    "quota_critical": {
+      "title": "API-quotum KRITIEK — {remaining} verzoeken over vandaag",
+      "description": "Je VAG-account heeft vandaag minder dan 25 API-verzoeken over ({remaining} van {limit}, {pct}%). De backend van de fabrikant kan het account tijdelijk opschorten als je het budget uitput.\n\n**Onmiddellijke actie:**\n1. **Pauzeer het pollen** — Instellingen → Apparaten en services → VW Group Connect → Configureren → Update-interval → stel in op 30 min of hoger\n2. Vermijd handmatige verversingen / het wekken van het voertuig totdat het budget wordt gereset\n\nDeze waarschuwing verdwijnt automatisch wanneer het resterende aantal weer toeneemt."
+    },
+    "account_locked": {
+      "title": "{brand}-account lijkt tijdelijk vergrendeld",
+      "description": "De backend van het merk heeft in de afgelopen 30 minuten **3 auth-reacties van de lock-klasse** teruggegeven (meest recent HTTP {last_status}). Dit betekent doorgaans dat VW het onderliggende merkaccount tijdelijk heeft geblokkeerd na te veel mislukte pogingen om het token te vernieuwen.\n\nDe vergrendeling wordt meestal binnen **enkele uren tot 24 uur** opgeheven. De integratie is gestopt met opnieuw proberen, zodat het vergrendelingsvenster niet wordt verlengd.\n\n**Terwijl je wacht**:\n\n1. Meld je **niet** herhaaldelijk aan/af bij de app van de fabrikant — dat verlengt de vergrendeling.\n2. Wacht minstens 1-2 uur en open daarna de officiële app van de fabrikant op je telefoon. Als de app je probleemloos aanmeldt, heeft de backend je account ontgrendeld.\n3. Verhoog na het ontgrendelen de `scan_interval` in Instellingen → Apparaten en services → VW Group Connect → Configureren naar 15-30 minuten om toekomstige druk te verminderen.\n4. Optioneel: schakel de alleen-lezen EU Data Act-portalmodus in via de OptionsFlow om tijdens toekomstige incidenten toch wat gegevens te blijven ontvangen.\n\nDeze waarschuwing verdwijnt automatisch zodra de volgende tokenvernieuwing voor het eerst slaagt."
+    },
+    "data_act_no_data": {
+      "title": "EU Data Act-portaal: nog geen voertuiggegevens ({cars})",
+      "description": "Het EU Data Act-portaal is aangemeld voor {brand}, maar levert nog geen voertuiggegevens.\n\nDe integratie probeert het doorlopende gegevensverzoek automatisch voor je aan te maken, maar bij sommige accounts houdt het portaal de browsersessie anoniem — en dan kan het automatische verzoek (en de in-app-knop \"EU Data Act-gegevensverzoek aanmaken\") niet worden voltooid, dus moet je het verzoek zelf in het portaal aanmaken. De gebruikelijke oorzaken van een lege feed:\n\n1. **Eigendom/gebruikersrecht niet bevestigd voor deze auto.** Het portaal moet het eigendom (of gebruikersrecht) van je voertuig als bevestigd tonen. Als dat niet zo is, bevestig het daar dan eerst — noodzakelijk, maar op zichzelf niet altijd voldoende.\n2. **Toestemming voor gegevensdeling niet verleend voor deze auto.** Je verleent de EU Data Act-toestemming voor gegevensdeling één keer per voertuig. Zolang je dat niet doet, blijft het verzoek leeg.\n3. **Er bestaat nog geen doorlopend verzoek.** Als het automatisch aanmaken niet is gelukt, maak het dan zelf aan: voeg in het portaal een Custom Data Request toe met alle clusters aangevinkt op een frequentie van 15 minuten. **Verwijder eerst elk ouder verzoek voor precies deze auto** — het portaal staat maar één actief verzoek per voertuig toe, dus een ouder verzoek (bijvoorbeeld een maandelijks) voor deze auto blokkeert het nieuwe. Verwijder niet het verzoek van een andere auto: bij een gemengd account met personen- en bedrijfsvoertuigen behoudt elke auto zijn eigen verzoek onder zijn eigen gedeelte (personenauto's onder Volkswagen Personenkraftwagen, bestelwagens onder Volkswagen Nutzfahrzeuge). De integratie pikt het bij de volgende polling op — geen herstart nodig.\n4. **De auto heeft nog niets nieuws verstuurd.** Een nieuwe dataset wordt pas gepubliceerd nadat de auto is gereden, opgeladen of vergrendeld/ontgrendeld, dus een nieuw verzoek kan er 15-60 minuten (of een korte rit) over doen om zich te vullen.\n5. **Een storing aan VW-zijde.** VW meldde een storing van het EU Data Act-portaal voor alle merken vanaf eind mei 2026; zolang die duurt levert het portaal voor elke tool lege gegevens, en herstelt het merk voor merk.\n6. **Of voeg het leeskanaal van de volkswagen.de-website toe.** In de opties van de integratie kun je het alleen-lezen volkswagen.de-websitekanaal als alternatieve bron toevoegen: het meldt zich aan op de volkswagen.de-website (niet de app-backend die de headless login blokkeert), en levert voor sommige auto's velden die de portaalfeed niet levert. Daarvoor moet je Volkswagen ID de bevestigde hoofdgebruiker van het voertuig zijn.\n\n**Snelste controle:** open `eu-data-act.vwgroup-datahub.com`, meld je aan en bevestig (a) dat eigendom/gebruikersrecht is bevestigd, (b) dat de toestemming voor gegevensdeling voor deze auto is verleend, en (c) dat er een actief doorlopend gegevensverzoek (van 15 minuten) is met alle clusters aangevinkt — maak het zelf aan als er geen bestaat. Als je daar ook geen gegevens ziet, ligt het aan de VW-zijde — dan kan deze integratie niets doen totdat VW het herstelt.\n\nDit is de alleen-lezen portaalbèta — de waarschuwing verdwijnt vanzelf zodra er gegevens binnenkomen."
+    },
+    "data_act_browser_missing": {
+      "description": "Je hebt de headless-browser-fallback voor het EU Data Act-portaal ingeschakeld, maar het Python-pakket `playwright` is niet geïnstalleerd in je Home Assistant-container.\n\n**Installeren:** open de shell van de HA-container (Add-ons → Terminal & SSH, of `docker exec` voor een handmatige installatie) en voer uit:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nDe chromium-download is groot (ongeveer 100 MB), daarom is deze afhankelijkheid optioneel in plaats van meegeleverd met de integratie. Herstart Home Assistant na de installatie.\n\nJe kunt de schakelaar ook uitzetten via Instellingen → Apparaten & diensten → VW Group Connect → Configureren → 'EU Data Act-portaal: headless-browser-fallback'.",
+      "title": "EU Data Act-portaal: optioneel pakket 'playwright' ontbreekt"
+    },
+    "data_act_session_expired": {
+      "description": "Het {brand}-portaal op `eu-data-act.vwgroup-datahub.com` gaf HTTP 401 terug op een API-aanroep voor een Custom Data Request, wat betekent dat de sessiecookies zijn verlopen. Het portaal ondersteunt geen tokenvernieuwing op de achtergrond, dus Home Assistant kan dit niet automatisch herstellen.\n\n**Wat te doen:** Instellingen → Apparaten & diensten → VW Group Connect → menu met 3 puntjes → Herconfigureren → voer je inloggegevens opnieuw in. De volgende setupronde opent de portaalsessie opnieuw en de integratie hervat het opvragen van de actieve Custom Data Request.\n\nDeze waarschuwing verdwijnt vanzelf zodra de volgende API-aanroep van het portaal slaagt.",
+      "title": "EU Data Act-portaalsessie verlopen – opnieuw aanmelden"
+    },
+    "ola_headers_outdated": {
+      "description": "De online-services-backend van VW Group (OLA) weigerde **{count}** verzoeken op rij voor {brand} met HTTP 403 Forbidden.\n\nDit is een **server-side blokkade door VW** — geen update, headerwijziging of opnieuw inloggen lost het op. VW vereist nu een door Google ondertekend apparaat-attestatietoken (Firebase App Check / Play Integrity) plus een web-application-firewall-token op de SEAT/CUPRA-backend — de officiële app maakt die vanuit een geharde, door Google ondertekende build, wat een open-source-client niet kan nabootsen. **Opdrachten** op afstand voor {brand} (en SEAT) komen daarom waarschijnlijk niet terug.\n\nVoertuig**gegevens** komen waar beschikbaar nog steeds binnen via het alleen-lezen EU Data Act-portaal — dat is de weg vooruit voor deze merken. Dit ligt volledig bij VW; aan jouw kant niets te doen. (Gevolgd: #464.)",
+      "title": "{brand}-opdrachten geblokkeerd door VW (apparaat-attestatie) — {count} opeenvolgende 403-fouten"
+    },
+    "vw_na_data_forbidden": {
+      "title": "Volkswagen US/CA: voertuiggegevens geblokkeerd (HTTP 403)",
+      "description": "Je Volkswagen-account is ingelogd en je garage is gelezen, maar de gegevensverzoeken per voertuig (status, laden, klimaat) worden geweigerd met HTTP 403 Forbidden.\n\nEen veelvoorkomende oorzaak is een inactief Car-Net-/VW Connect-abonnement. Maar het gebeurt ook wanneer het abonnement actief is en de MyVW-app actuele gegevens toont. In dat geval geeft VW deze externe client simpelweg geen toestemming om het voertuig uit te lezen, en is er aan jouw kant niets te wijzigen.\n\n**Wat te doen:**\n\n1. Open de officiële MyVW-app en controleer of je Remote Access-/Car-Net-abonnement actief is voor deze auto.\n2. Is het verlopen, verleng het dan via VW en wacht op de volgende uitlezing.\n\nDe integratie blijft de laatst opgeslagen gegevens tonen. Deze waarschuwing verdwijnt vanzelf zodra een gegevensverzoek weer slaagt."
+    },
+    "vw_na_data_forbidden_attestation": {
+      "title": "Volkswagen US/CA: voertuiggegevens geblokkeerd door VW (apparaatattestatie)",
+      "description": "Je Volkswagen-account is ingelogd en je garage is gelezen, maar de gegevensverzoeken per voertuig (status, laden, klimaat) worden geweigerd met HTTP 403 Forbidden, en het antwoord bevat een **apparaatattestatie**-markering.\n\nDit is een **serverzijdige vergrendeling door VW**, geen abonnementsprobleem en niets wat opnieuw inloggen kan oplossen — Car-Net verlengen helpt dus niet. VW vereist nu een door Google ondertekend apparaatattestatie-token (Firebase App Check / Play Integrity) dat de officiële app vanuit een geharde build aanmaakt en dat een opensource-client niet kan nabootsen.\n\nDe integratie blijft de laatst opgeslagen gegevens tonen. Deze waarschuwing verdwijnt vanzelf als VW het gegevensvlak weer openstelt."
+    },
+    "supplementary_reauth": {
+      "title": "Volkswagen.de-leeskanaal vereist opnieuw inloggen — {car}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Volkswagen.de-kanaal opnieuw verbinden",
+            "description": "Het volkswagen.de-leeskanaal kon de sessie niet hervatten — Volkswagen vraagt opnieuw de eenmalige code per e-mail. De hoofdgegevens van je auto blijven ongewijzigd. Ga verder en je komt direct bij de login voor deze auto; je hoeft de instellingen van de integratie niet zelf te zoeken."
+          },
+          "credentials": {
+            "title": "Volkswagen.de-website (BÈTA, alleen-lezen)",
+            "data": {
+              "username": "E-mailadres",
+              "password": "Wachtwoord",
+              "scan_interval": "Update-interval"
+            },
+            "data_description": {
+              "username": "Het e-mailadres van je Volkswagen ID / myVolkswagen-account.",
+              "password": "Je Volkswagen ID-wachtwoord.",
+              "scan_interval": "Hoe vaak gegevens worden opgehaald (minuten). Minimum: 5."
+            }
+          },
+          "otp": {
+            "title": "E-mailverificatiecode",
+            "description": "Er is een verificatiecode verstuurd naar het e-mailadres van **{username}**.\n\nVoer de code in om het aanmelden bij het Volkswagen.de-website-kanaal (bèta) te voltooien.",
+            "data": {
+              "mfa_code": "Verificatiecode"
+            },
+            "data_description": {
+              "mfa_code": "Code uit je inbox — enkele minuten geldig."
+            }
+          }
+        },
+        "error": {
+          "invalid_credentials": "E-mailadres of wachtwoord onjuist.",
+          "cannot_connect": "Volkswagen niet bereikbaar. Probeer het opnieuw.",
+          "website_login_failed": "Je e-mailadres en wachtwoord zijn niet het probleem — de aanmelding bij volkswagen.de kwam daar voorbij en liep pas in een latere stap vast (bijvoorbeeld een verlopen sessie, een omleidingslus of een pagina die niet werd herkend). De reden staat in het Home Assistant-logboek. Een ander wachtwoord helpt niet; als het blijft gebeuren, open dan een issue met die logregel.",
+          "website_consent_required": "De aanmelding bij volkswagen.de bleef hangen bij een toestemmingsvraag van je Volkswagen-account. Je e-mailadres en wachtwoord zijn niet het probleem. Meld je één keer aan op volkswagen.de in een gewone browser, beantwoord daar de vraag en probeer het dan hier opnieuw.",
+          "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
+          "invalid_otp": "Die e-mailcode is niet geaccepteerd. Aan je wachtwoord ligt het niet — dat is al gecontroleerd, daarom kreeg je een code. Vraag een nieuwe code aan en probeer het opnieuw; blijft het misgaan, log dan één keer op volkswagen.de in een browser in en voeg het kanaal daarna opnieuw toe.",
+          "upstream_unavailable": "VW backend tijdelijk onbereikbaar. Dit is een serverprobleem bij VW, GEEN inlogfout. Wacht 5–15 minuten en probeer opnieuw. Configureer de integratie NIET opnieuw."
+        },
+        "abort": {
+          "entry_gone": "Die integratievermelding bestaat niet meer."
+        }
+      }
+    },
+    "meb_commands_unavailable": {
+      "title": "Opdrachten op afstand zijn niet beschikbaar voor deze auto ({brand})",
+      "description": "Je hebt bij het instellen van {brand} de MBB-commando's op afstand aangezet, maar de duurzame Car-Net-login gaf \"Unknown user\" terug voor deze auto, dus vergrendelen, klimaat en laden kunnen niet via dat kanaal worden verstuurd.\n\nDat antwoord betekent dat de auto niet is geregistreerd in het oude Car-Net-systeem van VW. Het is het verwachte antwoord bij ID- en MEB-modellen, die daar nooit in stonden, en het is ook wat een oudere auto antwoordt zodra het merk hem uit dat systeem heeft gehaald. Het antwoord alleen zegt niet welk van de twee jouw auto is.\n\nDe invoer blijft **alleen-lezen**: de voertuiggegevens blijven via het EU Data Act-portaal binnenkomen, alleen de commando-entiteiten ontbreken. Je kunt deze melding sluiten."
+    },
+    "mbb_mint_failed": {
+      "title": "Opdrachten op afstand zijn niet beschikbaar voor deze auto ({brand})",
+      "description": "Je hebt bij het instellen van {brand} de MBB-commando's op afstand aangezet, maar de duurzame Car-Net-login kon niet worden afgerond, en de backend zei niet waarom.\n\nAnders dan bij \"Unknown user\" betekent dit **niet** dat je auto niet geregistreerd is — het kan ook een tijdelijke storing zijn. Het is de moeite waard om het later opnieuw te proberen.\n\nIntussen blijft de invoer **alleen-lezen**: de voertuiggegevens blijven via het EU Data Act-portaal binnenkomen, alleen de commando-entiteiten ontbreken. Je kunt deze melding sluiten."
+    },
+    "refresh_interval_too_frequent": {
+      "title": "{brand}: update-interval te frequent",
+      "description": "{brand} geeft kortlevende access-tokens uit, dus bij je huidige update-interval van **{current} minuten** moet vrijwel elke poll het token vernieuwen. Dat activeert de refresh-storm-beveiliging — een limiet op hoe vaak de integratie mag vernieuwen, bedoeld om te voorkomen dat het merkaccount wordt vergrendeld — en de gegevens stoppen met bijwerken totdat de beveiliging wordt gereset.\n\nDit is een probleem met de pollingfrequentie, niet een inlogprobleem: opnieuw authenticeren lost het niet op.\n\n**De oplossing:** verhoog het update-interval naar **{recommended} minuten** of meer in Instellingen → Apparaten en services → VW Group Connect → Configureren. Zo blijven de tokenvernieuwingen onder de limiet en blijven de gegevens binnenkomen.\n\nDeze waarschuwing verdwijnt automatisch zodra een tokenvernieuwing weer voor het eerst slaagt."
+    },
+    "mandatory_consent_missing": {
+      "title": "Škoda: verplichte toestemming niet geaccepteerd",
+      "description": "Je {brand}-account heeft een verplichte servicetoestemming niet geaccepteerd, waardoor sommige gegevens of functies mogelijk niet beschikbaar zijn. Open de MyŠkoda-app en accepteer de vereiste toestemming — deze melding verdwijnt daarna vanzelf."
+    },
+    "test_cohort_share_request": {
+      "title": "Help een nieuwe functie bevestigen — deel je testresultaat?",
+      "description": "Bedankt dat je meedoet aan de opt-in testgroep. Je auto zit in een of meer experimenten — bijvoorbeeld het achterhalen van de GPS-locatie of de batterijconditie (State-of-Health) van VW EU-auto's via het volkswagen.de-kanaal, of het vastleggen van hoe de backend van je auto precies op een commando reageert. Om het resultaat op verschillende modellen en platforms te bevestigen, zou het echt helpen als je een diagnosebestand deelt: open het eigen apparaat van je auto (Settings → Devices & Services → VW Group Connect → het apparaat dat naar je auto is genoemd — niet \"VW Group Connect Settings\", dat alleen configuratie en geen voertuiggegevens bevat) → het menu met drie puntjes → Download diagnostics en voeg dat bestand vervolgens toe aan de hieronder gelinkte testers-issue (#923).\n\nDe export wordt automatisch geanonimiseerd voordat je hem downloadt — er zitten geen VIN, GPS, tokens of e-mailadres in — dus je kunt hem gerust openbaar delen. Je ziet dit alleen omdat je je hebt aangemeld; je kunt de melding wegklikken, en door de testgroep in de opties van de integratie weer uit te zetten stop je deze meldingen helemaal. Bedankt dat je helpt om functies te ontgrendelen voor iedereen die jouw model rijdt."
+    },
+    "stale_data": {
+      "title": "{car}: voertuiggegevens al {age} uur niet ververst",
+      "description": "De laatste gegevens die je auto doorgaf, zijn ongeveer **{age} uur geleden** vastgelegd, ook al blijft de integratie succesvol opvragen. Deze leeftijd is het vastleggingstijdstip van `{field}` (bron: {source}). Dat kan twee oorzaken hebben: misschien staat de auto gewoon geparkeerd en in slaapstand (normaal — je hoeft niets te doen), of de bron waaruit hij wordt uitgelezen levert geen verse metingen meer.\n\nDe waarden die je nu ziet zijn de laatst bekende, niet de actuele.\n\n**Als deze auto via het EU Data Act-portaal wordt uitgelezen** (de databron-sensor zegt het), is een verlopen gegevensstroom de gebruikelijke oorzaak: open `eu-data-act.vwgroup-datahub.com` en controleer of de doorlopende aanvraag van 15 minuten voor *deze* auto er nog staat. Maak alleen een nieuwe aan als die weg is — een werkende aanvraag laat je met rust.\n\n**Wordt hij via een merkkanaal uitgelezen**, dan valt er niets opnieuw toe te voegen: de auto zelf heeft zich sindsdien niet gemeld.\n\nDeze waarschuwing verdwijnt vanzelf zodra er een verse meting binnenkomt."
+    },
+    "stale_data_signin": {
+      "title": "{car}: voertuiggegevens al {age} uur niet ververst",
+      "description": "De laatste gegevens van je auto zijn ongeveer **{age} uur** geleden vastgelegd, terwijl de integratie nog steeds zonder fout ophaalt. Deze leeftijd is het vastleggingstijdstip van `{field}` (bron: {source}).\n\nDe integratie heeft zich voor het laatst via een reserveaanmelding bij je account aangemeld, omdat de primaire aanmelding mislukte (HTTP-status: {status}). De waarden die je nu ziet zijn de laatst bekende, geen live waarden.\n\nEen geparkeerde auto meldt ook niets nieuws, dat is normaal. Dit kun je proberen: herlaad de integratie en controleer in de app van het merk of er voorwaarden of toestemmingen op jouw goedkeuring wachten. Blijft de aanmelding mislukken, open dan een issue en voeg een debuglog toe.\n\nDeze waarschuwing verdwijnt vanzelf zodra er een recentere meting binnenkomt."
+    },
+    "historical_timeout": {
+      "title": "{vin}: eenmalige historische export niet voltooid",
+      "description": "De eenmalige historische export die voor deze auto is aangevraagd, heeft binnen de deadline van de client geen bestand opgeleverd. Het VW-portaal geeft deze aanvraag geen eindstatus, dus mogelijk is hij stilletjes verworpen. De aanvraag is gewist — je kunt hem opnieuw aanvragen of rechtstreeks in het portaal kijken."
+    },
+    "skoda_official_enrolled": {
+      "title": "Officiële Škoda-API — je bent nu automatisch aangemeld",
+      "description": "Goed nieuws: we hebben je bestaande Škoda-login gebruikt om een officiële Škoda-API-sleutel voor je auto aan te maken, zodat Home Assistant die nu via het eigen officiële en duurzame kanaal van Škoda kan uitlezen. Het wordt bij elke gewone update naast je normale verbinding gelezen, en de metingen van de fabrikant vullen aan en corrigeren wat die verbinding meldt — en het neemt zelf over als de normale verbinding wegvalt. Omdat het officiële kanaal maar een klein aantal verzoeken per uur toestaat, verdeelt de integratie dat budget en slaat het kanaal over als het krap wordt, zodat er niets langzamer wordt. Je hoeft niets te doen; dit is alleen een melding die je kunt sluiten."
+    },
+    "skoda_official_quota_full": {
+      "title": "Officiële Škoda-API — maximaal aantal sleutels bereikt",
+      "description": "We probeerden de officiële API van Škoda automatisch voor je auto in te stellen, maar je account heeft voor deze auto al het maximum van 5 API-sleutels. Om hem te gebruiken, maak je een plek vrij in de MyŠkoda-app (Instellingen → API-sleutels → verwijder een ongebruikte) en herlaad je de integratie, of plak je zelf een bestaande sleutel in de opties van de integratie. Al het andere blijft gewoon werken zoals eerst."
+    },
+    "skoda_official_multi_integration": {
+      "title": "Officiële Škoda API — een andere integratie gebruikt hem ook",
+      "description": "We vonden meer officiële API-sleutels op je Škoda-account dan deze integratie heeft aangemaakt — meestal een teken dat een tweede integratie of app ook de officiële Škoda API uitleest. Dat mag gerust naast elkaar draaien, maar ze delen hetzelfde kleine aanvraagbudget per auto, waardoor het gecombineerde verkeer de aanvraaglimiet van Škoda sneller kan bereiken en het account in het ergste geval tijdelijk — of uiteindelijk zelfs permanent — geblokkeerd kan raken. Heb je niet allebei nodig? Verwijder dan de officiële API-sleutel die je niet gebruikt in de MyŠkoda-app (Instellingen → API-sleutels). Je kunt deze melding sluiten."
+    },
+    "device_login_expired": {
+      "title": "Meld je opnieuw aan om {brand} te herstellen",
+      "description": "The sign-in session for this entry has expired and could not be renewed on its own.\n\nThis entry was set up by scanning the sign-in code, so there are no stored credentials to retry with and nothing to correct. Choose **Reauthenticate** on the integration and scan the code again; the vehicle data returns as soon as the new session is in.\n\nUntil then the entities stay unavailable. This is not a wrong-password problem and it is nothing you did wrong."
+    },
+    "device_login_grant_retired": {
+      "title": "{brand} herstellen met e-mailadres en wachtwoord",
+      "description": "The sign-in session for this entry has expired and cannot be renewed.\n\nThis entry was set up with the code sign-in, and that route is closed: the manufacturer switched off the app sign-in this brand used, so a new code can no longer be requested. This is not a wrong-password problem and it is nothing you did wrong.\n\nChoose **Repair** and sign in with your email and password. The entry keeps its history, its settings and its entity names, so nothing has to be removed and added again.\n\nUntil then the entities stay unavailable."
+    },
+    "eu_signin_attestation": {
+      "title": "Volkswagen blokkeert de aanmelding voor {brand}",
+      "description": "Je e-mailadres en wachtwoord kloppen — het inloggen zelf werkte en de autorisatiecode kwam terug. Volkswagen weigert nu de laatste stap, het inwisselen van die code voor een token, omdat het een door Google ondertekende apparaatverklaring (Play Integrity) verlangt die alleen de officiële app op een echte telefoon kan maken. Je wachtwoord opnieuw invoeren helpt niet, opnieuw proberen ook niet. Het alleen-lezen EU Data Act-portaal, dat in dit geval normaal het overneemt, leverde ook niets — en deze melding kan niet zeggen waarom. Open het portaal in een browser: laadt het, controleer dan of het delen van gegevens voor je auto is ingeschakeld. Laadt het niet, dan ligt het portaal zelf eruit en hoeft er aan jouw kant niets te veranderen. (Gevolgd: #1712.) Audi: kies Repareren en daarna inloggen in de browser met myAudi — dat komt langs deze blokkade."
+    },
+    "portal_fallback": {
+      "title": "Het EU Data Act-portaal heeft het overgenomen voor {brand}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Doorlopend gegevensverzoek toestaan?",
+            "description": "Je {brand}-vermelding is ingesteld met een eigen aanmelding. Die aanmelding werkt niet meer, daarom heeft het EU Data Act-portaal het als laatste redmiddel overgenomen. Het portaal is alleen-lezen: je krijgt voertuiggegevens, maar geen commando's (vergrendelen, klimaat, laden). De gegevens komen in batches binnen en kunnen uren oud zijn.\n\nHet portaal stuurt alleen gegevens zolang er op je account daar een doorlopend gegevensverzoek (een \"Custom Data Request\") bestaat. Je hebt het portaal niet gekozen voor deze vermelding, dus Home Assistant heeft er geen aangemaakt en doet dat alleen met jouw toestemming.\n\nHome Assistant maakt op je EU Data Act-portaalaccount een doorlopend gegevensverzoek aan, zodat het portaal gegevens voor deze auto kan sturen. Zonder dat verzoek levert het portaal niets. Je kunt het verzoek op elk moment in het portaal verwijderen. Bevestig om het toe te staan, of sluit dit venster om alles te laten zoals het is."
+          }
+        },
+        "abort": {
+          "entry_gone": "Die integratievermelding bestaat niet meer."
+        }
+      }
+    },
+    "maintainer_notice": {
+      "title": "{title}",
+      "description": "{description}"
+    }
+  },
+  "services": {
+    "unlock_trunk": {
+      "name": "Kofferbak ontgrendelen (Porsche, experimenteel)",
+      "description": "Ontgrendelt alleen de achterklep van de opgegeven Porsche — de deuren blijven vergrendeld. Alleen Porsche; andere merken weigeren de aanroep. Vereist de S-PIN. Experimenteel: afgeleid uit de My Porsche-app en nog niet geverifieerd op een echte auto.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN van het voertuig."
+        }
+      }
+    },
+    "start_climate_control": {
+      "name": "Klimaatregeling starten (uitgebreid)",
+      "description": "Start het voorklimatiseren met individuele stoelverwarming, ruitverwarming, klimaatmodus en gedrag bij ontgrendeling. Alleen van toepassing op Audi en VW EU (CARIAD BFF). Andere merken vallen terug op de basisservice `start_climatisation`. Alle payload-velden behalve `device_id` zijn optioneel — weggelaten velden behouden de standaardwaarde van het merk.",
+      "fields": {
+        "device_id": {
+          "name": "Voertuig",
+          "description": "Voertuig dat de voorklimatiseer-opdracht ontvangt."
+        },
+        "temp_c": {
+          "name": "Doeltemperatuur (C)",
+          "description": "Doeltemperatuur van de cabine in graden Celsius (15 tot 30, stap 0,5)."
+        },
+        "glass_heating": {
+          "name": "Ruitverwarming",
+          "description": "Schakel voorruit- en achterruitverwarming in naast het voorklimatiseren van de cabine."
+        },
+        "seat_fl": {
+          "name": "Stoelverwarming linksvoor",
+          "description": "Schakel stoelverwarming in op de linkervoorstoel."
+        },
+        "seat_fr": {
+          "name": "Stoelverwarming rechtsvoor",
+          "description": "Schakel stoelverwarming in op de rechtervoorstoel."
+        },
+        "seat_rl": {
+          "name": "Stoelverwarming linksachter",
+          "description": "Schakel stoelverwarming in op de linkerachterstoel."
+        },
+        "seat_rr": {
+          "name": "Stoelverwarming rechtsachter",
+          "description": "Schakel stoelverwarming in op de rechterachterstoel."
+        },
+        "climatisation_at_unlock": {
+          "name": "Klimaatregeling voortzetten na ontgrendelen",
+          "description": "Houd het voorklimatiseren actief nadat het voertuig is ontgrendeld."
+        },
+        "climatisation_mode": {
+          "name": "Klimatiseermodus",
+          "description": "Comfort (vol vermogen) of economy (verminderd vermogen, langere looptijd)."
+        }
+      }
+    },
+    "update_charging_settings": {
+      "name": "Laadinstellingen bijwerken (SEAT/CUPRA)",
+      "description": "Werk het SEAT/CUPRA-laadschema in één aanroep bij. Stelt een willekeurige combinatie in van doellaadtoestand, maximale AC-laadstroom en de vlag voor automatisch ontgrendelen wanneer opgeladen. Andere merken worden op het dispatch-niveau van de coördinator geweigerd.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN van het bij te werken voertuig."
+        },
+        "target_soc": {
+          "name": "Doellaadtoestand (%)",
+          "description": "Doellaadtoestand tussen 20 en 100 procent."
+        },
+        "max_charge_current": {
+          "name": "Maximale AC-laadstroom",
+          "description": "Backend-enum, maximum of gereduceerd."
+        },
+        "auto_unlock_charge": {
+          "name": "Stekker automatisch ontgrendelen wanneer volledig opgeladen",
+          "description": "Indien waar ontgrendelt de connector zichzelf zodra het opladen is voltooid."
+        }
+      }
+    },
+    "execute_vehicle_action": {
+      "name": "Voertuigactie uitvoeren",
+      "description": "Geïntegreerde service die een uit een vervolgkeuzelijst geselecteerde voertuigactie verstuurt. Gelijkwaardig aan het aanroepen van de gelijknamige service per actie, maar gemakkelijker te vinden in de Home Assistant Lovelace-servicekiezer. Alle bestaande services per actie (mycupra_connect.lock, mycupra_connect.start_climatisation, enz.) blijven ongewijzigd werken.",
+      "fields": {
+        "device_id": {
+          "name": "Voertuig",
+          "description": "Het voertuigapparaat waarop de actie wordt uitgevoerd."
+        },
+        "action": {
+          "name": "Actie",
+          "description": "Welke actie moet worden verstuurd."
+        }
+      }
+    },
+    "open_app": {
+      "description": "Activeert het event `mycupra_connect_open_app` op de HA-eventbus met de payloadvelden `vin`, `brand`, `deeplink_url` en `action`, zodat een Lovelace-kaart de native mobiele app van het merk (myAudi, WeConnect, MyŠkoda, MySEAT, MyCUPRA, My Porsche of VW US) op het aanroepende apparaat kan openen. De integratie kan zelf geen URL's op een telefoon openen; de dashboardkaart is verantwoordelijk voor het navigeren naar `window.location.href = deeplink_url` op iOS / Android.",
+      "fields": {
+        "action": {
+          "description": "Optioneel padsegment dat aan de deeplink wordt toegevoegd zodat de merk-app direct naar een sectie navigeert. Standaard `open` opent de app op het startscherm.",
+          "name": "App-actie"
+        },
+        "vin": {
+          "description": "VIN van het voertuig waarvan de merk-app moet worden geopend.",
+          "name": "VIN"
+        }
+      },
+      "name": "Native merk-app openen (deeplink)"
+    },
+    "abrp_send": {
+      "name": "Telemetrie naar ABRP sturen",
+      "description": "Bouwt en stuurt de huidige telemetrie van het voertuig naar A Better Routeplanner.",
+      "fields": {
+        "device_id": {
+          "name": "Voertuig",
+          "description": "Het te uploaden voertuig (of gebruik VIN)."
+        },
+        "vin": {
+          "name": "VIN",
+          "description": "VIN van het voertuig (alternatief voor apparaat)."
+        },
+        "api_key": {
+          "name": "api_key overschrijven",
+          "description": "Optioneel. Vervangt de opgeslagen ontwikkelaarssleutel. Wordt nooit gelogd."
+        },
+        "token": {
+          "name": "token overschrijven",
+          "description": "Optioneel. Vervangt het opgeslagen voertuigtoken. Wordt nooit gelogd."
+        }
+      }
+    },
+    "set_location_target_soc": {
+      "name": "Laaddoel per locatie instellen",
+      "description": "Stelt het laaddoel van een specifiek laadprofiel in (Škoda, locatiegebonden).",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN van het voertuig."
+        },
+        "profile_id": {
+          "name": "Profiel-ID",
+          "description": "ID van het laadprofiel (uit de laadprofielen-sensor)."
+        },
+        "target": {
+          "name": "Laaddoel (%)",
+          "description": "Laaddoel tussen 20 en 100 procent."
+        }
+      }
+    },
+    "set_seat_heating": {
+      "name": "Stoelverwarming instellen",
+      "description": "Schakelt de stoelverwarming per stoel (Škoda). Alleen de opgegeven stoelen veranderen.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN van het voertuig."
+        },
+        "front_left": {
+          "name": "Linksvoor"
+        },
+        "front_right": {
+          "name": "Rechtsvoor"
+        },
+        "rear_left": {
+          "name": "Linksachter"
+        },
+        "rear_right": {
+          "name": "Rechtsachter"
+        }
+      }
+    },
+    "ask_assistant": {
+      "name": "De Škoda AI-assistent vragen (Laura)",
+      "description": "Stuur een vrije-tekstprompt naar de MyŠkoda AI-assistent \"Laura\" (alleen Škoda) en krijg het antwoord via response_variable (summary = antwoordtekst, session_id voor vervolgvragen). Alleen adviserend — routeplanning + productvragen, geen voertuigbesturing.",
+      "fields": {
+        "vin": {
+          "name": "VIN",
+          "description": "VIN van het account."
+        },
+        "prompt": {
+          "name": "Vraag / prompt",
+          "description": "Vrije tekst voor de assistent."
+        },
+        "timezone": {
+          "name": "Tijdzone",
+          "description": "Optioneel (IANA, bijv. Europe/Zurich). Standaard de HA-systeemtijdzone."
+        },
+        "session_id": {
+          "name": "Sessie-ID",
+          "description": "Optioneel. Uit een vorig antwoord, om dezelfde context voort te zetten."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "companion_limit_language_unavailable": {
+      "message": "Schrijven en synchroniseren zijn uitgeschakeld: de vertaalbronnen van de app zijn niet beschikbaar en er kan niet worden bevestigd dat de huidige taal van de gebruikersinterface Engels, Duits of Spaans is. Gegevens kunnen nog steeds worden uitgelezen."
+    },
+    "companion_sync_refused": {
+      "message": "De app heeft het voertuig niet gesynchroniseerd. Elke synchronisatie wekt het voertuig, dus die wordt geweigerd zolang opdrachten gepauzeerd zijn of te kort na de vorige opdracht. Bekijk de sensor Status app-verzoeken."
+    },
+    "companion_app_version_unverified": {
+      "message": "Opdrachten staan uit: de app op de telefoon is versie {version}, die nog niet is geverifieerd voor opdrachten. Opdrachten, opslaan en synchroniseren blijven uit totdat deze versie is geverifieerd. Voertuiggegevens worden nog steeds bijgewerkt."
+    },
+    "vehicle_not_found": {
+      "message": "Voertuig met VIN {vin} niet gevonden."
+    },
+    "spin_required": {
+      "message": "S-PIN is vereist voor deze actie. Configureer het onder Instellingen → Apparaten en diensten → VW Group Connect → Configureren."
+    },
+    "feature_not_supported": {
+      "message": "De functie {feature} wordt niet ondersteund door uw voertuig of de huidige API-client. De actie is niet verzonden."
+    },
+    "wake_budget_exhausted": {
+      "message": "Dagelijkse wake-up budget op ({count}/{budget}). Om de 12V-accu te beschermen worden er geen verdere wake-ups verzonden tot middernacht UTC. Zie sensor.wake_count_today."
+    },
+    "wake_cooldown_active": {
+      "message": "Wake-up cooldown actief ({remaining_s}s resterend). Om de 12V-accu te beschermen zijn wake-ups beperkt tot één elke {cooldown_min} minuten per voertuig."
+    },
+    "read_only_mode_active": {
+      "message": "Alleen-lezen modus is ingeschakeld in de integratie-opties. Schakel het uit onder Instellingen → Apparaten en diensten → VW Group Connect → Configureren om voertuigcommando's te verzenden."
+    },
+    "read_only_portal_active": {
+      "message": "Dit voertuig maakt verbinding via VW's alleen-lezen EU Data Act-portaal, dus commando's op afstand (vergrendelen, klimaat, laden) zijn er niet voor beschikbaar. Dit is geen instelling die je kunt aan- of uitzetten — het portaalkanaal heeft geen commandopad."
+    },
+    "read_only_attestation_blocked": {
+      "message": "VW blokkeert opdrachten op afstand voor SEAT/CUPRA achter een Google-apparaatcontrole (Play Integrity / App Check) die alleen de officiële app op een echte telefoon kan doorstaan. Vergrendeling, klimaat en laden kunnen daarom niet vanaf hier worden verstuurd. Dit is een permanente blokkering aan de serverkant van VW, geen instelling die je kunt uitschakelen. Voertuiggegevens worden nog steeds bijgewerkt via het EU Data Act-portaal."
+    },
+    "departure_timer_enabled_required": {
+      "message": "Geef 'enabled' op voor de vertrektimer van dit voertuig: de verbinding heeft het nodig. Alleen het companion-kanaal (ADB) kan het weglaten."
+    },
+    "export_file_not_allowed": {
+      "message": "Home Assistant mag {path} niet lezen. Zet het exportbestand in de configuratiemap (of in een map die onder allowlist_external_dirs staat) en geef het pad opnieuw op."
+    },
+    "export_file_not_found": {
+      "message": "Er is geen bestand gevonden op {path}. Controleer het pad. Een relatieve naam wordt in de configuratiemap gezocht."
+    },
+    "export_file_no_data": {
+      "message": "Dat bestand bevatte geen leesbare EU Data Act-dataset. Controleer of het de .zip is die je voor deze auto uit het VW-dataportaal hebt gedownload."
+    },
+    "portal_request_requires_cookie_login": {
+      "message": "Deze verbinding gebruikt aanmelden met een apparaatcode. Maak doorlopende gegevensverzoeken en historische exports rechtstreeks in het EU Data Act-portaal; om ze hier te maken is een portaalaanmelding met cookies vereist."
+    },
+    "historical_portal_not_ready": {
+      "message": "Het EU Data Act-portaal is nog niet gereed. Wacht tot de integratie na de installatie één keer heeft opgehaald en probeer de historische export dan opnieuw."
+    },
+    "historical_export_empty": {
+      "message": "Er is niets geïmporteerd: het EU Data Act-portaal heeft op dit moment geen eenmalige historische export voor dit voertuig ({reason}). Staat er no_request, dan is de export nog niet in het portaal aangevraagd of is de aangevraagde inmiddels verlopen. Staat er empty of no_content, dan heeft het portaal de aanvraag aanvaard maar het bestand nog niet aangemaakt; dat kan enkele uren duren."
+    },
+    "data_act_request_refused": {
+      "message": "Het EU Data Act-portaal heeft het aanmaken van de gegevensaanvraag geweigerd ({reason}). Er is niets aangemaakt. Controleer in het portaal of eigendom of gebruik voor dit voertuig is bevestigd en of de gegevensdeling is toegestaan; als er al een actieve aanvraag voor deze auto is, staat het portaal er maar één toe."
+    },
+    "historical_export_refused": {
+      "message": "Het EU Data Act-portaal heeft de eenmalige historische export niet geaccepteerd, er is dus niets aangevraagd. Meestal weigert het portaal een tweede aanvraag zolang er voor dit voertuig nog één openstaat — kijk in het portaal en probeer het daarna opnieuw."
+    },
+    "portal_session_expired": {
+      "message": "Het EU Data Act-portaal heeft de sessie geweigerd, er is dus niets aangevraagd. Meld je opnieuw aan: Instellingen → Apparaten & diensten → VW Group Connect → menu met drie puntjes → Opnieuw configureren."
+    },
+    "historical_disabled": {
+      "message": "De eenmalige historische export is momenteel uitgeschakeld."
+    },
+    "historical_wedge_blocked": {
+      "message": "Er loopt al een eenmalige export van de geschiedenis voor deze auto. Het portaal verwerkt maar één zo'n verzoek tegelijk, dus wacht tot het huidige klaar is (of een time-out krijgt) voordat je een nieuwe aanvraagt."
+    },
+    "hvac_mode_not_supported": {
+      "message": "De HVAC-modus {hvac_mode} wordt niet ondersteund; gebruik een van: {modes}. Er is niets verzonden."
+    },
+    "climate_preset_while_running": {
+      "message": "Stop eerst de klimaatregeling: de modus kan niet veranderen terwijl die loopt. Er is niets verzonden."
+    },
+    "climate_preset_not_supported": {
+      "message": "De modus {preset} wordt niet ondersteund; gebruik een van: {presets}. Er is niets verzonden."
+    }
+  },
+  "selector": {
+    "execute_vehicle_action_options": {
+      "options": {
+        "lock": "Vergrendelen",
+        "unlock": "Ontgrendelen",
+        "start_climatisation": "Klimatisering starten",
+        "stop_climatisation": "Klimatisering stoppen",
+        "start_charging": "Opladen starten",
+        "stop_charging": "Opladen stoppen",
+        "flash_lights": "Lichten laten knipperen",
+        "start_window_heating": "Ruitverwarming starten",
+        "stop_window_heating": "Ruitverwarming stoppen",
+        "wake_vehicle": "Voertuig wekken",
+        "start_aux_heating": "Standkachel starten",
+        "stop_aux_heating": "Standkachel stoppen",
+        "start_ventilation": "Ventilatie starten",
+        "stop_ventilation": "Ventilatie stoppen"
+      }
+    },
+    "skoda_official_mode": {
+      "options": {
+        "auto": "Automatisch (beide bronnen, officieel voorkeur)",
+        "prefer_official": "Officiële API verkiezen",
+        "failover": "Officiële API alleen als failover",
+        "official_only": "Alleen officiële API",
+        "mysmob_only": "Alleen standaardkanaal"
+      }
+    },
+    "read_priority": {
+      "options": {
+        "auto": "Automatisch (aanbevolen)",
+        "prefer_website_authproxy": "Live vw.de-gegevens verkiezen"
+      }
+    }
+  },
+  "triggers": {
+    "started_charging": {
+      "name": "Voertuig is begonnen met laden",
+      "description": "Wordt geactiveerd wanneer een voertuig begint met laden. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "stopped_charging": {
+      "name": "Voertuig is gestopt met laden",
+      "description": "Wordt geactiveerd wanneer een voertuig stopt met laden. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "plugged_in": {
+      "name": "Voertuig aangesloten",
+      "description": "Wordt geactiveerd wanneer de laadkabel van een voertuig wordt aangesloten. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "unplugged": {
+      "name": "Voertuig losgekoppeld",
+      "description": "Wordt geactiveerd wanneer de laadkabel van een voertuig wordt losgekoppeld. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "locked": {
+      "name": "Voertuig vergrendeld",
+      "description": "Wordt geactiveerd wanneer een voertuig wordt vergrendeld. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "unlocked": {
+      "name": "Voertuig ontgrendeld",
+      "description": "Wordt geactiveerd wanneer een voertuig wordt ontgrendeld. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "started_preconditioning": {
+      "name": "Voertuig is begonnen met voorconditioneren",
+      "description": "Wordt geactiveerd wanneer een voertuig begint met het voorconditioneren van het klimaat. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "stopped_preconditioning": {
+      "name": "Voertuig is gestopt met voorconditioneren",
+      "description": "Wordt geactiveerd wanneer een voertuig stopt met het voorconditioneren van het klimaat. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "charge_target_reached": {
+      "name": "Voertuig heeft zijn laaddoel bereikt",
+      "description": "Wordt geactiveerd wanneer het laadniveau van een voertuig zijn doel bereikt. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    }
+  },
+  "conditions": {
+    "is_charging": {
+      "name": "Een voertuig laadt",
+      "description": "Test of een voertuig op dit moment laadt. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "is_plugged_in": {
+      "name": "Een voertuig is aangesloten",
+      "description": "Test of de laadkabel van een voertuig is aangesloten. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "is_locked": {
+      "name": "Een voertuig is vergrendeld",
+      "description": "Test of een voertuig is vergrendeld. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "is_preconditioning": {
+      "name": "Een voertuig is aan het voorconditioneren",
+      "description": "Test of een voertuig het klimaat aan het voorconditioneren is. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    },
+    "is_charge_target_reached": {
+      "name": "Een voertuig heeft zijn laaddoel bereikt",
+      "description": "Test of het laadniveau van een voertuig op of boven zijn doel is. Optioneel te beperken tot één voertuig met de vin-optie of een doelapparaat."
+    }
+  }
+}

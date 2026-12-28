@@ -12,7 +12,7 @@ from tests.test_entities import _make_coordinator, _make_entry
 
 
 def test_window_position_native_value_and_translation_key():
-    from custom_components.vag_connect.sensor import VagWindowPositionSensor
+    from custom_components.mycupra_connect.sensor import VagWindowPositionSensor
 
     coord = _make_coordinator()
     vin = list(coord.data.keys())[0]
@@ -39,7 +39,7 @@ def _spawn(coord):
 
 
 async def _async_setup(coord, entry, added):
-    from custom_components.vag_connect.sensor import async_setup_entry
+    from custom_components.mycupra_connect.sensor import async_setup_entry
 
     def _collect(entities, **kw):
         added.extend(entities)
@@ -48,7 +48,7 @@ async def _async_setup(coord, entry, added):
 
 
 def test_window_position_sensors_are_self_gating():
-    from custom_components.vag_connect.sensor import VagWindowPositionSensor
+    from custom_components.mycupra_connect.sensor import VagWindowPositionSensor
 
     # car WITH window positions → one entity per populated slot
     coord = _make_coordinator()

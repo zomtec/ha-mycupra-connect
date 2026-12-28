@@ -19,7 +19,7 @@ list length. An all-good car yields all-False.
 
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.api.skoda import (
+from custom_components.mycupra_connect.cariad.api.skoda import (
     parse_skoda_warning_lights,
 )
 

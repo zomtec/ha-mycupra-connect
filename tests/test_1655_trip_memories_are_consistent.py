@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
 _TRIP_MEMORIES = (
     "lifetime_trip_distance_km",

@@ -15,11 +15,11 @@ import json
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 
 
 def _vw_options_keys(entry_data: dict) -> set:
-    from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 
     entry = MagicMock()
     entry.data = entry_data
@@ -30,7 +30,7 @@ def _vw_options_keys(entry_data: dict) -> set:
 
 
 def test_killswitch_is_active() -> None:
-    from custom_components.vag_connect.cariad.auth._device_grant import (
+    from custom_components.mycupra_connect.cariad.auth._device_grant import (
         VWEU_TWOWAY_DISABLED,
     )
 
@@ -38,7 +38,7 @@ def test_killswitch_is_active() -> None:
 
 
 def test_add_toggle_hidden_while_disabled() -> None:
-    from custom_components.vag_connect.const import (
+    from custom_components.mycupra_connect.const import (
         CONF_BRAND,
         CONF_SCAN_INTERVAL,
         CONF_SPIN,
@@ -52,7 +52,7 @@ def test_add_toggle_hidden_while_disabled() -> None:
 
 
 def test_add_toggle_returns_when_reenabled() -> None:
-    from custom_components.vag_connect.const import (
+    from custom_components.mycupra_connect.const import (
         CONF_BRAND,
         CONF_SCAN_INTERVAL,
         CONF_SPIN,
@@ -60,7 +60,7 @@ def test_add_toggle_returns_when_reenabled() -> None:
     )
 
     with patch(
-        "custom_components.vag_connect.cariad.auth._device_grant.VWEU_TWOWAY_DISABLED",
+        "custom_components.mycupra_connect.cariad.auth._device_grant.VWEU_TWOWAY_DISABLED",
         False,
     ):
         keys = _vw_options_keys(
@@ -70,7 +70,7 @@ def test_add_toggle_returns_when_reenabled() -> None:
 
 
 def test_remove_toggle_still_shown_for_armed_user() -> None:
-    from custom_components.vag_connect.const import (
+    from custom_components.mycupra_connect.const import (
         CONF_BRAND,
         CONF_SCAN_INTERVAL,
         CONF_SPIN,

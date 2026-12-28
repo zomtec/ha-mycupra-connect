@@ -31,7 +31,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     APIError,
     AuthenticationError,
     EmailTwoFactorRequiredError,
@@ -91,8 +91,8 @@ class _RespondingSession:
 
 def _vw_na_client(session: object):
     """Build a VWNAClient via __new__ with only what _request touches."""
-    from custom_components.vag_connect.cariad.api.vw_na import VWNAClient
-    from custom_components.vag_connect.cariad.models import TokenSet
+    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
+    from custom_components.mycupra_connect.cariad.models import TokenSet
 
     client = VWNAClient.__new__(VWNAClient)
     client._session = session  # type: ignore[assignment]
@@ -187,8 +187,8 @@ def _build_coordinator(get_status_result):
     returns for the single VIN. Downstream best-effort helpers are stubbed to
     no-ops; ``_started`` flips False after the first pass so the loop exits.
     """
-    from custom_components.vag_connect.cariad._error_reporter import ErrorRingBuffer
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.cariad._error_reporter import ErrorRingBuffer
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
 
@@ -240,7 +240,7 @@ async def _run_one_poll(coord):
     """Run the real _poll_loop; the stubbed _async_push_update stops it."""
     # asyncio.sleep is real but the interval is clamped; patch sleep to no-op
     # so the test is instant and deterministic.
-    import custom_components.vag_connect.coordinator as mod
+    import custom_components.mycupra_connect.coordinator as mod
 
     orig_sleep = mod.asyncio.sleep
 

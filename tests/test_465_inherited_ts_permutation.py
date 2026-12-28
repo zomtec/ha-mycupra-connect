@@ -14,7 +14,7 @@ values still resolve by freshness and are NOT over-contested.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import _walk_fields
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import _walk_fields
 
 _CT1 = ("car_captured_time", "2026-08-08T10:00:00Z")
 _CT2 = ("car_captured_time", "2026-08-08T11:00:00Z")

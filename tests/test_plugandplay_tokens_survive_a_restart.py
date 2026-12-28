@@ -43,21 +43,21 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.plugandplay import (
+from custom_components.mycupra_connect.cariad.api.plugandplay import (
     PlugAndPlayCloudClient,
 )
-from custom_components.vag_connect.cariad.auth._token_storage import (
+from custom_components.mycupra_connect.cariad.auth._token_storage import (
     TokenStorage,
     payload_version_for_brand,
 )
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
-from custom_components.vag_connect.cariad.models import BRAND_AUDI_ACPP, TokenSet
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.models import BRAND_AUDI_ACPP, TokenSet
 
 _VIN = "WAUZZZ8T0AA000001"  # synthetic, padded counter serial
 _SUB = "00000000-0000-4000-8000-000000000001"  # synthetic account id
-_KEY = "vag_connect_tokens_test"
-_CACHE_KEY = "vag_connect_vehicles_test"
+_KEY = "mycupra_connect_tokens_test"
+_CACHE_KEY = "mycupra_connect_vehicles_test"
 _BRAND = "audi_acpp"
 _HTTP = "homeassistant.helpers.aiohttp_client"
 _LIVE_ODOMETER = 1000
@@ -516,7 +516,7 @@ async def test_the_file_of_a_sign_in_carries_that_version(
 
 # ── 6. through the coordinator's own setup ───────────────────────────────────
 def _coordinator() -> Any:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.hass = MagicMock()

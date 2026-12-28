@@ -18,9 +18,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.exceptions import APIError
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 _VIN = "WVWZZZAUZFW000000"
 _URL = f"https://api.example.com/vehicles/{_VIN}/status?access_token=secret-xyz"
@@ -56,10 +56,10 @@ def _warning_from_430(caplog: pytest.LogCaptureFixture) -> str:
     """Drive a real request that gets a 430 and return the WARNING text."""
     client = _client_with([_resp(430, text="locked")])
     with patch(
-        "custom_components.vag_connect.cariad.api.base.asyncio.sleep",
+        "custom_components.mycupra_connect.cariad.api.base.asyncio.sleep",
         new=AsyncMock(return_value=None),
     ), caplog.at_level(
-        logging.WARNING, logger="custom_components.vag_connect.cariad.api.base"
+        logging.WARNING, logger="custom_components.mycupra_connect.cariad.api.base"
     ), pytest.raises(APIError):
         asyncio.run(client._request("GET", _URL))
     return " ".join(r.getMessage() for r in caplog.records)

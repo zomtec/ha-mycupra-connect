@@ -26,12 +26,12 @@ Every coordinate here is invented and uses at most one decimal, per
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _coord_pair,
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _map(points: list[dict], field_ts: dict | None = None) -> VehicleData:

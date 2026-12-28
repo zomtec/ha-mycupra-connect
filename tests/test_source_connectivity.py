@@ -13,8 +13,8 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.binary_sensor import VagSourceConnectivitySensor
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.binary_sensor import VagSourceConnectivitySensor
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "TMBEL9NEXP1000001"
 

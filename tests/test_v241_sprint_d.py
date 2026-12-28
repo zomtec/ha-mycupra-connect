@@ -45,24 +45,24 @@ import pytest
 
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_INIT_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "__init__.py"
-_CONST_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "const.py"
-_COORD_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "coordinator.py"
-_FACTORY_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "api" / "factory.py"
-_VW_NA_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "api" / "vw_na.py"
-_VW_EU_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "api" / "vw_eu.py"
-_SEAT_CUPRA_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "api" / "seat_cupra.py"
-_MODELS_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "models.py"
-_SENSOR_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "sensor.py"
-_BINSENS_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "binary_sensor.py"
+_INIT_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "__init__.py"
+_CONST_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "const.py"
+_COORD_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "coordinator.py"
+_FACTORY_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "factory.py"
+_VW_NA_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_na.py"
+_VW_EU_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_eu.py"
+_SEAT_CUPRA_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "seat_cupra.py"
+_MODELS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "models.py"
+_SENSOR_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "sensor.py"
+_BINSENS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "binary_sensor.py"
 _UNEXPECTED_KEYS_PY = (
-    _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "_unexpected_keys.py"
+    _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "_unexpected_keys.py"
 )
 _OLA_HEADERS_PY = (
-    _REPO_ROOT / "custom_components" / "vag_connect" / "cariad" / "_ola_headers.py"
+    _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "_ola_headers.py"
 )
-_REPAIRS_PY = _REPO_ROOT / "custom_components" / "vag_connect" / "repairs.py"
-_STRINGS_JSON = _REPO_ROOT / "custom_components" / "vag_connect" / "strings.json"
+_REPAIRS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "repairs.py"
+_STRINGS_JSON = _REPO_ROOT / "custom_components" / "mycupra_connect" / "strings.json"
 # Watcher workflow removed in the upstream-name-scrub cleanup.
 
 

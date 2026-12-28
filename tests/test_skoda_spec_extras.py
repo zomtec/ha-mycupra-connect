@@ -20,14 +20,14 @@ from unittest.mock import AsyncMock, MagicMock
 
 from homeassistant.const import EntityCategory
 
-from custom_components.vag_connect.cariad.models import VehicleData
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.coordinator import (
     VagConnectCoordinator,
     _skoda_spec_extras,
 )
 
 VIN = "TMBJJ7NX0PY000001"
-_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 
 
 def _info(**spec_over: Any) -> dict[str, Any]:
@@ -144,7 +144,7 @@ def test_vehicle_data_fields_default_to_none() -> None:
 def test_sensors_are_diagnostic_typed_and_data_gated() -> None:
     from homeassistant.components.sensor import SensorDeviceClass
 
-    from custom_components.vag_connect import sensor as sn
+    from custom_components.mycupra_connect import sensor as sn
 
     cap = next(d for d in sn.SENSOR_DESCRIPTIONS
                if d.key == "battery_capacity_spec_kwh")
@@ -171,7 +171,7 @@ def test_entity_names_exist_in_strings_and_every_translation() -> None:
 
 def test_sensors_read_their_value_from_the_data_dict() -> None:
     """The sensor path itself: native_value comes from ``data_key`` of the data."""
-    from custom_components.vag_connect import sensor as sn
+    from custom_components.mycupra_connect import sensor as sn
 
     data = {
         "vin": VIN,

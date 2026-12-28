@@ -9,9 +9,9 @@ fraction of 0.43 taps at 570 px, below it.
 """
 from pathlib import Path
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.screen import UiNode, parse_ui_dump, tap_point_for
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.screen import UiNode, parse_ui_dump, tap_point_for
 
 VW = PRESETS['volkswagen']
 STEP = next(s for s in next(n for n in VW.nav_reads if n.name == 'parking_position').path

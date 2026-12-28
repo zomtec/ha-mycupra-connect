@@ -22,30 +22,30 @@ from __future__ import annotations
 class TestSpinTriesLow:
     def test_minus_one_sentinel_does_not_block(self):
         """The core regression: leg-1's -1 sentinel must proceed, not block."""
-        from custom_components.vag_connect.cariad._mbb import spin_tries_low
+        from custom_components.mycupra_connect.cariad._mbb import spin_tries_low
 
         assert spin_tries_low(-1) is False
 
     def test_any_negative_is_sentinel_not_countdown(self):
-        from custom_components.vag_connect.cariad._mbb import spin_tries_low
+        from custom_components.mycupra_connect.cariad._mbb import spin_tries_low
 
         assert spin_tries_low(-2) is False
         assert spin_tries_low(-99) is False
 
     def test_none_unreported_does_not_block(self):
-        from custom_components.vag_connect.cariad._mbb import spin_tries_low
+        from custom_components.mycupra_connect.cariad._mbb import spin_tries_low
 
         assert spin_tries_low(None) is False
 
     def test_genuine_last_attempts_still_block(self):
         """0 and 1 are real last-attempt warnings — keep refusing to avoid lockout."""
-        from custom_components.vag_connect.cariad._mbb import spin_tries_low
+        from custom_components.mycupra_connect.cariad._mbb import spin_tries_low
 
         assert spin_tries_low(0) is True
         assert spin_tries_low(1) is True
 
     def test_two_or_more_proceeds(self):
-        from custom_components.vag_connect.cariad._mbb import spin_tries_low
+        from custom_components.mycupra_connect.cariad._mbb import spin_tries_low
 
         assert spin_tries_low(2) is False
         assert spin_tries_low(3) is False
@@ -56,7 +56,7 @@ class TestParsePreservesMinusOne:
     def test_parser_keeps_minus_one_feeding_the_guard(self):
         """parse_mbb_spin_challenge preserves -1 (regression cause) — the guard,
         not the parser, is where the sentinel must be tolerated."""
-        from custom_components.vag_connect.cariad._mbb import (
+        from custom_components.mycupra_connect.cariad._mbb import (
             parse_mbb_spin_challenge,
             spin_tries_low,
         )
@@ -79,7 +79,7 @@ class TestParsePreservesMinusOne:
         assert spin_tries_low(remaining) is False
 
     def test_genuine_one_try_left_trips_guard(self):
-        from custom_components.vag_connect.cariad._mbb import (
+        from custom_components.mycupra_connect.cariad._mbb import (
             parse_mbb_spin_challenge,
             spin_tries_low,
         )

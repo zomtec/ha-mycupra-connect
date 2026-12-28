@@ -19,8 +19,8 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 def _coord(
@@ -83,12 +83,12 @@ def _raise_like_coord_writeable(coord: object) -> None:
         if VagConnectCoordinator.is_structural_read_only(coord):
             raise ServiceValidationError(
                 "portal read-only",
-                translation_domain="vag_connect",
+                translation_domain="mycupra_connect",
                 translation_key="read_only_portal_active",
             )
         raise ServiceValidationError(
             "user toggle read-only",
-            translation_domain="vag_connect",
+            translation_domain="mycupra_connect",
             translation_key="read_only_mode_active",
         )
 

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
-INTEGRATION_DIR = ROOT / "custom_components" / "vag_connect"
+INTEGRATION_DIR = ROOT / "custom_components" / "mycupra_connect"
 HACS = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
 MANIFEST = json.loads((INTEGRATION_DIR / "manifest.json").read_text(encoding="utf-8"))
 WORKFLOW = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")

@@ -19,11 +19,11 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.companion.addon_transport import (
+from custom_components.mycupra_connect.companion.addon_transport import (
     AddOnAdbTransport,
     probe_addon,
 )
-from custom_components.vag_connect.companion.transport import (
+from custom_components.mycupra_connect.companion.transport import (
     CompanionTransportError,
     NetworkAdbTransport,
 )

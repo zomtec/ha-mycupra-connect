@@ -3,7 +3,7 @@
 """b1/A3 — official EU Data Act Data Dictionary (V5.0) loader."""
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth import eu_data_dictionary as dd
+from custom_components.mycupra_connect.cariad.auth import eu_data_dictionary as dd
 
 
 class TestDictionaryLoader:
@@ -46,10 +46,10 @@ class TestScoutReportEnrichment:
     user-facing sensors)."""
 
     def test_known_uuid_gets_official_name(self) -> None:
-        from custom_components.vag_connect.cariad._reporter_pipeline import (
+        from custom_components.mycupra_connect.cariad._reporter_pipeline import (
             build_unexpected_keys_report,
         )
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             UnexpectedField,
         )
 

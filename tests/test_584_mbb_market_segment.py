@@ -12,7 +12,7 @@ from __future__ import annotations
 import base64
 import json
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
 
 def _client(id_token: str = "", ha_country: str | None = None) -> VWEUClient:

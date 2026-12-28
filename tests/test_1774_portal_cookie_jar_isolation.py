@@ -29,7 +29,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.base import CariadBaseClient
+from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
 
 
 def _client(portal_session: object | None, shared: object) -> CariadBaseClient:
@@ -91,7 +91,7 @@ async def test_arm_eu_portal_really_uses_it() -> None:
             return None
 
     with patch(
-        "custom_components.vag_connect.cariad.auth._eu_data_act.EUDataActConnector",
+        "custom_components.mycupra_connect.cariad.auth._eu_data_act.EUDataActConnector",
         _Conn,
     ):
         try:

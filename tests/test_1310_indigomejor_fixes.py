@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.skoda import _primary_soc_or_none
+from custom_components.mycupra_connect.cariad.api.skoda import _primary_soc_or_none
 
 
 # ── 1. 12V-vs-fuel mirror guard ─────────────────────────────────────────────
@@ -89,7 +89,7 @@ def test_missing_fuel_keeps_soc() -> None:
 # ── 2. Trip-stats brand gates (spawn includes Škoda; fetch does not) ─────────
 
 def test_skoda_in_sensor_spawn_gate() -> None:
-    from custom_components.vag_connect.sensor import _TRIP_STATS_BRANDS
+    from custom_components.mycupra_connect.sensor import _TRIP_STATS_BRANDS
     assert "skoda" in _TRIP_STATS_BRANDS
     assert {"audi", "volkswagen"} <= _TRIP_STATS_BRANDS
 
@@ -98,7 +98,7 @@ def test_spawn_gate_covers_trip_stat_keys() -> None:
     # last_trip_* (Škoda + Audi/VW) and lifetime_* (Audi/VW only) must all be in
     # the spawn key-set. Škoda leaves lifetime_* None → hide-empty → no sensor, but
     # the keys stay so Audi/VW's lifetime aggregates still spawn.
-    from custom_components.vag_connect.sensor import _TRIP_STATS_KEYS
+    from custom_components.mycupra_connect.sensor import _TRIP_STATS_KEYS
     assert {
         "last_trip_distance_km",
         "last_trip_avg_speed_kmh",
@@ -113,7 +113,7 @@ def test_spawn_gate_covers_trip_stat_keys() -> None:
 def test_skoda_not_in_coordinator_fetch_gate() -> None:
     # the CARIAD-BFF /tripstatistics fetch must NOT fire for Škoda (its trip data
     # comes from the mysmob parse), so the fetch gate stays audi/volkswagen only.
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     assert "skoda" not in VagConnectCoordinator._TRIP_STATS_BRANDS
     assert set(VagConnectCoordinator._TRIP_STATS_BRANDS) == {"audi", "volkswagen"}
 
@@ -124,7 +124,7 @@ def test_suppressed_12v_soc_is_not_carried_forward() -> None:
     # #1310 — _primary_soc_or_none suppresses the fuel-mirror by returning None;
     # carrying primary_engine_soc_pct forward resurrected the stale full-tank value
     # and latched the bogus 12V sensor at 100 % forever. It must NOT be carried.
-    from custom_components.vag_connect.cariad.vehicle_cache import (
+    from custom_components.mycupra_connect.cariad.vehicle_cache import (
         CARRY_FORWARD_FIELDS,
         reconcile,
     )
@@ -138,8 +138,8 @@ def test_skoda_weekly_overview_is_not_lifetime_and_last_trip_uses_date() -> None
     # #1310 — the mysmob /trip-statistics response is a CURRENT-WEEK window, so
     # overallMileageInKm is weekly (not lifetime); and last_trip_* come from the
     # most-recent per-DAY entry, timestamped by `date` (there is no tripEndTimestamp).
-    from custom_components.vag_connect.cariad.api.skoda import _apply_trip_statistics
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.api.skoda import _apply_trip_statistics
+    from custom_components.mycupra_connect.cariad.models import VehicleData
     d = VehicleData(vin="X")
     _apply_trip_statistics({
         "overallMileageInKm": 33, "overallAverageFuelConsumption": 5.4,
@@ -158,8 +158,8 @@ def test_skoda_weekly_overview_is_not_lifetime_and_last_trip_uses_date() -> None
 
 
 def test_skoda_empty_detailed_statistics_leaves_last_trip_none() -> None:
-    from custom_components.vag_connect.cariad.api.skoda import _apply_trip_statistics
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.api.skoda import _apply_trip_statistics
+    from custom_components.mycupra_connect.cariad.models import VehicleData
     d = VehicleData(vin="X")
     _apply_trip_statistics({"overallMileageInKm": 33, "detailedStatistics": []}, d)
     assert d.last_trip_distance_km is None
@@ -184,7 +184,7 @@ def test_diagnostics_scrub_masks_vin_inside_a_url_under_an_unlisted_key() -> Non
     # is all the masking assertion needs.
     import json
 
-    from custom_components.vag_connect.diagnostics import _scrub
+    from custom_components.mycupra_connect.diagnostics import _scrub
     out = _scrub({
         "some_unlisted_key": (
             "https://x.blob.core.windows.net/widget-renders/"

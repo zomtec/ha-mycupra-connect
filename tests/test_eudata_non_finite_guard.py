@@ -31,14 +31,14 @@ from __future__ import annotations
 
 import math
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _parse_ts,
     _to_float,
     _to_int,
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 NON_FINITE = ("nan", "NaN", "-NaN", "inf", "-inf", "Infinity", "-Infinity")
 

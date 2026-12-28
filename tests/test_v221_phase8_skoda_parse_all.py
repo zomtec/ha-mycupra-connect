@@ -38,7 +38,7 @@ class TestModelFields:
         ],
     )
     def test_field_exists_default_none(self, field: str) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, field)
@@ -74,7 +74,7 @@ class TestSkodaDrivingRangeBatch:
     """3 driving-range parsers in one block."""
 
     def _parse(self, driving_range):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         if not isinstance(driving_range, dict):
@@ -182,7 +182,7 @@ class TestSkodaMaintenanceTimestamp:
 
 class TestEntityRegistration:
     def test_battery_protection_binary_described(self) -> None:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             BINARY_DESCRIPTIONS,
         )
 
@@ -190,7 +190,7 @@ class TestEntityRegistration:
         assert "battery_protection_limit_on" in keys
 
     def test_battery_protection_phantom_gated(self) -> None:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _DATA_PRESENT_REQUIRED,
         )
 
@@ -205,7 +205,7 @@ class TestEntityRegistration:
         ],
     )
     def test_sensor_described(self, key: str) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert key in keys
@@ -219,14 +219,14 @@ class TestEntityRegistration:
         ],
     )
     def test_sensor_phantom_gated(self, key: str) -> None:
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert key in _DATA_PRESENT_REQUIRED
 
     def test_maintenance_timestamp_uses_timestamp_device_class(self) -> None:
         from homeassistant.components.sensor import SensorDeviceClass
 
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         desc = next(
             d for d in SENSOR_DESCRIPTIONS
@@ -242,19 +242,19 @@ class TestCrossBrandPrimaryEngineType:
 
     def test_field_exists_from_pr3(self) -> None:
         # Sanity check: the field from Phase 7 PR #3 hasn't been removed
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, "primary_engine_type")
 
     def test_sensor_still_described_from_pr3(self) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert "primary_engine_type" in keys
 
     def test_phantom_gate_still_applies(self) -> None:
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert "primary_engine_type" in _DATA_PRESENT_REQUIRED
 
@@ -275,7 +275,7 @@ class TestTranslationCoverage:
         import json
         from pathlib import Path
 
-        path = Path(f"custom_components/vag_connect/translations/{lang}.json")
+        path = Path(f"custom_components/mycupra_connect/translations/{lang}.json")
         data = json.loads(path.read_text(encoding="utf-8"))
         assert key in data["entity"]["sensor"], (
             f"{lang}: missing entity.sensor.{key}"
@@ -288,7 +288,7 @@ class TestTranslationCoverage:
         import json
         from pathlib import Path
 
-        path = Path(f"custom_components/vag_connect/translations/{lang}.json")
+        path = Path(f"custom_components/mycupra_connect/translations/{lang}.json")
         data = json.loads(path.read_text(encoding="utf-8"))
         assert (
             "battery_protection_limit_on" in data["entity"]["binary_sensor"]
@@ -299,7 +299,7 @@ class TestTranslationCoverage:
         from pathlib import Path
 
         data = json.loads(
-            Path("custom_components/vag_connect/strings.json").read_text(
+            Path("custom_components/mycupra_connect/strings.json").read_text(
                 encoding="utf-8"
             )
         )

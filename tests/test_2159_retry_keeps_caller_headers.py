@@ -77,7 +77,7 @@ class _Session:
 def _client(session: _Session) -> Any:
     """A Škoda client: not ``volkswagen``, so the proactive VW-EU re-mint
     branch in ``_request`` cannot fire. The refresh only swaps the token."""
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient(session, "u@t.invalid", "pw")  # type: ignore[arg-type]
     c._session = session  # type: ignore[assignment]
@@ -94,7 +94,7 @@ def _client(session: _Session) -> Any:
 
 @pytest.fixture(autouse=True)
 def _no_real_sleeping(monkeypatch: pytest.MonkeyPatch) -> None:
-    from custom_components.vag_connect.cariad.api import base
+    from custom_components.mycupra_connect.cariad.api import base
 
     async def _fake_sleep(_seconds: float) -> None:
         return None
@@ -185,7 +185,7 @@ def test_the_callers_dict_is_not_written_into() -> None:
 
 
 def test_without_caller_options_a_retry_keeps_the_default_timeout() -> None:
-    from custom_components.vag_connect.cariad.api.base import _REQUEST_TIMEOUT
+    from custom_components.mycupra_connect.cariad.api.base import _REQUEST_TIMEOUT
 
     session = _Session([500, 200])
     c = _client(session)
@@ -209,8 +209,8 @@ def test_ola_retry_after_a_server_error_keeps_the_app_headers(brand: str) -> Non
     The 403 fallback chain itself is not touched by this (its own tests)."""
     from unittest.mock import MagicMock
 
-    from custom_components.vag_connect.cariad._ola_headers import get_ola_headers
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad._ola_headers import get_ola_headers
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     session = _Session([500, 503, 200])
     c = SeatCupraClient(MagicMock(), brand, "u@t.invalid", "pw")

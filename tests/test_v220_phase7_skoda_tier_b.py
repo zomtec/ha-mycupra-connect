@@ -34,7 +34,7 @@ class TestModelFields:
         ],
     )
     def test_field_exists_with_default_none(self, field: str) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, field)
@@ -151,7 +151,7 @@ class TestEntityRegistration:
         ],
     )
     def test_sensor_described(self, key: str) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert key in keys
@@ -164,12 +164,12 @@ class TestEntityRegistration:
         ],
     )
     def test_sensor_phantom_gated(self, key: str) -> None:
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert key in _DATA_PRESENT_REQUIRED
 
     def test_vehicle_at_saved_location_binary_sensor_described(self) -> None:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             BINARY_DESCRIPTIONS,
         )
 
@@ -177,7 +177,7 @@ class TestEntityRegistration:
         assert "vehicle_at_saved_location" in keys
 
     def test_vehicle_at_saved_location_phantom_gated(self) -> None:
-        from custom_components.vag_connect.binary_sensor import (
+        from custom_components.mycupra_connect.binary_sensor import (
             _DATA_PRESENT_REQUIRED,
         )
 
@@ -199,7 +199,7 @@ class TestTranslationCoverage:
         import json
         from pathlib import Path
 
-        path = Path(f"custom_components/vag_connect/translations/{lang}.json")
+        path = Path(f"custom_components/mycupra_connect/translations/{lang}.json")
         data = json.loads(path.read_text(encoding="utf-8"))
         assert key in data["entity"]["sensor"], (
             f"{lang}: missing entity.sensor.{key}"
@@ -212,7 +212,7 @@ class TestTranslationCoverage:
         import json
         from pathlib import Path
 
-        path = Path(f"custom_components/vag_connect/translations/{lang}.json")
+        path = Path(f"custom_components/mycupra_connect/translations/{lang}.json")
         data = json.loads(path.read_text(encoding="utf-8"))
         assert "vehicle_at_saved_location" in data["entity"]["binary_sensor"]
 
@@ -221,7 +221,7 @@ class TestTranslationCoverage:
         from pathlib import Path
 
         data = json.loads(
-            Path("custom_components/vag_connect/strings.json").read_text(
+            Path("custom_components/mycupra_connect/strings.json").read_text(
                 encoding="utf-8"
             )
         )

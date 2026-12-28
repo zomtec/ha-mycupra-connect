@@ -22,17 +22,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.client import CompanionClient
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.transport import NetworkAdbTransport
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.client import CompanionClient
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.transport import NetworkAdbTransport
+from custom_components.mycupra_connect.const import (
     CONF_COMPANION_CLOSE_APP,
     CONF_COMPANION_WAKE_SLEEP,
     CONF_STRATEGY,
     STRATEGY_COMPANION_ADB,
 )
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 _VW = PRESETS["volkswagen"]
 

@@ -37,11 +37,11 @@ import aiohttp
 import pytest
 from yarl import URL
 
-from custom_components.vag_connect.cariad.api.factory import CariadClientFactory
-from custom_components.vag_connect.cariad.auth import _audi_market_config
-from custom_components.vag_connect.cariad.auth._token_storage import TokenStorage
-from custom_components.vag_connect.cariad.auth.idk import IDKAuth
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
+from custom_components.mycupra_connect.cariad.auth import _audi_market_config
+from custom_components.mycupra_connect.cariad.auth._token_storage import TokenStorage
+from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 _EMAIL = "owner@example.test"
 _PASSWORD = "a-real-password"

@@ -34,7 +34,7 @@ class TestSkodaWidgetParseBlock:
     """Reproduces the widget parse-block from skoda.py:get_status."""
 
     def _parse(self, widget):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         def v(d, *keys):
             cur = d
@@ -117,7 +117,7 @@ class TestSkodaWidgetParseBlock:
     def test_widget_address_does_not_clobber_existing(self):
         """If parking parser already set parking_address (from
         /v3/maps/positions endpoint), widget shouldn't overwrite."""
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         veh = VehicleData(vin="TEST")
         veh.parking_address = "Already set address"
         # Re-run parse manually with pre-set field
@@ -139,7 +139,7 @@ class TestSkodaEquipmentParse:
     coordinator._enrich."""
 
     def test_equipment_count_derived(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         veh = VehicleData(vin="TEST")
         equip = [
             {"id": "1234", "name": "Heated steering wheel"},
@@ -152,7 +152,7 @@ class TestSkodaEquipmentParse:
         assert veh.equipment[0]["name"] == "Heated steering wheel"
 
     def test_empty_equipment_list(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         veh = VehicleData(vin="TEST")
         veh.equipment = []
         veh.equipment_count = 0
@@ -167,14 +167,14 @@ class TestSkodaEquipmentParse:
 
 class TestWidgetExpectedKeys:
     def test_widget_endpoint_registered(self):
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
         )
         assert "widget" in EXPECTED_KEYS["skoda"]
 
     def test_widget_full_payload_silent(self):
         """myskoda fixture-like payload returns 0 unexpected paths."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
         widget = {
@@ -206,7 +206,7 @@ class TestWidgetExpectedKeys:
 
     def test_widget_inmotion_payload_silent(self):
         """Wenn das Vehicle in motion ist, fehlen einige optional fields."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
         widget = {
@@ -225,25 +225,25 @@ class TestWidgetExpectedKeys:
 
 class TestVehicleDataNewFields:
     def test_license_plate_default_none(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="TEST")
         assert hasattr(d, "license_plate")
         assert d.license_plate is None
 
     def test_render_url_default_none(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="TEST")
         assert hasattr(d, "render_url")
         assert d.render_url is None
 
     def test_equipment_default_none(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="TEST")
         assert hasattr(d, "equipment")
         assert d.equipment is None
 
     def test_equipment_count_default_none(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="TEST")
         assert hasattr(d, "equipment_count")
         assert d.equipment_count is None
@@ -256,17 +256,17 @@ class TestVehicleDataNewFields:
 
 class TestNewSensorExposure:
     def test_license_plate_sensor_present(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert "license_plate" in keys
 
     def test_equipment_count_sensor_present(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert "equipment_count" in keys
 
     def test_both_sensors_diagnostic(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
         from homeassistant.helpers.entity import EntityCategory
         for key in ("license_plate", "equipment_count"):
             desc = next(d for d in SENSOR_DESCRIPTIONS if d.key == key)
@@ -283,11 +283,11 @@ class TestStaticInfoCacheConstants:
         """Static data shouldn't refresh more often than 24h —
         same pattern as capabilities cache (saves API quota)."""
         from datetime import timedelta
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         assert VagConnectCoordinator._STATIC_INFO_REFRESH_INTERVAL == timedelta(hours=24)
 
     def test_brand_restricted_to_skoda(self):
         """Other brands don't have an analogous endpoint set yet —
         only skoda is wired in v1.20.0 Phase A."""
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         assert VagConnectCoordinator._STATIC_INFO_BRANDS == ("skoda",)

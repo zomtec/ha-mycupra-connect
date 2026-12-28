@@ -29,8 +29,8 @@ from __future__ import annotations
 
 import voluptuous as vol
 
-from custom_components.vag_connect import config_flow as cf
-from custom_components.vag_connect.const import CONF_COUNTRY
+from custom_components.mycupra_connect import config_flow as cf
+from custom_components.mycupra_connect.const import CONF_COUNTRY
 
 
 def _schema_keys(schema: vol.Schema) -> set[str]:

@@ -114,7 +114,7 @@ jobs:
           import os
           from pathlib import Path
 
-          manifest_path = Path("custom_components/vag_connect/manifest.json")
+          manifest_path = Path("custom_components/mycupra_connect/manifest.json")
           manifest = json.loads(manifest_path.read_text())
           manifest["version"] = os.environ["RELEASE_TAG"].removeprefix("v")
           manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
@@ -123,13 +123,13 @@ jobs:
       - name: Package integration
         shell: bash
         run: |
-          cd "${GITHUB_WORKSPACE}/custom_components/vag_connect"
-          zip -r "${GITHUB_WORKSPACE}/vag_connect.zip" .
+          cd "${GITHUB_WORKSPACE}/custom_components/mycupra_connect"
+          zip -r "${GITHUB_WORKSPACE}/mycupra_connect.zip" .
           # The Marketplace of Home Assistant looks for hacs.json in the ZIP. The
           # license files have to accompany every copy.
           cd "${GITHUB_WORKSPACE}"
-          zip vag_connect.zip hacs.json LICENSE NOTICE NOTICE.md ATTRIBUTION.md
-          unzip -p "${GITHUB_WORKSPACE}/vag_connect.zip" manifest.json | jq -r '"Packaged version \(.version)"'
+          zip mycupra_connect.zip hacs.json LICENSE NOTICE NOTICE.md ATTRIBUTION.md
+          unzip -p "${GITHUB_WORKSPACE}/mycupra_connect.zip" manifest.json | jq -r '"Packaged version \(.version)"'
 
       - name: Publish release with ZIP
         if: github.event_name == 'workflow_dispatch' && !inputs.dry_run
@@ -140,9 +140,9 @@ jobs:
             options+=(--prerelease)
           fi
           printf '%s\n' "$RELEASE_NOTES" \
-            | gh release create "$RELEASE_TAG" vag_connect.zip "${options[@]}"
+            | gh release create "$RELEASE_TAG" mycupra_connect.zip "${options[@]}"
 
       - name: Upload ZIP to manually published release
         if: github.event_name == 'release'
         shell: bash
-        run: gh release upload "$RELEASE_TAG" vag_connect.zip --clobber
+        run: gh release upload "$RELEASE_TAG" mycupra_connect.zip --clobber

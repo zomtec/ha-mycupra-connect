@@ -18,12 +18,12 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _PORTAL_BASE,
     _PORTAL_CALLBACK_PATH,
     EUDataActConnector,
 )
-from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
 _IDP = "https://identity.vwgroup.io"
 _AUTHENTICATE = f"{_IDP}/signin-service/v1/client/login/authenticate"
@@ -268,7 +268,7 @@ def test_the_login_hops_that_can_reach_the_callback_all_use_the_follower():
     """
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _eu_data_act as mod
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act as mod
 
     src = inspect.getsource(mod)
     assert src.count("await self._follow_login_redirects(") == 6

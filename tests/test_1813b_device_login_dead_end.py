@@ -61,7 +61,7 @@ from pathlib import Path
 
 import pytest
 
-_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+_ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 _STRINGS = json.loads((_ROOT / "strings.json").read_text(encoding="utf-8"))
 _TRANSLATIONS = sorted((_ROOT / "translations").glob("*.json"))
 
@@ -73,20 +73,20 @@ class TestTheClassifier:
     """One source of truth for 'can this entry still scan a code?'."""
 
     def test_audi_device_grant_is_the_dead_pair(self):
-        from custom_components.vag_connect.cariad.auth._device_grant import (
+        from custom_components.mycupra_connect.cariad.auth._device_grant import (
             qr_signin_live,
         )
         assert qr_signin_live("audi", "device_grant") is False
 
     @pytest.mark.parametrize("brand", ["seat", "cupra", "audi_na"])
     def test_the_other_device_grant_brands_stay_live(self, brand):
-        from custom_components.vag_connect.cariad.auth._device_grant import (
+        from custom_components.mycupra_connect.cariad.auth._device_grant import (
             qr_signin_live,
         )
         assert qr_signin_live(brand, "device_grant") is True
 
     def test_volkswagen_mbb_is_live(self):
-        from custom_components.vag_connect.cariad.auth._device_grant import (
+        from custom_components.mycupra_connect.cariad.auth._device_grant import (
             qr_signin_live,
         )
         assert qr_signin_live("volkswagen", "mbb") is True
@@ -96,7 +96,7 @@ class TestTheClassifier:
         not about whether a config flow can produce that pair — keeping those
         two questions apart is what stops the next reader 'fixing' this into a
         brand blocklist."""
-        from custom_components.vag_connect.cariad.auth._device_grant import (
+        from custom_components.mycupra_connect.cariad.auth._device_grant import (
             qr_signin_live,
         )
         assert qr_signin_live("audi", "mbb") is True
@@ -104,17 +104,17 @@ class TestTheClassifier:
     def test_the_retired_set_is_named_not_inlined(self):
         """A bare 'brand == audi' in the classifier would be invisible to the
         next person who checks which brands are dead."""
-        from custom_components.vag_connect.cariad.auth import _device_grant
+        from custom_components.mycupra_connect.cariad.auth import _device_grant
         assert "audi" in _device_grant.DAG_RETIRED_BRANDS
 
     def test_retired_brands_are_a_subset_of_enabled_ones(self):
         """A brand can only be retired FROM the picker if it is still in it —
         DAG_ENABLED_BRANDS deliberately keeps audi so the banner can explain."""
-        from custom_components.vag_connect.cariad.auth import _device_grant
+        from custom_components.mycupra_connect.cariad.auth import _device_grant
         assert _device_grant.DAG_RETIRED_BRANDS <= _device_grant.DAG_ENABLED_BRANDS
 
     def test_an_unknown_strategy_is_not_claimed_live(self):
-        from custom_components.vag_connect.cariad.auth._device_grant import (
+        from custom_components.mycupra_connect.cariad.auth._device_grant import (
             qr_signin_live,
         )
         assert qr_signin_live("volkswagen", "website_authproxy") is False
@@ -133,8 +133,8 @@ class TestTheReasonIsActuallyChosen:
     def _setup_src(self) -> str:
         import inspect
 
-        from custom_components import vag_connect
-        return inspect.getsource(vag_connect.async_setup_entry)
+        from custom_components import mycupra_connect
+        return inspect.getsource(mycupra_connect.async_setup_entry)
 
     def test_the_setup_path_calls_the_classifier(self):
         assert "qr_signin_live" in self._setup_src()
@@ -156,12 +156,12 @@ class TestTheRepairWiring:
 
     @pytest.mark.parametrize("reason", [_LIVE, _DEAD])
     def test_both_are_hard_setup_errors(self, reason):
-        from custom_components.vag_connect import _HARD_AUTH_SETUP_ERRORS
+        from custom_components.mycupra_connect import _HARD_AUTH_SETUP_ERRORS
         assert reason in _HARD_AUTH_SETUP_ERRORS
 
     @pytest.mark.parametrize("reason", [_LIVE, _DEAD])
     def test_both_have_setup_copy(self, reason):
-        from custom_components.vag_connect import _SETUP_ERRORS
+        from custom_components.mycupra_connect import _SETUP_ERRORS
         assert reason in _SETUP_ERRORS
 
     @pytest.mark.parametrize("reason", [_LIVE, _DEAD])
@@ -170,7 +170,7 @@ class TestTheRepairWiring:
         clear list leaves its repair standing after the login that fixed it."""
         import inspect
 
-        from custom_components.vag_connect import repairs
+        from custom_components.mycupra_connect import repairs
         src = inspect.getsource(repairs.clear_auth_issues)
         assert f'"{reason}"' in src
 
@@ -180,19 +180,19 @@ class TestTheRepairWiring:
         exactly these entries, and that HA opens reauth by itself anyway. The
         routing inside reauth now decides, so both reasons land there and the
         branch's own test_1813c pins the gate that tells them apart."""
-        from custom_components.vag_connect.repairs import _FIXABLE_REASONS
+        from custom_components.mycupra_connect.repairs import _FIXABLE_REASONS
         assert _FIXABLE_REASONS[_DEAD] == "reauth"
 
     def test_the_live_reason_opens_reauth(self):
-        from custom_components.vag_connect.repairs import _FIXABLE_REASONS
+        from custom_components.mycupra_connect.repairs import _FIXABLE_REASONS
         assert _FIXABLE_REASONS[_LIVE] == "reauth"
 
     def test_the_setup_path_passes_the_brand(self):
         """Without brand= the title renders 'restore VW Group' for an Audi."""
         import inspect
 
-        from custom_components import vag_connect
-        src = inspect.getsource(vag_connect.async_setup_entry)
+        from custom_components import mycupra_connect
+        src = inspect.getsource(mycupra_connect.async_setup_entry)
         assert "brand=" in src.split("raise_issue_auth_required(")[1][:300]
 
 

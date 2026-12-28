@@ -41,7 +41,7 @@ class TestScoutWildcardCoverage:
     def test_value_containers_registered(self):
         """v1.12.1 — register the ``.value`` paths the Scout descended
         into past the v1.12.0 wrapper registrations."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -57,7 +57,7 @@ class TestScoutWildcardCoverage:
     def test_error_wildcard_matches_six_subfields(self):
         """v1.12.1 — wildcard ``error.*`` covers all six standardized
         HTTP-error-wrapper sub-fields without enumerating them."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -68,7 +68,7 @@ class TestScoutWildcardCoverage:
     def test_automation_error_wrappers_registered(self):
         """v1.12.1 — automation timer + chargingProfiles error wrappers
         (same Bad-Gateway-shape as charging.chargeMode.error)."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS, _path_matches,
         )
         keys = EXPECTED_KEYS["volkswagen"]["selectivestatus"]
@@ -83,7 +83,7 @@ class TestScoutWildcardCoverage:
     def test_audi_inherits_via_table_alias(self):
         """Audi inherits VW EU expected-keys table — single registration
         covers both brands. Fail-loud if someone breaks the alias."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             EXPECTED_KEYS,
         )
         assert EXPECTED_KEYS["audi"] is EXPECTED_KEYS["volkswagen"]
@@ -101,7 +101,7 @@ class TestScoutWildcardCoverage:
         under measurements.rangeStatus); unknown children would still
         get flagged (which is correct Scout behaviour).
         """
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
         # Synthetic payload — use list values for .value containers
@@ -134,7 +134,7 @@ class TestScoutWildcardCoverage:
     def test_error_wildcard_silences_all_six_subfields(self):
         """The .error.* wildcards explicitly cover the 6 standardized
         sub-fields (message/errorTimeStamp/info/code/group/retry)."""
-        from custom_components.vag_connect.cariad._unexpected_keys import (
+        from custom_components.mycupra_connect.cariad._unexpected_keys import (
             detect_unexpected,
         )
         payload = {
@@ -236,8 +236,8 @@ class TestBornFixtureParserRoundTrip:
         """Replicate the v1.10.2 charging-block parsing logic on
         synthetic input. Mirrors seat_cupra.py:get_status — no full
         gather pipeline needed for a unit test."""
-        from custom_components.vag_connect.cariad._util import safe_int
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad._util import safe_int
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         # Match the exact same priority order as production code.
         d = VehicleData(vin="V1")
@@ -284,7 +284,7 @@ class TestBornFixtureParserRoundTrip:
 
     def _parser_status_top_level(self, status):
         """Replicate the v1.10.2 top-level status fallback parsing."""
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="V1")
         top_locked = status.get("locked")

@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import math
 
-from custom_components.vag_connect.cariad.api.skoda import (
+from custom_components.mycupra_connect.cariad.api.skoda import (
     SkodaClient,
     _CHARGE_LEDGER_MAX_KEYS,
     fold_charging_sessions,
 )
-from custom_components.vag_connect.coordinator import _charge_ledger_snapshot
+from custom_components.mycupra_connect.coordinator import _charge_ledger_snapshot
 
 VIN = "TMBJTEST0000000001"
 
@@ -175,7 +175,7 @@ def test_a_non_finite_or_impossible_session_is_not_added() -> None:
 
 
 def test_the_legacy_history_total_does_not_write_over_the_count() -> None:
-    from custom_components.vag_connect.coordinator import _history_fields_for
+    from custom_components.mycupra_connect.coordinator import _history_fields_for
 
     parsed = {"total_charged_energy_kwh": 800.0, "last_charging_session_kwh": 12.0}
     assert _history_fields_for(_client(), parsed) == {"last_charging_session_kwh": 12.0}
@@ -185,7 +185,7 @@ def test_the_legacy_history_total_does_not_write_over_the_count() -> None:
 def test_a_late_save_without_a_client_keeps_the_stored_count() -> None:
     from types import SimpleNamespace
 
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     live = _client()
     live._fold_charging_total(VIN, [_entry("s1", "~ 9 kWh")])

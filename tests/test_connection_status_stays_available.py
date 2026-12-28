@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.entity_base import (
+from custom_components.mycupra_connect.entity_base import (
     _CONNECTION_STATUS_KEYS,
     VagConnectEntity,
 )

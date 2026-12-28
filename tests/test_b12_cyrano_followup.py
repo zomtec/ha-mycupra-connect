@@ -21,11 +21,11 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     PortalSessionExpiredError,
 )
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 
 # ── the distinct exception ───────────────────────────────────────────────────
@@ -49,7 +49,7 @@ def test_session_expired_bypasses_generic_setup_routing() -> None:
     # mapping for this reason and would register a SECOND generic "auth_failed"
     # repair with a mirrored id (the duplicate the user saw). Guard against a
     # regression that re-introduces that route.
-    from custom_components.vag_connect import (
+    from custom_components.mycupra_connect import (
         _HARD_AUTH_SETUP_ERRORS,
         _SETUP_ERRORS,
     )
@@ -63,7 +63,7 @@ def test_session_expired_bypasses_generic_setup_routing() -> None:
 
 class TestVwEuEnumerationRetry:
     def _client(self, portal: MagicMock):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
         c = VWEUClient.__new__(VWEUClient)
         c._eu_portal = portal
         c._email = "me@example.com"
@@ -99,7 +99,7 @@ class TestVwEuEnumerationRetry:
 # ── diagnostics guard on setup_error (runtime_data is None) ───────────────────
 
 def test_diagnostics_returns_partial_when_setup_incomplete() -> None:
-    from custom_components.vag_connect.diagnostics import (
+    from custom_components.mycupra_connect.diagnostics import (
         async_get_config_entry_diagnostics,
     )
     hass = MagicMock()

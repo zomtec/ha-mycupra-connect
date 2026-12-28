@@ -3,11 +3,11 @@
 """v2.15.0a12 — EU Data Act curated-mapping expansion (additive) + unmapped log."""
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _is_miles,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _map(fields: dict[str, str]) -> VehicleData:
@@ -176,7 +176,7 @@ class TestEnumShorten:
     """b1/A4 — strip verbose VW enum prefixes for display."""
 
     def test_helper_strips_known_prefix(self) -> None:
-        from custom_components.vag_connect.cariad.auth._eu_data_act import _shorten_enum
+        from custom_components.mycupra_connect.cariad.auth._eu_data_act import _shorten_enum
         assert _shorten_enum("CHARGE_STATE_CHARGING_HV_BATTERY") == "CHARGING_HV_BATTERY"
         assert _shorten_enum("charging") == "charging"
         assert _shorten_enum(None) is None

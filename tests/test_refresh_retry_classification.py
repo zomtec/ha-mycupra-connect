@@ -19,11 +19,11 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth import _mbboauth
-from custom_components.vag_connect.cariad.auth._device_grant import (
+from custom_components.mycupra_connect.cariad.auth import _mbboauth
+from custom_components.mycupra_connect.cariad.auth._device_grant import (
     DeviceAuthorizationGrant,
 )
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     TokenRefreshRetryError,
 )
@@ -40,7 +40,7 @@ def test_retry_error_is_not_a_subtype_of_auth_error() -> None:
 
 
 def test_retry_error_is_self_healing_not_reporter_noise() -> None:
-    from custom_components.vag_connect.coordinator import _is_selfhealing_poll_error
+    from custom_components.mycupra_connect.coordinator import _is_selfhealing_poll_error
     assert _is_selfhealing_poll_error(TokenRefreshRetryError("x")) is True
     assert _is_selfhealing_poll_error(AuthenticationError("x")) is False
 

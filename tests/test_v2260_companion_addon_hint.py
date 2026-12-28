@@ -12,8 +12,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.companion.transport import CompanionTransportError
-from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
 
 
 def _flow():
@@ -28,7 +28,7 @@ async def _probe_with(err: Exception) -> str:
     fake.connect = AsyncMock(side_effect=err)
     fake.close = AsyncMock()
     with patch(
-        "custom_components.vag_connect.companion.transport.NetworkAdbTransport",
+        "custom_components.mycupra_connect.companion.transport.NetworkAdbTransport",
         return_value=fake,
     ):
         _ok, reason = await _flow()._companion_probe("volkswagen", "1.2.3.4", 44559)

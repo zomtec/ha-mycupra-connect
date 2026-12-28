@@ -14,10 +14,10 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
-from custom_components.vag_connect.companion import channel as channel_mod
-from custom_components.vag_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
-from custom_components.vag_connect.companion.climate_settings import (
+from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
+from custom_components.mycupra_connect.companion import channel as channel_mod
+from custom_components.mycupra_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
+from custom_components.mycupra_connect.companion.climate_settings import (
     find_save,
     find_toggle,
     find_zone_switch,
@@ -26,16 +26,16 @@ from custom_components.vag_connect.companion.climate_settings import (
     on_settings_page,
     on_zones_page,
 )
-from custom_components.vag_connect.companion.client import CompanionClient
-from custom_components.vag_connect.companion.presets import (
+from custom_components.mycupra_connect.companion.client import CompanionClient
+from custom_components.mycupra_connect.companion.presets import (
     ACTION_TO_COMMAND,
     CLIMATE_SETTING_ACTIONS,
     CLIMATE_SETTINGS_APP_VERSIONS,
     PRESETS,
 )
-from custom_components.vag_connect.companion.resources import read_climate_resources
-from custom_components.vag_connect.companion.screen import parse_ui_dump, read_selectors
-from custom_components.vag_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.companion.resources import read_climate_resources
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump, read_selectors
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
 
 FIXTURES = Path(__file__).parent / "fixtures" / "companion_climate_settings"
 VW = PRESETS["volkswagen"]
@@ -603,7 +603,7 @@ def test_other_brands_do_not_offer_the_commands():
 
 
 def test_switches_use_their_own_unique_ids_and_the_read_fields():
-    from custom_components.vag_connect.switch import (
+    from custom_components.mycupra_connect.switch import (
         COMPANION_CLIMATE_SETTINGS,
         VagCompanionClimateSettingSwitch,
     )
@@ -614,7 +614,7 @@ def test_switches_use_their_own_unique_ids_and_the_read_fields():
     assert all(key.endswith("_switch") and key != field
                for key, field, _c, _i in COMPANION_CLIMATE_SETTINGS)
     english = json.loads(
-        (Path(__file__).resolve().parents[1] / "custom_components" / "vag_connect"
+        (Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
          / "translations" / "en.json").read_text(encoding="utf-8")
     )["entity"]["switch"]
     for key, _f, _c, _i in COMPANION_CLIMATE_SETTINGS:
@@ -635,7 +635,7 @@ def test_switches_use_their_own_unique_ids_and_the_read_fields():
 
 @pytest.mark.asyncio
 async def test_switch_turns_the_setting_off_through_the_coordinator():
-    from custom_components.vag_connect.switch import VagCompanionClimateSettingSwitch
+    from custom_components.mycupra_connect.switch import VagCompanionClimateSettingSwitch
 
     coordinator = MagicMock()
     coordinator._cariad_cmd_optimistic = AsyncMock()

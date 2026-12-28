@@ -32,7 +32,7 @@ import pytest
 
 def _make_vehicle(**kwargs):
     """Builder for a VehicleData with only the fields we care about."""
-    from custom_components.vag_connect.cariad.models import VehicleData
+    from custom_components.mycupra_connect.cariad.models import VehicleData
 
     d = VehicleData(vin="X")
     for key, value in kwargs.items():
@@ -44,7 +44,7 @@ class TestNeverOverwriteDirectRead:
     """Critical contract: if car_type is already set, helper is no-op."""
 
     def test_already_set_diesel_preserved(self) -> None:
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -60,7 +60,7 @@ class TestNeverOverwriteDirectRead:
         assert d.car_type == "diesel"
 
     def test_already_set_hybrid_preserved(self) -> None:
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -75,7 +75,7 @@ class TestNeverOverwriteDirectRead:
         # (not None), the helper SHOULD treat it as missing — wait,
         # actually the helper checks `is not None`, so empty string
         # WOULD be preserved. Document the behaviour.
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -91,7 +91,7 @@ class TestNeverOverwriteDirectRead:
 
 class TestHybridDerivation:
     def test_battery_plus_combustion_yields_hybrid(self) -> None:
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -101,7 +101,7 @@ class TestHybridDerivation:
 
     def test_battery_plus_combustion_ignores_engine_type(self) -> None:
         # Hybrid rule has precedence over the combustion-only path
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -116,7 +116,7 @@ class TestHybridDerivation:
 
 class TestElectricDerivation:
     def test_battery_only_yields_electric(self) -> None:
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -127,7 +127,7 @@ class TestElectricDerivation:
 
 class TestCombustionDerivation:
     def test_diesel_uppercase(self) -> None:
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -140,7 +140,7 @@ class TestCombustionDerivation:
         assert d.car_type == "diesel"
 
     def test_petrol_yields_gasoline(self) -> None:
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -153,7 +153,7 @@ class TestCombustionDerivation:
         assert d.car_type == "gasoline"
 
     def test_gasoline_yields_gasoline(self) -> None:
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -168,7 +168,7 @@ class TestCombustionDerivation:
     def test_unknown_engine_type_leaves_none(self) -> None:
         # CNG / LPG / H2 etc — don't guess, wait for explicit
         # backend field or scout report
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -181,7 +181,7 @@ class TestCombustionDerivation:
         assert d.car_type is None
 
     def test_no_engine_type_with_combustion_leaves_none(self) -> None:
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -194,7 +194,7 @@ class TestInsufficientSignal:
     def test_neither_flag_set_stays_none(self) -> None:
         # Parser hasn't determined drivetrain at all (e.g. backend
         # didn't ship battery_soc or engine block on a stale poll)
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -209,7 +209,7 @@ class TestSafeOnAnyInputShape:
     def test_missing_attributes_safe(self) -> None:
         # VehicleData missing some attributes (defensive
         # getattr with defaults in the helper)
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 
@@ -239,7 +239,7 @@ class TestBrandParserWiring:
         import inspect
 
         mod = importlib.import_module(
-            f"custom_components.vag_connect.cariad.api.{module_name}"
+            f"custom_components.mycupra_connect.cariad.api.{module_name}"
         )
         src = inspect.getsource(mod)
         assert "derive_car_type_if_missing" in src, (
@@ -251,7 +251,7 @@ class TestEndToEndDerivationExamples:
     """Mirror real-world scenarios end-to-end through the helper."""
 
     def _derive(self, **kwargs):
-        from custom_components.vag_connect.cariad._util import (
+        from custom_components.mycupra_connect.cariad._util import (
             derive_car_type_if_missing,
         )
 

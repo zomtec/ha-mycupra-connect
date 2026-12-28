@@ -33,7 +33,7 @@ from unittest.mock import MagicMock
 
 
 def _client() -> Any:
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     return SkodaClient(MagicMock(), "u@t.invalid", "pw")
 
@@ -79,7 +79,7 @@ def test_a_failing_channel_is_not_called_again_straight_away() -> None:
 
 def test_the_window_escalates_five_fifteen_thirty() -> None:
     """Same spacing as the portal breaker, so there is one shape in the codebase."""
-    from custom_components.vag_connect.cariad.api.skoda import (
+    from custom_components.mycupra_connect.cariad.api.skoda import (
         _OFFICIAL_5XX_BACKOFF_S,
     )
 

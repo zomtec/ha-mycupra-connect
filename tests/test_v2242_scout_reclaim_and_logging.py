@@ -21,11 +21,11 @@ report on every single poll. The reporter cannot act on it and we cannot either.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _map(payload: dict) -> VehicleData:
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         map_dataset_to_vehicle_data,
     )
     return map_dataset_to_vehicle_data(payload, VehicleData(vin="X"))
@@ -40,7 +40,7 @@ class TestUuidAliasSynonym:
         carrying a mapped UUID in ``key`` must register the two names as
         synonyms, so first() can reclaim the bare leaf once it consumes the
         alias. Without the pair the leaf stays in raw_unmapped_fields forever."""
-        from custom_components.vag_connect.cariad.auth._eu_data_act import (
+        from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
             _walk_fields,
         )
 
@@ -63,7 +63,7 @@ class TestUuidAliasSynonym:
     def test_an_unmapped_uuid_is_not_aliased(self) -> None:
         """The v2.17.5 guard: aliasing every generic point flooded the Scout
         with dozens of unmapped UUID rows. Only mapped UUIDs get the treatment."""
-        from custom_components.vag_connect.cariad.auth._eu_data_act import (
+        from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
             _walk_fields,
         )
 
@@ -84,7 +84,7 @@ class TestUuidAliasSynonym:
         This is the machinery ascent/descent disambiguation rides on."""
         import inspect
 
-        from custom_components.vag_connect.cariad.auth import _eu_data_act as m
+        from custom_components.mycupra_connect.cariad.auth import _eu_data_act as m
 
         src = inspect.getsource(m)
         assert "_syn_out.setdefault(fname, set()).add(prefix)" in src
@@ -149,7 +149,7 @@ class TestValueTypeCompanionConsumed:
         short-circuits and the companion is silently never consumed again."""
         import inspect
 
-        from custom_components.vag_connect.cariad.auth import _eu_data_act as m
+        from custom_components.mycupra_connect.cariad.auth import _eu_data_act as m
 
         src = inspect.getsource(m)
         for var in ("_cur_kwh", "_max_kwh", "_asc_slope", "_desc_slope"):
@@ -168,7 +168,7 @@ def test_ola_403_retry_is_debug_not_warning() -> None:
     exhausted, and the Repair issue, both stay."""
     import inspect
 
-    from custom_components.vag_connect.cariad.api import seat_cupra
+    from custom_components.mycupra_connect.cariad.api import seat_cupra
 
     src = inspect.getsource(seat_cupra)
     idx = src.find("retrying with fallback header-set")
@@ -181,7 +181,7 @@ def test_ola_403_retry_is_debug_not_warning() -> None:
 def test_vwde_resume_failure_states_the_reason() -> None:
     import inspect
 
-    from custom_components.vag_connect.cariad.api import base
+    from custom_components.mycupra_connect.cariad.api import base
 
     src = inspect.getsource(base)
     idx = src.find("could not silently")
@@ -198,7 +198,7 @@ def test_vwde_generic_failure_still_redacts_the_message() -> None:
     __str__, and that URL carries access_token and id_token JWTs."""
     import inspect
 
-    from custom_components.vag_connect.cariad.api import base
+    from custom_components.mycupra_connect.cariad.api import base
 
     src = inspect.getsource(base)
     idx = src.find("message redacted, see DEBUG")
@@ -210,7 +210,7 @@ def test_vwde_generic_failure_still_redacts_the_message() -> None:
 def test_historical_import_names_its_failure_mode() -> None:
     import inspect
 
-    from custom_components.vag_connect import coordinator
+    from custom_components.mycupra_connect import coordinator
 
     src = inspect.getsource(coordinator.VagConnectCoordinator.async_import_historical_export)
     assert "last_no_data_reason" in src, (
@@ -225,7 +225,7 @@ def test_historical_import_names_its_failure_mode() -> None:
 def test_repair_logs_are_english() -> None:
     import inspect
 
-    from custom_components.vag_connect import repairs
+    from custom_components.mycupra_connect import repairs
 
     src = inspect.getsource(repairs)
     assert "Repair-Issue erstellt" not in src

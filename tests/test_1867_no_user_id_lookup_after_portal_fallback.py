@@ -19,8 +19,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api import base as base_mod
-from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+from custom_components.mycupra_connect.cariad.api import base as base_mod
+from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
 
 def _run(brand: str, strategy: str, redirect_user_id: str | None,

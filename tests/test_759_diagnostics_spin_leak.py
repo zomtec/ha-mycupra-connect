@@ -16,7 +16,7 @@ Everything here is synthetic — never put a real VIN or S-PIN in a test.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.diagnostics import _scrub
+from custom_components.mycupra_connect.diagnostics import _scrub
 
 # The exact shape the options update-listener guarantees in `entry.data`
 # (__init__.py folds options into data and blanks entry.options).

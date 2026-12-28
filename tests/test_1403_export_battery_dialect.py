@@ -36,11 +36,11 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 #: @placidcasual98's export, as he reported it in #1403: the two charge-level
 #: names at 31, the two range names at 148, the platform, the charging error

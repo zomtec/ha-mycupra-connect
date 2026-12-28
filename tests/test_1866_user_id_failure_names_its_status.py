@@ -28,7 +28,7 @@ import logging
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.exceptions import APIError
 
 
 class _Boom:
@@ -51,7 +51,7 @@ class _Boom:
 
 
 async def _run(err: Exception) -> _Boom:
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     obj = _Boom(err)
     await SeatCupraClient._fetch_user_id(obj)  # type: ignore[arg-type]

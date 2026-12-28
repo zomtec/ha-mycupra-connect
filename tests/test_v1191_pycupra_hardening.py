@@ -31,7 +31,7 @@ from __future__ import annotations
 class TestCaptureRateLimitHeaders:
     def _new_client(self):
         """Build a CariadBaseClient instance without auth pipeline."""
-        from custom_components.vag_connect.cariad.api.base import (
+        from custom_components.mycupra_connect.cariad.api.base import (
             CariadBaseClient,
         )
         c = CariadBaseClient.__new__(CariadBaseClient)
@@ -117,7 +117,7 @@ class TestCaptureRateLimitHeaders:
 
 class TestVehicleDataQuotaFields:
     def test_field_exists_and_default_none(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="TEST")
         assert hasattr(d, "requests_remaining_today")
         assert hasattr(d, "requests_limit_today")
@@ -127,7 +127,7 @@ class TestVehicleDataQuotaFields:
         assert d.requests_reset_at is None
 
     def test_field_accepts_int(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
         d = VehicleData(vin="TEST")
         d.requests_remaining_today = 1499
         d.requests_limit_today = 1500
@@ -142,12 +142,12 @@ class TestVehicleDataQuotaFields:
 
 class TestSensorExposure:
     def test_sensor_description_present(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert "requests_remaining_today" in keys
 
     def test_sensor_is_diagnostic_category(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
         from homeassistant.helpers.entity import EntityCategory
         desc = next(
             (d for d in SENSOR_DESCRIPTIONS if d.key == "requests_remaining_today"),
@@ -157,7 +157,7 @@ class TestSensorExposure:
         assert desc.entity_category == EntityCategory.DIAGNOSTIC
 
     def test_sensor_has_translation_key(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
         desc = next(
             (d for d in SENSOR_DESCRIPTIONS if d.key == "requests_remaining_today"),
             None,
@@ -177,7 +177,7 @@ class TestTranslations:
         import json
         from pathlib import Path
         repo = Path(__file__).resolve().parent.parent
-        path = repo / "custom_components/vag_connect/strings.json"
+        path = repo / "custom_components/mycupra_connect/strings.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         assert "requests_remaining_today" in data["entity"]["sensor"]
         name = data["entity"]["sensor"]["requests_remaining_today"]["name"]
@@ -187,7 +187,7 @@ class TestTranslations:
         import json
         from pathlib import Path
         repo = Path(__file__).resolve().parent.parent
-        path = repo / "custom_components/vag_connect/translations/de.json"
+        path = repo / "custom_components/mycupra_connect/translations/de.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         assert "requests_remaining_today" in data["entity"]["sensor"]
         name = data["entity"]["sensor"]["requests_remaining_today"]["name"]

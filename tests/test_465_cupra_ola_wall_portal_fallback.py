@@ -22,15 +22,15 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.exceptions import APIError
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _BASE = "https://ola.prod.code.seat.cloud.vwgroup.com"
 _VIN = "TESTVIN00WALL01"
 
 
 def _seatcupra(brand="cupra"):
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     client = SeatCupraClient(MagicMock(), brand, "u@t.de", "pw")
     client._user_id = "uid-123"
@@ -188,7 +188,7 @@ class TestManualRefreshRevivesLikePollLoop:
     def _coord(self):
         import threading
 
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()

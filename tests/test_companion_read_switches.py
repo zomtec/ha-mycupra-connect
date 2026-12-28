@@ -7,9 +7,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.switch import (
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.switch import (
     COMPANION_READS,
     VagCompanionReadSwitch,
     _companion_read_switches,

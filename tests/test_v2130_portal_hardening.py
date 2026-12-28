@@ -14,7 +14,7 @@ import io
 import json
 import zipfile
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _parse_ts,
     _unzip_json,
     _walk_fields,

@@ -29,7 +29,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.porsche import PorscheClient
+from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
 
 _VIN = "WP0ZZZ99ZTS300001"
 
@@ -146,7 +146,7 @@ class TestWakeIsAFreshStatusRead:
     async def test_wake_asks_for_the_same_measurements_as_a_poll(self) -> None:
         # The app's refresh service sends wakeUpJob with its full measurement
         # set, not with one key, so the wake read must not shrink to one key.
-        from custom_components.vag_connect.cariad.api.porsche import _MEASUREMENTS
+        from custom_components.mycupra_connect.cariad.api.porsche import _MEASUREMENTS
 
         c = _client()
         c._get = AsyncMock(return_value={})

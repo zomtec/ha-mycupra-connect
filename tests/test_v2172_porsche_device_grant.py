@@ -16,8 +16,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth.porsche import PorscheOneDeviceAuth
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.auth.porsche import PorscheOneDeviceAuth
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     TokenExpiredError,
 )

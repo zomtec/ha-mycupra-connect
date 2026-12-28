@@ -12,7 +12,7 @@ scope / VWGMBB01DELIV1 audience). This module pins that foundation.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._device_grant import (
+from custom_components.mycupra_connect.cariad.auth._device_grant import (
     DeviceAuthorizationGrant,
     VWEU_DAG_CLIENT_ID,
     VWEU_DAG_SCOPE,

@@ -35,11 +35,11 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.cariad.vehicle_cache import (
+from custom_components.mycupra_connect.cariad.vehicle_cache import (
     drop_state_from_cache,
     drop_state_to_cache,
 )
-from custom_components.vag_connect.coordinator import (
+from custom_components.mycupra_connect.coordinator import (
     _DROP_RETRY_MAX_STREAK,
     _drop_anchor_advanced,
 )
@@ -185,7 +185,7 @@ def test_a_garbage_anchor_does_not_raise() -> None:
 
 def _coordinator_src() -> list[str]:
     path = (Path(__file__).resolve().parent.parent / "custom_components"
-            / "vag_connect" / "coordinator.py")
+            / "mycupra_connect" / "coordinator.py")
     return path.read_text(encoding="utf-8").splitlines()
 
 

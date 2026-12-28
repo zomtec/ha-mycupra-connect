@@ -14,12 +14,12 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta, timezone
 
-from custom_components.vag_connect.cariad._channel_merge import (
+from custom_components.mycupra_connect.cariad._channel_merge import (
     _HELD_FRESHNESS_MARGIN_S,
     gather_and_merge,
     merge_channels,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _VIN = "WVWTEST0000FAKE01"
 _T0 = datetime(2026, 11, 1, 8, 0, tzinfo=timezone.utc)

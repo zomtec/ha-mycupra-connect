@@ -14,7 +14,7 @@ fields it needs, grounded on the exact shapes captured live on 2026-08-26:
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._authproxy import (
+from custom_components.mycupra_connect.cariad._authproxy import (
     AuthproxyRelation,
     mbb_eligibility,
     parse_relation_detail,

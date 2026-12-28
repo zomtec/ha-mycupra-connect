@@ -34,7 +34,7 @@ def _coord(field_sources=None, **extra):
 
 
 def _entity(coord, data_key):
-    from custom_components.vag_connect.entity_base import VagConnectEntity
+    from custom_components.mycupra_connect.entity_base import VagConnectEntity
 
     e = VagConnectEntity(coord, VIN, "k")
     e.entity_description = MagicMock()

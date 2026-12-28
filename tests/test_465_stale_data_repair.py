@@ -13,8 +13,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect.coordinator import _capture_age_s
-from custom_components.vag_connect import repairs
+from custom_components.mycupra_connect.coordinator import _capture_age_s
+from custom_components.mycupra_connect import repairs
 
 
 def test_capture_age_from_aware_and_naive_datetime() -> None:

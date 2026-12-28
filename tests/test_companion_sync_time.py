@@ -14,11 +14,11 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.resources import extract_app_strings
-from custom_components.vag_connect.companion.screen import parse_ui_dump
-from custom_components.vag_connect.companion.sync_time import (
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.resources import extract_app_strings
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.companion.sync_time import (
     SyncAge,
     find_sync_line,
     parse_sync_line,
@@ -188,7 +188,7 @@ async def test_no_line_no_time():
 
 @pytest.mark.asyncio
 async def test_the_time_reaches_vehicle_data():
-    from custom_components.vag_connect.companion.client import CompanionClient
+    from custom_components.mycupra_connect.companion.client import CompanionClient
 
     client = CompanionClient.__new__(CompanionClient)
     client._brand, client._vin, client._last_data = "volkswagen", "WVWZZZAUZFW000000", None
@@ -233,7 +233,7 @@ async def test_a_restored_time_that_cannot_be_right_is_ignored(restored):
 def test_setup_seeds_the_channel_from_the_snapshot(stored):
     from types import SimpleNamespace
 
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     seeded = []
     coordinator = SimpleNamespace(
@@ -247,7 +247,7 @@ def test_setup_seeds_the_channel_from_the_snapshot(stored):
 def test_setup_seeds_nothing_for_a_cloud_client():
     from types import SimpleNamespace
 
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coordinator = SimpleNamespace(_cariad_client=object(),
                                   vehicles={"VIN1": {"companion_app_synced_at": "2026-10-05T09:27:50+00:00"}})
@@ -257,7 +257,7 @@ def test_setup_seeds_nothing_for_a_cloud_client():
 # ── new car data ends a request-limit pause ───────────────────────────────────
 
 def _paused_channel(phone, clock):
-    from custom_components.vag_connect.companion.channel import _RATE_LIMIT_BACKOFF_S
+    from custom_components.mycupra_connect.companion.channel import _RATE_LIMIT_BACKOFF_S
 
     channel = CompanionChannel(phone, PRESETS["volkswagen"], time_fn=lambda: 0.0,
                                wall_clock_fn=lambda: clock[0])
@@ -353,7 +353,7 @@ async def test_a_trip_already_new_on_the_tripping_read_is_the_baseline():
     channel = CompanionChannel(phone, PRESETS["volkswagen"], time_fn=lambda: 0.0,
                                wall_clock_fn=lambda: clock[0])
     await channel.read()  # before the pause
-    from custom_components.vag_connect.companion.channel import _RATE_LIMIT_BACKOFF_S
+    from custom_components.mycupra_connect.companion.channel import _RATE_LIMIT_BACKOFF_S
     channel.restore_rate_limit(clock[0] + _RATE_LIMIT_BACKOFF_S)
     phone.trip = "Last driven: 4 kilometres."
     await channel.read()

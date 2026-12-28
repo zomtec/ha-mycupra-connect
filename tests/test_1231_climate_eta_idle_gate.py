@@ -14,8 +14,8 @@ only ever fires on an explicit OFF, never on unknown.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad._channel_merge import _LIVE_SUPERSEDE
-from custom_components.vag_connect.cariad.vehicle_cache import reconcile
+from custom_components.mycupra_connect.cariad._channel_merge import _LIVE_SUPERSEDE
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 
 def test_eta_zeroed_when_off_and_replayed() -> None:

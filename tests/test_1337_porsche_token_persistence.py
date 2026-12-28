@@ -15,11 +15,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.porsche import PorscheClient
-from custom_components.vag_connect.cariad.models import TokenSet
-from custom_components.vag_connect.config_flow import _validate_credentials
+from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
+from custom_components.mycupra_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.config_flow import _validate_credentials
 
-_CREATE = "custom_components.vag_connect.cariad.CariadClientFactory.create"
+_CREATE = "custom_components.mycupra_connect.cariad.CariadClientFactory.create"
 
 
 def _bare_client() -> PorscheClient:
@@ -118,7 +118,7 @@ async def test_reauth_overwrites_token_store_with_fresh_token() -> None:
     # The coordinator prefers the persisted store; on reauth it still holds the
     # DEAD token. The entry.data bridge is only promoted when the store is empty,
     # so a reauth MUST overwrite the store or it loops. This covers that fix.
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
     flow = VagConnectConfigFlow()
     flow.hass = MagicMock()
     saved: list[TokenSet] = []
@@ -130,10 +130,10 @@ async def test_reauth_overwrites_token_store_with_fresh_token() -> None:
             saved.append(ts)
 
     with patch(
-        "custom_components.vag_connect.cariad.auth._token_storage.TokenStorage",
+        "custom_components.mycupra_connect.cariad.auth._token_storage.TokenStorage",
         _FakeTS,
     ), patch(
-        "custom_components.vag_connect.cariad.auth._token_storage.storage_key_for_entry",
+        "custom_components.mycupra_connect.cariad.auth._token_storage.storage_key_for_entry",
         return_value="k",
     ), patch("homeassistant.helpers.storage.Store", MagicMock()):
         await flow._persist_porsche_token_store("e1", {
@@ -147,7 +147,7 @@ async def test_reauth_overwrites_token_store_with_fresh_token() -> None:
 
 @pytest.mark.asyncio
 async def test_reauth_store_overwrite_is_noop_without_token() -> None:
-    from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
     flow = VagConnectConfigFlow()
     flow.hass = MagicMock()
     # tok=None → no save, no crash (fail-soft)

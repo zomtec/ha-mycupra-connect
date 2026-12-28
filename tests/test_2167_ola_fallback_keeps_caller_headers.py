@@ -58,7 +58,7 @@ class _Session:
 
 @pytest.fixture(autouse=True)
 def _no_real_sleeping(monkeypatch: pytest.MonkeyPatch) -> None:
-    from custom_components.vag_connect.cariad.api import base
+    from custom_components.mycupra_connect.cariad.api import base
 
     async def _fake_sleep(_seconds: float) -> None:
         return None
@@ -67,7 +67,7 @@ def _no_real_sleeping(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _client(brand: str, session: _Session) -> Any:
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
 
     c = SeatCupraClient(MagicMock(), brand, "u@t.invalid", "pw")
     c._session = session  # type: ignore[assignment]
@@ -81,7 +81,7 @@ def _run(coro: Any) -> Any:
 
 @pytest.mark.parametrize("brand", ["seat", "cupra"])
 def test_the_403_fallback_sends_the_sectoken_and_the_fallback_version(brand: str) -> None:
-    from custom_components.vag_connect.cariad._ola_headers import get_ola_headers
+    from custom_components.mycupra_connect.cariad._ola_headers import get_ola_headers
 
     session = _Session([403, 200])
     c = _client(brand, session)
@@ -118,7 +118,7 @@ def test_a_caller_header_still_wins_on_the_first_attempt() -> None:
 
 
 def test_a_403_from_another_host_is_not_retried_with_the_fallback_set() -> None:
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     session = _Session([403])
     c = _client("seat", session)
@@ -132,7 +132,7 @@ def test_a_server_error_retry_keeps_the_app_set_of_the_attempt_it_repeats() -> N
     """500 on the first attempt, 403 on its retry, then the fallback: the
     retry repeats the primary set, the fallback after the 403 sends the
     fallback set, and the SecToken rides along on all three."""
-    from custom_components.vag_connect.cariad._ola_headers import get_ola_headers
+    from custom_components.mycupra_connect.cariad._ola_headers import get_ola_headers
 
     session = _Session([500, 403, 200])
     c = _client("seat", session)

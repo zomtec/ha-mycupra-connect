@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 def _vw_client():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
     client = VWEUClient.__new__(VWEUClient)
     client._vehicle_metadata = {}
     return client
@@ -68,7 +68,7 @@ def test_active_ventilation_status_container_variant() -> None:
 
 
 def test_battery_support_sensor_registered_and_phantom_protected() -> None:
-    from custom_components.vag_connect.sensor import (
+    from custom_components.mycupra_connect.sensor import (
         _DATA_PRESENT_REQUIRED,
         SENSOR_DESCRIPTIONS,
     )
@@ -79,6 +79,6 @@ def test_battery_support_sensor_registered_and_phantom_protected() -> None:
 
 
 def test_battery_support_translation_in_all_locales() -> None:
-    trans = Path("custom_components/vag_connect/translations")
+    trans = Path("custom_components/mycupra_connect/translations")
     for f in trans.glob("*.json"):
         assert '"battery_support_state"' in f.read_text(encoding="utf-8"), f.name

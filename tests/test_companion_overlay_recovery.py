@@ -14,12 +14,12 @@ import time
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import (
+from custom_components.mycupra_connect.companion.channel import (
     CompanionChannel,
     CompanionWriteBlocked,
 )
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.screen import find_overlay, parse_ui_dump
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.screen import find_overlay, parse_ui_dump
 
 
 def _dump(nodes: str) -> str:
@@ -81,7 +81,7 @@ def _make_writable_vw():
     still need coverage, so restore a climate action here."""
     from dataclasses import replace
 
-    from custom_components.vag_connect.companion.presets import ActionSelector
+    from custom_components.mycupra_connect.companion.presets import ActionSelector
 
     return replace(
         PRESETS["volkswagen"],
@@ -159,7 +159,7 @@ class TestWriteMinInterval:
 
     @pytest.mark.asyncio
     async def test_second_tap_too_soon_is_blocked(self) -> None:
-        from custom_components.vag_connect.companion.channel import (
+        from custom_components.mycupra_connect.companion.channel import (
             _WRITE_MIN_INTERVAL_S,
         )
 
@@ -176,7 +176,7 @@ class TestWriteMinInterval:
 
     @pytest.mark.asyncio
     async def test_tap_allowed_after_the_interval(self) -> None:
-        from custom_components.vag_connect.companion.channel import (
+        from custom_components.mycupra_connect.companion.channel import (
             _WRITE_MIN_INTERVAL_S,
         )
 

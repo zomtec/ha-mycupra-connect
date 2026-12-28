@@ -21,7 +21,7 @@ _VW = "9b58543e-1c15-4193-91d5-8a14145bebb0@apps_vw-dilab_com"
 
 
 def _cookie_client(brand: str) -> str:
-    from custom_components.vag_connect.cariad.auth._eu_data_act import (
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
         EUDataActConnector,
     )
     return EUDataActConnector(object(), brand=brand)._client_id  # type: ignore[arg-type]
@@ -41,7 +41,7 @@ def test_cookie_reader_uses_own_client_per_brand() -> None:
 
 
 def test_portal_login_path_uses_own_client_per_brand() -> None:
-    from custom_components.vag_connect.cariad.auth._data_act_portal import (
+    from custom_components.mycupra_connect.cariad.auth._data_act_portal import (
         _brand_client_id,
     )
     assert _brand_client_id("audi") == _AUDI
@@ -57,7 +57,7 @@ def test_portal_login_path_uses_own_client_per_brand() -> None:
 def test_both_consumers_agree_on_every_brand() -> None:
     # The cookie reader and the token/device-grant login must never disagree on a
     # brand's portal client — a drift would make one channel silently anonymous.
-    from custom_components.vag_connect.cariad.auth._data_act_portal import (
+    from custom_components.mycupra_connect.cariad.auth._data_act_portal import (
         _brand_client_id,
     )
     for brand in (

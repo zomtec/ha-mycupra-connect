@@ -142,7 +142,7 @@ def test_device_info_dict_reads_the_dataclass_without_mapping_access():
         """Newer Home Assistant's DeviceInfo, failing on the deprecated access."""
 
         def as_dict(self):
-            return {"identifiers": {("vag_connect", "VIN")}, "sw_version": "1.0"}
+            return {"identifiers": {("mycupra_connect", "VIN")}, "sw_version": "1.0"}
 
         def _deprecated(self, *_args, **_kwargs):
             raise AssertionError("DeviceInfo read as a mapping (breaks 2027.12.0)")
@@ -151,7 +151,7 @@ def test_device_info_dict_reads_the_dataclass_without_mapping_access():
         __iter__ = None
 
     assert _device_info_dict(_DataclassDeviceInfo()) == {
-        "identifiers": {("vag_connect", "VIN")}, "sw_version": "1.0",
+        "identifiers": {("mycupra_connect", "VIN")}, "sw_version": "1.0",
     }
     # the TypedDict of the older versions is a plain dict
     assert _device_info_dict({"sw_version": "1.0"}) == {"sw_version": "1.0"}
@@ -161,7 +161,7 @@ def test_device_info_dict_reads_the_dataclass_without_mapping_access():
 
 class TestEntityBase:
     def test_unique_id_is_vin_plus_key(self):
-        from custom_components.vag_connect.entity_base import VagConnectEntity
+        from custom_components.mycupra_connect.entity_base import VagConnectEntity
         coord = _make_coordinator()
         e = VagConnectEntity(coord, "VIN123", "key_test")
         assert e._attr_unique_id == "VIN123_key_test"
@@ -169,47 +169,47 @@ class TestEntityBase:
     def test_parallel_updates_is_zero(self):
         # b13 — HA reads PARALLEL_UPDATES as a MODULE-level constant on each
         # platform (an entity attr is a no-op), so assert it there.
-        import custom_components.vag_connect.sensor as sensor_mod
+        import custom_components.mycupra_connect.sensor as sensor_mod
         assert sensor_mod.PARALLEL_UPDATES == 0
 
     def test_has_entity_name_true(self):
-        from custom_components.vag_connect.entity_base import VagConnectEntity
+        from custom_components.mycupra_connect.entity_base import VagConnectEntity
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         e = VagConnectEntity(coord, vin, "test")
         assert e._attr_has_entity_name is True
 
     def test_vehicle_property_returns_data(self):
-        from custom_components.vag_connect.entity_base import VagConnectEntity
+        from custom_components.mycupra_connect.entity_base import VagConnectEntity
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         e = VagConnectEntity(coord, vin, "test")
         assert e._vehicle["battery_soc"] == 80
 
     def test_vehicle_safe_when_data_none(self):
-        from custom_components.vag_connect.entity_base import VagConnectEntity
+        from custom_components.mycupra_connect.entity_base import VagConnectEntity
         coord = _make_coordinator()
         coord.data = None
         e = VagConnectEntity(coord, "VIN999", "test")
         assert e._vehicle == {}
 
     def test_device_info_uses_vin_as_identifier(self):
-        from custom_components.vag_connect.entity_base import VagConnectEntity
+        from custom_components.mycupra_connect.entity_base import VagConnectEntity
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         e = VagConnectEntity(coord, vin, "test")
         info = _device_info_dict(e.device_info)
-        from custom_components.vag_connect.const import DOMAIN
+        from custom_components.mycupra_connect.const import DOMAIN
         assert (DOMAIN, vin) in info["identifiers"]
 
     def test_device_info_fallback_name(self):
-        from custom_components.vag_connect.entity_base import _device_name
+        from custom_components.mycupra_connect.entity_base import _device_name
         v = {"vin": "WVGABC123456", "model": None}
         name = _device_name(v, "volkswagen")
         assert "123456" in name
 
     def test_device_info_sw_version(self):
-        from custom_components.vag_connect.entity_base import VagConnectEntity
+        from custom_components.mycupra_connect.entity_base import VagConnectEntity
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         e = VagConnectEntity(coord, vin, "test")
@@ -221,7 +221,7 @@ class TestEntityBase:
 class TestSensor:
     def test_setup_creates_entities_for_ev(self):
         import asyncio
-        from custom_components.vag_connect.sensor import async_setup_entry
+        from custom_components.mycupra_connect.sensor import async_setup_entry
         coord = _make_coordinator()
         entry = _make_entry(coord)
         added = []
@@ -232,7 +232,7 @@ class TestSensor:
         assert len(added) > 0
 
     def test_sensor_native_value(self):
-        from custom_components.vag_connect.sensor import VagConnectSensor, VagSensorDescription
+        from custom_components.mycupra_connect.sensor import VagConnectSensor, VagSensorDescription
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         desc = VagSensorDescription(key="battery_soc", data_key="battery_soc")
@@ -240,7 +240,7 @@ class TestSensor:
         assert s.native_value == 80
 
     def test_sensor_none_when_key_missing(self):
-        from custom_components.vag_connect.sensor import VagConnectSensor, VagSensorDescription
+        from custom_components.mycupra_connect.sensor import VagConnectSensor, VagSensorDescription
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         desc = VagSensorDescription(key="nonexistent", data_key="nonexistent")
@@ -249,7 +249,7 @@ class TestSensor:
 
     def test_combustion_sensors_skipped_for_ev(self):
         import asyncio
-        from custom_components.vag_connect.sensor import async_setup_entry
+        from custom_components.mycupra_connect.sensor import async_setup_entry
         coord = _make_coordinator()
         entry = _make_entry(coord)
         added = []
@@ -266,7 +266,7 @@ class TestSensor:
 
 class TestBinarySensor:
     def test_is_on_true(self):
-        from custom_components.vag_connect.binary_sensor import VagConnectBinarySensor, VagBinarySensorDescription
+        from custom_components.mycupra_connect.binary_sensor import VagConnectBinarySensor, VagBinarySensorDescription
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         desc = VagBinarySensorDescription(key="doors_locked", data_key="doors_locked")
@@ -274,7 +274,7 @@ class TestBinarySensor:
         assert b.is_on is True
 
     def test_is_on_false(self):
-        from custom_components.vag_connect.binary_sensor import VagConnectBinarySensor, VagBinarySensorDescription
+        from custom_components.mycupra_connect.binary_sensor import VagConnectBinarySensor, VagBinarySensorDescription
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["doors_open"] = False
@@ -283,7 +283,7 @@ class TestBinarySensor:
         assert b.is_on is False
 
     def test_is_on_none_when_data_none(self):
-        from custom_components.vag_connect.binary_sensor import VagConnectBinarySensor, VagBinarySensorDescription
+        from custom_components.mycupra_connect.binary_sensor import VagConnectBinarySensor, VagBinarySensorDescription
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["is_driving"] = None
@@ -292,7 +292,7 @@ class TestBinarySensor:
         assert b.is_on is None
 
     def test_door_sensor_is_on(self):
-        from custom_components.vag_connect.binary_sensor import VagDoorSensor
+        from custom_components.mycupra_connect.binary_sensor import VagDoorSensor
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["doors_individual"] = {"frontLeft": True}
@@ -301,7 +301,7 @@ class TestBinarySensor:
 
     def test_setup_creates_door_sensors(self):
         import asyncio
-        from custom_components.vag_connect.binary_sensor import async_setup_entry
+        from custom_components.mycupra_connect.binary_sensor import async_setup_entry
         coord = _make_coordinator()
         entry = _make_entry(coord)
         added = []
@@ -317,14 +317,14 @@ class TestBinarySensor:
 
 class TestLock:
     def test_lock_is_locked(self):
-        from custom_components.vag_connect.lock import VagDoorLock
+        from custom_components.mycupra_connect.lock import VagDoorLock
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         lock = VagDoorLock(coord, vin)
         assert lock.is_locked is True
 
     def test_lock_is_unlocked(self):
-        from custom_components.vag_connect.lock import VagDoorLock
+        from custom_components.mycupra_connect.lock import VagDoorLock
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["doors_locked"] = False
@@ -333,7 +333,7 @@ class TestLock:
 
     def test_lock_async_lock(self):
         import asyncio
-        from custom_components.vag_connect.lock import VagDoorLock
+        from custom_components.mycupra_connect.lock import VagDoorLock
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         lock = VagDoorLock(coord, vin)
@@ -342,7 +342,7 @@ class TestLock:
 
     def test_lock_async_unlock(self):
         import asyncio
-        from custom_components.vag_connect.lock import VagDoorLock
+        from custom_components.mycupra_connect.lock import VagDoorLock
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         lock = VagDoorLock(coord, vin)
@@ -350,7 +350,7 @@ class TestLock:
         coord.async_unlock.assert_called_once_with(vin)
 
     def test_lock_unique_id(self):
-        from custom_components.vag_connect.lock import VagDoorLock
+        from custom_components.mycupra_connect.lock import VagDoorLock
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         lock = VagDoorLock(coord, vin)
@@ -361,7 +361,7 @@ class TestLock:
 
 class TestSwitch:
     def test_lock_switch_is_on(self):
-        from custom_components.vag_connect.switch import VagLockSwitch
+        from custom_components.mycupra_connect.switch import VagLockSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagLockSwitch(coord, vin)
@@ -369,7 +369,7 @@ class TestSwitch:
 
     def test_lock_switch_turn_on(self):
         import asyncio
-        from custom_components.vag_connect.switch import VagLockSwitch
+        from custom_components.mycupra_connect.switch import VagLockSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagLockSwitch(coord, vin)
@@ -378,7 +378,7 @@ class TestSwitch:
 
     def test_lock_switch_turn_off(self):
         import asyncio
-        from custom_components.vag_connect.switch import VagLockSwitch
+        from custom_components.mycupra_connect.switch import VagLockSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagLockSwitch(coord, vin)
@@ -386,7 +386,7 @@ class TestSwitch:
         coord.async_unlock.assert_called_once_with(vin)
 
     def test_charging_switch_is_on_when_charging(self):
-        from custom_components.vag_connect.switch import VagChargingSwitch
+        from custom_components.mycupra_connect.switch import VagChargingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         # A channel that leaves the parsed boolean unset falls back to the state.
@@ -398,7 +398,7 @@ class TestSwitch:
     def test_charging_switch_prefers_the_parsed_boolean(self):
         # Companion 4.3.2 narrates "Currently charging" / "Target charge level
         # reached": the parser's is_charging is right where a state list is not.
-        from custom_components.vag_connect.switch import VagChargingSwitch
+        from custom_components.mycupra_connect.switch import VagChargingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["charging_state"] = "Currently charging"
@@ -409,7 +409,7 @@ class TestSwitch:
         assert VagChargingSwitch(coord, vin).is_on is False
 
     def test_charging_switch_is_off_when_not_charging(self):
-        from custom_components.vag_connect.switch import VagChargingSwitch
+        from custom_components.mycupra_connect.switch import VagChargingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["charging_state"] = "READY_FOR_CHARGING"
@@ -417,14 +417,14 @@ class TestSwitch:
         assert s.is_on is False
 
     def test_climatisation_switch_is_off(self):
-        from custom_components.vag_connect.switch import VagClimatisationSwitch
+        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagClimatisationSwitch(coord, vin)
         assert s.is_on is False
 
     def test_climatisation_switch_is_on(self):
-        from custom_components.vag_connect.switch import VagClimatisationSwitch
+        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["climatisation_state"] = "HEATING"
@@ -433,7 +433,7 @@ class TestSwitch:
         assert s.is_on is True
 
     def test_departure_timer_switch_enabled(self):
-        from custom_components.vag_connect.switch import VagDepartureTimerSwitch
+        from custom_components.mycupra_connect.switch import VagDepartureTimerSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagDepartureTimerSwitch(coord, vin, 1)
@@ -441,7 +441,7 @@ class TestSwitch:
 
     def test_departure_timer_switch_turn_on(self):
         import asyncio
-        from custom_components.vag_connect.switch import VagDepartureTimerSwitch
+        from custom_components.mycupra_connect.switch import VagDepartureTimerSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagDepartureTimerSwitch(coord, vin, 2)
@@ -456,7 +456,7 @@ class TestSwitch:
 class TestButton:
     def test_flash_button_press(self):
         import asyncio
-        from custom_components.vag_connect.button import VagFlashButton
+        from custom_components.mycupra_connect.button import VagFlashButton
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         b = VagFlashButton(coord, vin)
@@ -465,7 +465,7 @@ class TestButton:
 
     def test_refresh_button_press(self):
         import asyncio
-        from custom_components.vag_connect.button import VagRefreshButton
+        from custom_components.mycupra_connect.button import VagRefreshButton
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         b = VagRefreshButton(coord, vin)
@@ -474,7 +474,7 @@ class TestButton:
 
     def test_wake_button_press(self):
         import asyncio
-        from custom_components.vag_connect.button import VagWakeButton
+        from custom_components.mycupra_connect.button import VagWakeButton
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         b = VagWakeButton(coord, vin)
@@ -483,7 +483,7 @@ class TestButton:
 
     def test_setup_creates_three_buttons_per_vehicle(self):
         import asyncio
-        from custom_components.vag_connect.button import async_setup_entry
+        from custom_components.mycupra_connect.button import async_setup_entry
         coord = _make_coordinator()
         entry = _make_entry(coord)
         added = []
@@ -499,7 +499,7 @@ class TestButton:
 
 class TestNumber:
     def test_native_value_target_soc(self):
-        from custom_components.vag_connect.number import VagConnectNumber, VagNumberDescription
+        from custom_components.mycupra_connect.number import VagConnectNumber, VagNumberDescription
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         desc = VagNumberDescription(key="target_soc", data_key="target_soc")
@@ -507,7 +507,7 @@ class TestNumber:
         assert n.native_value == 80.0
 
     def test_native_value_none_safe(self):
-        from custom_components.vag_connect.number import VagConnectNumber, VagNumberDescription
+        from custom_components.mycupra_connect.number import VagConnectNumber, VagNumberDescription
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["target_soc"] = None
@@ -517,7 +517,7 @@ class TestNumber:
 
     def test_set_target_soc(self):
         import asyncio
-        from custom_components.vag_connect.number import VagConnectNumber, VagNumberDescription
+        from custom_components.mycupra_connect.number import VagConnectNumber, VagNumberDescription
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         desc = VagNumberDescription(key="target_soc", data_key="target_soc")
@@ -527,7 +527,7 @@ class TestNumber:
 
     def test_set_clim_temperature(self):
         import asyncio
-        from custom_components.vag_connect.number import VagConnectNumber, VagNumberDescription
+        from custom_components.mycupra_connect.number import VagConnectNumber, VagNumberDescription
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         desc = VagNumberDescription(key="target_temperature", data_key="target_temperature")
@@ -540,7 +540,7 @@ class TestNumber:
 
 class TestDeviceTracker:
     def test_latitude_longitude(self):
-        from custom_components.vag_connect.device_tracker import VagConnectTracker
+        from custom_components.mycupra_connect.device_tracker import VagConnectTracker
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         t = VagConnectTracker(coord, vin)
@@ -548,7 +548,7 @@ class TestDeviceTracker:
         assert t.longitude == 11.576
 
     def test_source_type_gps(self):
-        from custom_components.vag_connect.device_tracker import VagConnectTracker
+        from custom_components.mycupra_connect.device_tracker import VagConnectTracker
         from homeassistant.components.device_tracker import SourceType
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
@@ -557,7 +557,7 @@ class TestDeviceTracker:
 
     def test_setup_only_creates_tracker_with_gps(self):
         import asyncio
-        from custom_components.vag_connect.device_tracker import async_setup_entry
+        from custom_components.mycupra_connect.device_tracker import async_setup_entry
         coord = _make_coordinator()
         entry = _make_entry(coord)
         added = []
@@ -569,7 +569,7 @@ class TestDeviceTracker:
 
     def test_setup_skips_vehicle_without_gps(self):
         import asyncio
-        from custom_components.vag_connect.device_tracker import async_setup_entry
+        from custom_components.mycupra_connect.device_tracker import async_setup_entry
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["latitude"] = None
@@ -588,8 +588,8 @@ class TestDeviceTracker:
         # must still spawn so it reads unavailable, instead of never appearing
         # and being orphaned/purged by HA.
         import asyncio
-        from custom_components.vag_connect.const import CONF_SUPPLEMENTARY_AUTHPROXY
-        from custom_components.vag_connect.device_tracker import async_setup_entry
+        from custom_components.mycupra_connect.const import CONF_SUPPLEMENTARY_AUTHPROXY
+        from custom_components.mycupra_connect.device_tracker import async_setup_entry
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["latitude"] = None
@@ -609,8 +609,8 @@ class TestDeviceTracker:
         # location is always bound to a tracker instead of never appearing / being
         # purged during a between-drives gap.
         import asyncio
-        from custom_components.vag_connect.const import CONF_STRATEGY
-        from custom_components.vag_connect.device_tracker import async_setup_entry
+        from custom_components.mycupra_connect.const import CONF_STRATEGY
+        from custom_components.mycupra_connect.device_tracker import async_setup_entry
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["latitude"] = None
@@ -628,7 +628,7 @@ class TestDeviceTracker:
 
 class TestClimate:
     def test_hvac_mode_off(self):
-        from custom_components.vag_connect.climate import VagClimate
+        from custom_components.mycupra_connect.climate import VagClimate
         from homeassistant.components.climate import HVACMode
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
@@ -639,7 +639,7 @@ class TestClimate:
         # b9 — hvac_mode derives from the parser-set climatisation_active boolean,
         # so an actively pre-conditioning car reads HEAT_COOL regardless of raw
         # state casing (VW/SEAT/CUPRA lowercase, Škoda uppercase).
-        from custom_components.vag_connect.climate import VagClimate
+        from custom_components.mycupra_connect.climate import VagClimate
         from homeassistant.components.climate import HVACMode
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
@@ -649,7 +649,7 @@ class TestClimate:
         assert c.hvac_mode == HVACMode.HEAT_COOL
 
     def test_hvac_mode_heat_uppercase(self):
-        from custom_components.vag_connect.climate import VagClimate
+        from custom_components.mycupra_connect.climate import VagClimate
         from homeassistant.components.climate import HVACMode
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
@@ -663,8 +663,8 @@ class TestClimate:
         # COMPLETED/UNKNOWN, SEAT/CUPRA unsupported) has climatisation_active=False,
         # so the climate entity must read OFF and MUST agree with the switch. The
         # b7 state deny-list wrongly read HEAT_COOL/on for these.
-        from custom_components.vag_connect.climate import VagClimate
-        from custom_components.vag_connect.switch import VagClimatisationSwitch
+        from custom_components.mycupra_connect.climate import VagClimate
+        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
         from homeassistant.components.climate import HVACMode
         for state in ("COMPLETED", "UNKNOWN", "unsupported"):
             coord = _make_coordinator()
@@ -677,7 +677,7 @@ class TestClimate:
             assert s.is_on is False, state  # climate and switch agree
 
     def test_current_temperature(self):
-        from custom_components.vag_connect.climate import VagClimate
+        from custom_components.mycupra_connect.climate import VagClimate
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         c = VagClimate(coord, vin)
@@ -689,7 +689,7 @@ class TestClimate:
         assert c.current_temperature == 21.5
 
     def test_target_temperature(self):
-        from custom_components.vag_connect.climate import VagClimate
+        from custom_components.mycupra_connect.climate import VagClimate
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         c = VagClimate(coord, vin)
@@ -700,14 +700,14 @@ class TestClimate:
 
 class TestRepairs:
     def test_raise_issue_creates_issue(self):
-        from custom_components.vag_connect.repairs import raise_issue_auth_required
+        from custom_components.mycupra_connect.repairs import raise_issue_auth_required
         hass = MagicMock()
         with patch("homeassistant.helpers.issue_registry.async_create_issue") as mock_create:
             raise_issue_auth_required(hass, "entry_123", "invalid_credentials")
         mock_create.assert_called_once()
 
     def test_clear_auth_issues_removes_all(self):
-        from custom_components.vag_connect.repairs import clear_auth_issues
+        from custom_components.mycupra_connect.repairs import clear_auth_issues
         hass = MagicMock()
         with patch("homeassistant.helpers.issue_registry.async_delete_issue") as mock_del:
             clear_auth_issues(hass, "entry_123")
@@ -732,7 +732,7 @@ class TestRepairs:
         assert mock_del.call_count == 11
 
     def test_unknown_reason_uses_auth_failed(self):
-        from custom_components.vag_connect.repairs import raise_issue_auth_required
+        from custom_components.mycupra_connect.repairs import raise_issue_auth_required
         import homeassistant.helpers.issue_registry as ir
         hass = MagicMock()
         with patch.object(ir, "async_create_issue") as mock_create:
@@ -746,7 +746,7 @@ class TestRepairs:
 class TestDiagnostics:
     def test_redacts_password_and_gps(self):
         import asyncio
-        from custom_components.vag_connect.diagnostics import async_get_config_entry_diagnostics
+        from custom_components.mycupra_connect.diagnostics import async_get_config_entry_diagnostics
         coord = _make_coordinator()
         coord._started = True
         entry = MagicMock()
@@ -768,7 +768,7 @@ class TestDiagnostics:
 
     def test_gps_redacted_in_vehicle(self):
         import asyncio
-        from custom_components.vag_connect.diagnostics import async_get_config_entry_diagnostics
+        from custom_components.mycupra_connect.diagnostics import async_get_config_entry_diagnostics
         coord = _make_coordinator()
         coord._started = True
         entry = MagicMock()
@@ -792,7 +792,7 @@ class TestDiagnostics:
         assert "_vehicle" not in veh
 
     def test_mask_vin_helper(self):
-        from custom_components.vag_connect.cariad._util import mask_vin
+        from custom_components.mycupra_connect.cariad._util import mask_vin
         assert mask_vin("WVGZZZ1KZAW123456") == "***123456"
         assert mask_vin(None) == "***"
         assert mask_vin("") == "***"
@@ -803,7 +803,7 @@ class TestDiagnostics:
 
 class TestServiceHelpers:
     def test_get_coordinator_finds_by_vin(self):
-        from custom_components.vag_connect.__init__ import _get_coordinator
+        from custom_components.mycupra_connect.__init__ import _get_coordinator
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         entry = MagicMock()
@@ -814,7 +814,7 @@ class TestServiceHelpers:
         assert result is coord
 
     def test_get_coordinator_returns_none_for_unknown_vin(self):
-        from custom_components.vag_connect.__init__ import _get_coordinator
+        from custom_components.mycupra_connect.__init__ import _get_coordinator
         coord = _make_coordinator()
         entry = MagicMock()
         entry.runtime_data = coord
@@ -840,7 +840,7 @@ class TestServiceHelpers:
 class TestSwitchExtended:
     def test_window_heating_turn_on(self):
         import asyncio
-        from custom_components.vag_connect.switch import VagWindowHeatingSwitch
+        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagWindowHeatingSwitch(coord, vin)
@@ -849,7 +849,7 @@ class TestSwitchExtended:
 
     def test_window_heating_turn_off(self):
         import asyncio
-        from custom_components.vag_connect.switch import VagWindowHeatingSwitch
+        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagWindowHeatingSwitch(coord, vin)
@@ -857,7 +857,7 @@ class TestSwitchExtended:
         coord.async_stop_window_heating.assert_called_once_with(vin)
 
     def test_window_heating_is_none_without_vehicle(self):
-        from custom_components.vag_connect.switch import VagWindowHeatingSwitch
+        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["_vehicle"] = None
@@ -869,7 +869,7 @@ class TestSwitchExtended:
 
     def test_setup_creates_ev_switches(self):
         import asyncio
-        from custom_components.vag_connect.switch import async_setup_entry
+        from custom_components.mycupra_connect.switch import async_setup_entry
         coord = _make_coordinator()
         entry = _make_entry(coord)
         added = []
@@ -889,7 +889,7 @@ class TestSwitchExtended:
 class TestClimateExtended:
     def test_set_hvac_mode_heat(self):
         import asyncio
-        from custom_components.vag_connect.climate import VagClimate
+        from custom_components.mycupra_connect.climate import VagClimate
         from homeassistant.components.climate import HVACMode
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
@@ -901,7 +901,7 @@ class TestClimateExtended:
 
     def test_set_hvac_mode_off(self):
         import asyncio
-        from custom_components.vag_connect.climate import VagClimate
+        from custom_components.mycupra_connect.climate import VagClimate
         from homeassistant.components.climate import HVACMode
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
@@ -913,7 +913,7 @@ class TestClimateExtended:
 
     def test_set_temperature(self):
         import asyncio
-        from custom_components.vag_connect.climate import VagClimate
+        from custom_components.mycupra_connect.climate import VagClimate
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         c = VagClimate(coord, vin)
@@ -923,7 +923,7 @@ class TestClimateExtended:
         coord.async_set_climatisation_temperature.assert_called_once_with(vin, 22.5)
 
     def test_hvac_modes_list(self):
-        from custom_components.vag_connect.climate import VagClimate
+        from custom_components.mycupra_connect.climate import VagClimate
         from homeassistant.components.climate import HVACMode
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
@@ -932,7 +932,7 @@ class TestClimateExtended:
         assert HVACMode.OFF in c.hvac_modes
 
     def test_target_temperature_default_when_none(self):
-        from custom_components.vag_connect.climate import VagClimate, DEFAULT_TEMP
+        from custom_components.mycupra_connect.climate import VagClimate, DEFAULT_TEMP
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["target_temperature"] = None
@@ -941,7 +941,7 @@ class TestClimateExtended:
 
     def test_setup_creates_one_climate_per_vehicle(self):
         import asyncio
-        from custom_components.vag_connect.climate import async_setup_entry
+        from custom_components.mycupra_connect.climate import async_setup_entry
         coord = _make_coordinator()
         entry = _make_entry(coord)
         added = []
@@ -961,7 +961,7 @@ class TestNumberExtended:
 
     def test_setup_creates_ev_numbers(self):
         import asyncio
-        from custom_components.vag_connect.number import async_setup_entry
+        from custom_components.mycupra_connect.number import async_setup_entry
         coord = _make_coordinator()
         entry = _make_entry(coord)
         added = []
@@ -984,7 +984,7 @@ class TestNumberExtended:
         assert "max_charge_current" in keys
 
     def test_native_value_invalid_converts_to_none(self):
-        from custom_components.vag_connect.number import VagConnectNumber, VagNumberDescription
+        from custom_components.mycupra_connect.number import VagConnectNumber, VagNumberDescription
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["target_soc"] = "invalid"
@@ -997,7 +997,7 @@ class TestNumberExtended:
 
 class TestConfigFlowExtended:
     def _get_flow_class(self):
-        from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+        from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
         return VagConnectConfigFlow
 
     def test_reauth_step_shows_form(self):
@@ -1024,7 +1024,7 @@ class TestConfigFlowExtended:
         flow.hass = MagicMock()
         flow.hass.config_entries.async_get_entry = MagicMock(return_value=entry_mock)
         with patch(
-            "custom_components.vag_connect.config_flow._validate_credentials",
+            "custom_components.mycupra_connect.config_flow._validate_credentials",
             side_effect=ValueError("invalid_credentials"),
         ):
             result = asyncio.run(
@@ -1052,7 +1052,7 @@ class TestConfigFlowExtended:
         assert result["step_id"] == "reconfigure"
 
     def test_user_schema_prefilled(self):
-        from custom_components.vag_connect.config_flow import _credentials_schema
+        from custom_components.mycupra_connect.config_flow import _credentials_schema
         schema = _credentials_schema(brand="skoda", username="u@s.cz", scan_interval=10)
         assert schema is not None
 
@@ -1063,7 +1063,7 @@ class TestCoordinatorActions:
     """Test coordinator action methods via executor job mocking."""
 
     def setup_method(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         from unittest.mock import MagicMock, AsyncMock
         hass = MagicMock()
         hass.async_add_executor_job = AsyncMock(return_value=None)
@@ -1114,7 +1114,7 @@ class TestCoordinatorActions:
     def test_push_update_success_logs_once_on_reconnect(self):
         import asyncio
         self.coord._was_available = False  # Simulate was offline
-        with patch("custom_components.vag_connect.coordinator._LOGGER") as mock_log:
+        with patch("custom_components.mycupra_connect.coordinator._LOGGER") as mock_log:
             asyncio.run(
                 self.coord._async_push_update({"VIN123": {}}, success=True)
             )
@@ -1124,7 +1124,7 @@ class TestCoordinatorActions:
     def test_push_update_failure_logs_once_when_going_offline(self):
         import asyncio
         self.coord._was_available = True
-        with patch("custom_components.vag_connect.coordinator._LOGGER") as mock_log:
+        with patch("custom_components.mycupra_connect.coordinator._LOGGER") as mock_log:
             asyncio.run(
                 self.coord._async_push_update({}, success=False)
             )
@@ -1135,7 +1135,7 @@ class TestCoordinatorActions:
     def test_push_update_failure_does_not_log_twice(self):
         import asyncio
         self.coord._was_available = False  # Already offline
-        with patch("custom_components.vag_connect.coordinator._LOGGER") as mock_log:
+        with patch("custom_components.mycupra_connect.coordinator._LOGGER") as mock_log:
             asyncio.run(
                 self.coord._async_push_update({}, success=False)
             )
@@ -1166,7 +1166,7 @@ class TestCoordinatorActions:
 class TestSwitchRemaining:
     def test_climatisation_turn_on(self):
         import asyncio
-        from custom_components.vag_connect.switch import VagClimatisationSwitch
+        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagClimatisationSwitch(coord, vin)
@@ -1175,7 +1175,7 @@ class TestSwitchRemaining:
 
     def test_climatisation_turn_off(self):
         import asyncio
-        from custom_components.vag_connect.switch import VagClimatisationSwitch
+        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagClimatisationSwitch(coord, vin)
@@ -1185,7 +1185,7 @@ class TestSwitchRemaining:
     def test_climatisation_is_none_when_state_none(self):
         # b9 — with neither the climatisation_active boolean nor a state present,
         # is_on stays unknown (None), not a misleading Off.
-        from custom_components.vag_connect.switch import VagClimatisationSwitch
+        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["climatisation_state"] = None
@@ -1195,7 +1195,7 @@ class TestSwitchRemaining:
 
     def test_charging_turn_on(self):
         import asyncio
-        from custom_components.vag_connect.switch import VagChargingSwitch
+        from custom_components.mycupra_connect.switch import VagChargingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagChargingSwitch(coord, vin)
@@ -1204,7 +1204,7 @@ class TestSwitchRemaining:
 
     def test_charging_turn_off(self):
         import asyncio
-        from custom_components.vag_connect.switch import VagChargingSwitch
+        from custom_components.mycupra_connect.switch import VagChargingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagChargingSwitch(coord, vin)
@@ -1212,7 +1212,7 @@ class TestSwitchRemaining:
         coord.async_stop_charging.assert_called_once_with(vin)
 
     def test_charging_is_none_when_state_none(self):
-        from custom_components.vag_connect.switch import VagChargingSwitch
+        from custom_components.mycupra_connect.switch import VagChargingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["charging_state"] = None
@@ -1222,7 +1222,7 @@ class TestSwitchRemaining:
 
     def test_departure_timer_switch_turn_off(self):
         import asyncio
-        from custom_components.vag_connect.switch import VagDepartureTimerSwitch
+        from custom_components.mycupra_connect.switch import VagDepartureTimerSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         s = VagDepartureTimerSwitch(coord, vin, 3)
@@ -1238,7 +1238,7 @@ class TestRunCommand:
     """Test _run_command and action dispatch methods."""
 
     def _make_coord(self, vehicle_mock=None):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         import threading
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()
@@ -1404,7 +1404,7 @@ class TestInitHelpers:
     """Test _get_coordinator across entries."""
 
     def test_get_coordinator_skips_entry_without_runtime_data(self):
-        from custom_components.vag_connect.__init__ import _get_coordinator
+        from custom_components.mycupra_connect.__init__ import _get_coordinator
         entry_no_data = MagicMock(spec=[])  # no runtime_data attribute
         hass = MagicMock()
         hass.config_entries.async_entries = MagicMock(return_value=[entry_no_data])
@@ -1412,7 +1412,7 @@ class TestInitHelpers:
         assert result is None
 
     def test_get_coordinator_finds_correct_entry(self):
-        from custom_components.vag_connect.__init__ import _get_coordinator
+        from custom_components.mycupra_connect.__init__ import _get_coordinator
         coord1 = MagicMock()
         coord1.vehicles = {"VIN_A": {}}
         entry1 = MagicMock()
@@ -1436,7 +1436,7 @@ class TestInitHelpers:
 class TestConfigFlowSuccessPaths:
     def test_reauth_success_reloads_entry(self):
         import asyncio
-        from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+        from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
         flow = VagConnectConfigFlow()
         flow.context = {"entry_id": "entry_test"}
         entry_mock = MagicMock()
@@ -1450,7 +1450,7 @@ class TestConfigFlowSuccessPaths:
         flow.hass.config_entries.async_reload = AsyncMock()
 
         with patch(
-            "custom_components.vag_connect.config_flow._validate_credentials",
+            "custom_components.mycupra_connect.config_flow._validate_credentials",
             return_value=None,
         ):
             with patch.object(flow, "async_abort", return_value={"type": "abort"}) as mock_abort:
@@ -1462,7 +1462,7 @@ class TestConfigFlowSuccessPaths:
 
     def test_reconfigure_success(self):
         import asyncio
-        from custom_components.vag_connect.config_flow import VagConnectConfigFlow
+        from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
         flow = VagConnectConfigFlow()
         flow.context = {"entry_id": "entry_test"}
         entry_mock = MagicMock()
@@ -1479,7 +1479,7 @@ class TestConfigFlowSuccessPaths:
         flow._abort_if_unique_id_configured = MagicMock()
 
         with patch(
-            "custom_components.vag_connect.config_flow._validate_credentials",
+            "custom_components.mycupra_connect.config_flow._validate_credentials",
             return_value=None,
         ):
             with patch.object(flow, "async_abort", return_value={"type": "abort"}) as mock_abort:
@@ -1510,7 +1510,7 @@ class TestSwitchWritePaths:
     # VagSeatHeatingSwitch + VagAutoUnlockSwitch removed in v1.8.0 (#60).
 
     def test_window_heating_active_state(self):
-        from custom_components.vag_connect.switch import VagWindowHeatingSwitch
+        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["window_heating_front"] = True
@@ -1518,7 +1518,7 @@ class TestSwitchWritePaths:
         assert s.is_on is True
 
     def test_window_heating_off_state(self):
-        from custom_components.vag_connect.switch import VagWindowHeatingSwitch
+        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         coord.data[vin]["window_heating_front"] = False
@@ -1526,7 +1526,7 @@ class TestSwitchWritePaths:
         assert s.is_on is False
 
     def test_window_heating_none_state(self):
-        from custom_components.vag_connect.switch import VagWindowHeatingSwitch
+        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         v_mock = MagicMock()
@@ -1542,7 +1542,7 @@ class TestDepartureTimerAction:
     """Test async_set_departure_timer with timer objects."""
 
     def _make_coord(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         import threading
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.hass = MagicMock()

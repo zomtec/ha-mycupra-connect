@@ -18,8 +18,8 @@ import asyncio
 from unittest.mock import AsyncMock, MagicMock
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import APIError
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.exceptions import APIError
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 
 def _portal(vins=None, vin="VINPORTAL01"):
@@ -32,12 +32,12 @@ def _portal(vins=None, vin="VINPORTAL01"):
 
 
 def _seatcupra(brand="cupra"):
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
     return SeatCupraClient(MagicMock(), brand, "u@t.de", "pw")
 
 
 def _skoda():
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
     return SkodaClient(MagicMock(), "u@t.de", "pw")
 
 
@@ -127,7 +127,7 @@ class TestCapabilitiesPortalSkip:
     (which still has a real token) keeps fetching."""
 
     def _coord(self, strategy):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord._cariad_client = MagicMock()
         coord._cariad_client._tokens = MagicMock(strategy=strategy)

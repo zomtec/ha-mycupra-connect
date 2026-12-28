@@ -8,11 +8,11 @@ so a combined car never shows the same source twice.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect._channel_labels import (
+from custom_components.mycupra_connect._channel_labels import (
     channel_display_name,
     channels_overview,
 )
-from custom_components.vag_connect.const import BRANDS
+from custom_components.mycupra_connect.const import BRANDS
 
 
 class TestDisplayName:

@@ -12,27 +12,27 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
-from custom_components.vag_connect.companion import channel as ch
-from custom_components.vag_connect.companion.client import CompanionClient
-from custom_components.vag_connect.companion.doors import DoorSlider, find_door_slider
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.relay_transport import AgentRelayTransport
-from custom_components.vag_connect.companion.screen import parse_ui_dump
-from custom_components.vag_connect.companion.transport import CompanionTransportError
-from custom_components.vag_connect.config_flow import VagConnectOptionsFlow
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
+from custom_components.mycupra_connect.companion import channel as ch
+from custom_components.mycupra_connect.companion.client import CompanionClient
+from custom_components.mycupra_connect.companion.doors import DoorSlider, find_door_slider
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.relay_transport import AgentRelayTransport
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.companion.transport import CompanionTransportError
+from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
+from custom_components.mycupra_connect.const import (
     CONF_COMPANION_ALLOW_LOCK,
     CONF_SPIN,
     CONF_STRATEGY,
     STRATEGY_COMPANION_ADB,
 )
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
-from custom_components.vag_connect.lock import VagDoorLock
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.lock import VagDoorLock
 from tests.test_companion_battery_tile import STRINGS
 
 FIXTURES = Path(__file__).parent / "fixtures" / "companion_doors"
-INTEGRATION = Path(__file__).parents[1] / "custom_components" / "vag_connect"
+INTEGRATION = Path(__file__).parents[1] / "custom_components" / "mycupra_connect"
 SPIN = "4711"
 HANDLE = "[425,1581][656,1907]"
 HANDLE_DOWN = "[425,1906][656,2232]"

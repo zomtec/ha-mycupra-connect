@@ -21,11 +21,11 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.cariad.exceptions import (
+from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     InvalidCredentialsError,
 )
-from custom_components.vag_connect.config_flow import _map_error
+from custom_components.mycupra_connect.config_flow import _map_error
 
 
 def test_invalid_credentials_is_an_authentication_error():
@@ -46,7 +46,7 @@ def test_only_a_401_raises_the_credential_error():
     """The connector's own classification: 401 is the one credential verdict."""
     import inspect
 
-    from custom_components.vag_connect.cariad.auth import _website_authproxy as wap
+    from custom_components.mycupra_connect.cariad.auth import _website_authproxy as wap
 
     src = inspect.getsource(wap)
     # the credential-specific exception is raised exactly once, under the 401
@@ -67,8 +67,8 @@ def test_both_drivers_separate_the_two_cases():
     """
     import inspect
 
-    from custom_components.vag_connect import _vwde_reauth as reauth
-    from custom_components.vag_connect import config_flow as cf
+    from custom_components.mycupra_connect import _vwde_reauth as reauth
+    from custom_components.mycupra_connect import config_flow as cf
 
     src = inspect.getsource(cf) + inspect.getsource(reauth)
     # one credential branch + one non-credential branch per driver
@@ -102,7 +102,7 @@ def test_every_locale_can_render_both_errors_in_both_flows(lang):
     import json
     import pathlib
 
-    p = pathlib.Path("custom_components/vag_connect/translations") / f"{lang}.json"
+    p = pathlib.Path("custom_components/mycupra_connect/translations") / f"{lang}.json"
     doc = json.loads(p.read_text(encoding="utf-8"))
     for section in ("config", "options"):
         errs = doc[section]["error"]
@@ -116,7 +116,7 @@ def test_the_new_message_does_not_blame_the_password():
     import pathlib
 
     doc = json.loads(
-        pathlib.Path("custom_components/vag_connect/strings.json")
+        pathlib.Path("custom_components/mycupra_connect/strings.json")
         .read_text(encoding="utf-8"))
     txt = doc["config"]["error"]["website_login_failed"].lower()
     assert "not the problem" in txt

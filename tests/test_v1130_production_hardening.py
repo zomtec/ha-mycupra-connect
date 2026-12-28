@@ -36,7 +36,7 @@ import pytest
 
 class TestCapabilityMap:
     def test_volkswagen_lock_maps_to_access(self):
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
 
         assert cap_id_for("volkswagen", "command_lock") == "access"
 
@@ -49,7 +49,7 @@ class TestCapabilityMap:
         are present in the audi table by content, plus a representative
         spot-check via ``cap_id_for``.
         """
-        from custom_components.vag_connect.cariad._capabilities import (
+        from custom_components.mycupra_connect.cariad._capabilities import (
             CAPABILITY_MAP,
             cap_id_for,
         )
@@ -60,7 +60,7 @@ class TestCapabilityMap:
         assert cap_id_for("audi", "command_flash") == "honkAndFlash"
 
     def test_seat_inherits_cupra(self):
-        from custom_components.vag_connect.cariad._capabilities import (
+        from custom_components.mycupra_connect.cariad._capabilities import (
             CAPABILITY_MAP,
             cap_id_for,
         )
@@ -69,12 +69,12 @@ class TestCapabilityMap:
         assert cap_id_for("seat", "command_flash") == "honk-and-flash"
 
     def test_unknown_brand_returns_none(self):
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
 
         assert cap_id_for("unknown_brand", "command_lock") is None
 
     def test_unknown_command_returns_none(self):
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
 
         assert cap_id_for("audi", "command_made_up") is None
 
@@ -88,7 +88,7 @@ class TestCommandCapabilitySupported:
         vin: str = "VINX",
         capabilities: list[dict] | None = None,
     ):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
@@ -156,7 +156,7 @@ class TestCommandCapabilitySupported:
 
 
 def _make_coord_for_lock_tests():
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
@@ -250,7 +250,7 @@ class TestReadOnlyServiceBlocking:
             if coord.is_read_only():
                 raise ServiceValidationError(
                     "Read-only mode is enabled.",
-                    translation_domain="vag_connect",
+                    translation_domain="mycupra_connect",
                     translation_key="read_only_mode_active",
                 )
             return coord
@@ -277,7 +277,7 @@ class TestReadOnlyServiceBlocking:
 
 class TestDiagnosticsPolish:
     def test_token_fields_in_redact_keys(self):
-        from custom_components.vag_connect.diagnostics import _REDACT_KEYS
+        from custom_components.mycupra_connect.diagnostics import _REDACT_KEYS
 
         for key in (
             "access_token", "refresh_token", "id_token",
@@ -289,7 +289,7 @@ class TestDiagnosticsPolish:
     def test_supplementary_credentials_in_redact_keys(self):
         # b11 — the b8/b9 supplementary-channel secrets MUST be redacted; the
         # portal password leaked in PLAINTEXT in a diagnostics download before.
-        from custom_components.vag_connect.diagnostics import _REDACT_KEYS
+        from custom_components.mycupra_connect.diagnostics import _REDACT_KEYS
 
         for key in (
             "supplementary_eu_portal_password",
@@ -299,7 +299,7 @@ class TestDiagnosticsPolish:
             assert key in _REDACT_KEYS, f"missing supplementary key: {key}"
 
     def test_scrub_redacts_supplementary_secrets(self):
-        from custom_components.vag_connect.diagnostics import _scrub
+        from custom_components.mycupra_connect.diagnostics import _scrub
 
         out = _scrub({
             "supplementary_eu_portal_password": "hunter2",
@@ -314,13 +314,13 @@ class TestDiagnosticsPolish:
         assert out["scan_interval"] == 10
 
     def test_email_partial_mask(self):
-        from custom_components.vag_connect.diagnostics import _mask_email
+        from custom_components.mycupra_connect.diagnostics import _mask_email
 
         assert _mask_email("user@example.com") == "u***@***.com"
         assert _mask_email("prash@balan.uno") == "p***@***.uno"
 
     def test_email_in_text_partial_mask(self):
-        from custom_components.vag_connect.diagnostics import _mask_email
+        from custom_components.mycupra_connect.diagnostics import _mask_email
 
         # Full sentence with email mid-text gets masked too
         result = _mask_email("Login failed for prash@balan.uno at 2026-05-02")
@@ -328,27 +328,27 @@ class TestDiagnosticsPolish:
         assert "prash@balan.uno" not in result
 
     def test_scrub_redacts_token(self):
-        from custom_components.vag_connect.diagnostics import _scrub
+        from custom_components.mycupra_connect.diagnostics import _scrub
 
         out = _scrub({"access_token": "eyJhbGc...", "other": "x"})
         assert out["access_token"] == "**REDACTED**"
         assert out["other"] == "x"
 
     def test_scrub_email_partial_mask(self):
-        from custom_components.vag_connect.diagnostics import _scrub
+        from custom_components.mycupra_connect.diagnostics import _scrub
 
         out = _scrub({"email": "test@example.com"})
         assert out["email"] == "t***@***.com"
 
     def test_scrub_gps_redacted_by_default(self):
-        from custom_components.vag_connect.diagnostics import _scrub
+        from custom_components.mycupra_connect.diagnostics import _scrub
 
         out = _scrub({"latitude": 48.137154, "longitude": 11.575401})
         assert out["latitude"] == "**REDACTED**"
         assert out["longitude"] == "**REDACTED**"
 
     def test_scrub_gps_rounded_opt_in(self):
-        from custom_components.vag_connect.diagnostics import _scrub
+        from custom_components.mycupra_connect.diagnostics import _scrub
 
         out = _scrub(
             {"latitude": 48.137154, "longitude": 11.575401},
@@ -369,7 +369,7 @@ class TestSkodaCapabilities:
         """v2.31.0 (8.15.0 APK) — the standalone vehicle-access capabilities GET
         is gone; capabilities now come from the garage vehicle document
         ``/api/v2/garage/vehicles/{vin}`` → VehicleDto.capabilities."""
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
         client = SkodaClient.__new__(SkodaClient)
         client._get = AsyncMock(return_value={
@@ -385,7 +385,7 @@ class TestSkodaCapabilities:
 
     def test_skoda_capabilities_returns_dict_on_non_dict(self):
         """Defensive: garbage response → empty dict, never crash."""
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
         client = SkodaClient.__new__(SkodaClient)
         client._get = AsyncMock(return_value=["not a dict"])

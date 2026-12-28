@@ -38,7 +38,7 @@ from __future__ import annotations
 
 import inspect
 
-from custom_components.vag_connect import entity_base, event as event_mod
+from custom_components.mycupra_connect import entity_base, event as event_mod
 
 
 def test_the_event_entity_waits_for_the_first_poll() -> None:
@@ -122,7 +122,7 @@ def test_the_integration_never_rewrites_an_entity_id() -> None:
     """
     import pathlib
 
-    import custom_components.vag_connect as pkg
+    import custom_components.mycupra_connect as pkg
 
     offenders: list[str] = []
     for path in pathlib.Path(pkg.__file__).parent.rglob("*.py"):

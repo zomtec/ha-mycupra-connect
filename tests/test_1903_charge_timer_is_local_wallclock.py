@@ -32,7 +32,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _epoch_or_iso,
     _local_wallclock,
 )
@@ -137,7 +137,7 @@ def test_only_the_two_timer_fields_use_the_new_helper() -> None:
     import inspect
     import re
 
-    from custom_components.vag_connect.cariad.auth import _eu_data_act as eda
+    from custom_components.mycupra_connect.cariad.auth import _eu_data_act as eda
 
     src = inspect.getsource(eda)
     # the helper's own definition and docstring mention it; count assignments

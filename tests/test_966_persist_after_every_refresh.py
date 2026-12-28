@@ -17,7 +17,7 @@ from unittest.mock import MagicMock
 
 
 def _coord(readers_return):
-    from custom_components.vag_connect import coordinator as coord_mod
+    from custom_components.mycupra_connect import coordinator as coord_mod
 
     c = coord_mod.VagConnectCoordinator.__new__(coord_mod.VagConnectCoordinator)
     c._cariad_client = MagicMock()
@@ -28,7 +28,7 @@ def _coord(readers_return):
 
 
 def test_persist_runs_after_a_successful_supplementary_read(monkeypatch):
-    from custom_components.vag_connect.cariad import _channel_merge as cm
+    from custom_components.mycupra_connect.cariad import _channel_merge as cm
 
     # #1827 — **kwargs rather than naming each parameter: this fake broke when
     # gather_and_merge gained an ``outcomes`` sink, and it broke INVISIBLY,
@@ -49,7 +49,7 @@ def test_persist_runs_after_a_successful_supplementary_read(monkeypatch):
 
 
 def test_no_persist_when_no_supplementary_channel(monkeypatch):
-    from custom_components.vag_connect.cariad import _channel_merge as cm
+    from custom_components.mycupra_connect.cariad import _channel_merge as cm
 
     monkeypatch.setattr(cm, "annotate_provenance", lambda name, primary: primary)
 
@@ -62,7 +62,7 @@ def test_persist_still_runs_is_guarded_idempotent(monkeypatch):
     # The method is called on every read; the entry-write guard (fresh == stored)
     # makes the redundant calls no-ops. Here we only assert it is INVOKED — the
     # equality no-op is covered by the _persist_supplementary_cookies unit tests.
-    from custom_components.vag_connect.cariad import _channel_merge as cm
+    from custom_components.mycupra_connect.cariad import _channel_merge as cm
 
     # #1827 — **kwargs rather than naming each parameter: this fake broke when
     # gather_and_merge gained an ``outcomes`` sink, and it broke INVISIBLY,

@@ -81,7 +81,7 @@ cards:
       {{ 'green' if is_state('binary_sensor.audi_q4_e_tron_turen_verriegelt', 'on') else 'red' }}
     tap_action:
       action: call-service
-      service: vag_connect.lock
+      service: mycupra_connect.lock
       service_data:
         vin: WAUZZZ4G7EN123456
   - type: custom:mushroom-template-card

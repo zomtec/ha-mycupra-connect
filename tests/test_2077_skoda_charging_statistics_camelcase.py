@@ -15,7 +15,7 @@ import asyncio
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
 VIN = "TMBJJ7NX1M0000009"
 

@@ -16,12 +16,12 @@ import dataclasses
 import json
 from pathlib import Path
 
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.resources import (
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.resources import (
     SETTINGS_SWITCHES,
     read_settings_resources,
 )
-from custom_components.vag_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
 
 FIXTURES = Path(__file__).parent / "fixtures" / "companion_battery"
 _BASE = {

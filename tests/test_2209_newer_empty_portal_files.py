@@ -18,12 +18,12 @@ from typing import Any
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import EntityCategory
 
-from custom_components.vag_connect.entity_base import _CONNECTION_STATUS_KEYS
-from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED, SENSOR_DESCRIPTIONS
+from custom_components.mycupra_connect.entity_base import _CONNECTION_STATUS_KEYS
+from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED, SENSOR_DESCRIPTIONS
 from tests.test_465_dataset_created_at import _conn, _poll
 
 KEY = "newer_empty_portal_files"
-_ROOT = Path(__file__).parent.parent / "custom_components" / "vag_connect"
+_ROOT = Path(__file__).parent.parent / "custom_components" / "mycupra_connect"
 
 
 def _count(listing: list[dict[str, Any]]) -> Any:
@@ -100,7 +100,7 @@ def test_health_and_values_are_unchanged_by_newer_placeholders() -> None:
 
 
 def _publish(portal: object) -> dict[str, Any]:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord._cariad_client = SimpleNamespace(_eu_portal=portal)  # type: ignore[attr-defined]
@@ -176,7 +176,7 @@ def _poll_with(conn: Any, listing: list[dict[str, Any]], download: tuple[Any, ..
     import asyncio
     from unittest.mock import AsyncMock, patch
 
-    from custom_components.vag_connect.cariad.auth._eu_data_act import EUDataActConnector
+    from custom_components.mycupra_connect.cariad.auth._eu_data_act import EUDataActConnector
     from tests.test_465_dataset_created_at import _SLEEP, _VIN, _LIVE_META, _Portal
 
     conn._session = _Portal(meta=_LIVE_META, listing=listing)

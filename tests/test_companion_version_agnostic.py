@@ -11,8 +11,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel
-from custom_components.vag_connect.companion.presets import PRESETS, app_version_covered
+from custom_components.mycupra_connect.companion.channel import CompanionChannel
+from custom_components.mycupra_connect.companion.presets import PRESETS, app_version_covered
 
 
 @pytest.mark.parametrize(

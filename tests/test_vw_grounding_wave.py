@@ -15,11 +15,11 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad._capabilities import cap_id_for
+from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
 
 
 def _coord(caps_for_vin=None):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.vehicle_capabilities = {"VIN1": caps_for_vin} if caps_for_vin else {}
     return coord
@@ -113,7 +113,7 @@ def test_audi_inherits_new_vw_rows() -> None:
 # ── new VW two-way commands (grounded routes/bodies) ──────────────────────────
 
 def _vw_client():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
     c = VWEUClient.__new__(VWEUClient)
     c._tokens = None
     c._spin = ""
@@ -155,7 +155,7 @@ def test_vw_battery_care_target_puts_grounded_body() -> None:
 
 
 def test_vw_active_ventilation_blocked_on_mbb() -> None:
-    from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
     c = _vw_client()
     c._mbb_command_target = MagicMock(return_value=object())  # durable-MBB entry
     c._post_command = AsyncMock(return_value=None)

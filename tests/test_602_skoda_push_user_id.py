@@ -23,8 +23,8 @@ from __future__ import annotations
 import base64
 import json
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 
 def _id_token(sub: str) -> str:

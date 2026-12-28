@@ -5,16 +5,16 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
-from custom_components.vag_connect.companion.departure import (
+from custom_components.mycupra_connect.companion.channel import CompanionChannel, CompanionWriteBlocked
+from custom_components.mycupra_connect.companion.departure import (
     departure_rows,
     is_compose_timer_page,
     read_timer_details,
     read_timer_page,
 )
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.resources import read_departure_timers
-from custom_components.vag_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.resources import read_departure_timers
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
 
 FIXTURES = Path(__file__).parent / 'fixtures' / 'companion_departure'
 STRINGS = {

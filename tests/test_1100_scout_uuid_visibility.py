@@ -18,11 +18,11 @@ requires: this adds information rather than hiding a row.
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     _walk_fields,
     map_dataset_to_vehicle_data,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 # Two of the real ambiguous opening UUIDs from the official dictionary.
 _UUID_A = "c0bb1348-5d0d-3140-9a51-06881db06490"

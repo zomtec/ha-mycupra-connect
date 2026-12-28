@@ -13,11 +13,11 @@ name-independent (same log-reordering quirk family as the #465 SoC work).
 """
 from __future__ import annotations
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     map_dataset_to_vehicle_data,
     _walk_fields,
 )
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 # Lagaff86's shape: a fresh same-day capture next to a multi-day-old UTC marker.
 _FRESH = ("car_captured_time", "2026-08-17T16:10:45+02:00")   # 14:10:45Z

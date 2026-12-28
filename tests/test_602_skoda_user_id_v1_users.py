@@ -15,8 +15,8 @@ import asyncio
 from typing import Any
 from unittest.mock import AsyncMock
 
-from custom_components.vag_connect.cariad.api.base import APIError
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient, _BASE
+from custom_components.mycupra_connect.cariad.api.base import APIError
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient, _BASE
 
 VIN = "TMBJR0NX4SY000001"
 

@@ -26,8 +26,8 @@ import time
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.cariad.api.porsche import PorscheClient
-from custom_components.vag_connect.cariad.models import TokenSet
+from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
+from custom_components.mycupra_connect.cariad.models import TokenSet
 
 
 class _Resp:
@@ -110,7 +110,7 @@ def test_200_and_202_still_pass_and_204_still_returns_empty() -> None:
 def test_a_real_error_status_still_raises() -> None:
     """The widening is three codes, not "anything below 400". A 403 or a 404
     must still surface, or this fix would hide the next real failure."""
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     for status in (400, 403, 404, 409):
         client = _client([_Resp(status, {"error": "no"})])
@@ -131,7 +131,7 @@ def test_porsche_is_no_longer_the_only_client_rejecting_201() -> None:
     findable — every other client already accepted it."""
     from pathlib import Path
 
-    api = Path(__file__).resolve().parent.parent / "custom_components" / "vag_connect" / "cariad" / "api"
+    api = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect" / "cariad" / "api"
     porsche = (api / "porsche.py").read_text(encoding="utf-8")
     assert "if resp.status not in (200, 201, 202):" in porsche
     assert "if resp.status not in (200, 202):" not in porsche

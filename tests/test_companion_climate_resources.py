@@ -11,14 +11,14 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import CompanionWriteBlocked
-from custom_components.vag_connect.companion.climate import read_dial
-from custom_components.vag_connect.companion.resources import (
+from custom_components.mycupra_connect.companion.channel import CompanionWriteBlocked
+from custom_components.mycupra_connect.companion.climate import read_dial
+from custom_components.mycupra_connect.companion.resources import (
     climate_function_state,
     climate_mode_is_window_heating,
     read_climate_resources,
 )
-from custom_components.vag_connect.companion.screen import parse_ui_dump
+from custom_components.mycupra_connect.companion.screen import parse_ui_dump
 from tests.test_companion_climate_tile import FakePhone, _controller, _node, dump
 
 STRINGS = {
@@ -153,7 +153,7 @@ async def test_a_dial_at_lo_with_an_out_of_range_neighbour_is_never_tapped():
     ("LO", "16", 15.5), ("HI", "29.5", 30.0), ("22", "22.5", 22.0), ("BAS", "16", 15.5),
 ])
 def test_target_temperature_reads_the_dial_ends(centre, neighbour, expected):
-    from custom_components.vag_connect.companion.channel import CompanionChannel
+    from custom_components.mycupra_connect.companion.channel import CompanionChannel
     from tests.test_companion_climate_tile import DETAIL, VW
 
     xml = (
@@ -169,7 +169,7 @@ def test_target_temperature_reads_the_dial_ends(centre, neighbour, expected):
 
 
 def test_no_target_temperature_from_a_dial_outside_the_celsius_grid():
-    from custom_components.vag_connect.companion.channel import CompanionChannel
+    from custom_components.mycupra_connect.companion.channel import CompanionChannel
     from tests.test_companion_climate_tile import DETAIL, VW
 
     xml = (

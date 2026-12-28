@@ -39,7 +39,7 @@ import pytest
 
 
 def _client():
-    from custom_components.vag_connect.cariad.api.seat_cupra import SeatCupraClient
+    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
     client = SeatCupraClient.__new__(SeatCupraClient)
     client._post = AsyncMock(return_value=None)
     return client
@@ -60,7 +60,7 @@ class TestPostWithAbFallback:
         client._post.assert_awaited_with("P", json={"a": 1})
 
     def test_404_falls_back_to_legacy(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         client = _client()
         client._post = AsyncMock(side_effect=[APIError(404, "P", ""), None])
         asyncio.run(
@@ -75,7 +75,7 @@ class TestPostWithAbFallback:
         client._post.assert_any_await("F", json={"action": "start"})
 
     def test_non_404_propagates(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         client = _client()
         client._post = AsyncMock(side_effect=APIError(403, "P", "spin_error"))
         with pytest.raises(APIError) as exc:
@@ -147,7 +147,7 @@ class TestVentilation:
 
 class TestAuxHeating:
     def test_start_no_spin_raises(self):
-        from custom_components.vag_connect.cariad.exceptions import SpinError
+        from custom_components.mycupra_connect.cariad.exceptions import SpinError
         client = _client()
         client._spin = ""
         with pytest.raises(SpinError):
@@ -169,7 +169,7 @@ class TestAuxHeating:
         assert call.kwargs["headers"]["SecToken"] == "SECTOK"
 
     def test_start_404_falls_back_to_pycupra_path(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         client = _client()
         client._spin = "1234"
         client._get_sec_token = AsyncMock(return_value="SECTOK")
@@ -200,7 +200,7 @@ class TestAuxHeating:
 
 class TestBatteryCare:
     def test_get_battery_care_404_returns_empty(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         client = _client()
         client._get = AsyncMock(side_effect=APIError(404, "U", ""))
         result = asyncio.run(
@@ -227,7 +227,7 @@ class TestBatteryCare:
 
 class TestRefreshBatteryCareBrandRestriction:
     def _coord(self, brand="cupra"):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
         coord.entry.data = {"brand": brand}
@@ -277,7 +277,7 @@ class TestCapabilitiesAB:
         assert client._get.await_count == 1
 
     def test_plural_404_falls_back_to_singular(self):
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
         client = _client()
         client._user_id = "USER123"
         client._get = AsyncMock(side_effect=[
@@ -377,7 +377,7 @@ class TestCapabilityMapV1171:
         ("seat", "command_send_destination", "destination"),
     ])
     def test_cap_id_for(self, brand, command_id, expected):
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
         assert cap_id_for(brand, command_id) == expected
 
     def test_skoda_aux_heating_uses_real_mysmob_capability(self):
@@ -391,7 +391,7 @@ class TestCapabilityMapV1171:
         (8.15.0 enum), so the switch is capability-grounded when the per-VIN
         list populates and shown otherwise (never hide on unknown).
         """
-        from custom_components.vag_connect.cariad._capabilities import cap_id_for
+        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
         assert cap_id_for("skoda", "command_start_aux_heating") == "AUXILIARY_HEATING"
         # v2.8.0 - volkswagen + audi carry the CARIAD cap-id.
         assert cap_id_for("volkswagen", "command_start_aux_heating") == "auxiliaryHeating"
@@ -405,18 +405,18 @@ class TestCapabilityMapV1171:
 
 class TestCommandClassRegistry:
     def test_ventilation_class(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         cmd = VagConnectCoordinator._COMMAND_CLASS
         assert cmd["command_start_ventilation"] == "ventilation"
         assert cmd["command_stop_ventilation"] == "ventilation"
 
     def test_aux_heating_class(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         cmd = VagConnectCoordinator._COMMAND_CLASS
         assert cmd["command_start_aux_heating"] == "aux_heating"
         assert cmd["command_stop_aux_heating"] == "aux_heating"
 
     def test_destination_class(self):
-        from custom_components.vag_connect.coordinator import VagConnectCoordinator
+        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
         cmd = VagConnectCoordinator._COMMAND_CLASS
         assert cmd["command_send_destination"] == "destination"

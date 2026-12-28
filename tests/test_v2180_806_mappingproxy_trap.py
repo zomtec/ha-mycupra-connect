@@ -26,7 +26,7 @@ from __future__ import annotations
 from types import MappingProxyType
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_READ_ONLY,
     CONF_SPIN,
     CONF_SPIN_BY_VIN,
@@ -44,7 +44,7 @@ def test_the_trap_itself() -> None:
 
 
 def _coord(data: dict | None = None, options: dict | None = None):
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)
     c.entry = MagicMock()
@@ -90,7 +90,7 @@ class TestAuxHeatNumber:
     """The Number entity read its stored value via isinstance(dict) → default."""
 
     def _number(self, key: str, data: dict):
-        from custom_components.vag_connect.number import VagConnectNumber
+        from custom_components.mycupra_connect.number import VagConnectNumber
 
         n = VagConnectNumber.__new__(VagConnectNumber)
         n.coordinator = MagicMock()
@@ -104,7 +104,7 @@ class TestAuxHeatNumber:
         return n
 
     def test_saved_value_survives_the_real_type(self) -> None:
-        from custom_components.vag_connect.number import VagConnectNumber
+        from custom_components.mycupra_connect.number import VagConnectNumber
 
         # A real aux-heat key + a non-default value; it must come back, not the default.
         key, default = next(iter(VagConnectNumber._AUXHEAT_DEFAULTS.items()))
@@ -113,7 +113,7 @@ class TestAuxHeatNumber:
         assert n.native_value == saved, "saved value was masked by the default"
 
     def test_absent_value_still_uses_default(self) -> None:
-        from custom_components.vag_connect.number import VagConnectNumber
+        from custom_components.mycupra_connect.number import VagConnectNumber
 
         key, default = next(iter(VagConnectNumber._AUXHEAT_DEFAULTS.items()))
         n = self._number(key, {})

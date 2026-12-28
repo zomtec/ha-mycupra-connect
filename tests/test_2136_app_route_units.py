@@ -20,8 +20,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.vag_connect.cariad.models import VehicleData
+from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
+from custom_components.mycupra_connect.cariad.models import VehicleData
 
 _FINAL = {"units": "final"}
 
@@ -298,7 +298,7 @@ _TOTAL_KEYS = (
 
 
 def test_the_long_term_totals_are_held_when_a_poll_omits_them() -> None:
-    from custom_components.vag_connect.cariad.vehicle_cache import (
+    from custom_components.mycupra_connect.cariad.vehicle_cache import (
         CARRY_FORWARD_FIELDS,
         reconcile,
     )
@@ -321,8 +321,8 @@ def _spawned(vehicle: dict[str, Any], *, hide_empty: bool = True) -> set[str]:
     import asyncio
     from unittest.mock import MagicMock
 
-    from custom_components.vag_connect import sensor as mod
-    from custom_components.vag_connect.const import CONF_HIDE_EMPTY_ENTITIES
+    from custom_components.mycupra_connect import sensor as mod
+    from custom_components.mycupra_connect.const import CONF_HIDE_EMPTY_ENTITIES
 
     c = MagicMock()
     c.vehicles = {_VIN: vehicle}

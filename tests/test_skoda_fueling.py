@@ -15,8 +15,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.coordinator import _parse_fueling
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.coordinator import _parse_fueling
 
 _SESSION = {
     "dateTime": "2026-08-07T14:22:00Z",
@@ -59,7 +59,7 @@ def test_client_read_hits_latest_route() -> None:
 
 @pytest.mark.asyncio
 async def test_refresh_is_skoda_only_and_merges() -> None:
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     import threading
 
     c = VagConnectCoordinator.__new__(VagConnectCoordinator)

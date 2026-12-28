@@ -29,11 +29,11 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
     _marketing_consent_skip_request,
 )
-from custom_components.vag_connect.cariad.exceptions import MarketingConsentError
+from custom_components.mycupra_connect.cariad.exceptions import MarketingConsentError
 
 _RS = "RS-not-for-logs-4711"
 _ST = "ST-not-for-logs-0815"

@@ -8,13 +8,13 @@ from __future__ import annotations
 
 import json
 
-from custom_components.vag_connect.const import (
+from custom_components.mycupra_connect.const import (
     CONF_VWEU_TWOWAY_COOKIES,
     CONF_VWEU_TWOWAY_EMAIL,
     CONF_VWEU_TWOWAY_PASSWORD,
     CONF_VWEU_TWOWAY_TOKENS,
 )
-from custom_components.vag_connect.diagnostics import _scrub
+from custom_components.mycupra_connect.diagnostics import _scrub
 
 
 def test_vweu_twoway_secrets_are_fully_redacted() -> None:

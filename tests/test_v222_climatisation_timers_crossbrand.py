@@ -68,7 +68,7 @@ class TestVWEuClimatisationParserWiring:
     def _source(self) -> str:
         import inspect
 
-        from custom_components.vag_connect.cariad.api import vw_eu
+        from custom_components.mycupra_connect.cariad.api import vw_eu
 
         return inspect.getsource(vw_eu)
 
@@ -91,19 +91,19 @@ class TestCrossBrandReuse:
     translation needed."""
 
     def test_existing_dataclass_field(self) -> None:
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="X")
         assert hasattr(d, "climate_timer_enabled_count")
 
     def test_sensor_description_unchanged(self) -> None:
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert "climate_timer_enabled_count" in keys
 
     def test_phantom_gate_still_applies(self) -> None:
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert "climate_timer_enabled_count" in _DATA_PRESENT_REQUIRED
 
@@ -115,13 +115,13 @@ class TestBrandCoverageMatrix:
     def test_skoda_parser_assigns_field(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.api import skoda
+        from custom_components.mycupra_connect.cariad.api import skoda
 
         assert "climate_timer_enabled_count" in inspect.getsource(skoda)
 
     def test_vw_eu_parser_assigns_field(self) -> None:
         import inspect
 
-        from custom_components.vag_connect.cariad.api import vw_eu
+        from custom_components.mycupra_connect.cariad.api import vw_eu
 
         assert "climate_timer_enabled_count" in inspect.getsource(vw_eu)

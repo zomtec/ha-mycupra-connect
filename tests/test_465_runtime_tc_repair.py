@@ -12,12 +12,12 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import (
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
     EUDataActConnector,
     classify_portal_login_failure,
 )
-from custom_components.vag_connect.const import CONF_BRAND
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.const import CONF_BRAND
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 class TestClassifierTag:
@@ -66,7 +66,7 @@ class TestCoordinatorSurfacing:
     def test_terms_interaction_raises_the_repair_and_suppresses_no_data(self) -> None:
         me = _fake_self("terms_and_conditions")
         with patch(
-            "custom_components.vag_connect.repairs.raise_issue_auth_required"
+            "custom_components.mycupra_connect.repairs.raise_issue_auth_required"
         ) as raise_repair, patch(
             "homeassistant.helpers.issue_registry.async_delete_issue"
         ) as delete_issue, patch(
@@ -87,7 +87,7 @@ class TestCoordinatorSurfacing:
         # simulate a prior poll that raised the T&C Repair; now login recovered
         me = _fake_self("", prev="terms_and_conditions")
         with patch(
-            "custom_components.vag_connect.repairs.raise_issue_auth_required"
+            "custom_components.mycupra_connect.repairs.raise_issue_auth_required"
         ) as raise_repair, patch(
             "homeassistant.helpers.issue_registry.async_delete_issue"
         ) as delete_issue, patch(
@@ -101,7 +101,7 @@ class TestCoordinatorSurfacing:
     def test_primary_portal_interaction_is_also_surfaced(self) -> None:
         me = _fake_self("marketing_consent", supplementary=False)
         with patch(
-            "custom_components.vag_connect.repairs.raise_issue_auth_required"
+            "custom_components.mycupra_connect.repairs.raise_issue_auth_required"
         ) as raise_repair, patch(
             "homeassistant.helpers.issue_registry.async_delete_issue"
         ), patch(

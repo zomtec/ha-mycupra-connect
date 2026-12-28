@@ -16,8 +16,8 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-from custom_components.vag_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "TMBJJ7NX1M0000009"
 _GARAGE = f"/api/v2/garage/vehicles/{VIN}"
@@ -140,7 +140,7 @@ def test_every_follow_up_fetch_goes_through_the_cache() -> None:
     import pathlib
     import re
 
-    import custom_components.vag_connect.coordinator as coordinator_module
+    import custom_components.mycupra_connect.coordinator as coordinator_module
 
     source = pathlib.Path(coordinator_module.__file__).read_text(encoding="utf-8")
     calls = re.findall(r"self\.refresh_capabilities\(([^)]*)\)", source)

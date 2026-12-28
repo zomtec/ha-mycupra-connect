@@ -38,24 +38,24 @@ class TestLamboClientImports:
     """Sanity: the scaffold compiles and the symbols are reachable."""
 
     def test_lambo_client_class_importable(self) -> None:
-        from custom_components.vag_connect.cariad.api.lambo import (
+        from custom_components.mycupra_connect.cariad.api.lambo import (
             LamboClient,
         )
 
         assert LamboClient is not None
 
     def test_lambo_client_inherits_vw_eu(self) -> None:
-        from custom_components.vag_connect.cariad.api.lambo import (
+        from custom_components.mycupra_connect.cariad.api.lambo import (
             LamboClient,
         )
-        from custom_components.vag_connect.cariad.api.vw_eu import (
+        from custom_components.mycupra_connect.cariad.api.vw_eu import (
             VWEUClient,
         )
 
         assert issubclass(LamboClient, VWEUClient)
 
     def test_brand_lambo_config_importable(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRAND_LAMBO
+        from custom_components.mycupra_connect.cariad.models import BRAND_LAMBO
 
         assert BRAND_LAMBO is not None
         assert BRAND_LAMBO.name == "lambo"
@@ -67,7 +67,7 @@ class TestBrandLamboConfig:
     OAuth values."""
 
     def test_api_base_is_structurally_wrong_kept_marker(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRAND_LAMBO
+        from custom_components.mycupra_connect.cariad.models import BRAND_LAMBO
 
         # v2.14.11 — atlas proved Unica is NOT on the Cariad-BFF; api_base is
         # left only so the scaffold imports. It is documented WRONG (real flow
@@ -79,22 +79,22 @@ class TestBrandLamboConfig:
         # v2.14.11 — atlas: Unica ships NO dilab client_id; the real MBB
         # client is held server-side on the SDP proxy. The config carries a
         # non-functional marker, never a usable client.
-        from custom_components.vag_connect.cariad.models import BRAND_LAMBO
+        from custom_components.mycupra_connect.cariad.models import BRAND_LAMBO
 
         assert "SERVER-SIDE" in BRAND_LAMBO.client_id
 
     def test_redirect_uri_uses_unica_scheme(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRAND_LAMBO
+        from custom_components.mycupra_connect.cariad.models import BRAND_LAMBO
 
         assert BRAND_LAMBO.redirect_uri.startswith("unica://")
 
     def test_user_agent_mentions_unica(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRAND_LAMBO
+        from custom_components.mycupra_connect.cariad.models import BRAND_LAMBO
 
         assert "Unica" in BRAND_LAMBO.user_agent
 
     def test_scope_is_mbb_sc2_fal(self) -> None:
-        from custom_components.vag_connect.cariad.models import BRAND_LAMBO
+        from custom_components.mycupra_connect.cariad.models import BRAND_LAMBO
 
         # v2.14.11 — atlas: Unica's MBB co-auth scope is ``sc2:fal``, NOT the
         # Cariad-BFF openid/profile/vin claim set.
@@ -106,7 +106,7 @@ class TestFactoryNotWiredYet:
     MUST reject "lambo" — preventing accidental activation."""
 
     def test_factory_rejects_lambo(self) -> None:
-        from custom_components.vag_connect.cariad.api.factory import (
+        from custom_components.mycupra_connect.cariad.api.factory import (
             CariadClientFactory,
         )
 
@@ -121,7 +121,7 @@ class TestFactoryNotWiredYet:
     def test_brands_registry_does_not_contain_lambo(self) -> None:
         # The exposed BRANDS dict (used by config-flow + user-facing
         # validation) must NOT include lambo until activation.
-        from custom_components.vag_connect.cariad.models import BRANDS
+        from custom_components.mycupra_connect.cariad.models import BRANDS
 
         assert "lambo" not in BRANDS
 
@@ -137,7 +137,7 @@ class TestScaffoldDoesNotBreakExistingBrands:
     def test_existing_brands_still_factory_resolvable(
         self, brand: str
     ) -> None:
-        from custom_components.vag_connect.cariad.api.factory import (
+        from custom_components.mycupra_connect.cariad.api.factory import (
             CariadClientFactory,
         )
 

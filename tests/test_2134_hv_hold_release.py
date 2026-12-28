@@ -20,7 +20,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from custom_components.vag_connect.cariad.vehicle_cache import (
+from custom_components.mycupra_connect.cariad.vehicle_cache import (
     reconcile,
     strip_runtime,
 )

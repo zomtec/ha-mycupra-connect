@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.api.skoda_official import SkodaOfficialClient
+from custom_components.mycupra_connect.cariad.api.skoda_official import SkodaOfficialClient
 
 # A GET /api/v1/vehicles/{vin} body shaped exactly per the OpenAPI VehicleResponse.
 _RESPONSE: dict[str, Any] = {
@@ -246,7 +246,7 @@ async def test_charge_and_climate_commands_hit_the_right_paths():
 
 @pytest.mark.asyncio
 async def test_aux_heating_requires_spin_and_sends_it():
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     # with a S-PIN → sent in the body
     s = _FakeSession(status=202, body={})
@@ -264,7 +264,7 @@ async def test_aux_heating_requires_spin_and_sends_it():
 
 @pytest.mark.asyncio
 async def test_key_rejected_raises_auth_error():
-    from custom_components.vag_connect.cariad.exceptions import AuthenticationError
+    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 
     c = _client(_FakeSession(status=401, body={"type": "api-key-expired"}))
     with pytest.raises(AuthenticationError):
@@ -317,7 +317,7 @@ async def test_per_vin_key_selection_with_fallback():
 
 @pytest.mark.asyncio
 async def test_retry_after_on_429_sets_block():
-    from custom_components.vag_connect.cariad.exceptions import APIError
+    from custom_components.mycupra_connect.cariad.exceptions import APIError
 
     s = _FakeSession(status=429, body={"type": "too-many-requests"},
                      headers={"Retry-After": "600"})
@@ -341,7 +341,7 @@ async def test_retry_after_on_429_sets_block():
     ],
 )
 async def test_public_read_reports_only_safe_vehicle_specific_outcomes(status, body, label, streak):
-    from custom_components.vag_connect.cariad.api.skoda import SkodaClient
+    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
     c = SkodaClient.__new__(SkodaClient)
     c._supplementary_official = _client(_FakeSession(status=status, body=body))

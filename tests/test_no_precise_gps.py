@@ -142,7 +142,7 @@ def test_a_marker_word_on_the_line_is_enough() -> None:
 #: likeliest way the next one arrives — somebody extends an existing fixture.
 #: A ratchet on the count blocks that and still allows cleaning up.
 _BASELINE = {
-    "custom_components/vag_connect/companion/presets.py": 3,
+    "custom_components/mycupra_connect/companion/presets.py": 3,
     "tests/test_923_authproxy_parkingposition_prep.py": 1,
     "tests/test_968_companion_id3_nav.py": 5,
     "tests/test_porsche_command_protocol.py": 1,
@@ -198,7 +198,7 @@ def test_the_instrument_still_sees_the_baseline() -> None:
     assert counts, "the guard found nothing at all — check the pattern"
     # The two biggest holders are the ones to notice disappearing silently.
     assert counts.get("tests/test_968_companion_id3_nav.py", 0) >= 1
-    assert counts.get("custom_components/vag_connect/companion/presets.py", 0) >= 1
+    assert counts.get("custom_components/mycupra_connect/companion/presets.py", 0) >= 1
     assert sum(counts.values()) >= 10, counts
 
 

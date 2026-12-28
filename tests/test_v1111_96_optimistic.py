@@ -38,7 +38,7 @@ import pytest
 
 
 def _vw_eu():
-    from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
     client = VWEUClient.__new__(VWEUClient)
     client._vehicle_metadata = {}
@@ -213,7 +213,7 @@ class TestGolfGTEFuelRange:
 
 def _make_coord_with_vehicle():
     """Build a coordinator stub with one vehicle and mocked client."""
-    from custom_components.vag_connect.coordinator import VagConnectCoordinator
+    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
     import threading
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
@@ -267,7 +267,7 @@ class TestOptimisticLock:
     def test_lock_failure_reverts_optimistic_state(self):
         from homeassistant.exceptions import HomeAssistantError
 
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         coord = _make_coord_with_vehicle()
         coord._cariad_client.command_lock = AsyncMock(
@@ -316,7 +316,7 @@ class TestOptimisticCharging:
     def test_stop_charging_reverts_on_failure(self):
         from homeassistant.exceptions import HomeAssistantError
 
-        from custom_components.vag_connect.cariad.exceptions import APIError
+        from custom_components.mycupra_connect.cariad.exceptions import APIError
 
         coord = _make_coord_with_vehicle()
         coord.vehicles["VINX"]["is_charging"] = True

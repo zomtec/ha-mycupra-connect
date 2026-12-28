@@ -30,7 +30,7 @@ from __future__ import annotations
 
 class TestVehicleDataFields:
     def test_new_range_fields_default_to_none(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(vin="WVGTEST123456")
         assert d.electric_range_km is None
@@ -38,7 +38,7 @@ class TestVehicleDataFields:
         assert d.total_range_km is None
 
     def test_to_dict_includes_new_fields(self):
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         d = VehicleData(
             vin="VIN1",
@@ -59,7 +59,7 @@ class TestVehicleDataFields:
 
 class TestVWEUParseRanges:
     def _client(self):
-        from custom_components.vag_connect.cariad.api.vw_eu import VWEUClient
+        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 
         client = VWEUClient.__new__(VWEUClient)
         # Minimum scaffolding for _parse_status — vehicle metadata is optional.
@@ -207,8 +207,8 @@ class TestSkodaParseRangesUnit:
     def test_phev_kodiaq_shape(self):
         """Driving-range endpoint with both electric + combustion +
         total. Sample paths verified against myskoda fixtures."""
-        from custom_components.vag_connect.cariad.api.skoda import SkodaClient
-        from custom_components.vag_connect.cariad.models import VehicleData
+        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
+        from custom_components.mycupra_connect.cariad.models import VehicleData
 
         # Stub attributes _parse_status path expects.
         client = SkodaClient.__new__(SkodaClient)
@@ -255,14 +255,14 @@ class TestSensorGating:
     def test_data_present_required_set_includes_three_new_keys(self):
         """Catches the case where someone removes a key from the gating
         set — would silently re-introduce phantom entities."""
-        from custom_components.vag_connect.sensor import _DATA_PRESENT_REQUIRED
+        from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert "electric_range_km" in _DATA_PRESENT_REQUIRED
         assert "combustion_range_km" in _DATA_PRESENT_REQUIRED
         assert "total_range_km" in _DATA_PRESENT_REQUIRED
 
     def test_sensor_descriptions_have_new_entries(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         keys = {desc.key for desc in SENSOR_DESCRIPTIONS}
         assert "electric_range_km" in keys
@@ -272,7 +272,7 @@ class TestSensorGating:
     def test_combustion_sensor_has_gas_station_icon(self):
         """Visual cue matters — combustion range must use the gas-station
         icon to be distinguishable from electric range at a glance."""
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         combustion = next(
             d for d in SENSOR_DESCRIPTIONS if d.key == "combustion_range_km"
@@ -281,7 +281,7 @@ class TestSensorGating:
         assert combustion.condition == "combustion"
 
     def test_electric_sensor_has_battery_icon(self):
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         electric = next(
             d for d in SENSOR_DESCRIPTIONS if d.key == "electric_range_km"
@@ -292,7 +292,7 @@ class TestSensorGating:
     def test_total_range_has_no_condition(self):
         """Total range is meaningful for any vehicle type that publishes
         it. The data-present gate handles the "didn't publish" case."""
-        from custom_components.vag_connect.sensor import SENSOR_DESCRIPTIONS
+        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
         total = next(
             d for d in SENSOR_DESCRIPTIONS if d.key == "total_range_km"

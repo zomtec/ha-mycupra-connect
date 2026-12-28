@@ -15,13 +15,13 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from custom_components.vag_connect.cariad.api import vw_eu
-from custom_components.vag_connect.cariad.api.vw_eu import (
+from custom_components.mycupra_connect.cariad.api import vw_eu
+from custom_components.mycupra_connect.cariad.api.vw_eu import (
     VWEUClient,
     _bff_request_id,
     _bff_status_for,
 )
-from custom_components.vag_connect.cariad.exceptions import VehicleCommandError
+from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
 
 # ── pure helpers ─────────────────────────────────────────────────────────────

@@ -10,7 +10,7 @@ import json
 
 import pytest
 
-from custom_components.vag_connect.diagnostics import (
+from custom_components.mycupra_connect.diagnostics import (
     _RAW_REDACT_KEYS,
     _scrub,
     _scrub_raw,
@@ -65,7 +65,7 @@ def test_raw_flat_fields_are_redacted():
 
 def test_sensors_still_read_the_flat_fields():
     """Redaction is diagnostics-only: the sensor descriptions keep their data keys."""
-    from custom_components.vag_connect import sensor
+    from custom_components.mycupra_connect import sensor
 
     keys = {getattr(d, "data_key", None) for d in sensor.SENSOR_DESCRIPTIONS}
     assert set(_FLAT) <= keys

@@ -18,7 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from custom_components.vag_connect.diagnostics import _portal_no_data_reason
+from custom_components.mycupra_connect.diagnostics import _portal_no_data_reason
 
 
 class TestPortalNoDataReason:
@@ -56,6 +56,6 @@ def test_diagnostics_source_wires_portal_no_data_reason() -> None:
     # carry the field (red before the fix wired it in).
     src = (
         Path(__file__).resolve().parents[1]
-        / "custom_components/vag_connect/diagnostics.py"
+        / "custom_components/mycupra_connect/diagnostics.py"
     ).read_text(encoding="utf-8")
     assert '"portal_no_data_reason": _portal_no_data_reason(client)' in src

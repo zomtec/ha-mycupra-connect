@@ -9,13 +9,13 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.vag_connect.companion.channel import (
+from custom_components.mycupra_connect.companion.channel import (
     _RATE_LIMIT_BACKOFF_S,
     CompanionChannel,
     CompanionWriteBlocked,
 )
-from custom_components.vag_connect.companion.presets import PRESETS
-from custom_components.vag_connect.companion.screen import (
+from custom_components.mycupra_connect.companion.presets import PRESETS
+from custom_components.mycupra_connect.companion.screen import (
     find_rate_limit_banner,
     parse_ui_dump,
 )
@@ -118,7 +118,7 @@ class TestRateLimitBackoff:
         # is the rate-limit backoff (the shipped VW quarantines writes anyway).
         from dataclasses import replace
 
-        from custom_components.vag_connect.companion.presets import ActionSelector
+        from custom_components.mycupra_connect.companion.presets import ActionSelector
 
         writable = replace(
             PRESETS["volkswagen"],

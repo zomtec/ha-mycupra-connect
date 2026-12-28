@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pytest
 
-_ROOT = Path(__file__).resolve().parent.parent / "custom_components" / "vag_connect"
+_ROOT = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect"
 _FILES = [_ROOT / "strings.json", *sorted((_ROOT / "translations").glob("*.json"))]
 
 
@@ -38,7 +38,7 @@ def _raised_by_vwde_login() -> set[str]:
 
 def test_the_instruments_find_what_they_check() -> None:
     """Positive control: an empty key set would pass every check below."""
-    from custom_components.vag_connect.config_flow import _MAPPED_ERROR_KEYS
+    from custom_components.mycupra_connect.config_flow import _MAPPED_ERROR_KEYS
 
     assert {"authproxy_refused", "invalid_otp", "upstream_unavailable"} <= _MAPPED_ERROR_KEYS
     assert {"authproxy_refused", "invalid_otp", "upstream_unavailable", "invalid_credentials"} <= (
@@ -48,7 +48,7 @@ def test_the_instruments_find_what_they_check() -> None:
 
 @pytest.mark.parametrize("path", _FILES, ids=lambda p: p.name)
 def test_mapped_errors_have_a_text_in_setup_and_options(path: Path) -> None:
-    from custom_components.vag_connect.config_flow import _MAPPED_ERROR_KEYS
+    from custom_components.mycupra_connect.config_flow import _MAPPED_ERROR_KEYS
 
     data = json.loads(path.read_text(encoding="utf-8"))
     need = set(_MAPPED_ERROR_KEYS) | {"cannot_connect", "invalid_otp"}

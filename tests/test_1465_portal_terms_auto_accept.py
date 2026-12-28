@@ -23,8 +23,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.vag_connect.cariad.auth._eu_data_act import EUDataActConnector
-from custom_components.vag_connect.cariad.exceptions import TermsAndConditionsError
+from custom_components.mycupra_connect.cariad.auth._eu_data_act import EUDataActConnector
+from custom_components.mycupra_connect.cariad.exceptions import TermsAndConditionsError
 
 _SIGNIN_HTML = (
     '<form action="/signin-service/v1/CLIENT/login/identifier">'
