@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Number entities for VW Group Connect (target SOC, climatisation temperature)."""
+"""Number entities for MyCupra Connect (target SOC, climatisation temperature)."""
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -422,10 +422,10 @@ class VagConnectScanIntervalNumber(NumberEntity):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f"{entry.entry_id}_settings")},
             # #923 — distinct from the per-car device (named after the vehicle):
-            # an identical "VW Group Connect" name made users pick this account-
+            # an identical "MyCupra Connect" name made users pick this account-
             # level settings device by mistake when downloading diagnostics (it
             # carries only config, so its diagnostics slice has no vehicle data).
-            name="VW Group Connect Settings",
+            name="MyCupra Connect Settings",
             manufacturer="VW Group",
             entry_type=DeviceEntryType.SERVICE,
         )
@@ -463,7 +463,7 @@ def _settings_device(entry: ConfigEntry) -> DeviceInfo:
     """The account-level settings device both interval sliders live on."""
     return DeviceInfo(
         identifiers={(DOMAIN, f"{entry.entry_id}_settings")},
-        name="VW Group Connect Settings",
+        name="MyCupra Connect Settings",
         manufacturer="VW Group",
         entry_type=DeviceEntryType.SERVICE,
     )

@@ -11,7 +11,7 @@
         }
       },
       "reconfigure": {
-        "title": "Määritä VW Group Connect uudelleen",
+        "title": "Määritä MyCupra Connect uudelleen",
         "description": "Vaihda kirjautumistiedot tai asetukset poistamatta integraatiota.",
         "data": {
           "brand": "Ajoneuvon merkki",
@@ -65,7 +65,7 @@
         }
       },
       "user": {
-        "title": "Määritä VW Group Connect",
+        "title": "Määritä MyCupra Connect",
         "description": "Miten haluat kirjautua?\n\n**Selainkirjautuminen (suositeltu)** — avaa URL-osoite puhelimellasi tai kannettavallasi, kirjaudu Brand ID -tiliisi ja hyväksy laite. Salasanaa ei koskaan tallenneta Home Assistantiin. Saatavilla merkeille Audi, SEAT ja CUPRA.\n\n**Sähköposti + salasana (vanha tapa)** — syötä Brand ID -kirjautumistietosi suoraan. Vaaditaan Volkswagen EU:lle, Škodalle ja Porschelle.",
         "menu_options": {
           "browser_login": "Selainkirjautuminen (suositeltu)",
@@ -285,7 +285,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "VW Group Connect — asetukset",
+        "title": "MyCupra Connect — asetukset",
         "data": {
           "scan_interval": "Päivitysväli",
           "spin": "S-PIN",
@@ -318,9 +318,8 @@
           "abrp_user_token": "ABRP-tunniste (ajoneuvokohtainen)",
           "keep_raw_datasets": "Säilytä EU Data Act -raakadatajoukot (diagnostiikka)",
           "cache_render_images": "Tallenna kopiot auton kuvista kojelautakortteja varten (/local/vehicles)",
-          "show_maintainer_notices": "Näytä projektin tiedotteet",
           "auto_utility_meters": "Luo kuukausimittarit automaattisesti (ladattu energia, kilometrit)",
-          "test_cohort": "Auta parantamaan VW Group Connectia (vapaaehtoinen testiryhmä)",
+          "test_cohort": "Auta parantamaan MyCupra Connectia (vapaaehtoinen testiryhmä)",
           "vwde_cred_relogin": "Volkswagen.de: kirjaudu uudelleen tallennetulla salasanalla, kun verkkoistunto vanhenee",
           "vweu_device_grant": "Lisää VW EU Two-Way — komennot + live-lukemat (BETA)",
           "mbb_eudp_command_optin_vins": "Salli VIN MBB-etäkomennoille (KOKEELLINEN)",
@@ -353,7 +352,6 @@
           "abrp_user_token": "'Generic'-tunniste ABRP-sovelluksesta: Asetukset -> autosi -> Live Data. Ei koskaan lokiin.",
           "keep_raw_datasets": "Hyödyllinen vain EU Data Act -portaalikanavalla. Kun käytössä, portaalin toimittamat viimeisimmät raa'at datajoukko-ZIP-tiedostot säilytetään levyllä (.storage-kansiossa, ajoneuvokohtaisesti ja kokorajoitettuna), jotta väärä tai puuttuva arvo voidaan toistaa juuri niistä tavuista, jotka autosi lähetti. Nämä tiedostot sisältävät GPS-sijaintisi, VIN-numerosi ja telemetriasi, joten oletuksena se on pois päältä – ota se käyttöön vain vianmäärityksen ajaksi.",
           "cache_render_images": "Oletuksena pois päältä. Kun käytössä, auton kuvista tallennetaan kopiot Home Assistantisi kansioon www/vehicles, jotta omat kojelautakorttisi voivat näyttää ne osoitteessa /local/vehicles/. Home Assistant tarjoaa kyseisen kansion ilman kirjautumista, joten kuka tahansa, joka pääsee Home Assistantiisi, voi avata nämä tiedostot. Kuvaentiteetit eivät tarvitse kopioita ja toimivat kummassakin tapauksessa. Kun pois päältä, mitään ei tallenneta ja tämän integraation aiemmin tallentamat kopiot poistetaan. Muutos tulee voimaan, kun integraatio ladataan uudelleen tai Home Assistant käynnistetään uudelleen.",
-          "show_maintainer_notices": "Näyttää projektin tiedotteet korjausilmoituksina, esimerkiksi kun päivitys korjaa toimimattoman kirjautumisen. Allekirjoitettu lista haetaan projektin GitHub-repositoriosta noin kaksi kertaa päivässä, Home Assistantin käynnistyttyä sekä silloin, kun otat tämän asetuksen käyttöön, kun vaihdat merkinnän ajoneuvon merkin tai kun merkintä lisätään, poistetaan, otetaan käyttöön tai poistetaan käytöstä. Integraatio ei lähetä mitään tietoja; GitHub näkee IP-osoitteesi ja ajankohdan. Jos poistat tämän käytöstä yhdessäkin merkinnässä, se on pois käytöstä kaikissa merkinnöissä.",
           "auto_utility_meters": "Oletuksena pois päältä. Kun tämä on käytössä, integraatio luo Home Assistant utility_meter -avustajat, jotka laskevat ladatun energian ja kilometrit kalenterikuukautta kohden, yhden ajoneuvoa kohti. Valitsin näkyy vain, kun vastaava lähdesensori on jo olemassa. Nämä ovat pysyviä avustajia: tämän poistaminen käytöstä estää uusien luomisen, mutta ei poista jo luotuja – poista ne kohdasta Asetukset → Laitteet ja palvelut → Avustajat.",
           "test_cohort": "Oletuksena pois päältä. Kun otat tämän käyttöön, integraatio saa tehdä autoosi kokeellisia lukupyyntöjä — kuten parhaillaan käynnissä olevaa yritystä hakea GPS-sijainti Volkswagenin EU-autoille — ja näyttää silloin tällöin suljettavan ilmoituksen, jossa sinua pyydetään jakamaan diagnostiikkatiedosto, jotta uusi ominaisuus voidaan varmistaa juuri sinun automallillesi. 5.2.1+: mukana ei koskaan ole VIN-tunnusta, GPS-sijaintia, tokeneita eikä sähköpostia. Juuri näin uudet ominaisuudet avautuvat sekä sinun autoosi että kaikille muille samaa mallia ajaville, ja voit halutessasi kytkeä sen milloin tahansa takaisin pois päältä.",
           "vwde_cred_relogin": "Oletuksena pois päältä. Vaikuttaa vain Volkswagen.de-lukukanavaan. Kun istunnon hiljainen jatkaminen epäonnistuu, integraatio kirjautuu uudelleen jo tallentamallasi salasanalla sen sijaan, että pyytäisi lisäämään kanavan uudelleen. Tämä voi saada Volkswagenin lähettämään enintään yhden sähköpostikoodin 15 minuutin välein; jos koodia vaaditaan, sitä ei voi syöttää automaattisesti, ja sinua pyydetään lisäämään kanava uudelleen.",
@@ -485,7 +483,7 @@
       "two_factor_required": "Kaksivaiheinen todennus vaaditaan. Kirjaudu manuaalisesti sovellukseen ja vahvista sähköpostikoodi.",
       "upstream_unavailable": "VW-taustajärjestelmä tilapäisesti tavoittamattomissa. Tämä on palvelinpuolen ongelma VW:llä, EI kirjautumistieto-ongelma. Odota 5–15 minuuttia ja yritä uudelleen. ÄLÄ määritä integraatiota uudelleen.",
       "spritmonitor_token_refused": "Spritmonitor.de ei hyväksynyt tätä API-tunnistetta.",
-      "spritmonitor_app_refused": "Spritmonitor.de hylkäsi tämän VW Group Connect -version. Päivitä integraatio.",
+      "spritmonitor_app_refused": "Spritmonitor.de hylkäsi tämän MyCupra Connect -version. Päivitä integraatio.",
       "spritmonitor_no_tank": "Spritmonitor.de-tililläsi ei ole ajoneuvoa, jolla on sähkösäiliö. Lisää ajoneuvo ensin polttoaineella Electricity.",
       "spritmonitor_unreachable": "Spritmonitor.de-palveluun ei saatu yhteyttä. Yritä uudelleen.",
       "companion_pair_code_invalid": "Parituskoodissa on oltava täsmälleen kuusi numeroa.",
@@ -2779,7 +2777,7 @@
     },
     "invalid_credentials": {
       "title": "Kirjautuminen epäonnistui — {brand}",
-      "description": "Home Assistant ei voinut kirjautua {brand}-tilillesi — yleensä väärä tai muutettu salasana, mutta tilapäinen esto voi näyttää samalta.\n\nAsetukset → Laitteet ja palvelut → VW Group Connect → ⋮ → Määritä uudelleen ja anna kirjautumistiedot uudelleen."
+      "description": "Home Assistant ei voinut kirjautua {brand}-tilillesi — yleensä väärä tai muutettu salasana, mutta tilapäinen esto voi näyttää samalta.\n\nAsetukset → Laitteet ja palvelut → MyCupra Connect → ⋮ → Määritä uudelleen ja anna kirjautumistiedot uudelleen."
     },
     "vweu_twoway_disabled": {
       "title": "VW EU Two-Way: Volkswagen poisti käytöstä",
@@ -2807,38 +2805,38 @@
     },
     "auth_failed": {
       "title": "Todennus epäonnistui — {brand}",
-      "description": "Yhteys merkkiin {brand} ({username}) epäonnistui.\n\nAsetukset → Laitteet ja palvelut → VW Group Connect → ⋮ → Määritä uudelleen."
+      "description": "Yhteys merkkiin {brand} ({username}) epäonnistui.\n\nAsetukset → Laitteet ja palvelut → MyCupra Connect → ⋮ → Määritä uudelleen."
     },
     "vehicle_data_scout_findings": {
       "title": "Ajoneuvon dataluotain — {count} uutta kenttää merkille {brand}",
-      "description": "Ajoneuvon dataluotain havaitsi **{count}** uutta kenttää {brand}-API-vastauksessa, joita VW Group Connect ei vielä lue.\n\nSe tarkoittaa yleensä, että autossasi on ominaisuus tai laiteohjelmistoversio, jota emme ole vielä kartoittaneet — ja **juuri tämän raportin lähettäminen auttaa meitä rakentamaan sille tuen**, sekä sinun autollesi että kaikille muille, joilla on sama malli.\n\n**Raportti yhdellä klikkauksella:** napsauta alla **Lue lisää** avataksesi valmiiksi täytetyn GitHub-issuen.\n\n**Vielä hyödyllisempää:** liitä diagnostiikkatietosi — Asetukset → Laitteet ja palvelut → VW Group Connect → ⋮ → **Lataa diagnostiikka**. Ne sisältävät nyt koko API-vastauksen uusine kenttineen kontekstissaan — juuri sitä tarvitsemme muuttaaksemme ne entiteeteiksi.\n\n_5.2.1+: VIN-numerot peitetään, GPS poistetaan, tunnisteet, käyttäjätunnukset, sähköpostit ja rekisterikilvet poistetaan. Mitään ei koskaan jaeta, ellet liitä sitä itse._"
+      "description": "Ajoneuvon dataluotain havaitsi **{count}** uutta kenttää {brand}-API-vastauksessa, joita MyCupra Connect ei vielä lue.\n\nSe tarkoittaa yleensä, että autossasi on ominaisuus tai laiteohjelmistoversio, jota emme ole vielä kartoittaneet — ja **juuri tämän raportin lähettäminen auttaa meitä rakentamaan sille tuen**, sekä sinun autollesi että kaikille muille, joilla on sama malli.\n\n**Raportti yhdellä klikkauksella:** napsauta alla **Lue lisää** avataksesi valmiiksi täytetyn GitHub-issuen.\n\n**Vielä hyödyllisempää:** liitä diagnostiikkatietosi — Asetukset → Laitteet ja palvelut → MyCupra Connect → ⋮ → **Lataa diagnostiikka**. Ne sisältävät nyt koko API-vastauksen uusine kenttineen kontekstissaan — juuri sitä tarvitsemme muuttaaksemme ne entiteeteiksi.\n\n_5.2.1+: VIN-numerot peitetään, GPS poistetaan, tunnisteet, käyttäjätunnukset, sähköpostit ja rekisterikilvet poistetaan. Mitään ei koskaan jaeta, ellet liitä sitä itse._"
     },
     "error_reporter_findings": {
       "title": "Virheraportoija — {count} tuoretta virhettä merkillä {brand}",
-      "description": "Virheraportoija tallensi **{count}** tuoretta integraatiovirhettä merkille {brand}.\n\nNiiden raportointi auttaa meitä löytämään virheitä, jotka näkyvät vain tietyillä ajoneuvoilla tai laiteohjelmistoversioilla.\n\n**1-klikkauksen raportti:**\n📤 Napsauta alla **Lue lisää** avataksesi valmiiksi täytetyn GitHub-issuen.\n\n**Facebookia / foorumia varten:** avaa Asetukset → Laitteet → VW Group Connect → Diagnostiikka → Lataa — raportti sisältyy, VIN-numerot ja tunnisteet peitettynä.\n\n_Yksityisyys: VIN-numerot peitetty, Bearer/JWT/UUID/sähköpostitunnisteet poistettu viesteistä ja jäljityksistä. Kirjautumistietoja ei sisälly._"
+      "description": "Virheraportoija tallensi **{count}** tuoretta integraatiovirhettä merkille {brand}.\n\nNiiden raportointi auttaa meitä löytämään virheitä, jotka näkyvät vain tietyillä ajoneuvoilla tai laiteohjelmistoversioilla.\n\n**1-klikkauksen raportti:**\n📤 Napsauta alla **Lue lisää** avataksesi valmiiksi täytetyn GitHub-issuen.\n\n**Facebookia / foorumia varten:** avaa Asetukset → Laitteet → MyCupra Connect → Diagnostiikka → Lataa — raportti sisältyy, VIN-numerot ja tunnisteet peitettynä.\n\n_Yksityisyys: VIN-numerot peitetty, Bearer/JWT/UUID/sähköpostitunnisteet poistettu viesteistä ja jäljityksistä. Kirjautumistietoja ei sisälly._"
     },
     "quota_low": {
       "title": "API-kiintiö vähissä — {remaining} pyyntöä jäljellä tänään",
-      "description": "VAG-tilisi lähestyy päivittäistä API-pyyntörajaa ({remaining}/{limit} jäljellä, {pct} %).\n\nSuojautuaksesi kiintiölukolta (valmistajan taustajärjestelmä voi pehmeästi jäädyttää tilin, kun päiväraja saavutetaan), harkitse:\n\n1. **Kasvata päivitysväliä** — Asetukset → Laitteet ja palvelut → VW Group Connect → Määritä → Päivitysväli (tyypillisesti nyt 5–10 min)\n2. **Vähennä muita VAG-integraatioita**, jotka toimivat samalla tilillä (jokainen lasketaan samaan kiintiöön)\n3. **Odota päivittäistä nollausta** — yleensä keskiyön aikaan valmistajan kotiaikavyöhykkeellä\n\nTämä varoitus poistuu automaattisesti, kun jäljellä oleva määrä palautuu."
+      "description": "VAG-tilisi lähestyy päivittäistä API-pyyntörajaa ({remaining}/{limit} jäljellä, {pct} %).\n\nSuojautuaksesi kiintiölukolta (valmistajan taustajärjestelmä voi pehmeästi jäädyttää tilin, kun päiväraja saavutetaan), harkitse:\n\n1. **Kasvata päivitysväliä** — Asetukset → Laitteet ja palvelut → MyCupra Connect → Määritä → Päivitysväli (tyypillisesti nyt 5–10 min)\n2. **Vähennä muita VAG-integraatioita**, jotka toimivat samalla tilillä (jokainen lasketaan samaan kiintiöön)\n3. **Odota päivittäistä nollausta** — yleensä keskiyön aikaan valmistajan kotiaikavyöhykkeellä\n\nTämä varoitus poistuu automaattisesti, kun jäljellä oleva määrä palautuu."
     },
     "quota_critical": {
       "title": "API-kiintiö KRIITTINEN — {remaining} pyyntöä jäljellä tänään",
-      "description": "VAG-tililläsi on alle 25 API-pyyntöä jäljellä tänään ({remaining}/{limit}, {pct} %). Valmistajan taustajärjestelmä voi pehmeästi jäädyttää tilin, jos käytät budjetin loppuun.\n\n**Välitön toimenpide:**\n1. **Keskeytä kysely** — Asetukset → Laitteet ja palvelut → VW Group Connect → Määritä → Päivitysväli → aseta 30 min tai suuremmaksi\n2. Vältä manuaalisia päivityksiä / ajoneuvon herätyksiä, kunnes budjetti nollautuu\n\nTämä varoitus poistuu automaattisesti, kun jäljellä oleva määrä palautuu."
+      "description": "VAG-tililläsi on alle 25 API-pyyntöä jäljellä tänään ({remaining}/{limit}, {pct} %). Valmistajan taustajärjestelmä voi pehmeästi jäädyttää tilin, jos käytät budjetin loppuun.\n\n**Välitön toimenpide:**\n1. **Keskeytä kysely** — Asetukset → Laitteet ja palvelut → MyCupra Connect → Määritä → Päivitysväli → aseta 30 min tai suuremmaksi\n2. Vältä manuaalisia päivityksiä / ajoneuvon herätyksiä, kunnes budjetti nollautuu\n\nTämä varoitus poistuu automaattisesti, kun jäljellä oleva määrä palautuu."
     },
     "account_locked": {
       "title": "{brand}-tili näyttää olevan tilapäisesti lukittu",
-      "description": "Merkin taustajärjestelmä on palauttanut **3 lukitusluokan todennusvastausta** viimeisten 30 minuutin aikana (viimeisimpänä HTTP {last_status}). Tämä tarkoittaa tyypillisesti, että VW on tilapäisesti estänyt taustalla olevan merkkitilin liian monien epäonnistuneiden tunnisteen päivitysyritysten jälkeen.\n\nLukitus poistuu yleensä **muutamasta tunnista 24 tuntiin**. Integraatio on lopettanut yrittämisen, jotta lukitusikkuna ei pitene.\n\n**Odottaessasi**:\n\n1. **Älä** kirjaudu valmistajan sovellukseen sisään/ulos toistuvasti — se pidentää lukitusta.\n2. Odota vähintään 1–2 tuntia, avaa sitten virallinen valmistajan sovellus puhelimessasi. Jos sovellus kirjaa sinut sisään puhtaasti, taustajärjestelmä on avannut tilisi lukituksen.\n3. Kun lukitus on avattu, nosta `scan_interval` kohdassa Asetukset → Laitteet ja palvelut → VW Group Connect → Määritä 15–30 minuuttiin vähentääksesi tulevaa painetta.\n4. Valinnainen: ota käyttöön vain lukemiseen tarkoitettu EU Data Act -portaalitila OptionsFlow'n kautta pitääksesi jonkin verran dataa liikkeessä tulevien häiriöiden aikana.\n\nTämä varoitus poistuu automaattisesti ensimmäisellä kerralla, kun seuraava tunnisteen päivitys onnistuu."
+      "description": "Merkin taustajärjestelmä on palauttanut **3 lukitusluokan todennusvastausta** viimeisten 30 minuutin aikana (viimeisimpänä HTTP {last_status}). Tämä tarkoittaa tyypillisesti, että VW on tilapäisesti estänyt taustalla olevan merkkitilin liian monien epäonnistuneiden tunnisteen päivitysyritysten jälkeen.\n\nLukitus poistuu yleensä **muutamasta tunnista 24 tuntiin**. Integraatio on lopettanut yrittämisen, jotta lukitusikkuna ei pitene.\n\n**Odottaessasi**:\n\n1. **Älä** kirjaudu valmistajan sovellukseen sisään/ulos toistuvasti — se pidentää lukitusta.\n2. Odota vähintään 1–2 tuntia, avaa sitten virallinen valmistajan sovellus puhelimessasi. Jos sovellus kirjaa sinut sisään puhtaasti, taustajärjestelmä on avannut tilisi lukituksen.\n3. Kun lukitus on avattu, nosta `scan_interval` kohdassa Asetukset → Laitteet ja palvelut → MyCupra Connect → Määritä 15–30 minuuttiin vähentääksesi tulevaa painetta.\n4. Valinnainen: ota käyttöön vain lukemiseen tarkoitettu EU Data Act -portaalitila OptionsFlow'n kautta pitääksesi jonkin verran dataa liikkeessä tulevien häiriöiden aikana.\n\nTämä varoitus poistuu automaattisesti ensimmäisellä kerralla, kun seuraava tunnisteen päivitys onnistuu."
     },
     "data_act_no_data": {
       "title": "EU Data Act -portaali: ei vielä ajoneuvon tietoja ({cars})",
       "description": "EU:n datasäädöksen portaaliin kirjauduttiin sisään merkin {brand} osalta, mutta se ei vielä palauta mitään ajoneuvon tietoja.\n\nIntegraatio yrittää luoda jatkuvan datapyynnön puolestasi automaattisesti, mutta joillakin tileillä portaali pitää selainistunnon anonyyminä — jolloin automaattinen pyyntö (ja sovelluksen sisäinen \"Luo EU:n datasäädöksen datapyyntö\" -painike) ei pysty valmistumaan, joten sinun on luotava pyyntö itse portaalissa. Tyhjän tietovirran tavalliset syyt:\n\n1. **Omistajuutta/käyttäjyyttä ei ole vahvistettu tälle autolle.** Portaalin on näytettävä ajoneuvosi omistajuus (tai käyttäjyys) vahvistettuna. Jos näin ei ole, vahvista se siellä ensin — välttämätöntä, vaikkakaan ei aina yksin riittävää.\n2. **Tietojen jakamisen suostumusta ei ole myönnetty tälle autolle.** Myönnät EU:n datasäädöksen tietojenjakosuostumuksen ajoneuvokohtaisesti, kerran. Ennen kuin teet sen, pyyntö pysyy tyhjänä.\n3. **Jatkuvaa pyyntöä ei ole vielä olemassa.** Jos automaattinen luonti ei onnistunut, luo se itse: lisää portaalissa mukautettu datapyyntö (Custom Data Request), jossa kaikki klusterit on rastitettu 15 minuutin taajuudella. **Poista ensin kaikki tätä samaa autoa koskevat vanhemmat pyynnöt** — portaali sallii vain yhden aktiivisen pyynnön ajoneuvoa kohti, joten tätä autoa koskeva vanhempi (esimerkiksi kuukausittainen) pyyntö estää uuden. Älä poista toisen auton pyyntöä: sekatilillä, jolla on sekä henkilö- että hyötyajoneuvoja, jokainen auto säilyttää oman pyyntönsä omassa osiossaan (henkilöautot kohdassa Volkswagen Personenkraftwagen, pakettiautot kohdassa Volkswagen Nutzfahrzeuge). Integraatio poimii sen seuraavalla kyselyllä — uudelleenkäynnistystä ei tarvita.\n4. **Auto ei ole vielä lähettänyt mitään uutta.** Uusi tietojoukko julkaistaan vasta, kun autoa on ajettu, ladattu tai lukittu/avattu, joten uuden pyynnön täyttymisen alkaminen voi kestää 15–60 minuuttia (tai lyhyen ajomatkan).\n5. **VW:n puolen käyttökatko.** VW ilmoitti kaikkia merkkejä koskevasta EU:n datasäädöksen portaalin käyttökatkosta toukokuun 2026 lopusta alkaen; katkon ajan portaali palauttaa tyhjää dataa jokaiselle työkalulle ja palautuu merkki kerrallaan.\n6. **Tai lisää volkswagen.de-sivuston lukukanava.** Integraation asetuksissa voit lisätä vain luku -tilaisen volkswagen.de-sivustokanavan vaihtoehtoiseksi lähteeksi: se kirjautuu sisään volkswagen.de-sivustolla (ei sovelluksen taustajärjestelmään, joka estää headless-kirjautumisen), ja palauttaa joillekin autoille kenttiä, joita portaalin tietovirta ei palauta. Se edellyttää, että Volkswagen ID:si on ajoneuvon vahvistettu ensisijainen käyttäjä.\n\n**Nopein tarkistus:** avaa `eu-data-act.vwgroup-datahub.com`, kirjaudu sisään ja varmista, että (a) omistajuus/käyttäjyys on vahvistettu, (b) tietojenjakosuostumus on myönnetty tälle autolle ja (c) aktiivinen jatkuva (15 minuutin) datapyyntö on olemassa, ja siinä on kaikki klusterit rastitettuina — luoden sen itse, jos sellaista ei ole. Jos et näe sielläkään dataa, kyse on VW:n puolesta — tämä integraatio ei voi tehdä mitään ennen kuin VW palauttaa sen toimintaan.\n\nTämä on vain luku -tilaisen portaalin beeta — varoitus poistuu itsestään, kun dataa saapuu."
     },
     "data_act_browser_missing": {
-      "description": "Otit käyttöön selaimettoman varajärjestelmän EU Data Act -portaalille, mutta `playwright` Python-pakettia ei ole asennettu Home Assistant -kontissasi.\n\n**Asennus:** avaa HA-kontin komentokehote (Lisäosat → Terminal & SSH, tai `docker exec` manuaaliseen asennukseen) ja suorita:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nChromium-lataus on suuri (noin 100 Mt), minkä vuoksi tämä riippuvuus on valinnainen sen sijaan, että se olisi niputettu integraation kanssa. Asennuksen jälkeen käynnistä Home Assistant uudelleen.\n\nVaihtoehtoisesti poista kytkin käytöstä kohdassa Asetukset → Laitteet ja palvelut → VW Group Connect → Määritä → 'EU Data Act -portaali: selaimeton varajärjestelmä'.",
+      "description": "Otit käyttöön selaimettoman varajärjestelmän EU Data Act -portaalille, mutta `playwright` Python-pakettia ei ole asennettu Home Assistant -kontissasi.\n\n**Asennus:** avaa HA-kontin komentokehote (Lisäosat → Terminal & SSH, tai `docker exec` manuaaliseen asennukseen) ja suorita:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nChromium-lataus on suuri (noin 100 Mt), minkä vuoksi tämä riippuvuus on valinnainen sen sijaan, että se olisi niputettu integraation kanssa. Asennuksen jälkeen käynnistä Home Assistant uudelleen.\n\nVaihtoehtoisesti poista kytkin käytöstä kohdassa Asetukset → Laitteet ja palvelut → MyCupra Connect → Määritä → 'EU Data Act -portaali: selaimeton varajärjestelmä'.",
       "title": "EU Data Act -portaali: valinnainen 'playwright'-paketti puuttuu"
     },
     "data_act_session_expired": {
-      "description": "{brand}-portaali osoitteessa `eu-data-act.vwgroup-datahub.com` palautti HTTP 401 mukautetun datapyynnön API-kutsuun, mikä tarkoittaa, että istuntoevästeet ovat vanhentuneet. Portaali ei tue taustalla tapahtuvaa tunnisteen päivitystä, joten Home Assistant ei voi palauttaa tätä automaattisesti.\n\n**Mitä tehdä:** Asetukset → Laitteet ja palvelut → VW Group Connect → kolmen pisteen valikko → Määritä uudelleen → syötä kirjautumistietosi uudelleen. Seuraava määrityssykli avaa portaali-istunnon uudelleen ja integraatio jatkaa aktiivisen mukautetun datapyynnön kyselyä.\n\nTämä varoitus poistuu automaattisesti heti, kun seuraava portaalin API-kutsu onnistuu.",
+      "description": "{brand}-portaali osoitteessa `eu-data-act.vwgroup-datahub.com` palautti HTTP 401 mukautetun datapyynnön API-kutsuun, mikä tarkoittaa, että istuntoevästeet ovat vanhentuneet. Portaali ei tue taustalla tapahtuvaa tunnisteen päivitystä, joten Home Assistant ei voi palauttaa tätä automaattisesti.\n\n**Mitä tehdä:** Asetukset → Laitteet ja palvelut → MyCupra Connect → kolmen pisteen valikko → Määritä uudelleen → syötä kirjautumistietosi uudelleen. Seuraava määrityssykli avaa portaali-istunnon uudelleen ja integraatio jatkaa aktiivisen mukautetun datapyynnön kyselyä.\n\nTämä varoitus poistuu automaattisesti heti, kun seuraava portaalin API-kutsu onnistuu.",
       "title": "EU Data Act -portaalin istunto vanhentunut - kirjaudu uudelleen"
     },
     "ola_headers_outdated": {
@@ -2909,7 +2907,7 @@
     },
     "refresh_interval_too_frequent": {
       "title": "{brand}: päivitysväli liian tiheä",
-      "description": "{brand} antaa lyhytikäisiä pääsytunnuksia, joten nykyisellä **{current} minuutin** päivitysvälilläsi lähes jokainen kysely joutuu uusimaan tunnuksen. Tämä laukaisee uusimismyrskyn suojan — rajan sille, kuinka usein integraatio saa uusia tunnuksen, joka estää merkkitilin lukkiutumisen — ja tietojen päivittyminen pysähtyy, kunnes suoja nollautuu.\n\nKyseessä on kyselytiheyden ongelma, ei kirjautumisongelma: uudelleentodennus ei korjaa tätä.\n\n**Korjaus:** nosta päivitysväli arvoon **{recommended} minuuttia** tai suuremmaksi kohdassa Asetukset → Laitteet ja palvelut → VW Group Connect → Määritä. Näin tunnusten uusimiset pysyvät rajan alapuolella ja tiedot päivittyvät edelleen.\n\nTämä varoitus poistuu automaattisesti heti, kun tunnuksen uusiminen onnistuu seuraavan kerran."
+      "description": "{brand} antaa lyhytikäisiä pääsytunnuksia, joten nykyisellä **{current} minuutin** päivitysvälilläsi lähes jokainen kysely joutuu uusimaan tunnuksen. Tämä laukaisee uusimismyrskyn suojan — rajan sille, kuinka usein integraatio saa uusia tunnuksen, joka estää merkkitilin lukkiutumisen — ja tietojen päivittyminen pysähtyy, kunnes suoja nollautuu.\n\nKyseessä on kyselytiheyden ongelma, ei kirjautumisongelma: uudelleentodennus ei korjaa tätä.\n\n**Korjaus:** nosta päivitysväli arvoon **{recommended} minuuttia** tai suuremmaksi kohdassa Asetukset → Laitteet ja palvelut → MyCupra Connect → Määritä. Näin tunnusten uusimiset pysyvät rajan alapuolella ja tiedot päivittyvät edelleen.\n\nTämä varoitus poistuu automaattisesti heti, kun tunnuksen uusiminen onnistuu seuraavan kerran."
     },
     "mandatory_consent_missing": {
       "title": "Škoda: pakollista suostumusta ei hyväksytty",
@@ -2917,7 +2915,7 @@
     },
     "test_cohort_share_request": {
       "title": "Auta varmistamaan uusi ominaisuus — jaatko testituloksesi?",
-      "description": "Kiitos, että liityit vapaaehtoiseen testiryhmään. Autosi on mukana yhdessä tai useammassa kokeilussa — esimerkiksi GPS-sijainnin tai akun kunnon (State-of-Health) palauttamisessa VW:n EU-autoille volkswagen.de-kanavan kautta, tai sen tallentamisessa, miten autosi taustajärjestelmä tarkalleen vastaa komentoon. Jotta tulos voidaan varmistaa eri malleilla ja alustoilla, olisi todella suureksi avuksi, jos jakaisit diagnostiikkatiedoston: avaa autosi OMA laite (Settings → Devices & Services → VW Group Connect → autosi mukaan nimetty laite — ei \"VW Group Connect Settings\", joka sisältää vain asetukset eikä lainkaan ajoneuvon tietoja) → kolmen pisteen valikko → Download diagnostics, ja liitä sitten tiedosto alla linkitettyyn seurantaissueen (#923).\n\nVientitiedostosta poistetaan arkaluontoiset tiedot automaattisesti ennen kuin lataat sen — mukana ei ole VIN-tunnusta, GPS-tietoja, tokeneita eikä sähköpostia — joten sen voi turvallisesti julkaista. Näet tämän vain siksi, että liityit mukaan; voit ohittaa sen, ja testiryhmän poistaminen käytöstä integraation asetuksissa lopettaa nämä ilmoitukset kokonaan. Kiitos, että autat avaamaan ominaisuuksia kaikille, jotka ajavat samaa mallia."
+      "description": "Kiitos, että liityit vapaaehtoiseen testiryhmään. Autosi on mukana yhdessä tai useammassa kokeilussa — esimerkiksi GPS-sijainnin tai akun kunnon (State-of-Health) palauttamisessa VW:n EU-autoille volkswagen.de-kanavan kautta, tai sen tallentamisessa, miten autosi taustajärjestelmä tarkalleen vastaa komentoon. Jotta tulos voidaan varmistaa eri malleilla ja alustoilla, olisi todella suureksi avuksi, jos jakaisit diagnostiikkatiedoston: avaa autosi OMA laite (Settings → Devices & Services → MyCupra Connect → autosi mukaan nimetty laite — ei \"MyCupra Connect Settings\", joka sisältää vain asetukset eikä lainkaan ajoneuvon tietoja) → kolmen pisteen valikko → Download diagnostics, ja liitä sitten tiedosto alla linkitettyyn seurantaissueen.\n\nVientitiedostosta poistetaan arkaluontoiset tiedot automaattisesti ennen kuin lataat sen — mukana ei ole VIN-tunnusta, GPS-tietoja, tokeneita eikä sähköpostia — joten sen voi turvallisesti julkaista. Näet tämän vain siksi, että liityit mukaan; voit ohittaa sen, ja testiryhmän poistaminen käytöstä integraation asetuksissa lopettaa nämä ilmoitukset kokonaan. Kiitos, että autat avaamaan ominaisuuksia kaikille, jotka ajavat samaa mallia."
     },
     "stale_data": {
       "title": "{car}: ajoneuvon tiedot eivät ole päivittyneet {age} tuntiin",
@@ -2968,10 +2966,6 @@
           "entry_gone": "Kyseistä integraatiomerkintää ei enää ole."
         }
       }
-    },
-    "maintainer_notice": {
-      "title": "{title}",
-      "description": "{description}"
     }
   },
   "services": {
@@ -3176,7 +3170,7 @@
       "message": "Ajoneuvoa, jonka VIN on {vin}, ei löytynyt. Tarkista, että integraatio on käynnistetty."
     },
     "spin_required": {
-      "message": "S-PIN vaaditaan tähän toimintoon. Määritä se kohdassa Asetukset → Laitteet ja palvelut → VW Group Connect → Määritä."
+      "message": "S-PIN vaaditaan tähän toimintoon. Määritä se kohdassa Asetukset → Laitteet ja palvelut → MyCupra Connect → Määritä."
     },
     "feature_not_supported": {
       "message": "Ajoneuvosi tai nykyinen API-asiakas ei tue ominaisuutta {feature}. Toimintoa ei lähetetty."
@@ -3188,7 +3182,7 @@
       "message": "Herätyksen jäähtymisaika aktiivinen ({remaining_s}s jäljellä). 12 V:n akun suojaamiseksi herätykset on rajoitettu yhteen joka {cooldown_min} minuutti ajoneuvoa kohti."
     },
     "read_only_mode_active": {
-      "message": "Vain luku -tila on käytössä integraation asetuksissa. Poista se käytöstä kohdassa Asetukset → Laitteet ja palvelut → VW Group Connect → Määritä, jos haluat lähettää ajoneuvokomentoja."
+      "message": "Vain luku -tila on käytössä integraation asetuksissa. Poista se käytöstä kohdassa Asetukset → Laitteet ja palvelut → MyCupra Connect → Määritä, jos haluat lähettää ajoneuvokomentoja."
     },
     "read_only_portal_active": {
       "message": "Tämä ajoneuvo on yhdistetty VW:n vain lukemiseen tarkoitetun EU Data Act -portaalin kautta, joten etäkomennot (lukitus, ilmastointi, lataus) eivät ole sille käytettävissä. Tämä ei ole asetus, jonka voit vaihtaa — portaalikanavalla ei ole komentopolkua."
@@ -3224,7 +3218,7 @@
       "message": "EU Data Act -portaali ei hyväksynyt kertaluonteista historiavientipyyntöä, joten mitään ei pyydetty. Yleensä portaali hylkää toisen pyynnön, kun ajoneuvolla on jo yksi kesken — tarkista portaali ja yritä sitten uudelleen."
     },
     "portal_session_expired": {
-      "message": "EU Data Act -portaali hylkäsi istunnon, joten mitään ei pyydetty. Kirjaudu uudelleen: Asetukset → Laitteet ja palvelut → VW Group Connect → kolmen pisteen valikko → Määritä uudelleen."
+      "message": "EU Data Act -portaali hylkäsi istunnon, joten mitään ei pyydetty. Kirjaudu uudelleen: Asetukset → Laitteet ja palvelut → MyCupra Connect → kolmen pisteen valikko → Määritä uudelleen."
     },
     "historical_disabled": {
       "message": "Kertaluonteinen historiatietojen vienti on tällä hetkellä poistettu käytöstä."

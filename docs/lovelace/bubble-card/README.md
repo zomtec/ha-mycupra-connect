@@ -1,4 +1,4 @@
-# Bubble Card Templates for VW Group Connect
+# Bubble Card Templates for MyCupra Connect
 
 > Pre-built Lovelace YAML snippets that use [**Bubble Card**](https://github.com/Clooos/Bubble-Card)
 > to give your VAG vehicles a beautiful, glass-morphism dashboard out
@@ -20,7 +20,7 @@ Drop these snippets into your dashboard and get:
 
 ## 📦 Prerequisites
 
-1. **VW Group Connect** integration installed and at least one vehicle configured
+1. **MyCupra Connect** integration installed and at least one vehicle configured
 2. **Bubble Card** installed via HACS:
    - HACS → Frontend → "+ Explore & Add Repositories"
    - Search "Bubble Card" → install
@@ -108,5 +108,5 @@ Update HA if you're on an older release.
 
 ---
 
-*Templates contributed by the VW Group Connect community. Issues +
+*Templates contributed by the MyCupra Connect community. Issues +
 improvements welcome via PR.*

@@ -54,7 +54,7 @@ class TestReportUrlIsPiiFree:
             "email_password", "porsche_login_wall", screen="captcha"
         )
         assert url.startswith(
-            "https://github.com/its-me-prash/vwgroup-connect-ha/issues/new?"
+            "https://github.com/zomtec/ha-mycupra-connect/issues/new?"
         )
         assert "porsche_login_wall" in url  # error key is fine (not PII)
         assert "email_password" in url      # step name is fine (not PII)

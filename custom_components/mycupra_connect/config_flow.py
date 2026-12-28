@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Config flow for VW Group Connect — setup, reconfigure, and re-authentication."""
+"""Config flow for MyCupra Connect — setup, reconfigure, and re-authentication."""
 
 from __future__ import annotations
 
@@ -45,7 +45,6 @@ from .const import (
     CONF_STALE_THRESHOLD_HOURS,
     CONF_KEEP_RAW_DATASETS,
     CONF_CACHE_RENDER_IMAGES,
-    CONF_SHOW_MAINTAINER_NOTICES,
     CONF_BRAND,
     CONF_CLIENT_ID_OVERRIDE,
     CONF_CONFIRM_TIMEOUT_S,
@@ -379,7 +378,7 @@ async def _validate_credentials(
             # incident, NOT bad credentials. Surface as a distinct error
             # so users do not reconfigure their integration in a panic.
             _LOGGER.warning(
-                "VW Group Connect (%s): upstream VW backend unavailable: %s",
+                "MyCupra Connect (%s): upstream VW backend unavailable: %s",
                 brand, err,
             )
             raise ValueError("upstream_unavailable") from err
@@ -389,7 +388,7 @@ async def _validate_credentials(
             # credentials step. Must precede the generic AuthenticationError catch
             # (it is a subclass).
             _LOGGER.warning(
-                "VW Group Connect (%s): North America sign-in blocked by VW "
+                "MyCupra Connect (%s): North America sign-in blocked by VW "
                 "device attestation (not a credentials problem): %s", brand, err,
             )
             raise ValueError("na_signin_attestation") from err
@@ -399,7 +398,7 @@ async def _validate_credentials(
             # a subclass of AuthenticationError, so it must precede that catch,
             # or VW EU and Audi owners are told their password is wrong.
             _LOGGER.warning(
-                "VW Group Connect (%s): sign-in blocked by VW device "
+                "MyCupra Connect (%s): sign-in blocked by VW device "
                 "attestation (not a credentials problem): %s", brand, err,
             )
             raise ValueError("eu_signin_attestation") from err
@@ -410,7 +409,7 @@ async def _validate_credentials(
             # AuthenticationError catch (it is a subclass) so these users stop
             # being told "email/password incorrect".
             _LOGGER.warning(
-                "VW Group Connect (%s): login reached a Porsche captcha/consent "
+                "MyCupra Connect (%s): login reached a Porsche captcha/consent "
                 "wall past the password step (not a credentials problem): %s",
                 brand, err,
             )
@@ -427,13 +426,13 @@ async def _validate_credentials(
             # valid-credential VW EU owner is told their password is wrong on
             # reauth. Mirrors _oportal_test_login (the options-flow validator).
             _LOGGER.warning(
-                "VW Group Connect (%s): the portal needs a one-time interactive "
+                "MyCupra Connect (%s): the portal needs a one-time interactive "
                 "step, not a credentials change: %s",
                 brand, err,
             )
             raise ValueError("portal_interaction_required") from err
         except AuthenticationError as err:
-            _LOGGER.warning("VW Group Connect auth failed (%s): %s", brand, err)
+            _LOGGER.warning("MyCupra Connect auth failed (%s): %s", brand, err)
             raise ValueError("invalid_credentials") from err
         except Exception as err:  # noqa: BLE001
             # v1.24.1 (2026-05-08 audit): one-line ERROR with type only,
@@ -443,7 +442,7 @@ async def _validate_credentials(
             # vector while DEBUG remains available for triage.
             import traceback  # noqa: PLC0415
             _LOGGER.error(
-                "VW Group Connect unexpected error during %s auth: %s",
+                "MyCupra Connect unexpected error during %s auth: %s",
                 brand, type(err).__name__,
             )
             # class name only, never str(err): the comment above is the reason —
@@ -451,7 +450,7 @@ async def _validate_credentials(
             # (username/redirect). format_tb renders frame/file/line/source only,
             # never the exception message, so the traceback itself stays safe.
             _LOGGER.debug(
-                "VW Group Connect %s auth traceback (%s):\n%s",
+                "MyCupra Connect %s auth traceback (%s):\n%s",
                 brand, type(err).__name__,
                 "".join(traceback.format_tb(err.__traceback__)),
             )
@@ -688,7 +687,7 @@ def _credentials_schema(
 # ── Config Flow ───────────────────────────────────────────────────────────────
 
 class VagConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
-    """Handle a config flow for VW Group Connect."""
+    """Handle a config flow for MyCupra Connect."""
 
     VERSION = 1
 
@@ -1857,7 +1856,7 @@ class VagConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: i
             # And log at WARNING so the URL surfaces in Settings → Logs
             # too. Third independent path to the same info.
             _LOGGER.warning(
-                "VW Group Connect browser login: open %s on any device "
+                "MyCupra Connect browser login: open %s on any device "
                 "and confirm code %s. (Also shown in the dialog and in "
                 "the HA notifications sidebar.)",
                 self._dag_verification_uri,
@@ -2000,7 +1999,7 @@ class VagConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: i
             f"**2. Sign in** to your Brand ID account.\n\n"
             f"**3. Confirm the code:** `{self._dag_user_code}`\n\n"
             f"**4. Go back to Settings > Devices & Services** and "
-            f"click Submit / Weiter in the VW Group Connect dialog."
+            f"click Submit / Weiter in the MyCupra Connect dialog."
         )
         # b10 (#835) — manual-entry fallback: VW's prefilled link above
         # intermittently returns an error page ("Provided request is invalid" /
@@ -2018,7 +2017,7 @@ class VagConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: i
         pn_create(
             self.hass,
             message,
-            title="VW Group Connect - Browser Login",
+            title="MyCupra Connect - Browser Login",
             notification_id="mycupra_connect_browser_login",
         )
 
@@ -2882,7 +2881,7 @@ class VagConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: i
 
         title = f"[Porsche login] {reason}"
         body = (
-            "Auto-filled by the VW Group Connect setup dialog.\n\n"
+            "Auto-filled by the MyCupra Connect setup dialog.\n\n"
             f"- Step: {step}\n"
             f"- Error: {reason}\n"
             f"- Auth0 screen: {screen or 'unknown'}\n"
@@ -2895,7 +2894,7 @@ class VagConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: i
         )
         query = urlencode({"labels": "porsche,auth", "title": title, "body": body})
         return (
-            "https://github.com/its-me-prash/vwgroup-connect-ha/issues/new?"
+            "https://github.com/zomtec/ha-mycupra-connect/issues/new?"
             + query
         )
 
@@ -4229,18 +4228,6 @@ class VagConnectOptionsFlow(VwDeReauthMixin, config_entries.OptionsFlow):
                     default=current_options.get(
                         CONF_CACHE_RENDER_IMAGES,
                         current_data.get(CONF_CACHE_RENDER_IMAGES, False),
-                    ),
-                ): _BOOL_SELECTOR,
-                # #2303 - signed notices from the project as Repairs cards.
-                # Default ON; off on any entry switches them off for all
-                # entries (one feed per Home Assistant). Applied at once, no
-                # reload needed: notices.py follows Home Assistant's config
-                # entry change signal.
-                vol.Optional(
-                    CONF_SHOW_MAINTAINER_NOTICES,
-                    default=current_options.get(
-                        CONF_SHOW_MAINTAINER_NOTICES,
-                        current_data.get(CONF_SHOW_MAINTAINER_NOTICES, True),
                     ),
                 ): _BOOL_SELECTOR,
                 # v1.14.0 (#29 + #51 Facelift) — PPE/PPC Climate body.

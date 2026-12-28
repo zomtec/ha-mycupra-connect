@@ -1,7 +1,7 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """
-VW Group Connect Repair-Flows für Auth-Probleme + Quota-Warnings.
+MyCupra Connect Repair-Flows für Auth-Probleme + Quota-Warnings.
 
 Wenn Login fehlschlägt (2FA, T&C, gesperrter Account) ODER die API-Quota
 zur Neige geht, erscheint eine persistente Warnung im HA UI unter
@@ -69,7 +69,6 @@ from ._channel_labels import channel_display_name
 from ._vwde_reauth import VwDeReauthMixin
 from .cariad._util import mask_email, mask_vin
 from .const import DOMAIN
-from .notices import ISSUE_PREFIX as _NOTICE_ISSUE_PREFIX
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -121,7 +120,7 @@ _BRAND_TNC_URLS: dict[str, str] = {
 }
 
 # Default fallback URL when brand is unknown (e.g. legacy entries).
-_DEFAULT_LEARN_URL = "https://github.com/its-me-prash/vag-connect-ha/blob/main/README.md"
+_DEFAULT_LEARN_URL = "https://github.com/zomtec/ha-mycupra-connect/blob/main/README.md"
 
 
 def _learn_url_for_reason(brand: str | None, reason: str) -> str:
@@ -245,7 +244,7 @@ def raise_issue_auth_required(
         data={"entry_id": entry_id, "reason": reason},
     )
     _LOGGER.warning(
-        "VW Group Connect repair issue created: %s (brand=%s, fixable=%s)",
+        "MyCupra Connect repair issue created: %s (brand=%s, fixable=%s)",
         reason, brand, is_fixable,
     )
 
@@ -304,13 +303,13 @@ def raise_issue_supplementary_reauth(
         # characters, never the whole identifier). Callers pass a non-empty
         # string; Home Assistant raises if a declared placeholder is absent.
         translation_placeholders={"car": car or "this entry"},
-        learn_more_url="https://github.com/its-me-prash/vag-connect-ha/blob/main/docs/FAQ.md",
+        learn_more_url="https://github.com/zomtec/ha-mycupra-connect/blob/main/docs/FAQ.md",
         # The factory routes on these; without them the click cannot find its
         # entry, which is the whole point of the button.
         data={"entry_id": entry_id, "reason": "supplementary_reauth"},
     )
     _LOGGER.info(
-        "VW Group Connect: supplementary vw.de channel needs re-login — Repair issue"
+        "MyCupra Connect: supplementary vw.de channel needs re-login — Repair issue"
         " raised for entry %s", entry_id,
     )
 
@@ -335,7 +334,7 @@ def raise_issue_test_cohort_share(hass: HomeAssistant, entry_id: str) -> None:
         is_persistent=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key="test_cohort_share_request",
-        learn_more_url="https://github.com/its-me-prash/vwgroup-connect-ha/issues/923",
+        learn_more_url="https://github.com/zomtec/ha-mycupra-connect/issues",
     )
 
 
@@ -408,7 +407,7 @@ def raise_issue_requirements_conflict(hass: HomeAssistant) -> None:
         is_persistent=True,
         severity=ir.IssueSeverity.ERROR,
         translation_key="requirements_conflict",
-        learn_more_url="https://github.com/its-me-prash/vag-connect-ha/issues",
+        learn_more_url="https://github.com/zomtec/ha-mycupra-connect/issues",
     )
 
 
@@ -465,10 +464,10 @@ def raise_issue_quota_low(
         severity=severity,
         translation_key=translation_key,
         translation_placeholders=placeholders,
-        learn_more_url="https://github.com/its-me-prash/vag-connect-ha/blob/main/docs/FAQ.md#api-quota",
+        learn_more_url="https://github.com/zomtec/ha-mycupra-connect/blob/main/docs/FAQ.md#-what-is-the-daily-api-request-quota",
     )
     _LOGGER.info(
-        "VW Group Connect quota-warning repair issue created: %d remaining "
+        "MyCupra Connect quota-warning repair issue created: %d remaining "
         "(critical=%s)",
         remaining, critical,
     )
@@ -520,7 +519,7 @@ def raise_issue_ola_headers_outdated(
         },
     )
     _LOGGER.warning(
-        "VW Group Connect OLA Repair-Issue created: brand=%s "
+        "MyCupra Connect OLA Repair-Issue created: brand=%s "
         "consecutive_403=%d. Cause: VW server-side online-services "
         "access revocation for SEAT/CUPRA (not a fixable header/app-"
         "version problem); data falls back to the read-only EU Data "
@@ -569,7 +568,7 @@ def raise_issue_vw_na_data_forbidden(
         is_persistent=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key=translation_key,
-        learn_more_url="https://github.com/its-me-prash/vag-connect-ha/blob/main/docs/FAQ.md",
+        learn_more_url="https://github.com/zomtec/ha-mycupra-connect/blob/main/docs/FAQ.md",
     )
     _LOGGER.warning(
         "VW NA Repair-Issue: vehicle data forbidden (reason=%s) — login + "
@@ -976,11 +975,6 @@ def sweep_legacy_raw_vin_issues(
             continue
         domain, issue_id = key
         if domain != DOMAIN or not isinstance(issue_id, str):
-            continue
-        # #2303 — a notice id may be 17 digits (a time stamp, say), which the
-        # alphabet check takes for a VIN. Deleting that card at every setup
-        # would forget the user's dismissal; notices.py owns those cards.
-        if issue_id.startswith(_NOTICE_ISSUE_PREFIX):
             continue
         if _looks_like_raw_vin(issue_id.rpartition("_")[2]):
             ir.async_delete_issue(hass, DOMAIN, issue_id)

@@ -1,6 +1,7 @@
 # Frequently Asked Questions / Häufig gestellte Fragen
 
 > Audience: end-users + first-time installers.
+> Version numbers in this document are versions of the original project. This fork is based on its version 5.18.0b3.
 
 ## 🔋 What actually wakes the car?
 
@@ -18,7 +19,7 @@ the cloud on its own schedule:
 - when the driver presses the "send to cloud now" button in the
   vehicle's infotainment system
 
-VW Group Connect polls the cloud at your configured interval (default
+MyCupra Connect polls the cloud at your configured interval (default
 **10 minutes** in v1.17.0+) and surfaces whatever the cloud already
 knows. **No 12V battery cost.**
 
@@ -41,7 +42,7 @@ These actions trigger an actual radio link to the vehicle:
 
 ### Wake protection
 
-VW Group Connect protects your 12V battery automatically (since v1.12.0):
+MyCupra Connect protects your 12V battery automatically (since v1.12.0):
 
 - **3 wakes per day per vehicle** soft cap (UTC midnight reset)
 - **5-minute wake cooldown** per vehicle (since v1.13.0)
@@ -82,7 +83,7 @@ restricts what the cloud is allowed to know about your vehicle.
 - Check that the vehicle has cell coverage and is awake
 - Verify in the app that the privacy setting actually saved
 - Open a GitHub issue with anonymized diagnostics
-  (HA Settings → Devices & Services → VW Group Connect → ⋮ → Diagnostics)
+  (HA Settings → Devices & Services → MyCupra Connect → ⋮ → Diagnostics)
 
 ---
 
@@ -94,7 +95,7 @@ roughly **1,500 calls/day** for SEAT/CUPRA, similar for the other
 brands. The exact limit varies per backend and is not officially
 documented.
 
-### Why does VW Group Connect default to 10-minute polling (v1.17.0+)?
+### Why does MyCupra Connect default to 10-minute polling (v1.17.0+)?
 
 | Poll interval | Polls/day | % of 1,500 quota | Headroom for app |
 |---|---|---|---|
@@ -117,14 +118,14 @@ until the cloud resets at ~02:00 local.
 
 ## 🔁 How do I update credentials after a manufacturer password change?
 
-VW Group Connect supports HA's standard re-authentication flow since
+MyCupra Connect supports HA's standard re-authentication flow since
 v1.8.x. **Since v1.19.2 IDK tokens are persisted via HA's Store
 helper** — HACS-Updates und HA-Restarts zwingen dich nicht mehr
 zu Re-Auth, solange das hinterlegte Password noch gültig ist.
 
 1. After your password change, the integration's next poll fails
    with a "Reauthenticate" notice
-2. **Settings → Devices & Services → VW Group Connect → Reconfigure**
+2. **Settings → Devices & Services → MyCupra Connect → Reconfigure**
 3. Enter the new password
 4. The entry updates in place
 
@@ -149,7 +150,7 @@ this sequence:
 
 ## 🆔 Entity-ID stability across versions
 
-VW Group Connect follows this policy (since v1.13.0):
+MyCupra Connect follows this policy (since v1.13.0):
 
 - **Bug fixes that change a sensor's value** but keep the same
   meaning → keep the entity_id, ship as a PATCH or MINOR.
@@ -172,11 +173,11 @@ when we ship semantic improvements.
 
 ## 🛡️ Read-only Mode
 
-If you want VW Group Connect to give you vehicle telemetry **without any
+If you want MyCupra Connect to give you vehicle telemetry **without any
 risk of accidental commands** (e.g. for guest dashboards, automations
 that should never actuate), enable Read-only Mode:
 
-1. **Settings → Devices & Services → VW Group Connect → Configure**
+1. **Settings → Devices & Services → MyCupra Connect → Configure**
 2. Toggle **"Read-only Mode"** on
 3. Reload the integration
 
@@ -206,19 +207,19 @@ It lives in the **Configure / Options** dialog of the **existing**
 entry — **not** in the "Add integration" wizard where you first pick a
 login method:
 
-1. **Settings → Devices & Services → VW Group Connect**
+1. **Settings → Devices & Services → MyCupra Connect**
 2. Click **Configure** (the cog on the entry — *not* "Add entry")
-3. In the dialog titled **"VW Group Connect — Settings"**, scroll to
-   **"Help improve VW Group Connect (opt-in test cohort)"** and turn it on
+3. In the dialog titled **"MyCupra Connect — Settings"**, scroll to
+   **"Help improve MyCupra Connect (opt-in test cohort)"** and turn it on
 
 > 🇩🇪 **Deutsche HA-Oberfläche:** **Einstellungen → Geräte & Dienste →
-> VW Group Connect → Konfigurieren** (Zahnrad am Eintrag, **nicht**
-> „Hinzufügen"/„Einrichten"). Im Dialog **„VW Group Connect —
-> Einstellungen"** den Haken **„Hilf mit, VW Group Connect zu
+> MyCupra Connect → Konfigurieren** (Zahnrad am Eintrag, **nicht**
+> „Hinzufügen"/„Einrichten"). Im Dialog **„MyCupra Connect —
+> Einstellungen"** den Haken **„Hilf mit, MyCupra Connect zu
 > verbessern (freiwillige Testgruppe)"** setzen.
 
-If you instead see the wizard titled **"Set up VW Group Connect"** /
-**„VW Group Connect einrichten"** asking you to choose a login method
+If you instead see the wizard titled **"Set up MyCupra Connect"** /
+**„MyCupra Connect einrichten"** asking you to choose a login method
 (Browser-Login, E-Mail + Passwort, Volkswagen.de, MBB), you've opened
 the **Add** flow by mistake — go back and use **Configure** on the
 entry that already exists. (#584)
@@ -262,7 +263,7 @@ Two possible reasons (since v1.17.0 we surface a notification for
 each):
 
 1. **Vehicle removed from your account** — sold, ownership
-   transferred, or the manufacturer deactivated it. VW Group Connect
+   transferred, or the manufacturer deactivated it. MyCupra Connect
    detects this on the next poll, removes the device + entities,
    and fires a persistent_notification with the reason.
    - Long-term-statistics data **is preserved** in HA's recorder
@@ -318,7 +319,7 @@ channel was already owed and shipped a week later.
 ### How to get them back
 
 1. Update to v4.11.0 or later.
-2. **Settings → Devices & Services → VW Group Connect → Configure**
+2. **Settings → Devices & Services → MyCupra Connect → Configure**
 3. Enable the supplementary **volkswagen.de** read channel and sign in.
 
 Available for **Volkswagen** and **Volkswagen Commercial Vehicles** entries.
@@ -365,7 +366,7 @@ delivers a delayed batch. It reports around a trip, not while the car is parked.
 
 If you run both, you can link a DrivePulse device to one of your cars here:
 **Configure → Link a car to a local OBD source**. The option appears once
-DrivePulse is set up and has a device. VW Group Connect then uses its last trip
+DrivePulse is set up and has a device. MyCupra Connect then uses its last trip
 readings for fields your own channels have no value for (fuel level, charge
 level, range, 12 V voltage). The fuel level has one more case: if the portal
 says when its value was measured and the DrivePulse reading is at least 15
@@ -390,7 +391,7 @@ A few things to know:
 
 ## 📞 How do I report a bug?
 
-1. **Settings → Devices & Services → VW Group Connect → ⋮ → Diagnose herunterladen**
+1. **Settings → Devices & Services → MyCupra Connect → ⋮ → Diagnose herunterladen**
 2. The downloaded JSON has VINs masked, GPS rounded, tokens redacted,
    user_ids SHA-256-hashed (since v1.15.0). Safe to post publicly.
 3. Open an issue at
@@ -421,7 +422,7 @@ A few things to know:
 
 ## 🚀 Push Updates (v1.18.0+ Foundation, Phase 2 pending)
 
-Since v1.18.0 (Skoda MQTT) and v1.19.0 (CUPRA/SEAT FCM), VW Group Connect
+Since v1.18.0 (Skoda MQTT) and v1.19.0 (CUPRA/SEAT FCM), MyCupra Connect
 ships **opt-in Push-Foundation** für Real-Time-Updates ohne 12V-
 Wake-Cycle:
 
@@ -449,7 +450,7 @@ Aktuell läuft die Foundation-Stub: Manager startet, schläft im Connect-Loop, a
 
 ## 📊 API Quota Sensor (v1.19.1+) + Quota Repair-Issue (v1.19.4+)
 
-Seit v1.19.1 zeigt VW Group Connect den **API Quota** des Tages an:
+Seit v1.19.1 zeigt MyCupra Connect den **API Quota** des Tages an:
 
 - `sensor.<vehicle>_requests_remaining_today` (Diagnostic) — verbleibende Anfragen heute
 - Wenn dein Backend X-RateLimit-Remaining Header sendet (alle modernen VAG-APIs tun das), siehst du wieviel Quota du noch hast

@@ -1,4 +1,4 @@
-# Using VW Group Connect with evcc
+# Using MyCupra Connect with evcc
 
 [evcc](https://evcc.io) can read your car's state of charge, range and charging status straight from Home Assistant, and — on a two-way car (Audi or Škoda via the MBB channel) — start/stop charging. This works by pointing evcc at Home Assistant's own REST API; nothing extra runs inside this integration.
 

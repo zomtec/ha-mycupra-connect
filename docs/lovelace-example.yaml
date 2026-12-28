@@ -1,4 +1,4 @@
-# VAG Connect — Beispiel Lovelace Dashboard
+# MyCupra Connect — Beispiel Lovelace Dashboard
 # ──────────────────────────────────────────
 # Ersetzt AUDI_Q4_E_TRON mit deinem Fahrzeugnamen (z.B. volkswagen_id_4, skoda_enyaq_iv)
 # Benötigt: mushroom-cards (HACS), mini-graph-card (HACS), card-mod (HACS)

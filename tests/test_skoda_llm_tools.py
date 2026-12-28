@@ -114,7 +114,7 @@ async def test_command_tool_does_not_request_response() -> None:
 
 @pytest.mark.asyncio
 async def test_custom_api_instance_exposes_all_tools() -> None:
-    api = vag_llm.VagConnectLLMAPI(hass=MagicMock(), id=DOMAIN, name="VW Group Connect")
+    api = vag_llm.VagConnectLLMAPI(hass=MagicMock(), id=DOMAIN, name="MyCupra Connect")
     inst = await api.async_get_api_instance(_ctx())
     assert {t.name for t in inst.tools} == {
         "mycupra_connect__skoda_ask_assistant",

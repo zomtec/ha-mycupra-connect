@@ -22,7 +22,7 @@ blueprint:
     notify.mobile_app_iphone). You can type it with or without the "notify."
     prefix.
   domain: automation
-  author: VW Group Connect (@its-me-prash)
+  author: "@its-me-prash, modified for MyCupra Connect"
   input:
     charging_sensor:
       name: "Charging sensor"

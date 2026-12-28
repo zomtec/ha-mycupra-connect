@@ -72,12 +72,12 @@ class TestBrandAwareTnCDeeplinks:
         return a usable URL, not crash."""
         from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("unknown_brand", "terms_and_conditions")
-        assert "github.com/its-me-prash/vag-connect-ha" in url
+        assert "github.com/zomtec/ha-mycupra-connect" in url
 
     def test_no_brand_falls_back_to_readme(self):
         from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason(None, "terms_and_conditions")
-        assert "github.com/its-me-prash/vag-connect-ha" in url
+        assert "github.com/zomtec/ha-mycupra-connect" in url
 
     def test_marketing_consent_also_uses_brand_url(self):
         """Same brand-aware deeplink applies to marketing-consent
@@ -92,9 +92,9 @@ class TestBrandAwareTnCDeeplinks:
         README — they're not portal-fixable."""
         from custom_components.mycupra_connect.repairs import _learn_url_for_reason
         url = _learn_url_for_reason("skoda", "invalid_credentials")
-        assert "github.com/its-me-prash/vag-connect-ha" in url
+        assert "github.com/zomtec/ha-mycupra-connect" in url
         url = _learn_url_for_reason("skoda", "two_factor_required")
-        assert "github.com/its-me-prash/vag-connect-ha" in url
+        assert "github.com/zomtec/ha-mycupra-connect" in url
 
     def test_case_insensitive_brand_lookup(self):
         from custom_components.mycupra_connect.repairs import _learn_url_for_reason
@@ -135,7 +135,7 @@ class TestRaiseIssueAuthBrandAware:
                 reason="terms_and_conditions",
             )
             args, kwargs = mock_create.call_args
-            assert "github.com/its-me-prash/vag-connect-ha" in kwargs["learn_more_url"]
+            assert "github.com/zomtec/ha-mycupra-connect" in kwargs["learn_more_url"]
 
 
 # ─────────────────────────────────────────────────────────────────────────────

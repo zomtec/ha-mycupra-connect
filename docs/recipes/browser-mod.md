@@ -1,4 +1,4 @@
-# Recipe: Browser Mod + VAG Connect
+# Recipe: Browser Mod + MyCupra Connect
 
 > [browser_mod](https://github.com/thomasloven/hass-browser_mod) ist ein
 > Top-Tier Frontend-Plugin (1.7k Stars, MIT, HACS Default) das jeden
@@ -6,13 +6,13 @@
 > + Services für Popups, Notifications, Navigation, Theme-Switch, etc.
 > exposed.
 >
-> Diese Recipes nutzen browser_mod **als Frontend-Layer für VAG Connect**:
+> Diese Recipes nutzen browser_mod **als Frontend-Layer für MyCupra Connect**:
 > Auto-Events triggern Popups / Notifications / Navigation auf dem Tab
 > wo der User gerade ist (Tablet im Flur, Telefon, Desktop).
 
 ## Voraussetzungen
 
-1. VAG Connect installiert + mindestens 1 Vehicle-Device aktiv (siehe
+1. MyCupra Connect installiert + mindestens 1 Vehicle-Device aktiv (siehe
    [README](../../README.md))
 2. browser_mod via HACS installiert (Default-Repo, kein Custom-Add nötig)
 3. Mindestens 1 Browser registriert in browser_mod (Sidebar-Panel öffnen,
@@ -60,12 +60,12 @@ mode: single
 ## Recipe 2 — NFC-Tag triggert Quick-Command-Sheet
 
 **Use-case:** NFC-Tag an der Wohnungstür kleben. Telefon ranhalten →
-browser_mod Popup auf dem Telefon mit allen 5 wichtigsten VAG Connect
+browser_mod Popup auf dem Telefon mit allen 5 wichtigsten MyCupra Connect
 Buttons (Lock, Unlock, Climate Start, Wake, Flash).
 
 ```yaml
 alias: "VAG: NFC → Quick Commands"
-description: NFC tag opens VAG Connect quick-command sheet
+description: NFC tag opens MyCupra Connect quick-command sheet
 trigger:
   - platform: tag
     tag_id: <your-nfc-tag-uuid>
@@ -130,7 +130,7 @@ mode: single
 
 **Use-case:** Lovelace-Karte zeigt eine Adresse aus deinem Adress-Buch.
 Klick → browser_mod-Popup "Wirklich diese Adresse ans Auto senden?" mit
-ha-form für letzte Editier-Möglichkeit, dann ruft VAG Connect den
+ha-form für letzte Editier-Möglichkeit, dann ruft MyCupra Connect den
 `send_destination` Service.
 
 ```yaml
@@ -259,6 +259,5 @@ Siehe [browser_mod README §Targeting](https://github.com/thomasloven/hass-brows
 
 ## Cross-Reference
 
-- VAG Connect Services: [`services.yaml`](../../custom_components/mycupra_connect/services.yaml)
-- VAG Connect Entities: [README §What you get](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/README.md#what-you-get)
+- MyCupra Connect Services: [`services.yaml`](../../custom_components/mycupra_connect/services.yaml)
 - browser_mod Repo: [thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod)

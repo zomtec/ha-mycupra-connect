@@ -2,7 +2,7 @@
 
 ## Why this integration is lawful
 
-VW Group Connect lets a vehicle's **owner** access data their own car already
+MyCupra Connect lets a vehicle's **owner** access data their own car already
 produces, for personal smart-home use. That use rests on:
 
 - **EU Software Directive 2009/24/EC, Art. 6** (interoperability exception) —

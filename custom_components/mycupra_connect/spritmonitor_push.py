@@ -293,7 +293,7 @@ class SpritmonitorPush:
                 "app",
                 logging.ERROR,
                 "Spritmonitor refused this integration's application id; an "
-                "update of VW Group Connect is needed. Charges wait until then.",
+                "update of MyCupra Connect is needed. Charges wait until then.",
             )
         elif result is sm.Result.NO_TARGET:
             self._paused_until[target.key] = now + PAUSE_REFUSED

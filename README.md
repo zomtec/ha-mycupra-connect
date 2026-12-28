@@ -1,4 +1,4 @@
-# My CUPRA Connect
+# MyCupra Connect
 
 Read a CUPRA in Home Assistant through the official My CUPRA app, which runs on a spare Android phone and is read over ADB.
 
@@ -7,7 +7,7 @@ Read a CUPRA in Home Assistant through the official My CUPRA app, which runs on 
 
 ## Disclaimer
 
-This is an independent community project. It is not affiliated with, endorsed by, or sponsored by CUPRA, SEAT S.A. or the Volkswagen Group. CUPRA, My CUPRA and Tavascan are trademarks of their respective owners.
+This is an independent community project. It is not affiliated with, endorsed by, or sponsored by CUPRA, SEAT S.A. or the Volkswagen Group. CUPRA, My CUPRA and Tavascan are trademarks of their respective owners. The icon shows the CUPRA emblem only to say which car this integration is for.
 
 [![License](https://img.shields.io/github/license/zomtec/ha-mycupra-connect?style=flat-square)](LICENSE)
 [![Home Assistant](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fzomtec%2Fha-mycupra-connect%2Fmain%2Fhacs.json&query=%24.homeassistant&label=Home%20Assistant&prefix=%E2%89%A5&color=41BDF5&style=flat-square)](https://www.home-assistant.io)
@@ -16,7 +16,7 @@ This is an independent community project. It is not affiliated with, endorsed by
 
 Based on **VW Group Connect** (`vag_connect`) by **@its-me-prash** — https://github.com/its-me-prash/vwgroup-connect-ha
 
-This repository is a modified version, forked at 5.18.0b3 and changed since December 2026. The code still contains the other brands and channels of the original, and Home Assistant still shows it as **VW Group Connect**. Both will change. The [changelog](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CHANGELOG.md) and the [contributors](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CONTRIBUTORS.md) of the original are in its repository.
+This repository is a modified version, forked at 5.18.0b3 and changed since December 2026. The code still contains the other brands and channels of the original, they will be removed. The [changelog](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CHANGELOG.md) and the [contributors](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CONTRIBUTORS.md) of the original are in its repository.
 
 Please report problems with this version [here](https://github.com/zomtec/ha-mycupra-connect/issues), not to the original project.
 
@@ -45,7 +45,7 @@ The badge above shows the oldest supported Home Assistant version.
 
 ## Set up the integration
 
-1. Open **Settings > Devices & services > Add integration** and search for **VW Group Connect**.
+1. Open **Settings > Devices & services > Add integration** and search for **MyCupra Connect**.
 2. Choose the companion phone (ADB).
 3. Select **CUPRA** and enter the address of the phone and the VIN of the car shown in the app. With the add-on, tick **Connect through the ADB Bridge add-on** and enter the address and the token of the add-on instead.
 4. Accept the debugging prompt on the phone.

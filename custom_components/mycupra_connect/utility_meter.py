@@ -126,7 +126,7 @@ async def async_ensure_utility_meters(
                 )
                 existing.add((source_eid, _CYCLE))
                 _LOGGER.info(
-                    "VW Group Connect: auto-provisioned a monthly utility_meter "
+                    "MyCupra Connect: auto-provisioned a monthly utility_meter "
                     "for %s", source_eid,
                 )
     except Exception as exc:  # noqa: BLE001 — provisioning must never break setup

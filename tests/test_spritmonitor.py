@@ -368,7 +368,7 @@ def test_add_sends_the_form_with_app_id_and_token() -> None:
     assert method == "POST" and kw["data"] == {"a": "1"}
     assert kw["headers"]["Application-Id"] == sm.APP_ID
     assert kw["headers"]["Authorization"] == "Bearer tok"
-    assert kw["headers"]["User-Agent"].startswith("VWGroupConnect/HomeAssistant")
+    assert kw["headers"]["User-Agent"].startswith("ha-mycupra-connect")
 
 
 @pytest.mark.parametrize(

@@ -40,7 +40,7 @@ _LOGGER = logging.getLogger(__name__)
 
 _BASE = "https://public.api.connect.skoda-auto.cz/api/v1"
 _TIMEOUT = ClientTimeout(total=30)
-_USER_AGENT = "vwgroup-connect-ha (Home Assistant)"
+_USER_AGENT = "ha-mycupra-connect (Home Assistant)"
 
 # Only the documented per-vehicle refusals are isolated from the shared
 # backoff. A generic 403 can also represent a gateway-wide failure.

@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Coordinator for VW Group Connect — async polling via own CARIAD API client.
+"""Coordinator for MyCupra Connect — async polling via own CARIAD API client.
 
 Data flow:
   CARIAD client polls VAG API → poll_loop pushes to HA via async_set_updated_data
@@ -2542,7 +2542,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 portal_session = async_create_clientsession(self.hass)
             except Exception as _exc:  # noqa: BLE001
                 _LOGGER.debug(
-                    "VW Group Connect: no isolated portal session (%s); falling "
+                    "MyCupra Connect: no isolated portal session (%s); falling "
                     "back to the shared one. A second config entry for a "
                     "different portal account may read the wrong car.",
                     type(_exc).__name__,
@@ -2569,7 +2569,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 self._cariad_client._portal_session = portal_session
             except Exception:  # noqa: BLE001
                 _LOGGER.debug(
-                    "VW Group Connect: could not attach the isolated portal "
+                    "MyCupra Connect: could not attach the isolated portal "
                     "session; a second entry for a different portal account "
                     "may read the wrong car (#1774)."
                 )
@@ -2618,7 +2618,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 True, cookies=persisted_cookies,
             )
             _LOGGER.info(
-                "VW Group Connect: volkswagen.de website-authproxy mode enabled "
+                "MyCupra Connect: volkswagen.de website-authproxy mode enabled "
                 "(opt-in, read-only beta) for this entry%s.",
                 " — resuming from persisted cookies" if persisted_cookies
                 else "",
@@ -2730,7 +2730,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             if _stored_identity is not None and _stored_identity != _current_identity:
                 _identity_ok = False
                 _LOGGER.info(
-                    "VW Group Connect: discarding the cached vehicle snapshot "
+                    "MyCupra Connect: discarding the cached vehicle snapshot "
                     "for %s — it belongs to a different account than this "
                     "re-authenticated entry (#1878).", brand,
                 )
@@ -2776,7 +2776,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             self._seed_last_good_from_snapshot(cached.get("saved_at"), _restored_vins)
             self._seed_companion_synced_at(_restored_vins)
             _LOGGER.debug(
-                "VW Group Connect portal-safety: restored %d cached vehicle(s) "
+                "MyCupra Connect portal-safety: restored %d cached vehicle(s) "
                 "for %s", len(self.vehicles), brand,
             )
 
@@ -2864,7 +2864,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                     strategy=str(dag_initial.get("strategy", "")),
                 )
                 _LOGGER.debug(
-                    "VW Group Connect: bootstrapping with DAG initial tokens "
+                    "MyCupra Connect: bootstrapping with DAG initial tokens "
                     "for %s (strategy=%s)", brand, persisted.strategy,
                 )
                 # Save immediately so the entry.data copy can be cleaned
@@ -2895,7 +2895,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                     strategy=str(porsche_initial.get("strategy", "") or "porsche"),
                 )
                 _LOGGER.debug(
-                    "VW Group Connect: bootstrapping Porsche with the config-flow "
+                    "MyCupra Connect: bootstrapping Porsche with the config-flow "
                     "login token for %s — skipping a second interactive login",
                     brand,
                 )
@@ -3054,7 +3054,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                     self._persist_website_cookies()
             else:
                 _LOGGER.debug(
-                    "VW Group Connect: using persisted IDK tokens for %s "
+                    "MyCupra Connect: using persisted IDK tokens for %s "
                     "— skipping fresh login",
                     brand,
                 )
@@ -3079,7 +3079,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                     primary_refusal
                 )
                 _LOGGER.warning(
-                    "VW Group Connect: the main sign-in for %s was refused "
+                    "MyCupra Connect: the main sign-in for %s was refused "
                     "(%s). volkswagen.de still lists the car, so the entry "
                     "keeps running on it for %d vehicle(s); a new sign-in is "
                     "requested.",
@@ -3187,7 +3187,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                             ) from _first_err
                         raise
                     _LOGGER.info(
-                        "VW Group Connect: persisted tokens for %s no longer "
+                        "MyCupra Connect: persisted tokens for %s no longer "
                         "refresh (VW attestation wall) — falling back to a fresh "
                         "login and retrying vehicle enumeration",
                         brand,
@@ -3216,7 +3216,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 if not vins:
                     raise
                 _LOGGER.warning(
-                    "VW Group Connect: the vehicle list answered HTTP %s for "
+                    "MyCupra Connect: the vehicle list answered HTTP %s for "
                     "%s — starting with the %d car(s) from the last successful "
                     "start",
                     _list_err.status, brand, len(vins),
@@ -3348,7 +3348,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                         if hasattr(self, "vehicle_success"):
                             self.vehicle_success[vin] = False
                         _LOGGER.debug(
-                            "VW Group Connect portal-safety %s: setup poll returned "
+                            "MyCupra Connect portal-safety %s: setup poll returned "
                             "no data; keeping the restored snapshot",
                             mask_vin(vin),
                         )
@@ -3358,7 +3358,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                     )
                     if _setup_disc:
                         _LOGGER.debug(
-                            "VW Group Connect portal-safety %s (setup): %s",
+                            "MyCupra Connect portal-safety %s (setup): %s",
                             mask_vin(vin), "; ".join(_setup_disc),
                         )
                     # #1954 (@InfObject, VW ID. Buzz) — the per-source
@@ -3385,7 +3385,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
 
             self._started = True
             found = len(self.vehicles)
-            _LOGGER.info("VW Group Connect: setup complete — %d vehicle(s)", found)
+            _LOGGER.info("MyCupra Connect: setup complete — %d vehicle(s)", found)
 
             # #909 — the capabilities / static-info / MBB-command prefetches and
             # the Data Act kickoff are all best-effort ("never blocks setup"), but
@@ -3424,7 +3424,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                     # class-only, not .exception() — this wraps the auth-arm + read
                     # kickoffs; a raw aiohttp error's str() carries the VIN-path URL.
                     _LOGGER.error(
-                        "VW Group Connect: background setup finish failed (%s)",
+                        "MyCupra Connect: background setup finish failed (%s)",
                         type(exc).__name__,
                     )
                 # Start background polling — after the prefetches, as it was inline.
@@ -3530,7 +3530,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             if isinstance(_status, int):
                 _detail += f" (HTTP {_status})"
             _LOGGER.error(
-                "VW Group Connect setup failed: %s%s "
+                "MyCupra Connect setup failed: %s%s "
                 "(message redacted, see DEBUG for details)",
                 type(err).__name__,
                 _detail,
@@ -3539,7 +3539,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             # carries code=<JWT> → the user's email + a live token). The class
             # name is already logged at ERROR; nothing more is safe here. (#1355)
             _LOGGER.debug(
-                "VW Group Connect setup failed details withheld (%s%s) — the"
+                "MyCupra Connect setup failed details withheld (%s%s) — the"
                 " exception message can carry an OAuth code/token",
                 type(err).__name__,
                 _detail,
@@ -3714,7 +3714,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
         except Exception:  # noqa: BLE001
             # entry may not support reauth in tests; the loop stop is enough.
             pass
-        _LOGGER.error("VW Group Connect: stopping poll loop, reauth required (%s)", reason)
+        _LOGGER.error("MyCupra Connect: stopping poll loop, reauth required (%s)", reason)
 
     # v2.9.0 - provenance canary, see ``_canaries.py``. Class-level
     # attribute so any port of the silent-recovery watchdog logic
@@ -4009,13 +4009,13 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             persistent_notification.async_create(
                 self.hass,
                 (
-                    "VW Group Connect enabled a **continuous 15-minute data request** "
+                    "MyCupra Connect enabled a **continuous 15-minute data request** "
                     "on your VW Group EU Data Act portal account so the "
                     "integration can receive data. The first delivery can take "
                     "15–60 minutes. You can turn automatic provisioning off under "
                     "the integration's **Configure → EU Data Act auto-kickoff**."
                 ),
-                title="VW Group Connect: data request created",
+                title="MyCupra Connect: data request created",
                 notification_id=f"mycupra_connect_dataact_kickoff_{vin[-6:]}",
             )
         except Exception:  # noqa: BLE001
@@ -5203,7 +5203,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                     if key in valid:
                         continue
                     _LOGGER.info(
-                        "VW Group Connect: removing orphaned connectivity entity "
+                        "MyCupra Connect: removing orphaned connectivity entity "
                         "%s (that read channel is no longer armed for this "
                         "account)", entry.entity_id,
                     )
@@ -5498,7 +5498,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 armed = bool(await arm_web(cookies))
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning(
-                    "VW Group Connect: supplementary vw.de arming failed (%s)"
+                    "MyCupra Connect: supplementary vw.de arming failed (%s)"
                     " — primary channel unaffected.", type(err).__name__,
                 )
             # v2.25.0 (#966/#632) — arming runs refresh(), which rotates the
@@ -5547,7 +5547,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 )
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning(
-                    "VW Group Connect: supplementary portal arming failed (%s)"
+                    "MyCupra Connect: supplementary portal arming failed (%s)"
                     " — primary channel unaffected.", type(err).__name__,
                 )
 
@@ -5566,7 +5566,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                         src.on_tokens_changed = self._persist_tibber_tokens
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning(
-                    "VW Group Connect: supplementary Tibber arming failed (%s)"
+                    "MyCupra Connect: supplementary Tibber arming failed (%s)"
                     " — primary channel unaffected.", type(err).__name__,
                 )
 
@@ -5592,7 +5592,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 arm_official(api_key=single_key, keys_by_vin=by_vin or None)
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning(
-                    "VW Group Connect: Škoda official-API failover arming failed"
+                    "MyCupra Connect: Škoda official-API failover arming failed"
                     " (%s) — primary channel unaffected.", type(err).__name__,
                 )
 
@@ -5641,7 +5641,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                     await self._refresh_mbb_command_capabilities()
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning(
-                    "VW Group Connect: MBB command channel arming failed (%s)"
+                    "MyCupra Connect: MBB command channel arming failed (%s)"
                     " — reads unaffected.", type(err).__name__,
                 )
 
@@ -5690,7 +5690,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                         fb.on_tokens_changed = self._persist_mbb_command_tokens
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning(
-                    "VW Group Connect: MBB command fallback arming failed (%s)"
+                    "MyCupra Connect: MBB command fallback arming failed (%s)"
                     " — BFF commands unaffected.", type(err).__name__,
                 )
 
@@ -6111,7 +6111,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             return []
         if vins:
             _LOGGER.warning(
-                "VW Group Connect: primary sign-in is dead upstream, but the EU "
+                "MyCupra Connect: primary sign-in is dead upstream, but the EU "
                 "Data Act portal still serves %d vehicle(s) — keeping the entry "
                 "live on EU Data Act and flagging the dead channel for re-auth.",
                 len(vins),
@@ -6195,7 +6195,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
         off_data = annotate_provenance("skoda_official", off_data)
         off_data.no_data = False
         _LOGGER.info(
-            "VW Group Connect: %s — primary read failed or brought no data, "
+            "MyCupra Connect: %s — primary read failed or brought no data, "
             "served from the official Škoda API (failover).", mask_vin(vin),
         )
         return off_data
@@ -6760,7 +6760,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                             enriched = await self._enrich(data)
                         except Exception as parse_err:  # noqa: BLE001
                             _LOGGER.warning(
-                                "VW Group Connect: post-parse failure for %s — "
+                                "MyCupra Connect: post-parse failure for %s — "
                                 "keeping previous data: %s",
                                 mask_vin(vin), type(parse_err).__name__,
                             )
@@ -6798,7 +6798,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                         )
                         if _discrepancies:
                             _LOGGER.debug(
-                                "VW Group Connect portal-safety %s: %s",
+                                "MyCupra Connect portal-safety %s: %s",
                                 mask_vin(vin), "; ".join(_discrepancies),
                             )
                         # Reconcile against any pending optimistic hold, exactly
@@ -7093,7 +7093,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 # clobbering the shared account session for all VINs at once.
                 if isinstance(err, PortalInteractionRequiredError):
                     _LOGGER.warning(
-                        "VW Group Connect: portal needs interaction (not stale "
+                        "MyCupra Connect: portal needs interaction (not stale "
                         "credentials) — keeping working vehicles up, retrying: %s",
                         err,
                     )
@@ -7126,14 +7126,14 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                     # class + status only — a status-0 transient network error is
                     # a raw aiohttp exception whose str() carries the request URL.
                     _LOGGER.warning(
-                        "VW Group Connect: VW backend temporarily unavailable —"
+                        "MyCupra Connect: VW backend temporarily unavailable —"
                         " %s (status=%s)",
                         type(err).__name__, getattr(err, "status", None),
                     )
                 else:
                     # class + status only — raw err str() can carry a VIN-path URL.
                     _LOGGER.error(
-                        "VW Group Connect poll error: %s (status=%s)",
+                        "MyCupra Connect poll error: %s (status=%s)",
                         type(err).__name__, getattr(err, "status", None),
                     )
                     # v1.9.0 — Error Reporter: outer poll-loop crash gets a
@@ -7205,7 +7205,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
         except Exception:  # noqa: BLE001 - shutdown must not raise
             pass
         self._cariad_client = None
-        _LOGGER.debug("VW Group Connect: shutdown complete")
+        _LOGGER.debug("MyCupra Connect: shutdown complete")
 
     # ── v2.0.0 (Big-Bang) — Push-manager lifecycle ────────────────────────
     # Wired in __init__ to None; instantiated lazily after the first
@@ -8016,7 +8016,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
         self.vehicle_command_profile[vin] = profile
         if previous is not profile:
             _LOGGER.info(
-                "VW Group Connect: command profile for %s = %s (was %s)",
+                "MyCupra Connect: command profile for %s = %s (was %s)",
                 mask_vin(vin),
                 profile.value,
                 previous.value,
@@ -9151,7 +9151,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
         if success:
             if not self._was_available:
                 _LOGGER.info(
-                    "VW Group Connect: vehicle reachable again (%s)",
+                    "MyCupra Connect: vehicle reachable again (%s)",
                     mask_email(self.entry.data.get("username", "")),
                 )
                 self._was_available = True
@@ -9170,11 +9170,11 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 _detector.feed(data)
 
             self.async_set_updated_data(data)
-            _LOGGER.debug("VW Group Connect: pushed %d vehicle(s) to HA", len(data))
+            _LOGGER.debug("MyCupra Connect: pushed %d vehicle(s) to HA", len(data))
         else:
             if self._was_available:
                 _LOGGER.warning(
-                    "VW Group Connect: vehicle unreachable — entities set to unavailable (%s)",
+                    "MyCupra Connect: vehicle unreachable — entities set to unavailable (%s)",
                     mask_email(self.entry.data.get("username", "")),
                 )
                 self._was_available = False
@@ -9206,7 +9206,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 self._data_act_kickoff_error.pop(v, None)
                 self._capabilities_fetched_at.pop(v, None)
         _LOGGER.info(
-            "VW Group Connect: %d vehicle(s) no longer on the account pruned "
+            "MyCupra Connect: %d vehicle(s) no longer on the account pruned "
             "from the cache for %s", len(gone), brand,
         )
 
@@ -9237,7 +9237,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             device_entry = self._lookup_own_device(device_reg, stale_vin)
             if device_entry is not None:
                 _LOGGER.warning(
-                    "VW Group Connect: vehicle %s removed from account — "
+                    "MyCupra Connect: vehicle %s removed from account — "
                     "device + entities will be deleted",
                     mask_vin(stale_vin),
                 )
@@ -9262,7 +9262,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                             f"bleibt erhalten und kann nach erneutem "
                             f"Hinzufügen weiterverwendet werden."
                         ),
-                        title="VW Group Connect — Fahrzeug entfernt",
+                        title="MyCupra Connect — Fahrzeug entfernt",
                         notification_id=f"mycupra_connect_vehicle_removed_{stale_vin}",
                     )
                 except Exception:  # noqa: BLE001
@@ -9723,7 +9723,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             _moved = _values_moved(_prev_snap, data)
             if _moved and _age is not None and _age >= _threshold_s:
                 _LOGGER.debug(
-                    "VW Group Connect %s: capture stamp reads %dh old but %s "
+                    "MyCupra Connect %s: capture stamp reads %dh old but %s "
                     "changed since the last poll — not treating as stale (#1688)",
                     mask_vin(_vin_sd), int(_age // 3600), _moved,
                 )
@@ -9928,7 +9928,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             "https://nominatim.openstreetmap.org/reverse"
             f"?lat={q_lat}&lon={q_lon}&format=json&addressdetails=1"
         )
-        headers = {"User-Agent": "VAGConnect/1.x (+https://github.com/its-me-prash/vwgroup-connect-ha)"}
+        headers = {"User-Agent": "ha-mycupra-connect (+https://github.com/zomtec/ha-mycupra-connect)"}
         try:
             async with session.get(
                 url, headers=headers, timeout=ClientTimeout(total=5)
@@ -10224,12 +10224,12 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             # v2.26.0 (ckomma #21) — persist a companion rate-limit backoff if a
             # write during this manual refresh tripped it. No-op otherwise.
             self._persist_companion_rate_limit()
-            _LOGGER.debug("VW Group Connect: Manual refresh OK")
+            _LOGGER.debug("MyCupra Connect: Manual refresh OK")
             return dict(self.vehicles)
         except Exception as err:  # noqa: BLE001
             # class + status only — raw err str() can carry a VIN-path URL.
             _LOGGER.error(
-                "VW Group Connect: Manual refresh failed: %s (status=%s)",
+                "MyCupra Connect: Manual refresh failed: %s (status=%s)",
                 type(err).__name__, getattr(err, "status", None),
             )
             with self._vehicles_lock:
@@ -10520,7 +10520,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
         """
         if self._cariad_client is None:
             _LOGGER.error(
-                "VW Group Connect: no CARIAD client - cannot execute "
+                "MyCupra Connect: no CARIAD client - cannot execute "
                 "command_start_climate_control"
             )
             return
@@ -11102,7 +11102,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
         _web = getattr(client, "_website_proxy", None)
         if _web is not None and getattr(_web, "logged_in", True) is False:
             _LOGGER.debug(
-                "VW Group Connect: skipped website-authproxy cookie persist — session "
+                "MyCupra Connect: skipped website-authproxy cookie persist — session "
                 "not logged in; keeping the last good set (#632)."
             )
             return
@@ -11110,7 +11110,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             fresh: list[dict[str, Any]] = client.get_website_proxy_cookies()
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug(
-                "VW Group Connect: website-authproxy cookie export failed (%s) "
+                "MyCupra Connect: website-authproxy cookie export failed (%s) "
                 "— session still valid in-memory", type(err).__name__,
             )
             return
@@ -11124,12 +11124,12 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 data={**self.entry.data, CONF_WEBSITE_COOKIES: fresh},
             )
             _LOGGER.debug(
-                "VW Group Connect: persisted %d refreshed website-authproxy "
+                "MyCupra Connect: persisted %d refreshed website-authproxy "
                 "cookie(s) back to the entry.", len(fresh),
             )
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug(
-                "VW Group Connect: could not persist website-authproxy cookies "
+                "MyCupra Connect: could not persist website-authproxy cookies "
                 "(%s) — will retry next login.", type(err).__name__,
             )
 
@@ -11384,13 +11384,13 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             restricted = getattr(getattr(client, "_channel", None), "request_state", None)
             _LOGGER.log(
                 logging.INFO if restricted == "restricted" else logging.WARNING,
-                "VW Group Connect: companion vehicle sync skipped: %s", err,
+                "MyCupra Connect: companion vehicle sync skipped: %s", err,
             )
             return False
         finally:
             self._persist_companion_rate_limit()
         _LOGGER.debug(
-            "VW Group Connect: companion vehicle sync %s",
+            "MyCupra Connect: companion vehicle sync %s",
             "requested" if started else "already running in the app",
         )
         return True
@@ -11543,7 +11543,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             fresh: list[dict[str, Any]] = client.get_supplementary_proxy_cookies()
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug(
-                "VW Group Connect: supplementary vw.de cookie export failed (%s) "
+                "MyCupra Connect: supplementary vw.de cookie export failed (%s) "
                 "— session still valid in-memory", type(err).__name__,
             )
             return
@@ -11557,12 +11557,12 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 data={**self.entry.data, CONF_SUPPLEMENTARY_AUTHPROXY_COOKIES: fresh},
             )
             _LOGGER.debug(
-                "VW Group Connect: persisted %d refreshed supplementary vw.de "
+                "MyCupra Connect: persisted %d refreshed supplementary vw.de "
                 "cookie(s) back to the entry.", len(fresh),
             )
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug(
-                "VW Group Connect: could not persist supplementary vw.de cookies "
+                "MyCupra Connect: could not persist supplementary vw.de cookies "
                 "(%s) — will retry next poll.", type(err).__name__,
             )
 
@@ -12233,7 +12233,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
         once they pile up).
         """
         if self._cariad_client is None:
-            _LOGGER.error("VW Group Connect: no CARIAD client — cannot execute %s", method)
+            _LOGGER.error("MyCupra Connect: no CARIAD client — cannot execute %s", method)
             return
         # v1.13.0 (#63 Phase 2) — acquire per-VIN per-class lock.
         # Different classes (lock / climate / charging / etc.) can run
@@ -12254,7 +12254,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             await asyncio.wait_for(lock.acquire(), _COMMAND_LOCK_TIMEOUT)
         except TimeoutError:
             _LOGGER.warning(
-                "VW Group Connect: %s(%s) skipped — another same-class command is "
+                "MyCupra Connect: %s(%s) skipped — another same-class command is "
                 "still running after %ss",
                 method, mask_vin(vin), _COMMAND_LOCK_TIMEOUT,
             )
@@ -12292,7 +12292,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             await self.async_request_refresh()
         except Exception as exc:  # noqa: BLE001
             _LOGGER.debug(
-                "VW Group Connect: post-command refresh failed for %s(%s) [%s]",
+                "MyCupra Connect: post-command refresh failed for %s(%s) [%s]",
                 method, mask_vin(vin), type(exc).__name__,
             )
 
@@ -12324,7 +12324,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 self.record_command_success(vin, method)
             except Exception:  # noqa: BLE001
                 pass  # bookkeeping must never affect command outcome
-            _LOGGER.debug("VW Group Connect: %s(%s) OK", method, mask_vin(vin))
+            _LOGGER.debug("MyCupra Connect: %s(%s) OK", method, mask_vin(vin))
         except Exception as err:  # noqa: BLE001
             from .cariad.exceptions import (  # noqa: PLC0415
                 VehicleCommandError,
@@ -12335,7 +12335,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 reason = classify_command_failure(err)
                 self.record_command_failure(vin, method, reason)
                 _LOGGER.info(
-                    "VW Group Connect: %s(%s) classified as %s",
+                    "MyCupra Connect: %s(%s) classified as %s",
                     method, mask_vin(vin), reason.value,
                 )
             except Exception:  # noqa: BLE001
@@ -12366,13 +12366,13 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             ) else ""
             if _reason:
                 _LOGGER.error(
-                    "VW Group Connect: %s(%s) failed: %s (status=%s) — %s",
+                    "MyCupra Connect: %s(%s) failed: %s (status=%s) — %s",
                     method, mask_vin(vin), type(err).__name__,
                     getattr(err, "status", None), _reason,
                 )
             else:
                 _LOGGER.error(
-                    "VW Group Connect: %s(%s) failed: %s (status=%s)",
+                    "MyCupra Connect: %s(%s) failed: %s (status=%s)",
                     method, mask_vin(vin), type(err).__name__,
                     getattr(err, "status", None),
                 )
@@ -12397,14 +12397,14 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                     except Exception:  # noqa: BLE001
                         pass
                     _LOGGER.info(
-                        "VW Group Connect: %s(%s) recovered via the MBB fallback"
+                        "MyCupra Connect: %s(%s) recovered via the MBB fallback"
                         " after the BFF refused it (HTTP %s).",
                         method, mask_vin(vin), getattr(err, "status", "?"),
                     )
                     return
                 except Exception as fb_err:  # noqa: BLE001
                     _LOGGER.info(
-                        "VW Group Connect: MBB fallback for %s(%s) also failed"
+                        "MyCupra Connect: MBB fallback for %s(%s) also failed"
                         " (%s) — surfacing the original BFF error.",
                         method, mask_vin(vin), type(fb_err).__name__,
                     )
@@ -12424,14 +12424,14 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                     except Exception:  # noqa: BLE001
                         pass
                     _LOGGER.info(
-                        "VW Group Connect: %s(%s) recovered via the official Škoda"
+                        "MyCupra Connect: %s(%s) recovered via the official Škoda"
                         " API after mysmob refused it (HTTP %s).",
                         method, mask_vin(vin), getattr(err, "status", "?"),
                     )
                     return
                 except Exception as sk_err:  # noqa: BLE001
                     _LOGGER.info(
-                        "VW Group Connect: the official Škoda API also refused"
+                        "MyCupra Connect: the official Škoda API also refused"
                         " %s(%s) (%s) — surfacing the original error.",
                         method, mask_vin(vin), type(sk_err).__name__,
                     )
@@ -12736,7 +12736,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
         if last_at is not None and (now - last_at) < _WAKE_COOLDOWN:
             remaining_s = int((_WAKE_COOLDOWN - (now - last_at)).total_seconds())
             _LOGGER.warning(
-                "VW Group Connect: wake cooldown active for %s (%ds remaining). "
+                "MyCupra Connect: wake cooldown active for %s (%ds remaining). "
                 "Last wake at %s. Refusing to spare 12V battery.",
                 mask_vin(vin), remaining_s, last_at.isoformat(timespec="seconds"),
             )
@@ -12757,7 +12757,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
             last_date = today
         if count >= _WAKE_BUDGET_PER_DAY:
             _LOGGER.warning(
-                "VW Group Connect: wake budget exhausted for %s (%d/%d today). "
+                "MyCupra Connect: wake budget exhausted for %s (%d/%d today). "
                 "Refusing further wake calls until midnight UTC to protect "
                 "the 12V battery. See sensor.wake_count_today.",
                 mask_vin(vin), count, _WAKE_BUDGET_PER_DAY,

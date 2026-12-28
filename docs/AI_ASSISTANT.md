@@ -1,6 +1,6 @@
 # Laura — the Škoda in-car assistant in Home Assistant
 
-MyŠkoda ships an in-car AI assistant called **Laura**. From v3.0.0, VW Group
+MyŠkoda ships an in-car AI assistant called **Laura**. From v3.0.0, MyCupra
 Connect surfaces Laura inside Home Assistant, so you can ask her about your car's
 range, charging and trips — and, if you use a conversation agent, let that agent
 call her and act on the answer.
@@ -65,14 +65,14 @@ actions:
 ### 2. As a tool for your conversation agent (LLM mode)
 
 If you run a conversation agent — Home Assistant's built-in Assist in LLM mode,
-or OpenAI / Anthropic / Google Generative AI / Ollama — VW Group Connect can hand
+or OpenAI / Anthropic / Google Generative AI / Ollama — MyCupra Connect can hand
 it Laura and a few Škoda commands as **tools** it decides when to call. The agent
 can read Laura's answer and, for example, then push a destination to the car.
 
 - **Home Assistant 2026.8 and newer:** nothing to configure — the tools fold
   into the default Assist API automatically.
 - **Any current Home Assistant:** in your conversation agent's options, under
-  *Control Home Assistant*, pick the **"VW Group Connect"** API. (You can select
+  *Control Home Assistant*, pick the **"MyCupra Connect"** API. (You can select
   it alongside the normal Assist API.)
 
 The tools exposed to the agent:

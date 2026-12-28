@@ -50,14 +50,14 @@ _LOGGER = logging.getLogger(__name__)
 
 API_URL = "https://api.spritmonitor.de/v1/"
 # Spritmonitor's application id for VW Group Connect, issued by Spritmonitor
-# for this integration. It names the client and grants nothing on its own
+# for the original integration. It names the client and grants nothing on its own
 # (every call also needs the user's own token), so it lives in the repo.
 APP_ID = "3d6316252640f58ead255159b53c2504"
 # So Spritmonitor's logs can tell this integration from other Home Assistant
 # setups, which share aiohttp's default agent.
 USER_AGENT = (
-    "VWGroupConnect/HomeAssistant "
-    "(https://github.com/its-me-prash/vwgroup-connect-ha)"
+    "ha-mycupra-connect "
+    "(https://github.com/zomtec/ha-mycupra-connect)"
 )
 TIMEOUT_S = 20
 

@@ -62,7 +62,7 @@ TIBBER_SCOPES = (
     "data-api-user-read data-api-homes-read data-api-vehicles-read"
 )
 # Tibber asks every client to send a descriptive User-Agent.
-_USER_AGENT = "VWGroupConnectHA/tibber (+home-assistant)"
+_USER_AGENT = "ha-mycupra-connect/tibber (+home-assistant)"
 _TIMEOUT = ClientTimeout(total=20)
 
 

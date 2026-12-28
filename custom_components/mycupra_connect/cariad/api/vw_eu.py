@@ -1525,19 +1525,19 @@ class VWEUClient(CariadBaseClient):
             if fallback_only:
                 self._mbb_fallback: "VWEUClient | None" = cmd
                 _LOGGER.info(
-                    "VW Group Connect: MBB command FALLBACK armed alongside the"
+                    "MyCupra Connect: MBB command FALLBACK armed alongside the"
                     " two-way primary (BFF commands first, MBB only on refusal)."
                 )
             else:
                 self._mbb_command = cmd
                 _LOGGER.info(
-                    "VW Group Connect: MBB command channel armed alongside the"
+                    "MyCupra Connect: MBB command channel armed alongside the"
                     " read-only primary (commands → MBB, reads → primary)."
                 )
             return True
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning(
-                "VW Group Connect: could not arm MBB command %s (%s) —"
+                "MyCupra Connect: could not arm MBB command %s (%s) —"
                 " primary unaffected.",
                 "fallback" if fallback_only else "channel", type(err).__name__,
             )
