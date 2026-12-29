@@ -28,19 +28,16 @@ withdrawn. A test pins it, because a wrong comment reproduces itself.
 """
 from __future__ import annotations
 
-import ast
 import pathlib
 from typing import Any
 from unittest.mock import MagicMock
 
-import pytest
 
 from custom_components.mycupra_connect.binary_sensor import (
     BINARY_DESCRIPTIONS,
     VagConnectBinarySensor,
 )
 from custom_components.mycupra_connect.entity_base import VagConnectEntity
-from custom_components.mycupra_connect.sensor import VagConnectSensor
 
 _PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
 
@@ -77,61 +74,6 @@ def _entity(cls: type, description: Any, vehicle: dict) -> Any:
     return ent
 
 
-def _portal_door(
-    *, captured: dict[str, str] | None = None, key: str = "doors_open"
-) -> Any:
-    vehicle: dict[str, Any] = {
-        "doors_open": False,
-        "doors_locked": True,
-        "battery_soc": 52,
-        "field_sources": {
-            "doors_open": "eu_data_act",
-            "doors_locked": "eu_data_act",
-            "battery_soc": "eu_data_act",
-        },
-    }
-    if captured is not None:
-        vehicle["field_captured_ts"] = captured
-    return _entity(VagConnectBinarySensor, _desc(key), vehicle)
-
-
-class TestTheClosureSensorsFinallyCarryTheirCaptureTime:
-    def test_a_portal_fed_door_carries_its_own_capture_time(self) -> None:
-        attrs = _portal_door(captured={"doors_open": _DOOR_TS}).extra_state_attributes
-        assert attrs is not None
-        assert attrs["data_captured_at"] == _DOOR_TS
-        assert attrs["freshness_source"] == "point"
-
-    def test_the_door_does_not_borrow_a_fresher_fields_stamp(self) -> None:
-        """The exact confusion #1950 is about: the newest stamp in the feed is
-        not this field's stamp. The door must report 15:36, not 19:58."""
-        attrs = _portal_door(
-            captured={"doors_open": _DOOR_TS, "battery_soc": _FRESH_TS}
-        ).extra_state_attributes
-        assert attrs is not None
-        assert attrs["data_captured_at"] == _DOOR_TS
-        assert attrs["data_captured_at"] != _FRESH_TS
-
-    def test_the_lock_entity_gets_it_too_not_just_the_door(self) -> None:
-        attrs = _portal_door(
-            captured={"doors_locked": _DOOR_TS}, key="doors_locked"
-        ).extra_state_attributes
-        assert attrs is not None
-        assert attrs["data_captured_at"] == _DOOR_TS
-
-    def test_without_a_genuine_stamp_it_says_dataset_and_invents_nothing(self) -> None:
-        attrs = _portal_door(captured=None).extra_state_attributes
-        assert attrs is not None
-        assert attrs["freshness_source"] == "dataset"
-        assert "data_captured_at" not in attrs
-
-    def test_a_stamp_for_another_field_only_still_says_dataset(self) -> None:
-        attrs = _portal_door(captured={"battery_soc": _FRESH_TS}).extra_state_attributes
-        assert attrs is not None
-        assert attrs["freshness_source"] == "dataset"
-        assert "data_captured_at" not in attrs
-
-
 class TestTheGateStillLimitsItself:
     def test_a_live_channel_door_carries_no_freshness_at_all(self) -> None:
         """A live read's poll time IS its capture time, so the attributes would
@@ -149,65 +91,7 @@ class TestTheGateStillLimitsItself:
         assert "data_captured_at" not in attrs
         assert "freshness_source" not in attrs
 
-    def test_an_entity_without_a_data_key_gets_no_freshness(self) -> None:
-        """Buttons, images and the device tracker carry descriptions with no
-        ``data_key``. Reaching through one must not raise and must not invent."""
-
-        class _NoKey(VagConnectEntity):
-            def __init__(self) -> None:
-                self.coordinator = MagicMock()
-                self.coordinator.data = {"V": {"field_sources": {"": "eu_data_act"}}}
-                self._vin = "V"
-                self._key = "k"
-
-        assert _NoKey()._eu_da_freshness_attributes() == {}
-
-    def test_no_field_sources_at_all_is_survivable(self) -> None:
-        ent = _entity(
-            VagConnectBinarySensor, _desc("doors_open"), {"doors_open": True}
-        )
-        assert ent._eu_da_freshness_attributes() == {}
-
-
 class TestNothingElseChanged:
-    def test_the_platforms_own_attributes_survive_beside_the_capture_time(self) -> None:
-        """``VagConnectBinarySensor`` already had a ``_platform_attributes``
-        hook for the OTA release-notes URL. Gaining freshness must not cost it."""
-        ent = _entity(
-            VagConnectBinarySensor,
-            _desc("ota_update_available"),
-            {
-                "ota_update_available": True,
-                "ota_release_notes_url": "https://example.invalid/notes",
-                "software_update_status": "readyForUpdate",
-                "field_sources": {"ota_update_available": "eu_data_act"},
-                "field_captured_ts": {"ota_update_available": _DOOR_TS},
-            },
-        )
-        attrs = ent.extra_state_attributes
-        assert attrs is not None
-        assert attrs["release_notes_url"] == "https://example.invalid/notes"
-        assert attrs["raw_status"] == "readyForUpdate"
-        assert attrs["data_captured_at"] == _DOOR_TS
-
-    def test_the_sensor_platform_still_carries_the_same_three_keys(self) -> None:
-        """Parity guard for the move: the sensor platform is where this already
-        worked, so it is the half that could regress silently."""
-        ent = _entity(
-            VagConnectSensor,
-            MagicMock(key="battery_soc", data_key="battery_soc"),
-            {
-                "battery_soc": 52,
-                "field_sources": {"battery_soc": "eu_data_act"},
-                "field_captured_ts": {"battery_soc": _FRESH_TS},
-                "ambiguous_fields": {"battery_soc": "two candidates"},
-            },
-        )
-        attrs = ent.extra_state_attributes
-        assert attrs is not None
-        assert attrs["data_captured_at"] == _FRESH_TS
-        assert attrs["freshness_source"] == "point"
-        assert attrs["ambiguous_reading"] is True
 
     def test_a_platform_attribute_still_wins_a_name_clash(self) -> None:
         """Order was base-then-platform before the move and must stay so, or a
@@ -230,33 +114,6 @@ class TestNothingElseChanged:
                 return {"freshness_source": "platform-says-so"}
 
         assert _Collide().extra_state_attributes["freshness_source"] == "platform-says-so"
-
-
-class TestOneImplementationOnly:
-    def test_the_freshness_logic_is_defined_exactly_once(self) -> None:
-        """Two copies of this method is how the two sensor platforms drifted
-        apart in the first place. Catch the next copy, in any platform file."""
-        found = []
-        for path in sorted(_PKG.glob("*.py")):
-            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-                if isinstance(node, ast.ClassDef):
-                    for item in node.body:
-                        if (
-                            isinstance(item, ast.FunctionDef)
-                            and item.name == "_eu_da_freshness_attributes"
-                        ):
-                            found.append(f"{path.name}::{node.name}")
-        assert found == ["entity_base.py::VagConnectEntity"], (
-            f"per-value freshness must live on the shared base exactly once, "
-            f"or the platforms drift apart again. Found: {found}"
-        )
-
-    @pytest.mark.parametrize("cls", [VagConnectSensor, VagConnectBinarySensor])
-    def test_every_platform_inherits_it_from_the_base(self, cls: type) -> None:
-        owner = next(
-            c for c in cls.__mro__ if "_eu_da_freshness_attributes" in c.__dict__
-        )
-        assert owner is VagConnectEntity, f"{cls.__name__} shadows it again"
 
 
 class TestTheDeliveryClockClaimIsGone:

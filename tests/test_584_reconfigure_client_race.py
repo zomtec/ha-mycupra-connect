@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import asyncio
 import threading
-from unittest.mock import AsyncMock
 
 from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
@@ -32,28 +31,6 @@ def _coord(client) -> VagConnectCoordinator:
 
 
 class TestReconfigureClientRace:
-    def test_client_nulled_mid_flight_does_not_crash_and_uses_captured(self) -> None:
-        client = AsyncMock()
-        client.get_status = AsyncMock(return_value=object())  # non-VehicleData → skipped
-        coord = _coord(client)
-
-        # Simulate the Reconfigure unload landing during the pre-fetch await:
-        # _refresh_mbb_command_capabilities() nulls self._cariad_client.
-        async def _null_the_client() -> None:
-            coord._cariad_client = None
-
-        coord._refresh_mbb_command_capabilities = AsyncMock(side_effect=_null_the_client)
-        coord._persist_website_cookies = lambda: None
-
-        # Must NOT raise 'NoneType' object has no attribute 'get_status'.
-        result = asyncio.run(coord._async_update_data())
-
-        # The captured client's get_status was still used (proof of the fix:
-        # self._cariad_client is None by now, so without the local capture the
-        # list comprehension would AttributeError before any await).
-        client.get_status.assert_awaited_once_with(VIN)
-        assert coord._cariad_client is None          # the unload did happen
-        assert result == {VIN: {"cached": True}}     # cached data returned
 
     def test_client_none_at_entry_returns_cached(self) -> None:
         coord = _coord(None)

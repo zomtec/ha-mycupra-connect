@@ -38,14 +38,14 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.mycupra_connect.repairs import raise_issue_stale_data
+from custom_components.mycupra_connect.stale_data_issue import raise_issue_stale_data
 
 # Synthetic, per CONTRIBUTING: real shape, zeroed serial. The reporter's
 # own masked tail went in here first and the VIN guard refused it -- the
 # second time today, and the guard was right both times. His tail stays in
 # the docstring, where it is prose rather than a literal.
 _VIN = "WVWZZZAUZFW000000"
-_IR = "custom_components.mycupra_connect.repairs.ir"
+_IR = "custom_components.mycupra_connect.stale_data_issue.ir"
 
 
 def _raise(**kw: Any) -> dict:
@@ -176,13 +176,6 @@ def test_no_opener_asserts_the_eu_data_act_as_the_cause(name: str, card: dict) -
     opener = card["description"].split("\n\n")[0]
     assert "EU Data Act" not in opener, name
     assert "EU-Data-Act" not in opener, name
-
-
-@pytest.mark.parametrize("name,card", _cards())
-def test_every_language_points_at_the_portal_for_the_portal_case(
-    name: str, card: dict
-) -> None:
-    assert "vwgroup-datahub" in card["description"], name
 
 
 @pytest.mark.parametrize("name,card", _cards())

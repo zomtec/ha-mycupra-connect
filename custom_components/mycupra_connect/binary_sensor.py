@@ -1416,12 +1416,6 @@ async def async_setup_entry(
             if has_control_twin(coordinator, vin, vehicle, "binary_sensor", desc.key):
                 remove_twin(hass, "binary_sensor", vin, desc.key)
                 continue
-            # v4.0.0 grounding wave — soft capability gate (opt-in via
-            # desc.capability; hidden only on an explicitly-absent cap).
-            if desc.capability is not None and coordinator.read_capability_hidden(
-                vin, desc.capability
-            ):
-                continue
             # v1.11.0 (#91) — phantom-entity prevention.
             if (
                 desc.key in _DATA_PRESENT_REQUIRED

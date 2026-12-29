@@ -338,15 +338,6 @@ async def test_sync_is_skipped_in_read_only_mode():
 
 
 @pytest.mark.asyncio
-async def test_sync_is_skipped_for_a_cloud_entry():
-    client = _fake_client()
-    coord = _coord(client=client)
-    coord.entry.data = {CONF_STRATEGY: "hybrid_full"}
-    assert await coord.async_companion_sync_vehicle() is None
-    client.command_sync_vehicle.assert_not_awaited()
-
-
-@pytest.mark.asyncio
 async def test_a_refused_sync_never_raises():
     client = _fake_client()
     client.command_sync_vehicle.side_effect = VehicleCommandError("command_sync_vehicle", "nope")
@@ -479,11 +470,8 @@ def test_slider_only_for_a_companion_preset_with_the_button():
     from custom_components.mycupra_connect.number import _companion_can_sync
 
     coord = MagicMock()
-    coord.is_companion.return_value = True
     assert _companion_can_sync(coord, _entry())
-    assert not _companion_can_sync(coord, _entry(data={"brand": "skoda"}))
-    coord.is_companion.return_value = False
-    assert not _companion_can_sync(coord, _entry())
+    assert not _companion_can_sync(coord, _entry(data={"brand": "cupra"}))
 
 
 # ── b5: the sync as the probe that ends a request-limit pause ─────────────────
@@ -906,14 +894,6 @@ def test_setup_keeps_a_value_the_user_set(data, options):
     _pin_companion_app_sync_off(hass, entry)
     hass.config_entries.async_update_entry.assert_not_called()
     assert _coord(data=entry.data, options=entry.options).companion_app_sync_interval_s() == 14400
-
-
-def test_setup_leaves_other_channels_alone():
-    from custom_components.mycupra_connect import _pin_companion_app_sync_off
-
-    hass, entry = _setup_entry(strategy="hybrid_full")
-    _pin_companion_app_sync_off(hass, entry)
-    hass.config_entries.async_update_entry.assert_not_called()
 
 
 @pytest.mark.asyncio

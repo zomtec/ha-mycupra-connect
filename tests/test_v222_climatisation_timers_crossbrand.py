@@ -62,28 +62,6 @@ class TestClimatisationTimerCountAggregation:
         assert self._count(timers) == 1
 
 
-class TestVWEuClimatisationParserWiring:
-    """Source-level checks for the new wiring."""
-
-    def _source(self) -> str:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import vw_eu
-
-        return inspect.getsource(vw_eu)
-
-    def test_climatisation_timers_read(self) -> None:
-        src = self._source()
-        assert 'v(\n            raw, "climatisationTimers"' in src or (
-            '"climatisationTimers"' in src
-            and '"climatisationTimersStatus"' in src
-        )
-
-    def test_climate_timer_count_assigned(self) -> None:
-        src = self._source()
-        assert "d.climate_timer_enabled_count" in src
-
-
 class TestCrossBrandReuse:
     """`climate_timer_enabled_count` from Phase 7 PR #4 (Skoda).
     This PR adds VW EU/Audi parser hook — same dataclass field,
@@ -106,15 +84,3 @@ class TestCrossBrandReuse:
         from custom_components.mycupra_connect.sensor import _DATA_PRESENT_REQUIRED
 
         assert "climate_timer_enabled_count" in _DATA_PRESENT_REQUIRED
-
-
-class TestBrandCoverageMatrix:
-    """After this PR, climate_timer_enabled_count is populated by
-    at least 2 brand parsers (Skoda + VW EU/Audi)."""
-
-    def test_vw_eu_parser_assigns_field(self) -> None:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import vw_eu
-
-        assert "climate_timer_enabled_count" in inspect.getsource(vw_eu)

@@ -13,15 +13,9 @@ command routing and the write paths are untouched.
 from __future__ import annotations
 
 import asyncio
-from types import SimpleNamespace
 
 from custom_components.mycupra_connect.cariad._channel_merge import gather_and_merge
 from custom_components.mycupra_connect.cariad.models import VehicleData
-from custom_components.mycupra_connect.const import (
-    CONF_READ_PRIORITY,
-    READ_PRIORITY_DEFAULT,
-)
-from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "WVWZZZAUZFW000000"
 
@@ -105,48 +99,3 @@ def test_prefer_missing_channel_is_a_noop() -> None:
     merged = _merge("eu_data_act", primary, [_supp("website_authproxy", supp)],
                     preferred="tibber")  # not in sources
     assert merged.model == "portal-model"  # order unchanged
-
-
-# ── the coordinator reader: per-VIN, options-then-data, unknown → None ──────
-def _reader(entry) -> object:
-    c = VagConnectCoordinator.__new__(VagConnectCoordinator)
-    c.entry = entry
-    return c
-
-
-def test_reader_returns_channel_for_prefer_vwde() -> None:
-    entry = SimpleNamespace(
-        options={},  # options are always {} at read time (listener folds → data)
-        data={CONF_READ_PRIORITY: {VIN: "prefer_website_authproxy"}},
-    )
-    assert VagConnectCoordinator._read_priority_channel(_reader(entry), VIN) \
-        == "website_authproxy"
-
-
-def test_reader_is_per_vin() -> None:
-    entry = SimpleNamespace(
-        options={},
-        data={CONF_READ_PRIORITY: {"OTHERVIN00000000X": "prefer_website_authproxy"}},
-    )
-    # the queried VIN has no entry → auto → None (other VINs unaffected)
-    assert VagConnectCoordinator._read_priority_channel(_reader(entry), VIN) is None
-
-
-def test_reader_auto_and_unknown_and_missing_map_all_give_none() -> None:
-    for data in (
-        {CONF_READ_PRIORITY: {VIN: READ_PRIORITY_DEFAULT}},   # explicit auto
-        {CONF_READ_PRIORITY: {VIN: "garbage"}},               # unknown mode
-        {CONF_READ_PRIORITY: {}},                             # empty map
-        {},                                                   # no map at all
-    ):
-        c = _reader(SimpleNamespace(options={}, data=data))
-        assert VagConnectCoordinator._read_priority_channel(c, VIN) is None
-
-
-def test_reader_matches_vin_case_insensitively() -> None:
-    entry = SimpleNamespace(
-        options={},
-        data={CONF_READ_PRIORITY: {VIN.upper(): "prefer_website_authproxy"}},
-    )
-    assert VagConnectCoordinator._read_priority_channel(_reader(entry), VIN.lower()) \
-        == "website_authproxy"

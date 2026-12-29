@@ -12,14 +12,12 @@ from custom_components.mycupra_connect.switch import (
 )
 
 
-@pytest.mark.parametrize("companion", [True, False], ids=["companion", "cloud"])
-def test_charge_target_category(companion: bool) -> None:
+def test_charge_target_category() -> None:
     coordinator = MagicMock()
-    coordinator.is_companion.return_value = companion
     description = next(d for d in NUMBER_DESCRIPTIONS if d.key == "target_soc")
     entity = VagConnectNumber(coordinator, "VIN1", description)
 
-    assert entity.entity_category is (None if companion else EntityCategory.CONFIG)
+    assert entity.entity_category is None
     assert description.entity_category is EntityCategory.CONFIG
 
 

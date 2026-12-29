@@ -21,10 +21,7 @@ from unittest.mock import AsyncMock, MagicMock
 from homeassistant.const import EntityCategory
 
 from custom_components.mycupra_connect.cariad.models import VehicleData
-from custom_components.mycupra_connect.coordinator import (
-    VagConnectCoordinator,
-    _skoda_spec_extras,
-)
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "TMBJJ7NX0PY000001"
 _PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
@@ -44,37 +41,6 @@ def _info(**spec_over: Any) -> dict[str, Any]:
     }
     spec.update(spec_over)
     return {"devicePlatform": "MBB_ODP", "vehicleSpecification": spec}
-
-
-def test_figures_are_read_from_vehicle_specification() -> None:
-    assert _skoda_spec_extras(_info()) == {
-        "battery_capacity_spec_kwh": 82.0,
-        "max_charging_power_kw": 135.0,
-        "engine_power": "210 kW",
-    }
-
-
-def test_older_specification_key_and_upper_case_kwh_are_read() -> None:
-    info = {"specification": {"battery": {"capacityInKWH": 13}}}
-    assert _skoda_spec_extras(info) == {"battery_capacity_spec_kwh": 13.0}
-
-
-def test_missing_wrong_type_and_non_positive_values_are_left_out() -> None:
-    info = _info(
-        battery={"capacityInKWh": "82"},
-        maxChargingPowerInKW=None,
-        engine={"powerInKW": 0},
-    )
-    assert _skoda_spec_extras(info) == {}
-    assert _skoda_spec_extras(_info(maxChargingPowerInKW=True)) == {
-        "battery_capacity_spec_kwh": 82.0,
-        "engine_power": "210 kW",
-    }
-
-
-def test_garbage_input_returns_empty() -> None:
-    for bad in (None, [], "x", {}, {"vehicleSpecification": "x"}):
-        assert _skoda_spec_extras(bad) == {}
 
 
 def _coord(brand: str, info: dict[str, Any] | None) -> VagConnectCoordinator:
@@ -100,13 +66,6 @@ def _enrich(coord: VagConnectCoordinator, data: dict[str, Any]) -> dict[str, Any
     data.setdefault("latitude", None)
     data.setdefault("longitude", None)
     return asyncio.run(coord._enrich(data))
-
-
-def test_enrich_fills_the_figures_for_skoda() -> None:
-    out = _enrich(_coord("skoda", _info()), {"vin": VIN})
-    assert out["battery_capacity_spec_kwh"] == 82.0
-    assert out["max_charging_power_kw"] == 135.0
-    assert out["engine_power"] == "210 kW"
 
 
 def test_enrich_never_touches_the_measured_capacity() -> None:

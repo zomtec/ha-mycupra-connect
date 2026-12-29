@@ -21,13 +21,8 @@ availability exemption.
 """
 from __future__ import annotations
 
-import asyncio
-import pathlib
-import threading
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
-from custom_components.mycupra_connect.cariad.models import VehicleData
 from custom_components.mycupra_connect.entity_base import (
     _CONNECTION_STATUS_KEYS,
     VagConnectEntity,
@@ -43,134 +38,13 @@ _PORTAL_KEYS = (
 )
 
 
-def _portal(**kw: object) -> SimpleNamespace:
-    """A portal connector after an all-placeholder poll."""
-    base = {
-        "last_no_data_reason": "no_content",
-        "no_data_count": 4,
-        "last_no_data_at": "2026-11-24T13:00:00+00:00",
-        "last_snapshot_at": "2026-11-24T10:00:00+00:00",
-        "last_dataset_created_at": "2026-11-24T09:58:00+00:00",
-        "data_request_started_at": None,
-        "last_valued_count": None,
-        "last_valueless_count": None,
-        "last_valueless_fields": None,
-    }
-    base.update(kw)
-    return SimpleNamespace(**base)
-
-
-def _snapshot_after_a_good_poll() -> dict:
-    return {
-        "vin": "VIN1",
-        "battery_soc": 80,
-        "odometer_km": 12345,
-        "portal_health": "ok",
-        "no_data_count": 0,
-        "last_no_data_at": None,
-    }
-
-
 # ── the helper ───────────────────────────────────────────────────────────────
-
-
-def _bare_coordinator(client: object) -> object:
-    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
-
-    coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
-    coord._cariad_client = client
-    return coord
-
-
-def test_the_helper_writes_the_connectors_current_outcome() -> None:
-    coord = _bare_coordinator(SimpleNamespace(_eu_portal=_portal()))
-    data = _snapshot_after_a_good_poll()
-
-    got = coord._apply_portal_diagnostics(data, None, 72 * 3600)
-
-    assert got is not None
-    assert data["portal_health"] == "empty_snapshots"
-    assert data["no_data_count"] == 4
-    assert data["last_no_data_at"] == "2026-11-24T13:00:00+00:00"
-    assert data["last_snapshot_at"] == "2026-11-24T10:00:00+00:00"
-    assert data["battery_soc"] == 80, "only the portal diagnostics change"
-
-
-def test_the_helper_leaves_a_non_portal_car_alone() -> None:
-    coord = _bare_coordinator(SimpleNamespace())  # no portal connector
-    data = _snapshot_after_a_good_poll()
-    before = dict(data)
-
-    assert coord._apply_portal_diagnostics(data, None, 72 * 3600) is None
-    assert data == before
-
-
-def test_a_supplementary_portal_is_used_too() -> None:
-    coord = _bare_coordinator(SimpleNamespace(_supplementary_eu_portal=_portal()))
-    data = _snapshot_after_a_good_poll()
-    coord._apply_portal_diagnostics(data, None, 72 * 3600)
-    assert data["portal_health"] == "empty_snapshots"
 
 
 # ── the manual refresh, end to end ───────────────────────────────────────────
 
 
-def _refresh_coordinator() -> object:
-    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
-
-    coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
-    coord.hass = MagicMock()
-    coord.entry = MagicMock()
-    coord._vehicles_lock = threading.Lock()
-    coord._was_available = True
-    coord._started = True
-    coord._cariad_client = MagicMock()
-    coord._cariad_client._eu_portal = _portal()
-    coord._persist_website_cookies = MagicMock()
-    coord._persist_supplementary_cookies = MagicMock()
-    coord._persist_companion_rate_limit = MagicMock()
-    coord.vehicles = {"VIN1": _snapshot_after_a_good_poll()}
-    return coord
-
-
-def test_a_no_data_refresh_shows_this_refreshs_portal_outcome() -> None:
-    coord = _refresh_coordinator()
-    coord._cariad_client.get_status = AsyncMock(
-        return_value=VehicleData(vin="VIN1", no_data=True)
-    )
-
-    result = asyncio.run(coord._async_update_data())
-
-    kept = coord.vehicles["VIN1"]
-    assert kept["portal_health"] == "empty_snapshots"
-    assert kept["no_data_count"] == 4
-    assert kept["last_no_data_at"] == "2026-11-24T13:00:00+00:00"
-    # the last good values stay visible (#702), unchanged by this fix
-    assert kept["battery_soc"] == 80
-    assert result["VIN1"]["portal_health"] == "empty_snapshots"
-
-
 # ── the poll loop's no-data branch ───────────────────────────────────────────
-
-
-def test_the_poll_loops_no_data_branch_refreshes_the_diagnostics() -> None:
-    """``_poll_loop`` never returns, so its branch is pinned by its source.
-
-    The branch that republishes ``old`` after a no-data poll must call the
-    helper before the snapshot goes out. Matched on the republish line that
-    follows the supplementary revive, which only the no-data branch has.
-    """
-    import custom_components.mycupra_connect.coordinator as coord_mod
-
-    lines = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8").splitlines()
-    anchors = [
-        i for i, line in enumerate(lines)
-        if line.strip() == "fresh[vin] = old"
-        and any("_revive_from_supplementary" in lines[j] for j in range(max(0, i - 15), i))
-    ]
-    assert len(anchors) == 1, f"expected the one revive-then-republish branch, got {anchors}"
-    window = "\n".join(lines[anchors[0] - 10:anchors[0] + 1])
-    assert "self._apply_portal_diagnostics(" in window
 
 
 # ── availability ─────────────────────────────────────────────────────────────

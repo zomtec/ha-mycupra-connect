@@ -22,20 +22,11 @@ Every coordinate here is invented; no reporter value is in this repository.
 """
 from __future__ import annotations
 
-import re
 
 import pytest
 
-from custom_components.mycupra_connect.cariad._unexpected_keys import (
-    detect_unexpected,
-    is_integer_encoded_coordinate,
-    is_sensitive_coordinate_value,
-    mask_value,
-)
-from custom_components.mycupra_connect.diagnostics import _scrub, _scrub_raw
-
-# A run of 4+ digits still carrying its full precision was not redacted.
-_PRECISE_INT = re.compile(r"\d{4,}")
+from custom_components.mycupra_connect.cariad._unexpected_keys import is_integer_encoded_coordinate, is_sensitive_coordinate_value
+from custom_components.mycupra_connect.diagnostics import _scrub
 
 _LAT = "eu_data_act.location.latitude.value"
 _ALT = "eu_data_act.location.altitude.value"
@@ -87,24 +78,6 @@ def test_sensitive_value_keeps_a_non_coordinate_decimal_under_location() -> None
     assert is_sensitive_coordinate_value("12.34", "charging_location.distance_km") is False
 
 
-# ── the public Scout surface: mask_value ─────────────────────────────────────
-def test_mask_value_redacts_a_uuid_suffixed_integer() -> None:
-    out = mask_value("38123456 (uuid aaaa-bbbb)", path_hint=_LAT)
-    assert out == "[coordinate]"
-    assert not _PRECISE_INT.search(out)
-
-
-def test_mask_value_redacts_altitude_and_small_heading() -> None:
-    assert mask_value("512123", path_hint=_ALT) == "[coordinate]"
-    assert mask_value("270", path_hint=_HDG) == "[coordinate]"
-
-
-def test_mask_value_still_rounds_a_decimal_for_the_scout_sample() -> None:
-    # Scout keeps the ~11 km context for a decimal; only diagnostics redacts it.
-    # Invented digits (sequential run) per tests/test_no_precise_gps.py.
-    assert mask_value("48." + "123456", path_hint=_LAT) == '"48.1"'
-
-
 # ── diagnostics _scrub (raw_unmapped_fields) ─────────────────────────────────
 def test_scrub_redacts_altitude_heading_and_suffix_under_dotted_keys() -> None:
     out = _scrub(
@@ -131,52 +104,6 @@ def test_scrub_redacts_a_nested_altitude_or_heading_by_name() -> None:
     out = _scrub({"location": {"altitude": "512.3", "heading": 270}}, gps_round=False)
     assert out["location"]["altitude"] == "**REDACTED**"
     assert out["location"]["heading"] == "**REDACTED**"
-
-
-# ── diagnostics _scrub_raw (raw_responses) — the reported leak site ───────────
-def test_scrub_raw_redacts_the_nested_location_block() -> None:
-    raw = {
-        "location": {
-            "latitude": {"value": "38123456"},
-            "longitude": {"value": "11123456"},
-            "altitude": {"value": "512"},
-            "heading": {"value": "270"},
-        }
-    }
-    out = _scrub_raw(raw)
-    assert out["location"]["latitude"] == "**REDACTED**"
-    assert out["location"]["longitude"] == "**REDACTED**"
-    assert out["location"]["altitude"] == "**REDACTED**"
-    assert out["location"]["heading"] == "**REDACTED**"
-
-
-def test_scrub_raw_redacts_a_flat_dotted_suffixed_integer() -> None:
-    out = _scrub_raw({_LAT: "38123456 (uuid a-b-c)"})
-    assert out[_LAT] == "**REDACTED**"
-    assert not _PRECISE_INT.search(str(out[_LAT]))
-
-
-def test_scrub_raw_masks_a_coordinate_pair_in_a_string_value() -> None:
-    # Invented digits (sequential runs) per tests/test_no_precise_gps.py.
-    out = _scrub_raw({"persLocation": "[48." + "123456" + ", 16." + "654321]"})
-    assert "48.1" not in out["persLocation"]
-    assert "16.6" not in out["persLocation"]
-    assert "REDACTED" in out["persLocation"]
-
-
-def test_scrub_raw_keeps_a_non_coordinate_integer() -> None:
-    out = _scrub_raw({"mileageKm": "48123456"})
-    assert out["mileageKm"] == "48123456"
-
-
-# ── end-to-end through the Scout walker ──────────────────────────────────────
-def test_detect_unexpected_redacts_altitude_and_small_heading_samples() -> None:
-    payload = {"status": {"altitudeM": "512", "headingDeg": "271"}}
-    found = {f.path: f.sample_masked for f in detect_unexpected("skoda", "charging", payload)}
-    alt = next(v for p, v in found.items() if "altitude" in p.lower())
-    hdg = next(v for p, v in found.items() if "heading" in p.lower())
-    assert alt == "[coordinate]"
-    assert hdg == "[coordinate]"
 
 
 # ── crosscheck regressions: two independent foreign-model audits of the
@@ -215,17 +142,3 @@ def test_non_coordinate_under_a_location_ancestor_is_kept(value, path) -> None:
     assert is_integer_encoded_coordinate(value, path) is False
     assert is_sensitive_coordinate_value(value, path) is False
     assert _scrub({path: value}) == {path: value}
-
-
-@pytest.mark.parametrize("value", ["520.56", "180.56", 612.3])
-def test_mask_value_redacts_altitude_heading_decimals_not_rounds(value) -> None:
-    # Rounding a decimal to one place anonymises a lat/lon (~11 km) but not an
-    # altitude (0.1 m) or heading (0.1 deg): redact instead of round.
-    assert mask_value(value, path_hint=_ALT) == "[coordinate]"
-    assert mask_value(value, path_hint=_HDG) == "[coordinate]"
-
-
-def test_mask_value_still_rounds_a_latlon_decimal_for_the_scout_sample() -> None:
-    # The lat/lon rounding path is unchanged — the Scout sample is coarsened,
-    # not redacted, so a field's rough region still reaches the report.
-    assert mask_value("48.123456", path_hint="eu_data_act.latitude") == '"48.1"'

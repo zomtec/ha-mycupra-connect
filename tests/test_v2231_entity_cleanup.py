@@ -38,7 +38,7 @@ def test_door_sensor_uses_translation_key() -> None:
     d = VagDoorSensor(_coord(), "VIN", "frontLeft")
     assert d._attr_translation_key == "door_front_left"
     assert getattr(d, "_attr_name", None) is None
-    assert d.unique_id == "VIN_door_frontLeft"  # entity id unchanged (camelCase)
+    assert d.unique_id == "VIN_companion_door_frontLeft"  # entity id unchanged (camelCase)
 
 
 def test_door_trunk_and_bonnet_translation_keys() -> None:

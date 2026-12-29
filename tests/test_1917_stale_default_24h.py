@@ -31,7 +31,7 @@ def _coord(options: dict | None = None) -> VagConnectCoordinator:
     c.hass = MagicMock()
     c.hass.async_add_executor_job = AsyncMock(return_value=None)
     c.entry = MagicMock()
-    c.entry.data = {"brand": "volkswagen", "username": "t@t.com", "password": "x", "spin": ""}
+    c.entry.data = {"strategy": "companion_adb", "brand": "volkswagen", "username": "t@t.com", "password": "x", "spin": ""}
     c.entry.options = {"scan_interval": 10, **(options or {})}
     c.entry.entry_id = "entryX"
     c._vehicles_lock = threading.Lock()
@@ -48,8 +48,8 @@ def _coord(options: dict | None = None) -> VagConnectCoordinator:
 
 def _enrich(c: VagConnectCoordinator, age_h: float):
     data = {"vin": VIN, "latitude": None, "longitude": None, "last_seen_at": _iso(age_h)}
-    with patch("custom_components.mycupra_connect.repairs.raise_issue_stale_data") as raise_m, \
-            patch("custom_components.mycupra_connect.repairs.clear_stale_data_issue"):
+    with patch("custom_components.mycupra_connect.stale_data_issue.raise_issue_stale_data") as raise_m, \
+            patch("custom_components.mycupra_connect.stale_data_issue.clear_stale_data_issue"):
         out = asyncio.run(c._enrich(data))
     return out, raise_m
 

@@ -598,7 +598,7 @@ async def test_client_reports_a_blocked_write_as_a_command_error():
 
 def test_other_brands_do_not_offer_the_commands():
     client = _client()
-    client._brand = "audi"
+    client._brand = "cupra"
     assert not any(client.supports_command(c) for c in COMMANDS)
 
 
@@ -627,7 +627,7 @@ def test_switches_use_their_own_unique_ids_and_the_read_fields():
         coordinator, "VIN1", "climate_zone_front_left_switch", "climate_zone_front_left",
         "command_set_climate_zone_front_left", "mdi:car-seat",
     )
-    assert sw.unique_id == "VIN1_climate_zone_front_left_switch"
+    assert sw.unique_id == "VIN1_companion_climate_zone_front_left_switch"
     assert sw.is_on is True
     coordinator.data = {"VIN1": {}}
     assert sw.is_on is None

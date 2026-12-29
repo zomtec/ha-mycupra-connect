@@ -36,69 +36,6 @@ from unittest.mock import MagicMock
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class TestClassifyCariadWrapper404:
-    """User-report 2026-05-07 verbatim body — Cariad-BFF returns
-    fake-404 wrapping upstream issues. Detected by body marker
-    ``"Upstream service responded"`` + ``"retry":true``."""
-
-    def test_cariad_wrapper_404_classified_as_backend_error(self):
-        from custom_components.mycupra_connect.cariad.exceptions import (
-            classify_command_failure, APIError, CommandFailureReason,
-        )
-        # Verbatim body from user-report log
-        body = (
-            '{"error":{"message":"Not Found",'
-            '"info":"Upstream service responded with an unexpected status. '
-            'If the problem persists, please contact our support.",'
-            '"code":4112,"group":2,"retry":true}}'
-        )
-        err = APIError(404, "https://x", body)
-        assert classify_command_failure(err) == CommandFailureReason.BACKEND_ERROR
-
-    def test_retry_true_alone_classified_as_backend_error(self):
-        """Even without the verbose info text, retry:true is the
-        smoking gun for transient backend issues."""
-        from custom_components.mycupra_connect.cariad.exceptions import (
-            classify_command_failure, APIError, CommandFailureReason,
-        )
-        err = APIError(404, "https://x", '{"error":{"retry":true}}')
-        assert classify_command_failure(err) == CommandFailureReason.BACKEND_ERROR
-
-    def test_plain_404_no_body_stays_wrong_api_profile(self):
-        """Reines 404 ohne Body-Marker — semantisch ambiguous,
-        fällt auf alte WRONG_API_PROFILE Klassifizierung zurück.
-        NICHT MISSING_CAPABILITY (would falsely hide entity for
-        users with active subscription)."""
-        from custom_components.mycupra_connect.cariad.exceptions import (
-            classify_command_failure, APIError, CommandFailureReason,
-        )
-        err = APIError(404, "https://x", '{"error":{"message":"Not Found"}}')
-        assert classify_command_failure(err) == CommandFailureReason.WRONG_API_PROFILE
-
-    def test_404_with_spin_marker_still_uses_marker(self):
-        """Body-content classification still beats status-only fallback."""
-        from custom_components.mycupra_connect.cariad.exceptions import (
-            classify_command_failure, APIError, CommandFailureReason,
-        )
-        err = APIError(404, "https://x", '{"spin_error": "DEFINED"}')
-        assert classify_command_failure(err) == CommandFailureReason.SPIN_REQUIRED
-
-    def test_403_still_returns_not_entitled(self):
-        """v1.20.3 didn't change 403 mapping — stays NOT_ENTITLED."""
-        from custom_components.mycupra_connect.cariad.exceptions import (
-            classify_command_failure, APIError, CommandFailureReason,
-        )
-        err = APIError(403, "https://x", "")
-        assert classify_command_failure(err) == CommandFailureReason.NOT_ENTITLED
-
-    def test_500_still_returns_backend_error(self):
-        from custom_components.mycupra_connect.cariad.exceptions import (
-            classify_command_failure, APIError, CommandFailureReason,
-        )
-        err = APIError(500, "https://x", "")
-        assert classify_command_failure(err) == CommandFailureReason.BACKEND_ERROR
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Bug 3: Switch entity hasattr check (prevents AttributeError on phantom buttons)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -132,19 +69,6 @@ class TestSwitchHasattrGate:
 # ─────────────────────────────────────────────────────────────────────────────
 # Bug 2: Audi/VW wake graceful-fail (dual-404 → CommandFailedError)
 # ─────────────────────────────────────────────────────────────────────────────
-
-
-class TestNonAPIErrorClassification:
-    """Non-APIError exceptions (e.g. plain Exception, network errors)
-    should classify as UNKNOWN per existing classify_command_failure
-    contract. Regression guard."""
-
-    def test_non_api_error_classifies_as_unknown(self):
-        from custom_components.mycupra_connect.cariad.exceptions import (
-            classify_command_failure, CommandFailureReason,
-        )
-        err = ValueError("not an APIError")
-        assert classify_command_failure(err) == CommandFailureReason.UNKNOWN
 
 
 # ─────────────────────────────────────────────────────────────────────────────

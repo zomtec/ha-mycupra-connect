@@ -116,11 +116,11 @@ class _Probe(VagConnectEntity):
 def test_shared_and_platform_attributes_both_survive() -> None:
     veh = {
         "image_urls": {"front": "https://x/car.png"},
-        "field_sources": {"battery_soc": "eu_data_act"},
+        "field_sources": {"battery_soc": "companion_adb"},
     }
     attrs = _Probe(veh).extra_state_attributes
     assert attrs is not None
-    assert attrs["source"] == "EU Data Act portal"  # friendly; would be missing pre-fix
+    assert attrs["source"] == "Companion app (ADB)"  # friendly; would be missing pre-fix
     assert attrs["mine"] == 1  # the platform's own must not be lost
     assert "image_url" in attrs
 
@@ -136,7 +136,7 @@ def test_platform_attributes_win_on_collision() -> None:
         def _platform_attributes(self) -> dict:
             return {"source": "platform-says-so"}
 
-    veh = {"field_sources": {"battery_soc": "eu_data_act"}}
+    veh = {"field_sources": {"battery_soc": "companion_adb"}}
     assert _Collide(veh).extra_state_attributes["source"] == "platform-says-so"
 
 

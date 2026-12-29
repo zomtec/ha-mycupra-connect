@@ -26,68 +26,12 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 
-def _vw_eu():
-    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-
-    client = VWEUClient.__new__(VWEUClient)
-    client._vehicle_metadata = {}
-    return client
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # #23 — 12V battery
 # ─────────────────────────────────────────────────────────────────────────────
 
 
 class Test12VBattery:
-    def test_voltage_parsed_from_lvbattery_job(self):
-        client = _vw_eu()
-        raw = {
-            "lvBattery": {
-                "lvBatteryStatus": {"value": {"batteryVoltage_V": 12.6}},
-            },
-        }
-        d = client._parse_status("V", raw, parking={})
-        assert d.voltage_12v == 12.6
-        assert d.warning_12v_low is False  # 12.6 > 11.5
-
-    def test_warning_triggered_below_threshold(self):
-        client = _vw_eu()
-        raw = {
-            "lvBattery": {
-                "lvBatteryStatus": {"value": {"batteryVoltage_V": 11.2}},
-            },
-        }
-        d = client._parse_status("V", raw, parking={})
-        assert d.voltage_12v == 11.2
-        assert d.warning_12v_low is True
-
-    def test_no_lvbattery_means_none(self):
-        """Vehicles whose API doesn't expose lvBattery (older platforms,
-        Skoda mysmob) leave both fields as None — phantom-protection
-        in sensor.py + binary_sensor.py then skips entity creation."""
-        client = _vw_eu()
-        d = client._parse_status("V", {}, parking={})
-        assert d.voltage_12v is None
-        assert d.warning_12v_low is None
-
-    def test_voltage_string_form_parsed_via_safe_float(self):
-        """Older firmware sometimes ships ``"12.5"`` as string. v1.10.1
-        safe_float helper handles it."""
-        client = _vw_eu()
-        raw = {
-            "lvBattery": {
-                "lvBatteryStatus": {"value": {"batteryVoltage_V": "12.5"}},
-            },
-        }
-        d = client._parse_status("V", raw, parking={})
-        assert d.voltage_12v == 12.5
-
-    def test_lvbattery_in_selectivestatus_jobs(self):
-        from custom_components.mycupra_connect.cariad.api.vw_eu import (
-            _SELECTIVE_STATUS_JOBS,
-        )
-        assert "lvBattery" in _SELECTIVE_STATUS_JOBS
 
     def test_voltage_sensor_registered(self):
         from custom_components.mycupra_connect.sensor import (
@@ -171,7 +115,7 @@ def _coord_with_vehicle():
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
-    coord.entry.data = {"brand": "audi"}
+    coord.entry.data = {"strategy": "companion_adb", "brand": "volkswagen"}
     coord.entry.options = {}
     coord._vehicles_lock = threading.Lock()
     coord.vehicles = {"VINX": {}}
@@ -235,37 +179,12 @@ class TestSmartWakeCounter:
         today = datetime.now(tz=timezone.utc).date()
         assert coord._wake_counts["VINX"] == (today, 1)
 
-    def test_wake_count_today_sensor_registered(self):
-        from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
-
-        keys = {d.key for d in SENSOR_DESCRIPTIONS}
-        assert "wake_count_today" in keys
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # #91 follow-up — Writeable max_charge_current Number
 # ─────────────────────────────────────────────────────────────────────────────
 
 
 class TestWriteableMaxChargeCurrent:
-    def test_command_set_max_charge_current_uses_correct_payload(self):
-        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-
-        client = VWEUClient.__new__(VWEUClient)
-        client._vehicle_bases = {}
-        client._put = AsyncMock(return_value=None)
-        client._post_command = AsyncMock()
-        asyncio.run(
-            client.command_set_max_charge_current("VINX", 16)
-        )
-        # v2.17.0 (#666) — charging/settings is a PUT, not a POST. The legacy
-        # POST body is only the no-regression fallback (not hit on success).
-        client._put.assert_awaited_once()
-        assert client._put.await_args.args[0].endswith(
-            "/vehicle/v1/vehicles/VINX/charging/settings"
-        )
-        assert client._put.await_args.kwargs["json"] == {"maxChargeCurrentAC_A": 16}
-        client._post_command.assert_not_called()
 
     def test_coordinator_async_set_max_charge_current_dispatches(self):
         coord = _coord_with_vehicle()
@@ -304,7 +223,7 @@ def _coord_with_read_only(read_only: bool):
 
     coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
     coord.entry = MagicMock()
-    coord.entry.data = {"brand": "audi"}
+    coord.entry.data = {"strategy": "companion_adb", "brand": "volkswagen"}
     coord.entry.options = {"read_only_mode": read_only}
     coord.vehicles = {"VINX": {"has_battery": True, "model": "Test"}}
     coord._cariad_client = MagicMock()
@@ -324,7 +243,7 @@ class TestReadOnlyMode:
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
         coord.entry.options = {"read_only_mode": True}
-        coord.entry.data = {}
+        coord.entry.data = {"strategy": "companion_adb", "brand": "volkswagen"}
         assert coord.is_read_only() is True
 
     def test_helper_falls_back_to_data(self):
@@ -333,7 +252,7 @@ class TestReadOnlyMode:
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
         coord.entry.options = {}
-        coord.entry.data = {"read_only_mode": True}
+        coord.entry.data = {"strategy": "companion_adb", "brand": "volkswagen", "read_only_mode": True}
         assert coord.is_read_only() is True
 
     def test_helper_default_false(self):
@@ -342,7 +261,7 @@ class TestReadOnlyMode:
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
         coord.entry.options = {}
-        coord.entry.data = {}
+        coord.entry.data = {"strategy": "companion_adb", "brand": "volkswagen"}
         assert coord.is_read_only() is False
 
     def test_lock_setup_skipped_when_read_only(self):
@@ -422,7 +341,7 @@ class TestReadOnlyOptionsPrecedence543:
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         coord.entry = MagicMock()
         coord.entry.options = options
-        coord.entry.data = data
+        coord.entry.data = {"strategy": "companion_adb", "brand": "volkswagen", **data}
         # No portal strategy / MBB channel — exercise the options/data branch.
         coord._cariad_client = None
         return coord

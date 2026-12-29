@@ -12,8 +12,6 @@ half-exist. The portal-state guard lives in test_v2120_eu_data_act_connector.
 from __future__ import annotations
 
 
-from custom_components.mycupra_connect.const import BRANDS as BRAND_LABELS
-from custom_components.mycupra_connect.const import DEEPLINK_SCHEMES
 from custom_components.mycupra_connect.entity_base import _brand_display, _device_name
 
 
@@ -25,8 +23,3 @@ def test_clean_device_label_not_the_raw_slug():
     assert "_" not in name
     # an unmapped brand is unchanged (still title-cased) — no blast radius
     assert _brand_display("audi") == "Audi"
-
-
-def test_display_and_deeplink_maps_have_the_brand():
-    assert BRAND_LABELS["volkswagen_commercial"] == "Volkswagen Commercial Vehicles"
-    assert DEEPLINK_SCHEMES["volkswagen_commercial"] == "weconnect://"

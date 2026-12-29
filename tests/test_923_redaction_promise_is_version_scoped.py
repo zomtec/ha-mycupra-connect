@@ -37,10 +37,6 @@ _KEYS = {"scout": _SCOUT}
 # the clause before the colon must name a version, e.g. "5.2.1+"
 _VERSIONED = re.compile(r"\d+\.\d+\.\d+")
 
-# the languages whose copy can be written and reviewed in this project
-_AUTHORED = {"strings", "en", "de"}
-
-
 def _dig(data: object, path: tuple[str, ...]) -> str | None:
     cur: object = data
     for key in path:
@@ -105,45 +101,6 @@ def test_the_promise_names_a_version(path: Path, label: str, text: str) -> None:
         "version from which it holds — this exact wording is what put live "
         "session cookies into public issues for four months."
     )
-
-
-def test_positive_control_every_sentence_was_found_everywhere() -> None:
-    """Without this, a broken anchor would make the module vacuous."""
-    assert len(_FILES) >= 13, f"only {len(_FILES)} language file(s) found"
-    found = {(p.stem, lab) for p, lab, _ in _CASES}
-    missing = [
-        (p.stem, lab)
-        for p in _FILES
-        for lab in _KEYS
-        if (p.stem, lab) not in found
-    ]
-    assert not missing, (
-        f"these files no longer carry the string at all: {missing}. A missing "
-        "key falls back to English, which is acceptable — but confirm that is "
-        "what was intended rather than letting it pass silently."
-    )
-    assert len(_CASES) == len(_KEYS) * len(_FILES)
-
-
-# "what an older version did not do" - matched on the idea, not on one wording,
-# so rephrasing the sentence does not turn this guard red for the wrong reason.
-_OLDER = re.compile(r"older versions?|ältere[nr]? versionen?", re.IGNORECASE)
-
-
-@pytest.mark.parametrize("stem", sorted(_AUTHORED - {"strings"}))
-def test_authored_languages_say_what_older_versions_did(stem: str) -> None:
-    """EN and DE carry the explicit warning, not only the version label."""
-    path = next(p for p in _FILES if p.stem == stem)
-    data = json.loads(io.open(path, encoding="utf-8").read())
-    for label, where in _KEYS.items():
-        text = _dig(data, where)
-        assert text is not None, f"{path.name}: {label} is missing"
-        assert _OLDER.search(text), (
-            f"{path.name}/{label}: says it is redacted from 5.2.1 but never "
-            "says what an older version did not redact — a reader on 5.1.3 "
-            "needs the second half to act on the first"
-        )
-        assert "volkswagen.de" in text
 
 
 def test_no_ascii_umlaut_substitutes_in_german() -> None:

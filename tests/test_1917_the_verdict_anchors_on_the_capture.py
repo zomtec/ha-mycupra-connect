@@ -55,7 +55,7 @@ from custom_components.mycupra_connect.coordinator import (
     VagConnectCoordinator,
     _capture_age_s,
 )
-from custom_components.mycupra_connect.repairs import STALE_DATA_MIN_AGE_S
+from custom_components.mycupra_connect.stale_data_issue import STALE_DATA_MIN_AGE_S
 
 VIN = "WVWZZZAUZFW000000"
 HOUR = 3600.0

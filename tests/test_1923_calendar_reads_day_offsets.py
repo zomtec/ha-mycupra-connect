@@ -37,7 +37,6 @@ from __future__ import annotations
 
 import ast
 import inspect
-import pathlib
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -148,45 +147,3 @@ def test_the_bound_is_inclusive(value: int) -> None:
 
 
 # ── the premise, which is what actually broke ──────────────────────────────
-
-
-def test_no_writer_produces_a_string_for_these_fields() -> None:
-    """The fact the old implementation assumed away.
-
-    If a writer ever does start producing an ISO string, that is fine — the
-    string path still works. What must not happen quietly is the reverse: this
-    test failing would mean the integer path has stopped being the live shape,
-    and the comment explaining the fix would be describing history.
-    """
-    import custom_components.mycupra_connect as pkg
-
-    root = pathlib.Path(pkg.__file__).parent
-    writers: dict[str, list[str]] = {}
-    for path in sorted(root.rglob("*.py")):
-        if path.name == "calendar.py":
-            continue
-        try:
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-        except SyntaxError:  # pragma: no cover - not expected in-tree
-            continue
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.Assign):
-                continue
-            for target in node.targets:
-                rendered = ast.unparse(target)
-                if rendered.endswith((".service_due_at", ".oil_service_at")):
-                    writers.setdefault(path.name, []).append(
-                        ast.unparse(node.value)[:60]
-                    )
-
-    assert writers, (
-        "no writer assigns service_due_at / oil_service_at any more; the "
-        "integer day-count premise behind this fix needs re-checking"
-    )
-    # A literal ISO string would be the one shape that makes the old
-    # implementation correct and this one unnecessary.
-    for name, values in writers.items():
-        for value in values:
-            assert not value.startswith(('"20', "'20")), (
-                f"{name} now writes a literal date string: {value}"
-            )

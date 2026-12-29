@@ -14,11 +14,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-    _walk_fields,
-    map_dataset_to_vehicle_data,
-)
-from custom_components.mycupra_connect.cariad.models import VehicleData
 from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 NEWER = "2026-11-29T22:53:24Z"
@@ -127,27 +122,3 @@ def test_a_fresh_value_of_none_changes_nothing_here() -> None:
     _, notes = reconcile(_recorded(), fresh)
     # the carry-forward rules decide, not the older-sample guard
     assert not any("older" in n for n in notes)
-
-
-def test_the_mapper_marks_an_own_time_only() -> None:
-    def mapped(items: list[dict[str, str]]) -> VehicleData:
-        ts: dict[str, float] = {}
-        syn: dict[str, set[str]] = {}
-        inh: set[str] = set()
-        flat = _walk_fields({"data": items}, ts, syn, {}, {}, None, inh, set())
-        return map_dataset_to_vehicle_data(
-            flat, VehicleData(vin="X"), ts, syn, {}, {}, inh, set()
-        )
-
-    own = mapped([{
-        "dataFieldName": "climatisation_state",
-        "value": "CLIMATISATION_STATE_HEATING",
-        "timestampUtc": NEWER,
-    }])
-    assert own.field_captured_inherited.get("climatisation_state") is False
-    # no time of its own: no mark, so the guard can never act on it
-    bare = mapped([{
-        "dataFieldName": "climatisation_state",
-        "value": "CLIMATISATION_STATE_HEATING",
-    }])
-    assert "climatisation_state" not in bare.field_captured_inherited

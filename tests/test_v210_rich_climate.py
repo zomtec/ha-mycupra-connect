@@ -36,138 +36,14 @@ import pytest
 # ---------------------------------------------------------------------------
 
 
-def _vw_client():
-    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-    client = VWEUClient.__new__(VWEUClient)
-    # _base_for_vin reads this; empty dict -> default _BASE.
-    client._vehicle_bases = {}
-    return client
-
-
-class TestRichClimateBody:
-    def _run(self, **kwargs):
-        client = _vw_client()
-        client._post = AsyncMock(return_value=None)
-        asyncio.run(
-            client.command_start_climate_control("VINX", **kwargs)
-        )
-        call = client._post.await_args
-        assert call is not None, "expected _post to be awaited"
-        return call
-
-    def test_temp_c_only(self):
-        call = self._run(temp_c=21.5)
-        url = call.args[0]
-        body = call.kwargs["json"]
-        assert url.endswith("/vehicle/v1/vehicles/VINX/climatisation/start")
-        assert body == {"targetTemperature": 21.5, "targetTemperatureUnit": "celsius"}
-
-    def test_glass_heating_only(self):
-        call = self._run(glass_heating=True)
-        assert call.kwargs["json"] == {"windowHeatingEnabled": True}
-
-    def test_climatisation_at_unlock_only(self):
-        call = self._run(climatisation_at_unlock=True)
-        assert call.kwargs["json"] == {"climatizationAtUnlock": True}
-
-    def test_climatisation_mode_only(self):
-        call = self._run(climatisation_mode="economy")
-        assert call.kwargs["json"] == {"climatisationMode": "economy"}
-
-    def test_full_payload(self):
-        call = self._run(
-            temp_c=22.0,
-            glass_heating=True,
-            seat_fl=True,
-            seat_fr=True,
-            seat_rl=False,
-            seat_rr=False,
-            climatisation_at_unlock=False,
-            climatisation_mode="comfort",
-        )
-        body = call.kwargs["json"]
-        assert body == {
-            "targetTemperature": 22.0,
-            "targetTemperatureUnit": "celsius",
-            "windowHeatingEnabled": True,
-            "zoneFrontLeftEnabled": True,
-            "zoneFrontRightEnabled": True,
-            "zoneRearLeftEnabled": False,
-            "zoneRearRightEnabled": False,
-            "climatizationAtUnlock": False,
-            "climatisationMode": "comfort",
-        }
-
-
 # ---------------------------------------------------------------------------
 # B) Empty body when nothing supplied
 # ---------------------------------------------------------------------------
 
 
-class TestEmptyBody:
-    def test_no_kwargs_emits_empty_dict(self):
-        client = _vw_client()
-        client._post = AsyncMock(return_value=None)
-        asyncio.run(
-            client.command_start_climate_control("VINX")
-        )
-        call = client._post.await_args
-        assert call.kwargs["json"] == {}
-
-
 # ---------------------------------------------------------------------------
 # C) Seat heating as a group
 # ---------------------------------------------------------------------------
-
-
-class TestSeatGrouping:
-    def test_single_seat_triggers_all_four_zones(self):
-        client = _vw_client()
-        client._post = AsyncMock(return_value=None)
-        asyncio.run(
-            client.command_start_climate_control("VINX", seat_fl=True)
-        )
-        body = client._post.await_args.kwargs["json"]
-        assert body == {
-            "zoneFrontLeftEnabled": True,
-            "zoneFrontRightEnabled": False,
-            "zoneRearLeftEnabled": False,
-            "zoneRearRightEnabled": False,
-        }
-
-    def test_all_seats_explicit_false(self):
-        client = _vw_client()
-        client._post = AsyncMock(return_value=None)
-        asyncio.run(
-            client.command_start_climate_control(
-                "VINX",
-                seat_fl=False,
-                seat_fr=False,
-                seat_rl=False,
-                seat_rr=False,
-            )
-        )
-        body = client._post.await_args.kwargs["json"]
-        # ``False`` is non-None, so the group fires with all-False zones.
-        assert body == {
-            "zoneFrontLeftEnabled": False,
-            "zoneFrontRightEnabled": False,
-            "zoneRearLeftEnabled": False,
-            "zoneRearRightEnabled": False,
-        }
-
-    def test_no_seat_args_emits_no_zone_keys(self):
-        client = _vw_client()
-        client._post = AsyncMock(return_value=None)
-        asyncio.run(
-            client.command_start_climate_control("VINX", temp_c=20.0)
-        )
-        body = client._post.await_args.kwargs["json"]
-        assert "zoneFrontLeftEnabled" not in body
-        assert "zoneFrontRightEnabled" not in body
-        assert "zoneRearLeftEnabled" not in body
-        assert "zoneRearRightEnabled" not in body
-        assert body == {"targetTemperature": 20.0, "targetTemperatureUnit": "celsius"}
 
 
 # ---------------------------------------------------------------------------
@@ -178,18 +54,6 @@ class TestSeatGrouping:
 # ---------------------------------------------------------------------------
 # G) Base stub raises NotImplementedError
 # ---------------------------------------------------------------------------
-
-
-class TestBaseStub:
-    def test_base_raises(self):
-        from custom_components.mycupra_connect.cariad.api.base import (
-            CariadBaseClient,
-        )
-        client = CariadBaseClient.__new__(CariadBaseClient)
-        with pytest.raises(NotImplementedError):
-            asyncio.run(
-                client.command_start_climate_control("VINX")
-            )
 
 
 # ---------------------------------------------------------------------------

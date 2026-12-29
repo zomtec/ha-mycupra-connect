@@ -191,11 +191,6 @@ class TestNightlyReductionWakeSleepVariant:
         )
         assert coord._companion_skips_nightly_reduction() is False
 
-    def test_non_companion_entry_keeps_the_doubling(self) -> None:
-        coord = _coord({CONF_STRATEGY: "cariad_bff"})
-        assert coord._companion_skips_nightly_reduction() is False
-
-
 # --- Fix 4 (follow-up): close the car app after each read (@nekas123) ---------
 
 

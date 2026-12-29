@@ -218,14 +218,6 @@ async def async_setup_entry(
         "auxheat_target_temp": "command_start_aux_heating",
     }
 
-    # v2.8.0 - brand check for the aux heating sliders. Audi + VW EU
-    # only; other brands (SEAT/CUPRA OLA, Skoda, Porsche, VW NA) ignore
-    # duration + target on the wire, so creating the slider for them
-    # would be misleading.
-    from .const import CONF_BRAND  # noqa: PLC0415
-    brand = str(entry.data.get(CONF_BRAND, "")).lower()
-    auxheat_supported_brand = brand in {"volkswagen", "audi"}
-
     def _build_for_vin(vin: str, vehicle: dict) -> list:
         entities: list = []
         drop_retired_climate(hass, coordinator, "number", vin)
@@ -233,14 +225,6 @@ async def async_setup_entry(
         has_battery = vehicle.get("has_battery", False)
         for desc in NUMBER_DESCRIPTIONS:
             if desc.condition == "electric" and not has_battery:
-                continue
-            if desc.condition == "auxheat" and not auxheat_supported_brand:
-                continue
-            # v4.0.0 grounding wave — soft capability gate (opt-in via
-            # desc.capability; hidden only on an explicitly-absent cap).
-            if desc.capability is not None and coordinator.read_capability_hidden(
-                vin, desc.capability
-            ):
                 continue
             # v2.18.0 — gate on the READ having produced a value rather than on
             # the brand: a car that reports a care target has the feature.
@@ -254,23 +238,12 @@ async def async_setup_entry(
                 )
             ):
                 continue
-            # Porsche: only a car that reports
-            # CHARGING_SETTINGS.acChargingCurrentLimitA has the AC limit; any
-            # other electric Porsche would get a slider the backend refuses.
-            if (
-                desc.key == "max_charge_current"
-                and brand == "porsche"
-                and vehicle.get("max_charge_current") is None
-            ):
-                continue
             cmd_id = _CMD_ID.get(desc.key)
-            if cmd_id and coordinator.command_capability_supported(vin, cmd_id) is False:
-                continue
             # v3.0.0a1 — the client must implement the command, else the number
             # raises AttributeError on set (companion/ADB has no target-SoC etc.).
             if cmd_id and not coordinator.command_method_available(cmd_id):
                 continue
-            if desc.key == "target_temperature" and coordinator.is_companion():
+            if desc.key == "target_temperature":
                 # Companion: the climate entity holds the temperature for the
                 # next Start; see entity_twins.
                 continue
@@ -286,7 +259,7 @@ class VagConnectNumber(VagConnectEntity, NumberEntity):
     def __init__(self, coordinator: VagConnectCoordinator, vin: str, description: VagNumberDescription) -> None:
         super().__init__(coordinator, vin, description.key)
         self.entity_description = description
-        if description.key == "target_soc" and coordinator.is_companion():
+        if description.key == "target_soc":
             self._attr_entity_category = None
 
     # v2.8.0 - default values for the aux heating sliders when the user
@@ -472,8 +445,6 @@ def _settings_device(entry: ConfigEntry) -> DeviceInfo:
 
 def _companion_can_sync(coordinator: VagConnectCoordinator, entry: ConfigEntry) -> bool:
     """True for a companion entry whose brand preset maps "Synchronise now"."""
-    if not coordinator.is_companion():
-        return False
     from .companion.app_sync import preset_can_sync  # noqa: PLC0415
 
     return preset_can_sync(str(entry.data.get(CONF_BRAND, "")))

@@ -11,12 +11,9 @@ last-known data. These pin both halves.
 """
 from __future__ import annotations
 
-import asyncio
-from unittest.mock import AsyncMock, MagicMock
 
 from custom_components.mycupra_connect.cariad._channel_merge import merge_channels
 from custom_components.mycupra_connect.cariad.models import VehicleData
-from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 # ── merge precedence: BFF (primary) authoritative, EU-DA gap-fills ────────────
@@ -48,39 +45,3 @@ def test_euda_never_overwrites_a_provided_bff_field() -> None:
 
 
 # ── hard-failure fallback: two-way raises → EU-DA resumes ─────────────────────
-
-def _coord(client):
-    coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
-    coord._cariad_client = client
-    return coord
-
-
-def test_revive_no_supplementary_readers_returns_none() -> None:
-    client = MagicMock(spec=[])  # no supplementary_readers attribute
-    assert asyncio.run(_coord(client)._revive_after_hard_failure("V")) is None
-
-
-def test_revive_empty_supplier_list_returns_none() -> None:
-    client = MagicMock()
-    client.supplementary_readers = MagicMock(return_value=[])
-    assert asyncio.run(_coord(client)._revive_after_hard_failure("V")) is None
-
-
-def test_revive_uses_supplementary_when_it_serves_data() -> None:
-    client = MagicMock()
-    client.supplementary_readers = MagicMock(return_value=[("eu_data_act", object())])
-    coord = _coord(client)
-    revived = VehicleData(vin="V")
-    revived.battery_soc = 55
-    coord._revive_from_supplementary = AsyncMock(return_value=revived)
-    out = asyncio.run(coord._revive_after_hard_failure("V"))
-    assert out is revived
-    coord._revive_from_supplementary.assert_awaited_once()
-
-
-def test_revive_is_failsoft() -> None:
-    client = MagicMock()
-    client.supplementary_readers = MagicMock(return_value=[("eu_data_act", object())])
-    coord = _coord(client)
-    coord._revive_from_supplementary = AsyncMock(side_effect=RuntimeError("boom"))
-    assert asyncio.run(coord._revive_after_hard_failure("V")) is None

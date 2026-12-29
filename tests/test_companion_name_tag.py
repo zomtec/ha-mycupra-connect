@@ -12,7 +12,6 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-import pytest
 
 from custom_components.mycupra_connect.const import CONF_STRATEGY, STRATEGY_COMPANION_ADB
 from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
@@ -21,11 +20,9 @@ VIN = "WVGZZZ1KZAW123456"
 SOC = next(d for d in SENSOR_DESCRIPTIONS if d.key == "battery_soc")
 
 
-def _sensor(companion: bool) -> VagConnectSensor:
+def _sensor() -> VagConnectSensor:
     coord = MagicMock()
-    coord.entry = SimpleNamespace(
-        data={CONF_STRATEGY: STRATEGY_COMPANION_ADB} if companion else {"brand": "volkswagen"}
-    )
+    coord.entry = SimpleNamespace(data={CONF_STRATEGY: STRATEGY_COMPANION_ADB})
     coord.data = {VIN: {}}
     sensor = VagConnectSensor(coord, VIN, SOC)
     key = f"component.mycupra_connect.entity.sensor.{SOC.translation_key}.name"
@@ -40,12 +37,9 @@ def _sensor(companion: bool) -> VagConnectSensor:
     return sensor
 
 
-@pytest.mark.parametrize(("companion", "object_id"), [
-    (True, "ADB Battery Level"), (False, "Battery Level"),
-])
-def test_only_the_derived_entity_id_is_tagged(companion, object_id):
-    sensor = _sensor(companion)
+def test_only_the_derived_entity_id_is_tagged():
+    sensor = _sensor()
     assert sensor.name == "Battery Level"
     # HA prefixes the device name and slugs it: sensor.tiguan_adb_battery_level.
-    assert sensor.suggested_object_id == object_id
+    assert sensor.suggested_object_id == "ADB Battery Level"
 

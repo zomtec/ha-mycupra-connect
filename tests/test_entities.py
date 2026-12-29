@@ -164,7 +164,7 @@ class TestEntityBase:
         from custom_components.mycupra_connect.entity_base import VagConnectEntity
         coord = _make_coordinator()
         e = VagConnectEntity(coord, "VIN123", "key_test")
-        assert e._attr_unique_id == "VIN123_key_test"
+        assert e._attr_unique_id == "VIN123_companion_key_test"
 
     def test_parallel_updates_is_zero(self):
         # b13 — HA reads PARALLEL_UPDATES as a MODULE-level constant on each
@@ -331,59 +331,17 @@ class TestLock:
         lock = VagDoorLock(coord, vin)
         assert lock.is_locked is False
 
-    def test_lock_async_lock(self):
-        import asyncio
-        from custom_components.mycupra_connect.lock import VagDoorLock
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        lock = VagDoorLock(coord, vin)
-        asyncio.run(lock.async_lock())
-        coord.async_lock.assert_called_once_with(vin)
-
-    def test_lock_async_unlock(self):
-        import asyncio
-        from custom_components.mycupra_connect.lock import VagDoorLock
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        lock = VagDoorLock(coord, vin)
-        asyncio.run(lock.async_unlock())
-        coord.async_unlock.assert_called_once_with(vin)
-
     def test_lock_unique_id(self):
         from custom_components.mycupra_connect.lock import VagDoorLock
         coord = _make_coordinator()
         vin = list(coord.data.keys())[0]
         lock = VagDoorLock(coord, vin)
-        assert lock.unique_id == f"{vin}_door_lock"
+        assert lock.unique_id == f"{vin}_companion_door_lock"
 
 
 # ── switch ─────────────────────────────────────────────────────────────────────
 
 class TestSwitch:
-    def test_lock_switch_is_on(self):
-        from custom_components.mycupra_connect.switch import VagLockSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        s = VagLockSwitch(coord, vin)
-        assert s.is_on is True
-
-    def test_lock_switch_turn_on(self):
-        import asyncio
-        from custom_components.mycupra_connect.switch import VagLockSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        s = VagLockSwitch(coord, vin)
-        asyncio.run(s.async_turn_on())
-        coord.async_lock.assert_called_once_with(vin)
-
-    def test_lock_switch_turn_off(self):
-        import asyncio
-        from custom_components.mycupra_connect.switch import VagLockSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        s = VagLockSwitch(coord, vin)
-        asyncio.run(s.async_turn_off())
-        coord.async_unlock.assert_called_once_with(vin)
 
     def test_charging_switch_is_on_when_charging(self):
         from custom_components.mycupra_connect.switch import VagChargingSwitch
@@ -416,22 +374,6 @@ class TestSwitch:
         s = VagChargingSwitch(coord, vin)
         assert s.is_on is False
 
-    def test_climatisation_switch_is_off(self):
-        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        s = VagClimatisationSwitch(coord, vin)
-        assert s.is_on is False
-
-    def test_climatisation_switch_is_on(self):
-        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        coord.data[vin]["climatisation_state"] = "HEATING"
-        coord.data[vin]["climatisation_active"] = True
-        s = VagClimatisationSwitch(coord, vin)
-        assert s.is_on is True
-
     def test_departure_timer_switch_enabled(self):
         from custom_components.mycupra_connect.switch import VagDepartureTimerSwitch
         coord = _make_coordinator()
@@ -454,14 +396,6 @@ class TestSwitch:
 # ── button ─────────────────────────────────────────────────────────────────────
 
 class TestButton:
-    def test_flash_button_press(self):
-        import asyncio
-        from custom_components.mycupra_connect.button import VagFlashButton
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        b = VagFlashButton(coord, vin)
-        asyncio.run(b.async_press())
-        coord.async_flash_lights.assert_called_once_with(vin)
 
     def test_refresh_button_press(self):
         import asyncio
@@ -471,29 +405,6 @@ class TestButton:
         b = VagRefreshButton(coord, vin)
         asyncio.run(b.async_press())
         coord.async_request_refresh.assert_called_once()
-
-    def test_wake_button_press(self):
-        import asyncio
-        from custom_components.mycupra_connect.button import VagWakeButton
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        b = VagWakeButton(coord, vin)
-        asyncio.run(b.async_press())
-        coord.async_wake_vehicle.assert_called_once_with(vin)
-
-    def test_setup_creates_three_buttons_per_vehicle(self):
-        import asyncio
-        from custom_components.mycupra_connect.button import async_setup_entry
-        coord = _make_coordinator()
-        entry = _make_entry(coord)
-        added = []
-        def _collect(entities, **kw): added.extend(entities)
-        asyncio.run(
-            async_setup_entry(MagicMock(), entry, _collect)
-        )
-        # 1 vehicle × 3 buttons (flash, refresh, wake) = 3
-        assert len(added) == 3
-
 
 # ── number ─────────────────────────────────────────────────────────────────────
 
@@ -582,48 +493,6 @@ class TestDeviceTracker:
         )
         assert len(added) == 0
 
-    def test_setup_spawns_tracker_when_supplementary_channel_configured(self):
-        # #984 — the GPS-capable vw.de channel is configured but there are no
-        # live coordinates yet (e.g. its SSO expired at startup). The tracker
-        # must still spawn so it reads unavailable, instead of never appearing
-        # and being orphaned/purged by HA.
-        import asyncio
-        from custom_components.mycupra_connect.const import CONF_SUPPLEMENTARY_AUTHPROXY
-        from custom_components.mycupra_connect.device_tracker import async_setup_entry
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        coord.data[vin]["latitude"] = None
-        coord.vehicles[vin]["latitude"] = None
-        entry = _make_entry(coord, data={CONF_SUPPLEMENTARY_AUTHPROXY: True})
-        added = []
-        def _collect(entities, **kw): added.extend(entities)
-        asyncio.run(
-            async_setup_entry(MagicMock(), entry, _collect)
-        )
-        assert len(added) == 1
-
-    def test_setup_spawns_tracker_for_acpp_entry_without_gps(self):
-        # acpp (audi_acpp) reports GPS only from the dongle's intermittent parked
-        # snapshot, so a car mid-drive at setup has no coordinates yet. The tracker
-        # must still spawn (same reasoning as the vw.de channel, #984) so the car's
-        # location is always bound to a tracker instead of never appearing / being
-        # purged during a between-drives gap.
-        import asyncio
-        from custom_components.mycupra_connect.const import CONF_STRATEGY
-        from custom_components.mycupra_connect.device_tracker import async_setup_entry
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        coord.data[vin]["latitude"] = None
-        coord.vehicles[vin]["latitude"] = None
-        entry = _make_entry(coord, data={CONF_STRATEGY: "audi_acpp"})
-        added = []
-        def _collect(entities, **kw): added.extend(entities)
-        asyncio.run(
-            async_setup_entry(MagicMock(), entry, _collect)
-        )
-        assert len(added) == 1
-
-
 # ── climate ────────────────────────────────────────────────────────────────────
 
 class TestClimate:
@@ -658,24 +527,6 @@ class TestClimate:
         c = VagClimate(coord, vin)
         assert c.hvac_mode == HVACMode.HEAT_COOL
 
-    def test_hvac_mode_terminal_state_is_off(self):
-        # b9 regression guard — a terminal / no-data climatisation_state (Škoda
-        # COMPLETED/UNKNOWN, SEAT/CUPRA unsupported) has climatisation_active=False,
-        # so the climate entity must read OFF and MUST agree with the switch. The
-        # b7 state deny-list wrongly read HEAT_COOL/on for these.
-        from custom_components.mycupra_connect.climate import VagClimate
-        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
-        from homeassistant.components.climate import HVACMode
-        for state in ("COMPLETED", "UNKNOWN", "unsupported"):
-            coord = _make_coordinator()
-            vin = list(coord.data.keys())[0]
-            coord.data[vin]["climatisation_state"] = state
-            coord.data[vin]["climatisation_active"] = False
-            c = VagClimate(coord, vin)
-            s = VagClimatisationSwitch(coord, vin)
-            assert c.hvac_mode == HVACMode.OFF, state
-            assert s.is_on is False, state  # climate and switch agree
-
     def test_current_temperature(self):
         from custom_components.mycupra_connect.climate import VagClimate
         coord = _make_coordinator()
@@ -697,49 +548,6 @@ class TestClimate:
 
 
 # ── repairs ────────────────────────────────────────────────────────────────────
-
-class TestRepairs:
-    def test_raise_issue_creates_issue(self):
-        from custom_components.mycupra_connect.repairs import raise_issue_auth_required
-        hass = MagicMock()
-        with patch("homeassistant.helpers.issue_registry.async_create_issue") as mock_create:
-            raise_issue_auth_required(hass, "entry_123", "invalid_credentials")
-        mock_create.assert_called_once()
-
-    def test_clear_auth_issues_removes_all(self):
-        from custom_components.mycupra_connect.repairs import clear_auth_issues
-        hass = MagicMock()
-        with patch("homeassistant.helpers.issue_registry.async_delete_issue") as mock_del:
-            clear_auth_issues(hass, "entry_123")
-        # v2.2.0 PR #7/20 — added ``email_two_factor_required`` →
-        # 7 issue types total (was 6 pre-Phase-2).
-        # #1813 — added ``device_login_expired`` and ``portal_interaction_required``
-        # → 9. The second had been raisable but not clearable since it was
-        # introduced, so its repair outlived the login that fixed it. The count
-        # is kept hardcoded on purpose: it is the tripwire that makes adding a
-        # raisable reason without a matching clear fail loudly, which is exactly
-        # how it caught this change. The rule behind the number is asserted in
-        # tests/test_1813_passwordless_entry_reauth.py.
-        # #1813 follow-up — ``device_login_grant_retired`` → 10. The tripwire
-        # fired again on exactly the change it exists for, which is the reason
-        # to keep updating the number rather than deriving it from the list.
-        # #1712 — added ``eu_signin_attestation``, on top of #1813's
-        # ``device_login_grant_retired`` which 5.0.0 already shipped → 11. Both
-        # PRs were written against a base where the count was 9 and each said
-        # "→ 10"; merged, it is 11. The tripwire is what caught that, after an
-        # earlier resolution of this same merge dropped the clear-list line and
-        # made it pass at 10 while the code was incomplete.
-        assert mock_del.call_count == 11
-
-    def test_unknown_reason_uses_auth_failed(self):
-        from custom_components.mycupra_connect.repairs import raise_issue_auth_required
-        import homeassistant.helpers.issue_registry as ir
-        hass = MagicMock()
-        with patch.object(ir, "async_create_issue") as mock_create:
-            raise_issue_auth_required(hass, "e1", "some_unknown_reason")
-        call_kwargs = mock_create.call_args[1]
-        assert call_kwargs["translation_key"] == "auth_failed"
-
 
 # ── diagnostics ────────────────────────────────────────────────────────────────
 
@@ -838,31 +646,6 @@ class TestServiceHelpers:
 # ── Extended Switch Tests ──────────────────────────────────────────────────────
 
 class TestSwitchExtended:
-    def test_window_heating_turn_on(self):
-        import asyncio
-        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        s = VagWindowHeatingSwitch(coord, vin)
-        asyncio.run(s.async_turn_on())
-        coord.async_start_window_heating.assert_called_once_with(vin)
-
-    def test_window_heating_turn_off(self):
-        import asyncio
-        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        s = VagWindowHeatingSwitch(coord, vin)
-        asyncio.run(s.async_turn_off())
-        coord.async_stop_window_heating.assert_called_once_with(vin)
-
-    def test_window_heating_is_none_without_vehicle(self):
-        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        coord.data[vin]["_vehicle"] = None
-        s = VagWindowHeatingSwitch(coord, vin)
-        assert s.is_on is None
 
     # VagSeatHeatingSwitch + VagAutoUnlockSwitch removed in v1.8.0 (#60).
     # Tests removed; reintroduce when real API commands exist.
@@ -959,30 +742,6 @@ class TestNumberExtended:
     # Direct call to coordinator.async_set_max_charge_current now raises
     # ServiceValidationError; the test for that lives in TestRunCommand.
 
-    def test_setup_creates_ev_numbers(self):
-        import asyncio
-        from custom_components.mycupra_connect.number import async_setup_entry
-        coord = _make_coordinator()
-        entry = _make_entry(coord)
-        added = []
-        def _collect(entities, **kw): added.extend(entities)
-        asyncio.run(
-            async_setup_entry(MagicMock(), entry, _collect)
-        )
-        # v2.23.0 (#847) — the account-scoped poll-interval number has no
-        # entity_description (it is not a per-VIN VagConnectNumber); skip it.
-        keys = {
-            e.entity_description.key
-            for e in added
-            if hasattr(e, "entity_description")
-        }
-        assert "target_soc" in keys
-        assert "target_temperature" in keys
-        # v1.12.0 (#91 follow-up) — max_charge_current returned as a
-        # writeable Number entity once the CARIAD command was wired
-        # (was raise-only pre-1.12.0, now actually dispatches).
-        assert "max_charge_current" in keys
-
     def test_native_value_invalid_converts_to_none(self):
         from custom_components.mycupra_connect.number import VagConnectNumber, VagNumberDescription
         coord = _make_coordinator()
@@ -1013,7 +772,8 @@ class TestCoordinatorActions:
         self.coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
         self.coord.hass = hass
         self.coord.entry = MagicMock()
-        self.coord.entry.data = {"brand": "audi", "username": "t@t.de", "spin": ""}
+        self.coord.entry.data = {"strategy": "companion_adb", "brand": "volkswagen"}
+        self.coord.entry.options = {}
         self.coord.vehicles = {
             "VIN123": {
                 "_vehicle": MagicMock(),
@@ -1032,6 +792,7 @@ class TestCoordinatorActions:
         self.coord._cariad_client.command_wake = AsyncMock()
         self.coord._cariad_client.command_set_target_soc = AsyncMock()
         self.coord._cariad_client.command_set_climate_temperature = AsyncMock()
+        self.coord._cariad_client.store_climate_target_temperature = None
         self.coord._started = True
         self.coord.data = None
         self.coord._was_available = True
@@ -1107,34 +868,6 @@ class TestCoordinatorActions:
 # ── Remaining switch coverage ──────────────────────────────────────────────────
 
 class TestSwitchRemaining:
-    def test_climatisation_turn_on(self):
-        import asyncio
-        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        s = VagClimatisationSwitch(coord, vin)
-        asyncio.run(s.async_turn_on())
-        coord.async_start_climatisation.assert_called_once_with(vin)
-
-    def test_climatisation_turn_off(self):
-        import asyncio
-        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        s = VagClimatisationSwitch(coord, vin)
-        asyncio.run(s.async_turn_off())
-        coord.async_stop_climatisation.assert_called_once_with(vin)
-
-    def test_climatisation_is_none_when_state_none(self):
-        # b9 — with neither the climatisation_active boolean nor a state present,
-        # is_on stays unknown (None), not a misleading Off.
-        from custom_components.mycupra_connect.switch import VagClimatisationSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        coord.data[vin]["climatisation_state"] = None
-        coord.data[vin]["climatisation_active"] = None
-        s = VagClimatisationSwitch(coord, vin)
-        assert s.is_on is None
 
     def test_charging_turn_on(self):
         import asyncio
@@ -1188,7 +921,7 @@ class TestRunCommand:
         coord.hass.async_add_executor_job = AsyncMock(return_value=None)
         coord.entry = MagicMock()
         # Real dict + S-PIN so v1.8.0 unlock fail-fast does not block dispatch tests.
-        coord.entry.data = {"brand": "audi", "spin": "1234"}
+        coord.entry.data = {"strategy": "companion_adb", "brand": "volkswagen"}
         coord.entry.options = {}
         coord._vehicles_lock = threading.Lock()
         coord._cariad_client = MagicMock()
@@ -1234,25 +967,6 @@ class TestRunCommand:
             }
         }
         return coord, v
-
-    def test_async_lock_dispatches_to_run_command(self):
-        # v1.9.1 (#92): for Audi/VW EU the configured S-PIN is now passed
-        # to command_lock as a kwarg (CARIAD BFF returns 403 spin_error
-        # otherwise on premium models like the Audi S6 C8). The test
-        # fixture sets brand="audi" + spin="1234" so the new behaviour
-        # forwards the S-PIN.
-        import asyncio
-        coord, _ = self._make_coord()
-        asyncio.run(coord.async_lock("VIN1"))
-        coord._cariad_client.command_lock.assert_awaited_once_with(
-            "VIN1", spin="1234",
-        )
-
-    def test_async_unlock_dispatches(self):
-        import asyncio
-        coord, _ = self._make_coord()
-        asyncio.run(coord.async_unlock("VIN1"))
-        coord._cariad_client.command_unlock.assert_awaited()
 
     def test_async_start_climatisation(self):
         import asyncio
@@ -1376,47 +1090,6 @@ class TestInitHelpers:
 
 # ── Switch exception paths + write-through ───────────────────────────────────
 
-class TestSwitchWritePaths:
-    """Cover seat heating and auto-unlock write-through paths."""
-
-    def _make_coord_with_vehicle(self):
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        v_mock = MagicMock()
-        coord.data[vin]["_vehicle"] = v_mock
-        coord.vehicles[vin]["_vehicle"] = v_mock
-        coord.async_request_refresh = AsyncMock()
-        return coord, vin, v_mock
-
-    # VagSeatHeatingSwitch + VagAutoUnlockSwitch removed in v1.8.0 (#60).
-
-    def test_window_heating_active_state(self):
-        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        coord.data[vin]["window_heating_front"] = True
-        s = VagWindowHeatingSwitch(coord, vin)
-        assert s.is_on is True
-
-    def test_window_heating_off_state(self):
-        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        coord.data[vin]["window_heating_front"] = False
-        s = VagWindowHeatingSwitch(coord, vin)
-        assert s.is_on is False
-
-    def test_window_heating_none_state(self):
-        from custom_components.mycupra_connect.switch import VagWindowHeatingSwitch
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        v_mock = MagicMock()
-        v_mock.window_heatings.heating_state.value = None
-        coord.data[vin]["_vehicle"] = v_mock
-        s = VagWindowHeatingSwitch(coord, vin)
-        assert s.is_on is None
-
-
 # ── Coordinator set_departure_timer ──────────────────────────────────────────
 
 class TestDepartureTimerAction:
@@ -1429,6 +1102,8 @@ class TestDepartureTimerAction:
         coord.hass = MagicMock()
         coord.hass.async_add_executor_job = AsyncMock(return_value=None)
         coord.entry = MagicMock()
+        coord.entry.data = {"strategy": "companion_adb", "brand": "volkswagen"}
+        coord.entry.options = {}
         coord._vehicles_lock = threading.Lock()
         coord.async_request_refresh = AsyncMock()
         coord._cariad_client = MagicMock()

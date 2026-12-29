@@ -43,26 +43,26 @@ def _entity(coord, data_key):
 
 
 def test_entity_reports_its_own_source() -> None:
-    coord = _coord({"battery_soc": "eu_data_act", "fuel_level": "mbb"})
-    assert _entity(coord, "battery_soc")._field_source == "eu_data_act"
+    coord = _coord({"battery_soc": "companion_adb", "fuel_level": "mbb"})
+    assert _entity(coord, "battery_soc")._field_source == "companion_adb"
 
 
 def test_two_entities_on_one_car_can_differ() -> None:
     # The whole point — one car, two channels, two answers.
-    coord = _coord({"battery_soc": "eu_data_act", "fuel_level": "mbb"})
-    assert _entity(coord, "battery_soc")._field_source == "eu_data_act"
+    coord = _coord({"battery_soc": "companion_adb", "fuel_level": "mbb"})
+    assert _entity(coord, "battery_soc")._field_source == "companion_adb"
     assert _entity(coord, "fuel_level")._field_source == "mbb"
 
 
 def test_source_lands_in_extra_state_attributes() -> None:
-    coord = _coord({"battery_soc": "eu_data_act"})
+    coord = _coord({"battery_soc": "companion_adb"})
     attrs = _entity(coord, "battery_soc").extra_state_attributes
     assert attrs is not None
-    assert attrs["source"] == "EU Data Act portal"  # friendly (raw token via _field_source)
+    assert attrs["source"] == "Companion app (ADB)"  # friendly (raw token via _field_source)
 
 
 def test_unknown_field_has_no_source() -> None:
-    coord = _coord({"battery_soc": "eu_data_act"})
+    coord = _coord({"battery_soc": "companion_adb"})
     assert _entity(coord, "odometer_km")._field_source is None
 
 
@@ -75,16 +75,16 @@ def test_missing_map_is_not_an_error() -> None:
 
 
 def test_entity_without_data_key_has_no_source() -> None:
-    coord = _coord({"battery_soc": "eu_data_act"})
+    coord = _coord({"battery_soc": "companion_adb"})
     assert _entity(coord, "")._field_source is None
 
 
 def test_image_url_attribute_still_works() -> None:
     # No regression on the Lovelace-card attribute that already lived here.
     coord = _coord(
-        {"battery_soc": "eu_data_act"},
+        {"battery_soc": "companion_adb"},
         image_urls={"front": "https://example.invalid/car.png"},
     )
     attrs = _entity(coord, "battery_soc").extra_state_attributes or {}
     assert "image_url" in attrs
-    assert attrs["source"] == "EU Data Act portal"  # friendly (raw token via _field_source)
+    assert attrs["source"] == "Companion app (ADB)"  # friendly (raw token via _field_source)

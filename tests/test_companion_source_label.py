@@ -8,7 +8,6 @@ Live, the companion entry's Data source channel and connectivity sensor read
 from __future__ import annotations
 
 from types import SimpleNamespace
-from unittest.mock import MagicMock
 
 import pytest
 
@@ -35,8 +34,3 @@ def test_a_companion_entry_names_its_transport(token, label):
     )
     assert c._primary_channel_name() == token
     assert channel_display_name(token) == label
-
-
-def test_a_cloud_entry_keeps_the_brand():
-    c = _coord({"brand": "volkswagen"}, MagicMock(spec=[]))
-    assert c._primary_channel_name() == "volkswagen"

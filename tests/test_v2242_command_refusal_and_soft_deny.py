@@ -25,7 +25,6 @@ real defects turned up on the way.
 """
 from __future__ import annotations
 
-from datetime import timedelta
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -93,84 +92,4 @@ async def test_a_validation_error_is_still_a_ha_error() -> None:
         await _dispatch(c)
 
 
-@pytest.mark.asyncio
-async def test_the_refusal_is_still_recorded() -> None:
-    # Surfacing it nicely must not cost the capability bookkeeping.
-    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
-
-    c = _coord(VehicleCommandError("command_lock", "nope"))
-    with pytest.raises(HomeAssistantError):
-        await _dispatch(c)
-    c.record_command_failure.assert_called_once()
-
-
-@pytest.mark.asyncio
-async def test_spin_error_still_behaves_as_before() -> None:
-    # The v2.17.1 precedent must not regress while adding its sibling.
-    from custom_components.mycupra_connect.cariad.exceptions import SpinError
-
-    c = _coord(SpinError("S-PIN required for MBB command_lock"))
-    with pytest.raises(ServiceValidationError):
-        await _dispatch(c)
-
-
-@pytest.mark.asyncio
-async def test_api_error_path_is_untouched() -> None:
-    from custom_components.mycupra_connect.cariad.exceptions import APIError
-
-    c = _coord(APIError(403, "https://x/y", '{"errorCode":"USER_NOT_AUTHORIZED"}'))
-    with pytest.raises(HomeAssistantError) as ei:
-        await _dispatch(c)
-    assert "USER_NOT_AUTHORIZED" in str(ei.value)
-
-
 # ── 2. only an explicit gateway verdict earns the long cooldown ─────────────
-
-
-class TestDenyCooldownScope:
-    def test_the_two_ttls_are_distinct_and_sanely_ordered(self) -> None:
-        from custom_components.mycupra_connect.cariad.api.vw_eu import (
-            _MBB_OPLIST_DENY_TTL,
-            _MBB_OPLIST_SOFT_DENY_TTL,
-        )
-
-        assert _MBB_OPLIST_DENY_TTL == timedelta(hours=12)
-        assert _MBB_OPLIST_SOFT_DENY_TTL == timedelta(minutes=30)
-        assert _MBB_OPLIST_SOFT_DENY_TTL < _MBB_OPLIST_DENY_TTL
-
-    def test_a_bare_401_no_longer_gets_the_twelve_hour_verdict(self) -> None:
-        """A transient-looking 401 must self-heal without the user acting."""
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import vw_eu
-
-        src = inspect.getsource(vw_eu._VwEuMbbMixin) if hasattr(
-            vw_eu, "_VwEuMbbMixin") else inspect.getsource(vw_eu)
-        # the explicit gateway verdict keeps the long TTL...
-        assert "gw.error.authentication" in src
-        # ...and the bare-status branch uses the short one
-        assert "_MBB_OPLIST_SOFT_DENY_TTL" in src
-
-    def test_an_explicit_gateway_verdict_still_gets_the_long_cooldown(self) -> None:
-        """It really is an enrolment decision: only the user can change it, so
-        re-asking every poll is pure noise. That part of #909 must stay."""
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import vw_eu
-
-        src = inspect.getsource(vw_eu)
-        idx = src.find('"gw.error.authentication" in body')
-        assert idx > 0
-        # #1766 — the EU-DP fallback sits between the check and the cooldown.
-        window = src[idx:idx + 1400]
-        assert "_MBB_OPLIST_DENY_TTL" in window, (
-            "the explicit gateway verdict lost its long cooldown"
-        )
-        assert "_MBB_OPLIST_SOFT_DENY_TTL" not in window
-
-    def test_a_success_still_clears_the_denial(self) -> None:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import vw_eu
-
-        assert "_mbb_oplist_denied.pop(vin, None)" in inspect.getsource(vw_eu)

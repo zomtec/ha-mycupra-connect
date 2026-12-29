@@ -3,10 +3,10 @@
 """#1340 — one-time entity-registry cleanup of orphaned connectivity sensors.
 
 The per-source connectivity binary_sensors are created dynamically, one per armed
-read channel (unique_id ``{vin}_connectivity_{token}``). When an account's channel
+read channel (unique_id ``{vin}_companion_connectivity_{token}``). When an account's channel
 set changes across versions/reconfigures, the old sensor is never re-created and
 lingers in the registry as a permanent ``unknown``/``unavailable`` leftover
-(cyrano330 had to delete ``connectivity_eu_data_act`` by hand). ``_reconcile_
+(cyrano330 had to delete ``connectivity_companion_relay`` by hand). ``_reconcile_
 connectivity_entities`` prunes any connectivity entity whose token is no longer in
 the vehicle's current ``channel_status`` — conservatively, and scoped to this entry.
 """
@@ -49,22 +49,22 @@ def _run(coord, entries):
 
 
 def test_orphaned_connectivity_entity_is_removed():
-    # The car's current channels are the brand primary + eu_data_act supplementary.
+    # The car's current channels are the phone (relay) + a linked dongle.
     coord = _coord({
         VIN: {"channel_status": {
-            "audi": {"armed": True},
-            "eu_data_act": {"armed": True},
+            "drivepulse": {"armed": True},
+            "companion_relay": {"armed": True},
         }},
     })
     kept = _entry(
-        "binary_sensor.audi_connectivity_eu_data_act",
-        f"{VIN}_connectivity_eu_data_act",
+        "binary_sensor.cupra_connectivity_companion_relay",
+        f"{VIN}_companion_connectivity_companion_relay",
     )
     orphan = _entry(
-        "binary_sensor.audi_connectivity_website_authproxy",
-        f"{VIN}_connectivity_website_authproxy",
+        "binary_sensor.cupra_connectivity_companion_adb",
+        f"{VIN}_companion_connectivity_companion_adb",
     )
-    unrelated = _entry("sensor.audi_battery_level", f"{VIN}_battery_level")
+    unrelated = _entry("sensor.cupra_battery_level", f"{VIN}_battery_level")
 
     removed = _run(coord, [kept, orphan, unrelated])
 
@@ -78,8 +78,8 @@ def test_vin_without_channel_status_is_left_untouched():
     # so NOTHING is pruned for it (conservative — never remove on a failed poll).
     coord = _coord({VIN: {"battery_level": 55}})
     orphan_looking = _entry(
-        "binary_sensor.audi_connectivity_website_authproxy",
-        f"{VIN}_connectivity_website_authproxy",
+        "binary_sensor.cupra_connectivity_companion_adb",
+        f"{VIN}_companion_connectivity_companion_adb",
     )
     removed = _run(coord, [orphan_looking])
     assert removed == []
@@ -89,16 +89,16 @@ def test_only_the_matching_vin_is_reconciled():
     # Two cars; only VIN's channels are known. A connectivity entity belonging to
     # VIN2 (unknown channel set) must not be touched by VIN's reconcile.
     coord = _coord({
-        VIN: {"channel_status": {"audi": {"armed": True}}},
+        VIN: {"channel_status": {"drivepulse": {"armed": True}}},
         VIN2: {"battery_level": 60},  # no channel_status
     })
     vin_orphan = _entry(
-        "binary_sensor.a_connectivity_eu_data_act",
-        f"{VIN}_connectivity_eu_data_act",
+        "binary_sensor.a_connectivity_companion_relay",
+        f"{VIN}_companion_connectivity_companion_relay",
     )
     vin2_entity = _entry(
-        "binary_sensor.b_connectivity_eu_data_act",
-        f"{VIN2}_connectivity_eu_data_act",
+        "binary_sensor.b_connectivity_companion_relay",
+        f"{VIN2}_companion_connectivity_companion_relay",
     )
     removed = _run(coord, [vin_orphan, vin2_entity])
     assert vin_orphan.entity_id in removed       # not armed on VIN → pruned
@@ -107,7 +107,7 @@ def test_only_the_matching_vin_is_reconciled():
 
 def test_registry_failure_is_swallowed():
     # entity_registry.async_get blowing up must never propagate into the poll.
-    coord = _coord({VIN: {"channel_status": {"audi": {"armed": True}}}})
+    coord = _coord({VIN: {"channel_status": {"drivepulse": {"armed": True}}}})
     with patch(
         "homeassistant.helpers.entity_registry.async_get",
         side_effect=RuntimeError("boom"),

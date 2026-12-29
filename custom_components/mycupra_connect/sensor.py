@@ -1284,7 +1284,6 @@ SENSOR_DESCRIPTIONS: tuple[VagSensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
 
-
     VagSensorDescription(
         key="climatisation_state",
         translation_key="climatisation_state",
@@ -1488,7 +1487,6 @@ SENSOR_DESCRIPTIONS: tuple[VagSensorDescription, ...] = (
         icon="mdi:car-clock-outline",
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
-
 
     # ── AdBlue (Diesel) ──────────────────────────────────────────────────────
     VagSensorDescription(
@@ -1941,19 +1939,6 @@ SENSOR_DESCRIPTIONS: tuple[VagSensorDescription, ...] = (
         entity_registry_enabled_default=False,
     ),
 
-    # v1.12.0 (#55) — daily wake-up counter. Vehicles cap remote wake-up
-    # commands per day (typically 3-5 depending on backend). Once
-    # exceeded the car silently ignores wake requests until midnight.
-    # This sensor surfaces the count so users + automations can budget.
-    VagSensorDescription(
-        key="wake_count_today",
-        translation_key="wake_count_today",
-        data_key="wake_count_today",
-        state_class=SensorStateClass.TOTAL_INCREASING,
-        icon="mdi:alarm-multiple",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        suggested_display_precision=0,
-    ),
     # v1.19.1 — Pycupra-style API quota visibility. Populated from
     # X-RateLimit-Remaining response header when the backend sends it
     # (most VAG endpoints do; older firmwares omit). Community research:
@@ -2575,14 +2560,6 @@ SENSOR_DESCRIPTIONS: tuple[VagSensorDescription, ...] = (
         entity_registry_enabled_default=False,
     ),
 
-    VagSensorDescription(
-        key="api_observer_findings",
-        translation_key="api_observer_findings",
-        data_key="",
-        icon="mdi:radar",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        state_class=SensorStateClass.MEASUREMENT,
-    ),
     # b1/A6 — raw field discovery. ONE diagnostic sensor (disabled by default)
     # whose state is the count of portal fields the curated parser did not map;
     # the full {field: value} set lives in attributes. Same detection as the
@@ -4936,7 +4913,6 @@ SENSOR_DESCRIPTIONS: tuple[VagSensorDescription, ...] = (
 # data dict. Kept in a frozenset so ``async_setup_entry`` can dispatch to
 # the right entity class without scattering branch logic.
 _REPORTER_KEYS: frozenset[str] = frozenset({
-    "api_observer_findings",
     "error_reporter_count",
 })
 
@@ -5555,48 +5531,6 @@ _DATA_PRESENT_REQUIRED: frozenset[str] = frozenset({
     "parked_since",
 })
 
-# v1.14.0 (#24) — Trip Statistics is brand-restricted. Audi + VW EU fill these
-# from the CARIAD-BFF; Škoda fills only the per-trip (last_trip_*) keys from its
-# own mysmob parse (#1310). Gate at setup so SEAT/CUPRA/Porsche/VW NA users —
-# whose clients don't expose trip data — don't get "unknown" sensors per VIN.
-# Capability gating (Phase 3, #56) further hides them when the subscription is
-# absent.
-_TRIP_STATS_KEYS: frozenset[str] = frozenset({
-    "last_trip_distance_km",
-    "last_trip_avg_speed_kmh",
-    "last_trip_duration_min",
-    "last_trip_avg_fuel_consumption_l_100km",
-    "last_trip_avg_electric_consumption_kwh_100km",
-    # v2.0.0 (Big-Bang) — long-term aggregates. Audi/VW EU ONLY: the CARIAD-BFF
-    # /tripstatistics?type=longTerm since-reset cumulative. Škoda does NOT fill
-    # these (its mysmob endpoint only returns a current-WEEK window, not a
-    # lifetime total — see #1310), so they stay None on Škoda → hide-empty → no
-    # sensor. Kept here because Audi/VW use them.
-    "lifetime_distance_km",
-    "lifetime_avg_fuel_consumption_l_100km",
-    "lifetime_avg_electric_consumption_kwh_100km",
-})
-# #1310 (indigomejor): Škoda populates only the 4 last_trip_* keys (the most-recent
-# per-DAY entry from detailedStatistics) in its own get_status parse (skoda.py) —
-# NOT the lifetime_* aggregates: its mysmob response is a weekly window, and
-# mislabeling a weekly total as lifetime corrupted HA long-term stats, so it's no
-# longer mapped (odometer_km carries the true total). The CARIAD-BFF FETCH gate
-# stays audi/volkswagen only (coordinator._TRIP_STATS_BRANDS) because Škoda already
-# has the per-trip data inline — no wrong BFF call fires for Škoda.
-# b7 (grounded audit P1-7) — SEAT/CUPRA populate last_trip_* / lifetime_distance_km
-# every get_status (seat_cupra.py driving-data/SHORT, corrected in #392) and declare
-# trip_statistics=True, but were omitted here so the trip sensors never spawned for
-# two active brands. The hide-empty guard below still suppresses any lifetime_* field
-# they leave None; command_trip_stats stays unknown (not False) for them, so the
-# secondary gate does not re-hide.
-# b8 (trip-sweep finding 7) — audi_acpp (plug&play OBD dongle) fills
-# last_trip_distance_km + last_trip_duration_min (plugandplay.py) but was omitted here,
-# so its trip sensors were hidden. Add it as a spawn-gate brand; hide-empty still
-# suppresses the avg_*/lifetime_* keys it doesn't fill, and the CARIAD-BFF FETCH gate
-# (coordinator._TRIP_STATS_BRANDS) stays audi/volkswagen only so no wrong call fires.
-_TRIP_STATS_BRANDS: frozenset[str] = frozenset(
-    {"audi", "volkswagen", "skoda", "seat", "cupra", "audi_acpp"}
-)
 
 # Per-window opening position (% open), from the EU-DA window-lifter positions
 # (``position_*_door_window_lifter``). Parsed into ``windows_position`` — a slot
@@ -5842,7 +5776,6 @@ async def async_setup_entry(
     coordinator: VagConnectCoordinator = entry.runtime_data
     # v1.14.0 (#24) — read brand once for trip-stats brand-restriction.
     brand = str(entry.data.get("brand", "")).lower()
-    trip_stats_supported = brand in _TRIP_STATS_BRANDS
     # b3 — "hide entities without data" (default on): don't flood the device
     # with "unknown" sensors; only spawn data sensors once their value arrives
     # (the per-id spawner re-evaluates each poll, so late data still appears).
@@ -5858,13 +5791,11 @@ async def async_setup_entry(
     from .companion.entity_twins import (  # noqa: PLC0415
         RETIRED_COMPANION_CLIMATE,
         has_control_twin,
-        is_cloud_only,
         remove_twin,
     )
-    reads_sync_line = coordinator.is_companion() and brand == "volkswagen"
+    reads_sync_line = brand == "volkswagen"
     syncs_vehicle = (
-        coordinator.is_companion()
-        and not coordinator.is_read_only()
+        not coordinator.is_read_only()
         and preset_can_sync(brand)
     )
     # #968 — only an entry that reaches the phone through the ADB Bridge add-on
@@ -5873,11 +5804,10 @@ async def async_setup_entry(
     # MagicMock coordinator in the setup tests.
     from .const import (  # noqa: PLC0415
         CONF_COMPANION_USE_ADDON,
-        is_companion_entry_data,
     )
 
     _entry_data = getattr(coordinator.entry, "data", None)
-    uses_addon = is_companion_entry_data(_entry_data) and bool(
+    uses_addon = bool(
         isinstance(_entry_data, dict) and _entry_data.get(CONF_COMPANION_USE_ADDON)
     )
 
@@ -5893,14 +5823,13 @@ async def async_setup_entry(
 
         from .const import (  # noqa: PLC0415
             DOMAIN,
-            is_companion_entry_data,
             vehicle_unique_id,
         )
 
         registry = er.async_get(hass)
         entity_id = registry.async_get_entity_id(
             "sensor", DOMAIN,
-            vehicle_unique_id(vin, key, companion=is_companion_entry_data(entry.data)),
+            vehicle_unique_id(vin, key, companion=True),
         )
         if not isinstance(entity_id, str):
             return False
@@ -5918,29 +5847,20 @@ async def async_setup_entry(
                 continue
             if desc.condition == "combustion" and not has_combustion:
                 continue
-            if is_cloud_only(coordinator, "sensor", desc.key) or has_control_twin(
+            if has_control_twin(
                 coordinator, vin, vehicle, "sensor", desc.key,
             ) or (
                 # The climate entity's preset shows it; without one (Read-only
                 # Mode) the sensor stays, like any twin.
-                coordinator.is_companion() and not coordinator.is_read_only()
+                not coordinator.is_read_only()
                 and ("sensor", desc.key) in RETIRED_COMPANION_CLIMATE
             ):
                 remove_twin(hass, "sensor", vin, desc.key)
                 continue
-            if coordinator.is_companion() and desc.key in _COMPANION_READ_OF_HELD:
+            if desc.key in _COMPANION_READ_OF_HELD:
                 # What the app shows next to the value HA holds for the next
                 # Start (the number / select): a diagnostic, not a second control.
                 desc = replace(desc, entity_category=EntityCategory.DIAGNOSTIC)
-            # v4.0.0 grounding wave — soft capability gate. Only descriptions
-            # that opt in via ``desc.capability`` are affected; a sensor is
-            # hidden ONLY when the capabilities document is loaded and the cap
-            # is explicitly absent (unknown/supported keep it). Existing
-            # descriptions leave ``capability`` None → unchanged behaviour.
-            if desc.capability is not None and coordinator.read_capability_hidden(
-                vin, desc.capability
-            ):
-                continue
             # v2.23.1 — de-duplicate the range family on single-energy cars. The
             # parser collapses range_km to the total on any non-hybrid, so on a
             # pure-combustion car range_km == combustion_range_km == total_range_km
@@ -5981,26 +5901,6 @@ async def async_setup_entry(
                     _present is None
                     or (isinstance(_present, list) and not _present)
                     or (isinstance(_present, dict) and not _present)
-                ):
-                    continue
-            if desc.key in _TRIP_STATS_KEYS:
-                if not trip_stats_supported:
-                    continue
-                # b7 (grounded audit P1-7) — the tripStatistics capability gate only
-                # applies to brands that FETCH trips from the CARIAD-BFF
-                # /tripstatistics endpoint (audi/volkswagen). Škoda/SEAT/CUPRA get
-                # trip data inline from their own get_status parse, so a missing
-                # tripStatistics cap must NOT hide their sensors; the hide-empty guard
-                # below already suppresses any field they don't fill.
-                # v4.7.8 (#923 guiumb) — ...but ONLY when the car has no trip
-                # value at all. A VW-EU portal car gets its trips from the EU Data
-                # Act feed, not the BFF; the "no tripStatistics capability" gate
-                # was hiding real data those cars already carried.
-                if (
-                    brand in ("audi", "volkswagen")
-                    and coordinator.command_capability_supported(vin, "command_trip_stats")
-                    is False
-                    and vehicle.get(desc.data_key) is None
                 ):
                     continue
             # b3 — hide empty: skip data sensors with no value yet (reporters,
@@ -6492,11 +6392,11 @@ class VagEquipmentCountSensor(VagConnectSensor):
 
 
 class ReporterSensor(VagConnectSensor):
-    """v1.9.0 — Vehicle Data Scout / Error Reporter sensor.
+    """v1.9.0 — Error Reporter sensor.
 
-    Reads from coordinator-level state (``unexpected_findings`` /
-    ``error_buffer``) rather than the per-vehicle data dict. Surfaces
-    counts so users can see drift / failures at a glance, and points at
+    Reads from coordinator-level state (``error_buffer``) rather than the
+    per-vehicle data dict. Surfaces the count so users can see failures at a
+    glance, and points at
     the HA Repair issue (raised by the reporter pipeline) for the 1-click
     GitHub-or-Copy workflow.
 
@@ -6506,21 +6406,14 @@ class ReporterSensor(VagConnectSensor):
     becomes unavailable.
     """
 
-    # The reporter/scout counts are exactly what you need when a poll fails, so
-    # keep them available regardless of the per-vehicle poll outcome.
+    # The error count is exactly what you need when a poll fails, so
+    # keep it available regardless of the per-vehicle poll outcome.
     _stay_available_on_poll_failure = True
 
     @property
     def native_value(self) -> Any:
         key = self.entity_description.key
         coord = self.coordinator
-        if key == "api_observer_findings":
-            # Per-VIN count (not aggregate) so each vehicle's sensor reflects
-            # only its own drift. Aggregate goes into the repair issue.
-            findings: dict[str, dict[str, Any]] = (
-                getattr(coord, "unexpected_findings", {}) or {}
-            )
-            return len(findings.get(self._vin, {}))
         if key == "error_reporter_count":
             # Account-wide count — auth/rate-limit errors aren't per-VIN
             # and the buffer is shared across all vehicles in the account.
@@ -6537,17 +6430,6 @@ class ReporterSensor(VagConnectSensor):
         """
         key = self.entity_description.key
         coord = self.coordinator
-        if key == "api_observer_findings":
-            findings = (getattr(coord, "unexpected_findings", {}) or {}).get(
-                self._vin, {}
-            )
-            # Up to 5 most recent paths — keeps the attributes panel tidy
-            # and avoids hammering the recorder with huge state dicts.
-            preview = list(findings.keys())[-5:]
-            return {
-                "paths": preview,
-                "report_url": "https://github.com/zomtec/ha-mycupra-connect/issues/new",
-            }
         if key == "error_reporter_count":
             buffer = getattr(coord, "error_buffer", None)
             records = (buffer.records if buffer is not None else [])[-3:]

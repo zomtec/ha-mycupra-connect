@@ -152,19 +152,3 @@ def test_neither_field_is_an_entity() -> None:
                 f"{feld} has an entity description in {modul.__name__}; it is an "
                 "internal ingredient, not something to publish"
             )
-
-
-def test_the_mapper_sets_both_ingredients() -> None:
-    """Positive control on the producer. Without it every test above could pass
-    while nothing ever sets the fields, and the fix would be inert."""
-    import inspect
-
-    from custom_components.mycupra_connect.cariad.auth import _eu_data_act
-
-    quelle = inspect.getsource(_eu_data_act)
-    assert "d.safe_state_implemented = True" in quelle, (
-        "nothing sets the capability, so reconcile can never finalise anything"
-    )
-    assert "d.safe_state_all_unsafe = True" in quelle, (
-        "nothing records the all-unsafe delivery, so the verdict never fires"
-    )

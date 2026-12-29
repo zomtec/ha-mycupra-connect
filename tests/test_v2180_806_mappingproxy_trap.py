@@ -28,8 +28,6 @@ from unittest.mock import MagicMock
 
 from custom_components.mycupra_connect.const import (
     CONF_READ_ONLY,
-    CONF_SPIN,
-    CONF_SPIN_BY_VIN,
 )
 
 
@@ -53,25 +51,6 @@ def _coord(data: dict | None = None, options: dict | None = None):
     return c
 
 
-class TestSpin:
-    def test_shared_spin_is_read_back(self) -> None:
-        assert _coord({CONF_SPIN: "4711"})._spin_from_entry() == "4711"
-
-    def test_per_vin_wins(self) -> None:
-        c = _coord({CONF_SPIN: "0000", CONF_SPIN_BY_VIN: {"VINX": "9999"}})
-        assert c._spin_from_entry("VINX") == "9999"
-
-    def test_per_vin_falls_back_to_shared(self) -> None:
-        c = _coord({CONF_SPIN: "0000", CONF_SPIN_BY_VIN: {"VINX": "9999"}})
-        assert c._spin_from_entry("other") == "0000"
-
-    def test_options_beat_data(self) -> None:
-        # Rare in practice (the listener folds options into data) but the
-        # documented precedence must hold under the real type.
-        c = _coord(data={CONF_SPIN: "1111"}, options={CONF_SPIN: "2222"})
-        assert c._spin_from_entry() == "2222"
-
-
 class TestReadOnlyOverride:
     def test_explicit_read_only_true_is_honoured(self) -> None:
         # Before the fix this returned False no matter what, so a user who set
@@ -81,7 +60,7 @@ class TestReadOnlyOverride:
         assert c.is_read_only() is True
 
     def test_explicit_read_only_false_is_honoured(self) -> None:
-        c = _coord({CONF_READ_ONLY: False})
+        c = _coord({CONF_READ_ONLY: False, "brand": "volkswagen"})
         c._active_strategy = "cariad"
         assert c.is_read_only() is False
 

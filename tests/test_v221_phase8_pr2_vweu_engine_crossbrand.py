@@ -77,45 +77,6 @@ class TestNoNewEntityDescriptions:
             assert k in keys, f"regression: {k} description removed"
 
 
-class TestVWEUParserCrossBrand:
-    """Source-level checks that the vw_eu.py parser now assigns to
-    the cross-brand fields, not just to the derived has_battery/
-    has_combustion booleans."""
-
-    def _source(self) -> str:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import vw_eu
-
-        return inspect.getsource(vw_eu)
-
-    def test_vw_eu_assigns_primary_engine_type(self) -> None:
-        src = self._source()
-        assert "d.primary_engine_type = primary_eng" in src
-
-    def test_vw_eu_assigns_secondary_engine_type(self) -> None:
-        src = self._source()
-        assert "d.secondary_engine_type = secondary_eng" in src
-
-    def test_vw_eu_assigns_car_type(self) -> None:
-        src = self._source()
-        assert "d.car_type = car_type" in src
-
-    def test_vw_eu_assigns_secondary_fuel_level(self) -> None:
-        # Loose-coupling: just verify the dataclass field is assigned
-        # SOMEWHERE in the parser, not tied to a specific local variable
-        # name (PR #4 refactored the walker variable to `fuel_pct`).
-        src = self._source()
-        assert "d.secondary_engine_fuel_level_pct =" in src
-
-    def test_priority_order_documented(self) -> None:
-        # The comment must explain WHY fuelStatus has priority over
-        # measurements (fuelStatus = richer; measurements = always-
-        # populated fallback). Future contributors need to know.
-        src = self._source()
-        assert "fuelStatus" in src and "measurements" in src
-
-
 class TestPriorityFallbackPattern:
     """The `primary_engine or ms_primary` pattern: prefer the richer
     fuelStatus block, fall back to measurements fallback."""

@@ -48,13 +48,7 @@ async def async_setup_entry(
         return
 
     def _build_for_vin(vin: str, vehicle: dict) -> list:  # noqa: ARG001
-        # v1.13.0 (#56 Phase 3) — capability filter; only False (explicit
-        # backend confirmation) hides; None (unknown) keeps the entity.
-        if coordinator.command_capability_supported(vin, "command_start_climate") is False:
-            return []
-        if coordinator.is_companion():
-            return [VagCompanionClimate(coordinator, vin)]
-        return [VagClimate(coordinator, vin)]
+        return [VagCompanionClimate(coordinator, vin)]
 
     register_dynamic_spawner(entry, coordinator, async_add_entities, _build_for_vin)
 
@@ -104,7 +98,6 @@ class VagClimate(VagConnectEntity, ClimateEntity):
     # v1.9.1 — Phase 2 gating. We use the "start" command as the gating
     # signal because the read side (current_temperature, hvac_mode) is
     # purely cosmetic — only the actuation matters for entitlement.
-    _command_id = "command_start_climate"
 
     def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
         super().__init__(coordinator, vin, "climate")
@@ -165,12 +158,11 @@ class VagClimate(VagConnectEntity, ClimateEntity):
     def native_target_temperature(self) -> float | None:
         # Companion: the temperature held in HA for the next Start (the poll
         # reads what the app's dial shows, which Start overwrites).
-        if self.coordinator.is_companion():
-            from .companion.client import climate_targets_of  # noqa: PLC0415
+        from .companion.client import climate_targets_of  # noqa: PLC0415
 
-            targets = climate_targets_of(self.coordinator)
-            if targets is not None and targets.temp_c is not None:
-                return targets.temp_c
+        targets = climate_targets_of(self.coordinator)
+        if targets is not None and targets.temp_c is not None:
+            return targets.temp_c
         t = self._vehicle.get("target_temperature")
         return float(t) if t is not None else DEFAULT_TEMP
 
@@ -194,7 +186,7 @@ class VagClimate(VagConnectEntity, ClimateEntity):
             await self.coordinator.async_stop_climatisation(self._vin)
 
     async def async_set_temperature(self, **kwargs: object) -> None:
-        hvac_mode = kwargs.get("hvac_mode") if self.coordinator.is_companion() else None
+        hvac_mode = kwargs.get("hvac_mode")
         if hvac_mode is not None:
             # Checked before anything is stored or sent.
             hvac_mode = self._check_hvac_mode(str(hvac_mode))

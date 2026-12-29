@@ -5,7 +5,6 @@ A companion read is a full app-screen walk plus every enabled nav-read opt-in,
 which takes minutes. Setup now only connects + enumerates; the restored
 snapshot (or a bare placeholder on a first-ever setup) stands until the
 background poll loop's first tick, which for a companion runs immediately.
-Every other strategy still reads inline and its poll loop still sleeps first.
 
 Harness mirrors test_v2241_setup_data_loss_and_position_ttl (coordinator via
 __new__, factory/client patched, ``asyncio.run(coord.async_setup())``) and
@@ -66,13 +65,6 @@ def _companion_entry() -> dict[str, Any]:
     }
 
 
-def _portal_entry() -> dict[str, Any]:
-    return {
-        "brand": "volkswagen", "username": "u@t.de",
-        "password": "pw", "spin": "", "scan_interval": 5,
-    }
-
-
 def _client(status: Any = None) -> MagicMock:
     client = MagicMock()
     client.authenticate = AsyncMock()
@@ -82,10 +74,7 @@ def _client(status: Any = None) -> MagicMock:
 
 
 def _run_setup(coord: Any, client: MagicMock) -> bool:
-    from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
-
-    with patch.object(CariadClientFactory, "create", return_value=client), \
-         patch(
+    with patch(
              "custom_components.mycupra_connect.companion.CompanionClient",
              return_value=client,
          ), \
@@ -162,19 +151,6 @@ class TestCompanionSetupDoesNotRead:
         coord.hass.async_create_background_task.assert_not_called()
 
 
-class TestNonCompanionSetupUnchanged:
-    def test_portal_setup_still_reads_inline(self) -> None:
-        coord = _coord(_portal_entry())
-        client = _client(VehicleData(vin=VIN, battery_soc=88))
-        try:
-            assert _run_setup(coord, client) is True
-        finally:
-            _close_background_coros(coord)
-        client.get_status.assert_awaited_once_with(VIN)
-        assert coord.vehicles[VIN]["battery_soc"] == 88
-        assert coord.vehicle_success[VIN] is True
-
-
 # ── poll loop first tick ────────────────────────────────────────────────────
 
 
@@ -214,11 +190,6 @@ def _poll_coord(entry_data: dict[str, Any]) -> tuple[Any, list[float]]:
     coord._async_push_update = _push
     coord._refresh_reporter_issues = lambda: None
     coord._save_vehicle_cache = lambda: None
-    coord._update_data_act_no_data_repair = lambda: None
-    coord.refresh_trip_statistics = AsyncMock()
-    coord.refresh_charging_history = AsyncMock()
-    coord.refresh_charging_profiles = AsyncMock()
-    coord.refresh_battery_care = AsyncMock()
     coord._recorded_sleeps = sleeps
     return coord, sleeps_before_push
 
@@ -247,8 +218,8 @@ class TestPollLoopFirstTick:
         assert coord._reads == [VIN]
 
     @pytest.mark.asyncio
-    async def test_non_companion_still_sleeps_first(self) -> None:
-        coord, sleeps = _poll_coord(_portal_entry())
+    async def test_a_restarted_loop_sleeps_first(self) -> None:
+        coord, sleeps = _poll_coord(_companion_entry())
         await _run_one_poll(coord)
         assert len(sleeps) == 1
         assert sleeps[0] > 0
@@ -276,27 +247,8 @@ class TestBackgroundStart:
         coord = _coord(_companion_entry())
         coord._poll_loop = MagicMock(return_value=None)
         coord._companion_app_sync_loop = MagicMock(return_value=None)
-        coord.refresh_capabilities = AsyncMock()
-        coord.refresh_static_info = AsyncMock()
-        coord._refresh_mbb_command_capabilities = AsyncMock()
-        coord._ensure_data_act_custom_request_kickoff = AsyncMock()
         client = _client()
         assert _run_setup(coord, client) is True
-        finish = coord.hass.async_create_background_task.call_args.args[0]
-        asyncio.run(finish)
         coord._poll_loop.assert_called_once_with(first_immediate=True)
         # "Synchronise now" loop is started as before, untouched
         coord._companion_app_sync_loop.assert_called_once_with()
-
-    def test_portal_poll_loop_started_with_sleep_first(self) -> None:
-        coord = _coord(_portal_entry())
-        coord._poll_loop = MagicMock(return_value=None)
-        coord.refresh_capabilities = AsyncMock()
-        coord.refresh_static_info = AsyncMock()
-        coord._refresh_mbb_command_capabilities = AsyncMock()
-        coord._ensure_data_act_custom_request_kickoff = AsyncMock()
-        client = _client(VehicleData(vin=VIN, battery_soc=88))
-        assert _run_setup(coord, client) is True
-        finish = coord.hass.async_create_background_task.call_args.args[0]
-        asyncio.run(finish)
-        coord._poll_loop.assert_called_once_with(first_immediate=False)

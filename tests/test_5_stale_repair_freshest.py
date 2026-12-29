@@ -30,7 +30,7 @@ def _coord(prev_last_seen_iso: str | None) -> VagConnectCoordinator:
     c.hass = MagicMock()
     c.hass.async_add_executor_job = AsyncMock(return_value=None)
     c.entry = MagicMock()
-    c.entry.data = {"brand": "volkswagen", "username": "t@t.com", "password": "x", "spin": ""}
+    c.entry.data = {"strategy": "companion_adb", "brand": "volkswagen", "username": "t@t.com", "password": "x", "spin": ""}
     c.entry.entry_id = "entryX"
     c._vehicles_lock = threading.Lock()
     c._cariad_client = MagicMock()
@@ -49,7 +49,7 @@ def _coord(prev_last_seen_iso: str | None) -> VagConnectCoordinator:
 def _run(prev_iso: str | None, poll_iso: str):
     c = _coord(prev_iso)
     data = {"vin": VIN, "latitude": None, "longitude": None, "last_seen_at": poll_iso}
-    with patch("custom_components.mycupra_connect.repairs.raise_issue_stale_data") as raise_m,          patch("custom_components.mycupra_connect.repairs.clear_stale_data_issue") as clear_m:
+    with patch("custom_components.mycupra_connect.stale_data_issue.raise_issue_stale_data") as raise_m,          patch("custom_components.mycupra_connect.stale_data_issue.clear_stale_data_issue") as clear_m:
         out = asyncio.run(c._enrich(data))
     return out, raise_m, clear_m
 

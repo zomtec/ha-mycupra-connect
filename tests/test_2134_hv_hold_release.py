@@ -18,14 +18,11 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 from custom_components.mycupra_connect.cariad.vehicle_cache import (
     reconcile,
     strip_runtime,
 )
-
-_FIX = Path(__file__).parent / "fixtures" / "eu_data_act_1195"
 
 _HELD_TS = "2026-11-08T10:00:00+00:00"
 _LEAF_TS = "2026-11-16T10:00:00+00:00"
@@ -226,30 +223,6 @@ def test_carried_value_keeps_its_own_stamp() -> None:
     assert merged["field_captured_ts"]["odometer_km"] == _ODO_TS
     assert merged["field_source_leaf"]["battery_soc"] == _HV_LEAF
     assert "battery_soc" not in (fresh.get("field_captured_ts") or {})
-
-
-def test_real_datasets_keep_dataset_12_stamp_while_values_stay() -> None:
-    from tests.test_1195_partial_dataset_soc_hold import _parse
-
-    names = sorted(p.name for p in _FIX.glob("dataset_*.json"))
-    previous: dict | None = None
-    seq: list = []
-    stamps: list = []
-    for name in names:
-        merged, _ = reconcile(previous, _parse(name))
-        seq.append(merged.get("battery_soc"))
-        stamps.append((merged.get("field_captured_ts") or {}).get("battery_soc"))
-        previous = strip_runtime(merged)
-    assert seq == [66, 66, 66, 55], seq
-    # #2096: the stamp is the value's OWN paired time (key 3f5a294b), not the
-    # neighbouring capture entry the list order happened to put in front of it.
-    assert stamps[0] == "2026-08-18T18:02:45.415000+00:00"
-    assert stamps[1] == stamps[0]
-    assert stamps[2] == stamps[0]
-    # Dataset 15 carries the HV pair (55 at 18:43:14.337) and the leaf
-    # 506cb83e (55 at 18:43:17 under 72e1ae0b). The newer sample wins, with
-    # its time; the frozen 67 under 7bddd5e7 has no time of its own and loses.
-    assert stamps[3] == "2026-08-18T18:43:17+00:00"
 
 
 def test_never_hv_car_is_untouched() -> None:

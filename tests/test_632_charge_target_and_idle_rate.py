@@ -14,56 +14,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-    map_dataset_to_vehicle_data,
-)
-from custom_components.mycupra_connect.cariad.models import VehicleData
 
 VIN = "WVWZZZE1ZPP000001"
-
-
-# ── (a) target vs Battery-Care ceiling ────────────────────────────────────────
-def _map(**fields):
-    return map_dataset_to_vehicle_data(dict(fields), VehicleData(vin=VIN))
-
-
-def test_target_capped_by_active_battery_care() -> None:
-    d = _map(**{
-        "settings.target_soc": "100",
-        "battery_care_mode.charge_bcam_threshold": "80",
-        "setting.bcam_activation": "ACTIVATED",
-    })
-    assert d.battery_care_mode_active is True
-    assert d.battery_care_target_soc_pct == 80
-    assert d.target_soc == 80          # min(100, 80) — the gr6803 case
-
-
-def test_target_kept_when_below_care_threshold() -> None:
-    d = _map(**{
-        "settings.target_soc": "70",
-        "battery_care_mode.charge_bcam_threshold": "80",
-        "setting.bcam_activation": "ACTIVATED",
-    })
-    assert d.target_soc == 70          # min(70, 80) — profile target still binds
-
-
-def test_target_untouched_when_care_inactive() -> None:
-    d = _map(**{
-        "settings.target_soc": "100",
-        "battery_care_mode.charge_bcam_threshold": "80",
-        "setting.bcam_activation": "DEACTIVATED",
-    })
-    assert d.battery_care_mode_active is False
-    assert d.target_soc == 100         # care off → raw target untouched
-
-
-def test_care_gapfill_still_works_without_profile_target() -> None:
-    # Audi Q4 case: no settings.target_soc, care active → threshold IS the target.
-    d = _map(**{
-        "battery_care_mode.charge_bcam_threshold": "80",
-        "setting.bcam_activation": "ACTIVATED",
-    })
-    assert d.target_soc == 80
 
 
 # ── (b) stale charge power/rate on idle portal cars ───────────────────────────

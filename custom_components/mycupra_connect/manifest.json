@@ -14,20 +14,18 @@
   ],
   "config_flow": true,
   "connectivity": [
-    "cloud"
+    "network"
   ],
   "dependencies": [],
   "documentation": "https://github.com/zomtec/ha-mycupra-connect/blob/main/README.md",
   "integration_type": "hub",
-  "iot_class": "cloud_polling",
+  "iot_class": "local_polling",
   "issue_tracker": "https://github.com/zomtec/ha-mycupra-connect/issues",
   "loggers": [
     "custom_components.mycupra_connect"
   ],
   "requirements": [
-    "firebase-messaging>=0.4.0",
-    "adb-shell>=0.4.4",
-    "h2>=4.1.0"
+    "adb-shell>=0.4.4"
   ],
   "version": "0.0.0"
 }

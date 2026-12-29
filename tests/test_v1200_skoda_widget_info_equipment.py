@@ -165,59 +165,6 @@ class TestSkodaEquipmentParse:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class TestWidgetExpectedKeys:
-    def test_widget_endpoint_registered(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            EXPECTED_KEYS,
-        )
-        assert "widget" in EXPECTED_KEYS["skoda"]
-
-    def test_widget_full_payload_silent(self):
-        """myskoda fixture-like payload returns 0 unexpected paths."""
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            detect_unexpected,
-        )
-        widget = {
-            "vehicle": {
-                "name": "Octavia iV",
-                "licensePlate": "BE-XXX-1234",
-                "renderUrl": "https://...",
-            },
-            "vehicleStatus": {
-                "doorsLocked": True,
-                "drivingRangeInKm": 380,
-            },
-            "chargingStatus": {
-                "stateOfChargeInPercent": 80,
-                "remainingTimeToFullyChargedInMinutes": 45,
-            },
-            "parkingPosition": {
-                "state": "PARKED",
-                "maps": {
-                    "lightMapUrl": "https://...",
-                    "darkMapUrl": "https://...",
-                },
-                "gpsCoordinates": {"latitude": 52.5, "longitude": 13.4},
-                "formattedAddress": "...",
-            },
-        }
-        unexp = list(detect_unexpected("skoda", "widget", widget))
-        assert unexp == [], f"unexpected: {unexp}"
-
-    def test_widget_inmotion_payload_silent(self):
-        """Wenn das Vehicle in motion ist, fehlen einige optional fields."""
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            detect_unexpected,
-        )
-        widget = {
-            "vehicle": {"name": "X", "licensePlate": "Y", "renderUrl": "z"},
-            "vehicleStatus": {"doorsLocked": False, "drivingRangeInKm": 200},
-            "parkingPosition": {"state": "DRIVING"},
-        }
-        unexp = list(detect_unexpected("skoda", "widget", widget))
-        assert unexp == [], f"unexpected: {unexp}"
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # D) Model field defaults
 # ─────────────────────────────────────────────────────────────────────────────
@@ -276,18 +223,3 @@ class TestNewSensorExposure:
 # ─────────────────────────────────────────────────────────────────────────────
 # F) Static-info coordinator helper
 # ─────────────────────────────────────────────────────────────────────────────
-
-
-class TestStaticInfoCacheConstants:
-    def test_24h_refresh_interval(self):
-        """Static data shouldn't refresh more often than 24h —
-        same pattern as capabilities cache (saves API quota)."""
-        from datetime import timedelta
-        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
-        assert VagConnectCoordinator._STATIC_INFO_REFRESH_INTERVAL == timedelta(hours=24)
-
-    def test_brand_restricted_to_skoda(self):
-        """Other brands don't have an analogous endpoint set yet —
-        only skoda is wired in v1.20.0 Phase A."""
-        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
-        assert VagConnectCoordinator._STATIC_INFO_BRANDS == ("skoda",)

@@ -23,22 +23,18 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from custom_components.mycupra_connect import coordinator as C
-from custom_components.mycupra_connect._channel_labels import channel_display_name
 from custom_components.mycupra_connect.cariad._channel_merge import is_held_source
 from custom_components.mycupra_connect.coordinator import (
     _capture_age_basis,
     _capture_age_s,
     _freshest_capture_age,
 )
-from custom_components.mycupra_connect.repairs import (
-    _SIGNIN_STATUS_UNKNOWN,
-    raise_issue_stale_data,
-)
+from custom_components.mycupra_connect.stale_data_issue import raise_issue_stale_data
 
 _REAL_DATETIME = datetime
 NOW = datetime(2026, 11, 20, 12, 0, 0, tzinfo=timezone.utc)
 _VIN = "WVWZZZAUZFW000000"
-_IR = "custom_components.mycupra_connect.repairs.ir"
+_IR = "custom_components.mycupra_connect.stale_data_issue.ir"
 _ROOT = Path(__file__).parents[1] / "custom_components" / "mycupra_connect"
 _LANGS = ("cs", "da", "de", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "sv")
 H = 3600.0
@@ -382,25 +378,6 @@ def _raise(lang: str = "en", **kw: Any) -> dict:
     return ir.async_create_issue.call_args.kwargs
 
 
-@pytest.mark.parametrize("failed", [False, True])
-def test_j_both_texts_get_field_and_source(failed: bool) -> None:
-    got = _raise(
-        basis_field="target_soc", basis_source="eu_data_act", signin_failed=failed,
-    )
-    assert got["translation_key"] == ("stale_data_signin" if failed else "stale_data")
-    ph = got["translation_placeholders"]
-    assert ph["field"] == "target_soc"
-    assert ph["source"] == channel_display_name("eu_data_act") == "EU Data Act portal"
-    assert ph["age"] == "82"
-
-
-@pytest.mark.parametrize("failed", [False, True])
-def test_j_a_missing_field_and_source_show_the_unknown_word(failed: bool) -> None:
-    ph = _raise("de", signin_failed=failed)["translation_placeholders"]
-    assert ph["field"] == "unbekannt"
-    assert ph["source"] == "unbekannt"
-
-
 # The noun in front of {source} in each translation, and the form of "unknown"
 # that agrees with it. Written out here rather than read from repairs.py, so a
 # wrong entry there cannot also be the expectation.
@@ -419,27 +396,12 @@ def test_j_the_agreement_table_covers_every_language() -> None:
 
 
 @pytest.mark.parametrize("lang", _LANGS)
-def test_j_the_unknown_word_follows_the_ui_language(lang: str) -> None:
-    ph = _raise(lang)["translation_placeholders"]
-    assert ph["field"] == _SIGNIN_STATUS_UNKNOWN[lang]
-    assert ph["source"] == _SOURCE_AGREEMENT[lang][1]
-
-
-@pytest.mark.parametrize("lang", _LANGS)
-@pytest.mark.parametrize("key", ["stale_data", "stale_data_signin"])
-def test_j_the_source_word_agrees_with_the_noun_in_front_of_it(lang: str, key: str) -> None:
+def test_j_the_source_word_agrees_with_the_noun_in_front_of_it(lang: str) -> None:
     noun, word = _SOURCE_AGREEMENT[lang]
-    text = _description(_ROOT / f"translations/{lang}.json", key)
+    text = _description(_ROOT / f"translations/{lang}.json", "stale_data")
     # "(fuente: {source})", French with its space before the colon
-    assert re.search(r"\(" + re.escape(noun) + r" ?: \{source\}\)", text), (lang, key)
+    assert re.search(r"\(" + re.escape(noun) + r" ?: \{source\}\)", text), lang
     assert _raise(lang)["translation_placeholders"]["source"] == word
-
-
-@pytest.mark.parametrize("lang", ["es", "fr", "it", "pl", "sv"])
-def test_j_the_sign_in_status_word_is_unchanged_where_the_forms_differ(lang: str) -> None:
-    # #2284's "HTTP status: …" word agrees with "status", not with "source"
-    ph = _raise(lang, signin_failed=True)["translation_placeholders"]
-    assert ph["status"] == _SIGNIN_STATUS_UNKNOWN[lang] != ph["source"]
 
 
 def test_j_a_regional_ui_language_uses_its_base_language() -> None:
@@ -461,21 +423,12 @@ def test_j_an_unmapped_token_is_shown_as_is_never_hidden() -> None:
     assert ph["source"] == "some_new_channel"
 
 
-def test_j_the_old_placeholders_are_untouched() -> None:
-    ph = _raise(signin_failed=True, signin_status=403)["translation_placeholders"]
-    assert ph["car"] == "Audi Q6 e-tron"
-    assert ph["vin"] == "***000000"
-    assert ph["age"] == "82"
-    assert ph["status"] == "403"
-    assert "status" not in _raise()["translation_placeholders"]
-
-
 def _coord() -> Any:
     c = C.VagConnectCoordinator.__new__(C.VagConnectCoordinator)
     c.hass = MagicMock()
     c.hass.async_add_executor_job = AsyncMock(return_value=None)
     c.entry = MagicMock()
-    c.entry.data = {"brand": "skoda", "username": "t@t.com", "password": "x", "spin": ""}
+    c.entry.data = {"strategy": "companion_adb", "brand": "skoda", "username": "t@t.com", "password": "x", "spin": ""}
     c.entry.options = {"scan_interval": 10}
     c.entry.entry_id = "entryX"
     c._vehicles_lock = threading.Lock()
@@ -499,8 +452,8 @@ def test_j_the_coordinator_hands_the_basis_to_the_repair(monkeypatch: pytest.Mon
         "field_captured_ts": {"target_soc": (now - timedelta(hours=82.5)).isoformat()},
         "field_sources": {"target_soc": PORTAL},
     }
-    with patch("custom_components.mycupra_connect.repairs.raise_issue_stale_data") as raise_m, \
-            patch("custom_components.mycupra_connect.repairs.clear_stale_data_issue"):
+    with patch("custom_components.mycupra_connect.stale_data_issue.raise_issue_stale_data") as raise_m, \
+            patch("custom_components.mycupra_connect.stale_data_issue.clear_stale_data_issue"):
         asyncio.run(_coord()._enrich(data))
     raise_m.assert_called_once()
     kw = raise_m.call_args.kwargs
@@ -517,14 +470,13 @@ def _description(path: Path, key: str) -> str:
 
 
 @pytest.mark.parametrize("lang", _LANGS + ("strings",))
-@pytest.mark.parametrize("key", ["stale_data", "stale_data_signin"])
-def test_k_field_and_source_appear_exactly_once(lang: str, key: str) -> None:
+def test_k_field_and_source_appear_exactly_once(lang: str) -> None:
     path = _ROOT / ("strings.json" if lang == "strings" else f"translations/{lang}.json")
-    text = _description(path, key)
-    assert text.count("{field}") == 1, (lang, key)
-    assert text.count("{source}") == 1, (lang, key)
-    assert "`{field}`" in text, (lang, key)
+    text = _description(path, "stale_data")
+    assert text.count("{field}") == 1, lang
+    assert text.count("{source}") == 1, lang
+    assert "`{field}`" in text, lang
     # the new sentence sits in the first paragraph, right after the one with {age}
     first = text.split("\n\n")[0]
-    assert "{age}" in first and "{field}" in first and "{source}" in first, (lang, key)
+    assert "{age}" in first and "{field}" in first and "{source}" in first, lang
     assert text.count("{age}") == 1

@@ -20,18 +20,10 @@ Two adopted parity behaviours share this file because they serve the same goal
 """
 from __future__ import annotations
 
-import asyncio
-from unittest.mock import AsyncMock
 
 from custom_components.mycupra_connect.cariad.api.graphql import (
     _PREFERRED_ORDER,
     VehicleImageFetcher,
-)
-from custom_components.mycupra_connect.cariad.auth import _website_authproxy
-from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
-    _STATIC_IMAGES_TTL_S,
-    _STATIC_MASTER_TTL_S,
-    WebsiteAuthProxyConnector,
 )
 
 VIN = "WVWZZZAUZ1234567"
@@ -118,119 +110,3 @@ class TestBestUrlDelegation:
 
 
 # ── static-data TTL caches ──────────────────────────────────────────────────────
-
-def _conn() -> WebsiteAuthProxyConnector:
-    c = WebsiteAuthProxyConnector.__new__(WebsiteAuthProxyConnector)
-    c._master_cache = {}
-    c._images_cache = {}
-    return c
-
-
-class TestMasterDataTtl:
-    def test_second_poll_within_ttl_skips_the_gets(self) -> None:
-        c = _conn()
-        # details + data endpoints; both return a body on the first poll.
-        c._get_json = AsyncMock(side_effect=[
-            {"modelName": "Tiguan", "engine": "110 kW (150 PS)"},
-            {"vin": VIN, "exteriorColor": "0R"},
-        ])
-        first = asyncio.run(c.get_master_data(VIN))
-        assert first.model_name == "Tiguan"
-        assert c._get_json.await_count == 2
-        # second poll within the 24 h window → no further GET, same object back.
-        second = asyncio.run(c.get_master_data(VIN))
-        assert second is first
-        assert c._get_json.await_count == 2
-
-    def test_poll_after_ttl_refetches(self) -> None:
-        c = _conn()
-        c._get_json = AsyncMock(side_effect=[
-            {"modelName": "Tiguan"},
-            {"vin": VIN},
-            {"modelName": "Passat"},
-            {"vin": VIN},
-        ])
-        asyncio.run(c.get_master_data(VIN))
-        assert c._get_json.await_count == 2
-        # age the stored entry past the TTL, then poll again → fresh fetch.
-        ts, info = c._master_cache[VIN]
-        c._master_cache[VIN] = (ts - _STATIC_MASTER_TTL_S - 1.0, info)
-        refetched = asyncio.run(c.get_master_data(VIN))
-        assert refetched.model_name == "Passat"
-        assert c._get_json.await_count == 4
-
-    def test_failed_fetch_keeps_prior_cache(self) -> None:
-        c = _conn()
-        c._get_json = AsyncMock(side_effect=[
-            {"modelName": "Tiguan"},
-            {"vin": VIN},
-        ])
-        good = asyncio.run(c.get_master_data(VIN))
-        # expire it, then make BOTH endpoints soft-fail on the next poll.
-        ts, info = c._master_cache[VIN]
-        c._master_cache[VIN] = (ts - _STATIC_MASTER_TTL_S - 1.0, info)
-        c._get_json = AsyncMock(return_value=None)
-        kept = asyncio.run(c.get_master_data(VIN))
-        assert kept is good                     # prior good info preserved
-        assert kept.model_name == "Tiguan"
-        assert c._get_json.await_count == 2     # it did try both endpoints
-
-    def test_cold_miss_with_total_failure_returns_empty_and_caches_nothing(self) -> None:
-        c = _conn()
-        c._get_json = AsyncMock(return_value=None)
-        info = asyncio.run(c.get_master_data(VIN))
-        assert info.model_name is None
-        assert VIN not in c._master_cache   # nothing worth caching
-
-
-class TestExteriorImagesTtl:
-    def test_second_poll_within_ttl_skips_the_get(self) -> None:
-        c = _conn()
-        body = {"images": [
-            {"url": "https://vw.example/s.png", "angle": "Left", "viewDirection": "Side"},
-        ]}
-        c._get_json = AsyncMock(return_value=body)
-        first = asyncio.run(c.get_exterior_images(VIN))
-        assert len(first) == 1
-        assert c._get_json.await_count == 1
-        second = asyncio.run(c.get_exterior_images(VIN))
-        assert second is first
-        assert c._get_json.await_count == 1
-
-    def test_poll_after_ttl_refetches(self) -> None:
-        c = _conn()
-        c._get_json = AsyncMock(side_effect=[
-            {"images": [{"url": "https://vw.example/a.png"}]},
-            {"images": [{"url": "https://vw.example/b.png"}]},
-        ])
-        asyncio.run(c.get_exterior_images(VIN))
-        assert c._get_json.await_count == 1
-        ts, imgs = c._images_cache[VIN]
-        c._images_cache[VIN] = (ts - _STATIC_IMAGES_TTL_S - 1.0, imgs)
-        refetched = asyncio.run(c.get_exterior_images(VIN))
-        assert refetched[0].url == "https://vw.example/b.png"
-        assert c._get_json.await_count == 2
-
-    def test_failed_fetch_keeps_prior_cache(self) -> None:
-        c = _conn()
-        c._get_json = AsyncMock(return_value={"images": [{"url": "https://vw.example/a.png"}]})
-        good = asyncio.run(c.get_exterior_images(VIN))
-        ts, imgs = c._images_cache[VIN]
-        c._images_cache[VIN] = (ts - _STATIC_IMAGES_TTL_S - 1.0, imgs)
-        c._get_json = AsyncMock(return_value=None)
-        kept = asyncio.run(c.get_exterior_images(VIN))
-        assert kept is good
-        assert kept[0].url == "https://vw.example/a.png"
-        assert c._get_json.await_count == 1
-
-    def test_cold_miss_with_failure_returns_empty(self) -> None:
-        c = _conn()
-        c._get_json = AsyncMock(return_value=None)
-        assert asyncio.run(c.get_exterior_images(VIN)) == []
-        assert VIN not in c._images_cache
-
-
-def test_module_ttl_constants_are_24h_and_6h() -> None:
-    # pin the adopted TTLs so a later edit can't silently shorten/lengthen them.
-    assert _website_authproxy._STATIC_MASTER_TTL_S == 86400
-    assert _website_authproxy._STATIC_IMAGES_TTL_S == 21600

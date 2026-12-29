@@ -602,15 +602,6 @@ class TestTasksCancelledOnUnload:
         assert loop.cancelled()
 
     @pytest.mark.asyncio
-    async def test_other_strategies_keep_their_poll_loop_as_it_was(self) -> None:
-        coord = _loop_coord(None)
-        loop = asyncio.create_task(coord._poll_loop())
-        await asyncio.sleep(0.01)
-        assert coord.entry._on_unload == []
-        loop.cancel()
-        await asyncio.gather(loop, return_exceptions=True)
-
-    @pytest.mark.asyncio
     async def test_sync_readback_is_cancelled(self) -> None:
         coord = _loop_coord(STRATEGY_COMPANION_ADB)
         coord.async_companion_sync_vehicle = AsyncMock(return_value=True)
@@ -622,7 +613,6 @@ class TestTasksCancelledOnUnload:
         coord.async_request_refresh.assert_not_awaited()
 
     def test_app_sync_loop_is_started_on_the_entry(self) -> None:
-        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
         from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
         coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
@@ -647,16 +637,11 @@ class TestTasksCancelledOnUnload:
         coord.logger = MagicMock()
         coord._poll_loop = MagicMock(return_value=None)
         coord._companion_app_sync_loop = MagicMock(return_value="app-sync-loop")
-        coord.refresh_capabilities = AsyncMock()
-        coord.refresh_static_info = AsyncMock()
-        coord._refresh_mbb_command_capabilities = AsyncMock()
-        coord._ensure_data_act_custom_request_kickoff = AsyncMock()
         client = MagicMock()
         client.authenticate = AsyncMock()
         client.get_vehicles = AsyncMock(return_value=[VIN])
         client.get_status = AsyncMock(return_value=VehicleData(vin=VIN))
-        with patch.object(CariadClientFactory, "create", return_value=client), \
-             patch(
+        with patch(
                  "custom_components.mycupra_connect.companion.CompanionClient",
                  return_value=client,
              ), \
@@ -665,8 +650,6 @@ class TestTasksCancelledOnUnload:
                  return_value=MagicMock(),
              ):
             assert asyncio.run(coord.async_setup()) is True
-        finish = coord.hass.async_create_background_task.call_args.args[0]
-        asyncio.run(finish)
         coord.entry.async_create_background_task.assert_called_once_with(
             coord.hass, "app-sync-loop", f"{DOMAIN}_app_sync"
         )

@@ -18,20 +18,11 @@ Every coordinate here is invented; no reporter value is in this repository.
 """
 from __future__ import annotations
 
-import re
 
 import pytest
 
-from custom_components.mycupra_connect.cariad._unexpected_keys import (
-    detect_unexpected,
-    is_integer_encoded_coordinate,
-    mask_value,
-)
+from custom_components.mycupra_connect.cariad._unexpected_keys import is_integer_encoded_coordinate
 from custom_components.mycupra_connect.diagnostics import _scrub
-
-# A run of 4+ digits still carrying its full precision was not redacted.
-_PRECISE_INT = re.compile(r"\d{4,}")
-
 
 # ── the helper itself ────────────────────────────────────────────────────────
 @pytest.mark.parametrize(
@@ -63,47 +54,6 @@ def test_non_coordinate_or_decimal_is_not_treated_as_an_integer_coordinate(
     value, path
 ) -> None:
     assert is_integer_encoded_coordinate(value, path) is False
-
-
-# ── the public Scout surface: mask_value ─────────────────────────────────────
-def test_mask_value_redacts_an_integer_microdegree_string() -> None:
-    assert mask_value("48123456", path_hint="eu_data_act.latitude") == "[coordinate]"
-
-
-def test_mask_value_redacts_a_python_int_coordinate() -> None:
-    assert mask_value(-48123456, path_hint="position.lon") == "[coordinate]"
-
-
-def test_mask_value_leaves_a_plain_integer_sample_alone() -> None:
-    # An ordinary unmapped integer under a non-coordinate name still surfaces
-    # for field discovery — the redaction is scoped, not blanket.
-    # A string sample keeps mask_value's usual quoting; the point is that the
-    # digits survive (not redacted) under a non-coordinate name.
-    assert mask_value("48123456", path_hint="eu_data_act.odometer") == '"48123456"'
-    assert mask_value(42, path_hint="charge.remaining") == "42"
-
-
-def test_mask_value_decimal_rounding_is_unchanged() -> None:
-    # #1378 behaviour must survive: a decimal is still rounded, not redacted.
-    assert mask_value(50.123456) == "50.1"
-    assert mask_value("50.123456", path_hint="eu_data_act.latitude") == '"50.1"'
-
-
-# ── end-to-end through the Scout walker ──────────────────────────────────────
-def test_detect_unexpected_redacts_an_integer_coordinate_sample() -> None:
-    payload = {"status": {"myGpsPoint": "48123456"}}
-    found = {f.path: f.sample_masked for f in detect_unexpected("skoda", "charging", payload)}
-    assert any("myGpsPoint" in p for p in found), found
-    sample = next(v for p, v in found.items() if "myGpsPoint" in p)
-    assert sample == "[coordinate]"
-    assert not _PRECISE_INT.search(sample)
-
-
-def test_detect_unexpected_keeps_a_non_coordinate_integer_visible() -> None:
-    payload = {"status": {"someCounter": "48123456"}}
-    found = {f.path: f.sample_masked for f in detect_unexpected("skoda", "charging", payload)}
-    sample = next(v for p, v in found.items() if "someCounter" in p)
-    assert "48123456" in sample
 
 
 # ── the diagnostics export: _scrub(raw_unmapped_fields) ──────────────────────

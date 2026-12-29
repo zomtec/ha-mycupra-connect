@@ -1223,41 +1223,6 @@ _VW = replace(_VW, actions=_VW.actions + (
 # alternations below are seeded from the German/English wording the apps use;
 # they are a starting point for a tester, NOT a validated map.
 
-def _readonly_soc_range_fields(soc_label: str, range_label: str) -> tuple[FieldSelector, ...]:
-    return (
-        FieldSelector(
-            target="battery_soc",
-            label_re=soc_label,
-            value_from="sibling",
-            parse="percent",
-        ),
-        FieldSelector(
-            target="electric_range_km",
-            label_re=range_label,
-            value_from="sibling",
-            parse="int_km",
-        ),
-        # v2.26.0 — odometer is brand-generic (every app shows it). Label is the
-        # same German/English wording; promote to verified once a tester dump
-        # confirms the exact string for this brand.
-        FieldSelector(
-            target="odometer_km",
-            label_re=r"^(?:Kilometerstand|Odometer|Mileage|km-Stand)$",
-            value_from="sibling",
-            parse="int_km",
-        ),
-        FieldSelector(
-            target="charging_state",
-            content_desc_re=r"(?:Lädt|Charging|Wird geladen|Nicht verbunden|Not connected)",
-            parse="str",
-        ),
-        FieldSelector(
-            target="is_charging",
-            content_desc_re=r"(?:Lädt|Wird geladen|Charging)",
-            parse="bool_charging",
-        ),
-    )
-
 
 # v2.26.0 — seeded (unverified) power-saving nag for the read-only brands.
 # German / English / Spanish wording; promote per brand once a tester dump
@@ -1274,45 +1239,6 @@ _SEEDED_POWERSAVE = OverlaySelector(
     ),
 )
 
-
-_AUDI = BrandPreset(
-    brand="audi",
-    package="de.myaudi.mobile.assistant",
-    verified=False,
-    verified_app_version=None,
-    fields=_readonly_soc_range_fields(
-        r"^(?:Ladezustand|State of charge)$", r"^(?:Reichweite|Range)$"
-    ),
-    overlays=(_SEEDED_POWERSAVE,),
-    rate_limit_banners=(_RATE_LIMIT_BANNER,),
-    sync_age_re=_SYNC_AGE_RE,
-)
-
-_SKODA = BrandPreset(
-    brand="skoda",
-    package="cz.skodaauto.connect",
-    verified=False,
-    verified_app_version=None,
-    fields=_readonly_soc_range_fields(
-        r"^(?:Ladestand|Ladezustand|State of charge)$", r"^(?:Reichweite|Range)$"
-    ),
-    overlays=(_SEEDED_POWERSAVE,),
-    rate_limit_banners=(_RATE_LIMIT_BANNER,),
-    sync_age_re=_SYNC_AGE_RE,
-)
-
-_SEAT = BrandPreset(
-    brand="seat",
-    package="com.seat.myseat.ola",
-    verified=False,
-    verified_app_version=None,
-    fields=_readonly_soc_range_fields(
-        r"^(?:Ladezustand|State of charge)$", r"^(?:Reichweite|Range)$"
-    ),
-    overlays=(_SEEDED_POWERSAVE,),
-    rate_limit_banners=(_RATE_LIMIT_BANNER,),
-    sync_age_re=_SYNC_AGE_RE,
-)
 
 # v2.26.0 (#968) — My CUPRA grounded from a real uiautomator dump. Unlike We
 # Connect (rich content-desc sentences), this app renders values as SPLIT bare
@@ -1350,7 +1276,7 @@ _CUPRA = BrandPreset(
 
 
 PRESETS: dict[str, BrandPreset] = {
-    p.brand: p for p in (_VW, _AUDI, _SKODA, _SEAT, _CUPRA)
+    p.brand: p for p in (_VW, _CUPRA)
 }
 
 

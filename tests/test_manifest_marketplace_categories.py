@@ -36,5 +36,5 @@ def test_categories_have_the_shape_hassfest_accepts() -> None:
 def test_the_chosen_categories_and_connectivity() -> None:
     m = _manifest()
     assert m["categories"] == ["vehicles_transport.cars_evs", "energy.ev_charging"]
-    assert m["connectivity"] == ["cloud"]
+    assert m["connectivity"] == ["network"]
     assert m["integration_type"] == "hub"

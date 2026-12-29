@@ -82,12 +82,6 @@ class TestRateLimitPersist:
         assert data is not None
         assert data[CONF_COMPANION_RATE_LIMIT_UNTIL] == 0.0
 
-    def test_noop_when_not_a_companion_entry(self) -> None:
-        c = _coord(entry_data={CONF_STRATEGY: "device_grant_portal"},
-                   rate_limited_until=1_700_000_000.0)
-        c._persist_companion_rate_limit()
-        c.hass.config_entries.async_update_entry.assert_not_called()
-
     def test_missing_client_is_soft(self) -> None:
         c = _coord(entry_data={CONF_STRATEGY: STRATEGY_COMPANION_ADB})
         c._cariad_client = None
@@ -134,15 +128,6 @@ class TestIsCompanion:
     def test_true_for_companion(self) -> None:
         c = _coord(entry_data={CONF_STRATEGY: STRATEGY_COMPANION_ADB})
         assert c.is_companion() is True
-
-    def test_false_for_other(self) -> None:
-        c = _coord(entry_data={CONF_STRATEGY: "device_grant_portal"})
-        assert c.is_companion() is False
-
-    def test_false_when_absent(self) -> None:
-        c = _coord(entry_data={})
-        assert c.is_companion() is False
-
 
 # ── button platform: companion gets the reset button, not the portal one ─────
 

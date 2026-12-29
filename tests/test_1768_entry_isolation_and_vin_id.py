@@ -26,45 +26,13 @@ from __future__ import annotations
 
 import inspect
 import re
-from unittest.mock import MagicMock, patch
 
-from custom_components.mycupra_connect import repairs
-from custom_components.mycupra_connect.cariad._util import mask_vin
+from custom_components.mycupra_connect import stale_data_issue as repairs
 
 VIN = "WVWZZZ1KZAW123456"
-ENTRY = "01M2ZPQYGZEPAZH9KV8CN7D2KK"
 
 
 # ── the repair id ───────────────────────────────────────────────────────────
-
-
-def test_the_timeout_repair_id_carries_no_raw_vin() -> None:
-    hass = MagicMock()
-    with patch.object(repairs.ir, "async_create_issue") as create, \
-            patch.object(repairs.ir, "async_delete_issue") as delete:
-        repairs.raise_issue_historical_timeout(
-            hass, ENTRY, VIN, masked_vin=mask_vin(VIN),
-        )
-
-    create.assert_called_once()
-    issue_id = create.call_args.args[2]
-    assert VIN not in issue_id, "the raw VIN is back in the repair id"
-    assert issue_id == f"{ENTRY}_historical_timeout_{mask_vin(VIN)}"
-
-    # the pre-upgrade card is cleared, or it would linger with the VIN in it
-    assert any(
-        c.args[2] == f"{ENTRY}_historical_timeout_{VIN}" for c in delete.call_args_list
-    ), "the legacy raw-VIN id is not deleted on upgrade"
-
-
-def test_clearing_removes_both_the_masked_and_the_legacy_id() -> None:
-    hass = MagicMock()
-    with patch.object(repairs.ir, "async_delete_issue") as delete:
-        repairs.clear_issue_historical_timeout(hass, ENTRY, VIN)
-
-    ids = [c.args[2] for c in delete.call_args_list]
-    assert f"{ENTRY}_historical_timeout_{mask_vin(VIN)}" in ids
-    assert f"{ENTRY}_historical_timeout_{VIN}" in ids
 
 
 def test_no_repair_id_in_this_module_is_built_from_a_raw_vin() -> None:

@@ -10,17 +10,6 @@ cross-brand field. Free enum string, defensively guarded.
 from __future__ import annotations
 
 
-class TestScout682Silencing:
-    def test_heater_source_silenced(self) -> None:
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            EXPECTED_KEYS,
-            _path_matches,
-        )
-
-        keys = EXPECTED_KEYS["skoda"]["air-conditioning"]
-        assert _path_matches("heaterSource", keys)
-
-
 class TestScout682ParserWiring:
     def _make_device(self):
         from custom_components.mycupra_connect.cariad.models import VehicleData

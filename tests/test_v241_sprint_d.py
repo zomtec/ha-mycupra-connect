@@ -47,23 +47,11 @@ import pytest
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-_CONST_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "const.py"
-_COORD_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "coordinator.py"
-_FACTORY_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "factory.py"
-
-
-_VW_EU_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_eu.py"
-_SEAT_CUPRA_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "seat_cupra.py"
 _MODELS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "models.py"
 _SENSOR_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "sensor.py"
 _BINSENS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "binary_sensor.py"
-_UNEXPECTED_KEYS_PY = (
-    _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "_unexpected_keys.py"
-)
-_OLA_HEADERS_PY = (
-    _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "_ola_headers.py"
-)
-_REPAIRS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "repairs.py"
+
+
 _STRINGS_JSON = _REPO_ROOT / "custom_components" / "mycupra_connect" / "strings.json"
 # Watcher workflow removed in the upstream-name-scrub cleanup.
 
@@ -71,145 +59,6 @@ _STRINGS_JSON = _REPO_ROOT / "custom_components" / "mycupra_connect" / "strings.
 # ──────────────────────────────────────────────────────────────────────
 # 1. OLA defense-in-depth (#281 + #282)
 # ──────────────────────────────────────────────────────────────────────
-
-
-class TestOLAHeadersModule:
-    """Layer 1: centralized SSoT module."""
-
-    def test_module_exists(self) -> None:
-        assert _OLA_HEADERS_PY.exists(), (
-            "cariad/_ola_headers.py missing — Layer 1 of OLA defense-"
-            "in-depth requires the centralized constants module"
-        )
-
-    def test_seat_headers_present(self) -> None:
-        src = _OLA_HEADERS_PY.read_text(encoding="utf-8")
-        assert '"seat":' in src
-        assert '"app-brand": "seat"' in src
-        # v2.19.1 (#779) — primary bumped to the current store version; the
-        # previous 2.17.0 is retained in the fallback chain.
-        assert '"app-version": "2.19.1"' in src
-        assert '"app-version": "2.17.0"' in src  # kept as fallback
-
-    def test_cupra_headers_present(self) -> None:
-        src = _OLA_HEADERS_PY.read_text(encoding="utf-8")
-        assert '"cupra":' in src
-        assert '"app-brand": "cupra"' in src
-        # v2.19.1 (#779) — primary bumped; 2.15.0 retained as fallback.
-        assert '"app-version": "2.19.1"' in src
-        assert '"app-version": "2.15.0"' in src  # kept as fallback
-
-    def test_common_headers_for_both_brands(self) -> None:
-        """app-market + origin are universal across brands."""
-        src = _OLA_HEADERS_PY.read_text(encoding="utf-8")
-        # Both brand entries must include these two universal headers.
-        assert src.count('"app-market": "android"') >= 2
-        assert src.count('"origin": "app"') >= 2
-
-    def test_get_ola_headers_function_signature(self) -> None:
-        """Public helper must accept overrides per Layer 2 design."""
-        src = _OLA_HEADERS_PY.read_text(encoding="utf-8")
-        assert "def get_ola_headers(" in src
-        assert "app_version_override:" in src
-        assert "user_agent_override:" in src
-        assert "fallback_index:" in src
-
-    def test_get_fallback_count_helper(self) -> None:
-        """Multi-version chain requires fallback count introspection."""
-        src = _OLA_HEADERS_PY.read_text(encoding="utf-8")
-        assert "def get_fallback_count(" in src
-
-
-class TestOLAOptionsFlowConsts:
-    """Layer 2: OptionsFlow override config keys."""
-
-    def test_const_keys_defined(self) -> None:
-        src = _CONST_PY.read_text(encoding="utf-8")
-        assert 'CONF_OLA_APP_VERSION_OVERRIDE = "ola_app_version_override"' in src
-        assert 'CONF_OLA_USER_AGENT_OVERRIDE  = "ola_user_agent_override"' in src
-
-    def test_coordinator_reads_overrides(self) -> None:
-        """Coordinator pulls the override values from entry.data."""
-        src = _COORD_PY.read_text(encoding="utf-8")
-        assert "CONF_OLA_APP_VERSION_OVERRIDE" in src
-        assert "CONF_OLA_USER_AGENT_OVERRIDE" in src
-        assert "ola_app_version_override=ola_app_v" in src
-        assert "ola_user_agent_override=ola_ua" in src
-
-    def test_factory_forwards_overrides(self) -> None:
-        """Factory routes overrides only to SEAT/CUPRA clients."""
-        src = _FACTORY_PY.read_text(encoding="utf-8")
-        assert "ola_app_version_override:" in src
-        assert "ola_user_agent_override:" in src
-        # Only the seat/cupra branch should forward them.
-        assert "ola_app_version_override=ola_app_version_override" in src
-
-
-class TestOLARequestOverride:
-    """Layer 3: SeatCupraClient._request injects headers + retry."""
-
-    def test_request_method_overridden(self) -> None:
-        src = _SEAT_CUPRA_PY.read_text(encoding="utf-8")
-        assert "async def _request(" in src
-        # Override forwards to super()._request after header mixin.
-        assert "super()._request(" in src
-
-    def test_imports_ola_helpers(self) -> None:
-        src = _SEAT_CUPRA_PY.read_text(encoding="utf-8")
-        assert "from .._ola_headers import" in src
-        assert "get_ola_headers" in src
-        assert "get_fallback_count" in src
-
-    def test_init_accepts_override_kwargs(self) -> None:
-        src = _SEAT_CUPRA_PY.read_text(encoding="utf-8")
-        assert "ola_app_version_override:" in src
-        assert "ola_user_agent_override:" in src
-
-    def test_403_fallback_chain_logic(self) -> None:
-        """On 403 against OLA, code retries with next fallback set."""
-        src = _SEAT_CUPRA_PY.read_text(encoding="utf-8")
-        # Must reference get_fallback_count to know when to stop iterating.
-        assert "get_fallback_count(" in src
-        # Must increment _attempt to walk the chain.
-        assert "_attempt + 1" in src
-
-    def test_consecutive_403_counter(self) -> None:
-        src = _SEAT_CUPRA_PY.read_text(encoding="utf-8")
-        assert "_ola_consecutive_403" in src
-        # Must reset on successful response.
-        assert "self._ola_consecutive_403 = 0" in src
-
-    def test_repair_flag_raised(self) -> None:
-        """Layer 4: public flag for coordinator to surface Repair issue."""
-        src = _SEAT_CUPRA_PY.read_text(encoding="utf-8")
-        assert "ola_headers_repair_needed" in src
-        # Set to True only after fallback exhaustion + threshold breach.
-        assert "self.ola_headers_repair_needed = True" in src
-
-
-class TestOLARepairIssue:
-    """Layer 4: repairs.py raises the user-actionable HA Repair issue."""
-
-    def test_raise_helper_exists(self) -> None:
-        src = _REPAIRS_PY.read_text(encoding="utf-8")
-        assert "def raise_issue_ola_headers_outdated(" in src
-
-    def test_clear_helper_exists(self) -> None:
-        src = _REPAIRS_PY.read_text(encoding="utf-8")
-        assert "def clear_ola_headers_issue(" in src
-
-    def test_translation_key_in_strings(self) -> None:
-        src = _STRINGS_JSON.read_text(encoding="utf-8")
-        assert '"ola_headers_outdated":' in src
-        # Title + description with brand + count placeholders.
-        assert "{brand}" in src
-        assert "{count}" in src
-
-    def test_coordinator_polls_repair_flag(self) -> None:
-        src = _COORD_PY.read_text(encoding="utf-8")
-        assert "ola_headers_repair_needed" in src
-        assert "raise_issue_ola_headers_outdated" in src
-        assert "clear_ola_headers_issue" in src
 
 
 # TestOLAUpstreamWatcher class removed alongside the workflow.
@@ -228,16 +77,6 @@ class TestOLARepairIssue:
 class TestScout283ClimatisationSettingsRequests:
     """#283 Brinki99 VW EU — 4th *_pending family member."""
 
-    def test_silencer_path_added(self) -> None:
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert '"climatisation.climatisationSettings.requests"' in src
-
-    def test_parser_present(self) -> None:
-        src = _VW_EU_PY.read_text(encoding="utf-8")
-        assert "clim_settings_pending = v(" in src
-        assert "climatisationSettings" in src
-        assert "d.climatisation_settings_pending = len(clim_settings_pending)" in src
-
     def test_dataclass_field(self) -> None:
         src = _MODELS_PY.read_text(encoding="utf-8")
         assert "climatisation_settings_pending: int | None" in src
@@ -250,20 +89,6 @@ class TestScout283ClimatisationSettingsRequests:
     def test_strings_translation(self) -> None:
         src = _STRINGS_JSON.read_text(encoding="utf-8")
         assert '"climatisation_settings_pending"' in src
-
-
-class TestScout284ChargingSettingsRequestsSilencerGap:
-    """#284 KimmoT727 Audi — already parsed since v1.27.2, silencer was missing."""
-
-    def test_silencer_path_now_present(self) -> None:
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert '"charging.chargingSettings.requests"' in src
-
-    def test_parser_still_works(self) -> None:
-        """The original v1.27.2 parser must remain untouched."""
-        src = _VW_EU_PY.read_text(encoding="utf-8")
-        assert "d.charging_settings_pending = len(pending)" in src
-        assert '"charging", "chargingSettings", "requests"' in src
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -343,28 +168,6 @@ class TestAuditT1Entities:
         ]:
             assert f'"{field}":' in src, f"strings.json missing entry for {field}"
 
-    def test_cariad_t1_parsers_in_vw_eu(self) -> None:
-        """CARIAD-BFF T1 fields parsed in vw_eu.py (Audi inherits)."""
-        src = _VW_EU_PY.read_text(encoding="utf-8")
-        # Each parser must assign to d.{field}.
-        for field in [
-            "battery_temp_c", "climate_without_external_power",
-            "climate_zone_front_left", "climate_zone_front_right",
-            "climate_remaining_time_min", "connection_battery_power_level",
-            "connection_active", "daily_power_budget_warning",
-            "insufficient_battery_level_warning",
-        ]:
-            assert f"d.{field} =" in src, f"vw_eu.py missing parser for {field}"
-
-    def test_ola_t1_parsers_in_seat_cupra(self) -> None:
-        """OLA-only T1 fields parsed in seat_cupra.py."""
-        src = _SEAT_CUPRA_PY.read_text(encoding="utf-8")
-        for field in [
-            "license_plate", "vehicle_nickname",
-            "parking_map_url_dark", "parking_map_url_light",
-        ]:
-            assert f"d.{field} =" in src, f"seat_cupra.py missing parser for {field}"
-
     def test_disabled_by_default(self) -> None:
         """All T1 entities are disabled-by-default per SCOUT_POLICY.md Rule 5."""
         src_sensor = _SENSOR_PY.read_text(encoding="utf-8")
@@ -404,22 +207,6 @@ class TestAuditT1Entities:
 # ──────────────────────────────────────────────────────────────────────
 
 
-class TestUnexpectedKeysHeader:
-    """The silencer module header now documents the new policy."""
-
-    def test_header_references_scout_policy(self) -> None:
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert "docs/SCOUT_POLICY.md" in src
-
-    def test_header_documents_tiers(self) -> None:
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert "T2" in src and "T3" in src and "T4" in src and "T5" in src
-
-    def test_header_mentions_audit(self) -> None:
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert "v2.4.1 audit" in src
-
-
 # ──────────────────────────────────────────────────────────────────────
 # 6. JSON validity (regression-shield for the many strings.json edits)
 # ──────────────────────────────────────────────────────────────────────
@@ -438,11 +225,6 @@ class TestStringsJsonParses:
         sensor_entries = data["entity"].get("sensor", {})
         for key in ("battery_temp_c", "license_plate", "vehicle_nickname"):
             assert key in sensor_entries
-
-    def test_issues_section_has_new_repair(self) -> None:
-        data = json.loads(_STRINGS_JSON.read_text(encoding="utf-8"))
-        assert "ola_headers_outdated" in data["issues"]
-
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

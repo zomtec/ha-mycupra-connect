@@ -17,65 +17,8 @@ again (SoC 55). A correct parser+reconcile reads 66 → 66 → 66 → 55, never 
 """
 from __future__ import annotations
 
-import json
-from pathlib import Path
 
-from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-    _walk_fields,
-    map_dataset_to_vehicle_data,
-)
-from custom_components.mycupra_connect.cariad.models import VehicleData
-from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile, strip_runtime
-
-_FIX = Path(__file__).parent / "fixtures" / "eu_data_act_1195"
-
-
-def _parse(name: str) -> dict:
-    payload = json.loads((_FIX / name).read_text(encoding="utf-8"))
-    d = VehicleData(vin="TESTVIN0000000000")
-    fts: dict = {}
-    fsyn: dict = {}
-    cont: dict = {}
-    fuu: dict = {}
-    inh: set = set()
-    paired: set = set()
-    # Same arguments as the production parse (_eu_data_act.parse_export_zip).
-    fields = _walk_fields(payload, fts, fsyn, cont, fuu, None, inh, paired)
-    return map_dataset_to_vehicle_data(
-        fields, d, fts, fsyn, cont, fuu, inh, paired
-    ).to_dict()
-
-
-# ── the real-data sequence ────────────────────────────────────────────────────
-def test_partial_polls_hold_the_hv_soc_not_the_frozen_leaf() -> None:
-    names = sorted(p.name for p in _FIX.glob("dataset_*.json"))
-    assert [n[:10] for n in names] == ["dataset_12", "dataset_13", "dataset_14", "dataset_15"]
-
-    previous: dict | None = None
-    seq: list[int | None] = []
-    for name in names:
-        merged, _notes = reconcile(previous, _parse(name))
-        seq.append(merged.get("battery_soc"))
-        previous = strip_runtime(merged)
-
-    # 66 (HV) → 66 held → 66 held → 55 (HV). Never the frozen 67.
-    assert seq == [66, 66, 66, 55], seq
-
-
-def test_charge_start_leaf_is_discarded_at_parse_time() -> None:
-    # v4.7.6 (#1380) — the frozen leaf in the partial datasets is a "SoC at charge
-    # start" snapshot (dataset_13's soc point is keyed 7bddd5e7, a charge-start
-    # UUID). The parser now discards those UUIDs OUTRIGHT, so a charge-start-only
-    # poll yields NO battery_soc at all (None) — reconcile then carries the last
-    # live value forward. That is a cleaner fix than only relying on the
-    # cross-poll hold: the stale 67 never even reaches reconcile.
-    assert _parse("dataset_12_20260818181316Z.json")["battery_soc"] == 66
-    assert _parse("dataset_13_20260818182550Z.json")["battery_soc"] is None
-    assert _parse("dataset_15_20260818185540Z.json")["battery_soc"] == 55
-    assert _parse("dataset_12_20260818181316Z.json")["battery_soc_from_hv"] is True
-    # charge-start-only poll → no SoC surfaced at all, so no HV provenance is set
-    assert _parse("dataset_13_20260818182550Z.json")["battery_soc_from_hv"] is None
-
+from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 # ── the reconcile guard in isolation ──────────────────────────────────────────
 def test_leaf_only_after_hv_holds_recorded() -> None:

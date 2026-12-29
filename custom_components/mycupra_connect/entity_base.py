@@ -18,7 +18,6 @@ from .const import (
     COMPANION_NAME_TAG,
     COMPANION_NAV_MAX_AGE_S,
     DOMAIN,
-    is_companion_entry_data,
     vehicle_unique_id,
 )
 from .coordinator import VagConnectCoordinator
@@ -104,21 +103,9 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
 
     available: per-VIN — entity is unavailable when its vehicle's last poll
     failed, even if other vehicles in the same account succeeded.
-
-    v1.9.1 (Capability-Filter Phase 2, #56) — command-bound entities can
-    set ``_command_id`` on subclass init. When set, the ``available``
-    property additionally consults
-    ``coordinator.is_command_known_unsupported(vin, command)`` and returns
-    ``False`` once the backend has explicitly rejected the command (missing
-    capability, subscription expired, not entitled). Entities without a
-    command (sensors, binary sensors) leave ``_command_id`` as ``None``
-    and behave exactly as before.
     """
 
     _attr_has_entity_name = True
-    # v1.9.1 — set on subclasses that map 1:1 to a coordinator command.
-    # ``None`` means "not a command-bound entity, never use Phase-2 gating".
-    _command_id: str | None = None
 
     def __init__(
         self,
@@ -131,21 +118,14 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
         self._vin = vin
         self._key = key
 
-        entry = getattr(coordinator, "entry", None)
-        self._companion_entry = is_companion_entry_data(getattr(entry, "data", None))
-        self._attr_unique_id = vehicle_unique_id(
-            vin, key, companion=self._companion_entry
-        )
+        self._attr_unique_id = vehicle_unique_id(vin, key, companion=True)
 
     @property
     def suggested_object_id(self) -> str | None:
-        # A companion entry and a cloud entry can read the same car, each on
-        # its own device: tag the entity ids HA derives for the companion's new
-        # entities (sensor.tiguan_adb_battery_level), not their names.
+        # Tag the entity ids HA derives (sensor.tiguan_adb_battery_level), not
+        # the names.
         object_id = super().suggested_object_id
-        if getattr(self, "_companion_entry", False) and object_id:
-            return f"{COMPANION_NAME_TAG} {object_id}"
-        return object_id
+        return f"{COMPANION_NAME_TAG} {object_id}" if object_id else object_id
 
     @property
     def _vehicle(self) -> dict[str, Any]:
@@ -161,10 +141,6 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
         Reflects the success of the last per-vehicle poll, so that a single
         failing vehicle does not affect entities for other vehicles in the
         same account.
-
-        v1.9.1 (Capability-Filter Phase 2): for command-bound entities,
-        also returns False if the coordinator's ``FeatureState`` records a
-        definitive "command not supported" outcome from a previous attempt.
 
         Connection-status diagnostics (``_CONNECTION_STATUS_KEYS`` / classes that
         set ``_stay_available_on_poll_failure``) stay available regardless of the
@@ -197,31 +173,13 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
         read_at = self._companion_read_at
         if read_at is not None and time.time() - read_at >= COMPANION_NAV_MAX_AGE_S:
             return False
-        if self._command_id is not None:
-            try:
-                if self.coordinator.is_command_known_unsupported(
-                    self._vin, self._command_id
-                ):
-                    return False
-            except Exception:  # noqa: BLE001
-                # Bookkeeping must never affect availability negatively
-                pass
         return True
 
     # v1.25.0 PR-F: brand-aware "Open in App" deep-links for the
     # ``configuration_url`` button on the device page.
     _BRAND_PORTAL: dict[str, str] = {
-        # #1001 — three of these had gone 404 (brands reorganise their sites).
-        # Every entry below was checked to answer 200 on 2026-08-01; prefer a
-        # durable section landing page over a deep link that gets renamed.
-        "audi":          "https://my.audi.com/",
-        "volkswagen":    "https://www.volkswagen.de/de/besitzer-und-nutzer.html",
-        "volkswagen_commercial": "https://www.volkswagen-nutzfahrzeuge.de/",  # #1316
-        "skoda":         "https://www.skoda-auto.com/",
-        "seat":          "https://www.seat.com/owners",
-        "cupra":         "https://www.cupraofficial.com/services/mycupra.html",
-        "porsche":       "https://my.porsche.com/",
-        "volkswagen_na": "https://www.vw.com/myvw/",
+        "volkswagen": "https://www.volkswagen.de/de/besitzer-und-nutzer.html",
+        "cupra":      "https://www.cupraofficial.com/services/mycupra.html",
     }
 
     @property
@@ -360,89 +318,29 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
         source = sources.get(key)
         return source if isinstance(source, str) else None
 
-    def _eu_da_freshness_attributes(self) -> dict[str, Any]:
-        """v4.7.11 (#465/#529/#1218 parity ADOPT) — per-value freshness for an
-        entity whose value THIS poll came from the EU Data Act portal or a held
-        push source, or is a stamped volkswagen.de value.
+    def _held_freshness_attributes(self) -> dict[str, Any]:
+        """The capture time of a value that a held push source delivered.
 
-        Portal readers expose per-value freshness; ours names it per entity. Only
-        for EU-DA-sourced values (``field_sources[data_key] == "eu_data_act"``),
-        for values of a held push source (``_HELD_PUSH_SOURCES``): that
-        class is an event snapshot that can be days old and carries a real
-        capture time in ``field_captured_ts``, so it is not a live read either;
-        and for stamped volkswagen.de values (last paragraph). Every other
-        channel is a live read and the poll time is already the capture time.
-        Adds ``data_captured_at`` (ISO, only when a genuine
-        per-point timestamp survived onto this field), ``freshness_source``
-        ("point" when it did, else "dataset") and ``ambiguous_reading`` (True
-        only when the source shipped disagreeing candidates under one capture
-        time). Deliberately NO age_minutes or dataset filename: both change
-        every poll and would bloat the recorder.
-
-        What "dataset" actually says, because it is narrower than it sounds and
-        this comment claimed something else until now: it is the else-branch
-        below, so it means only that no per-point stamp was RECORDED for this
-        attribute. Recording is opt-in per call site in the mapper
-        (``record_as``), and few attributes ask for it — so a portal-fed value
-        reports "dataset" even when its own leaf did carry a genuine timestamp,
-        which is the case for the closure and lock sensors #1950 is about. It
-        is NOT a statement that the value inherited a dataset-level floor, and
-        it carries no age at all: no timestamp attribute is added on that
-        branch, so it implies no duration either. The portal's 15-minute figure
-        is its PUBLISH cadence, and even that holds only while the car keeps
-        having wake events (see ``_data_act_scraper``) — a parked car's export
-        repeats, and #1688 had the car's own capture field frozen five days
-        behind the data points beside it.
-
-        #1950 (@Adcad1970) — this lived on ``VagConnectSensor`` until now, so
-        only numeric sensors carried it. His point: the closure and lock binary
-        sensors (doors, locks, windows, boot, bonnet) carried no capture time at
-        all, which is exactly where "as of when?" is worth asking — a door state
-        from hours ago looks identical to a fresh one. It is the same question
-        and the same answer for every platform, so it belongs here, once, rather
-        than copied per platform. The gate does the limiting by itself: a
-        description without a ``data_key``, a value from a channel not named
-        above, or a volkswagen.de value without a stamp, gets nothing. That is why no platform had to be touched to gain it.
-
-        The volkswagen.de channel is the exception to "every other channel is a
-        live read". Its status bodies are the car's last upload: a parked car
-        answers every poll with the same values and the same
-        ``carCapturedTimestamp``, so a battery level read a minute ago can have
-        been measured hours earlier. Its mappers record that stamp per value
-        (``_stamp_captured``), and such a value shows ``data_captured_at`` and
-        ``freshness_source: point`` like a portal value. A vw.de value without
-        a stamp gets nothing, as before: it has no "dataset" to fall back to.
+        Such a value is an event snapshot that can be days old, so the poll
+        time says nothing about it. ``freshness_source`` is "point" when the
+        value carries its own time, else "dataset". Every other value is a live
+        read and gets nothing. No age attribute: it would change with every
+        poll and bloat the recorder.
         """
         desc = getattr(self, "entity_description", None)
         data_key = (getattr(desc, "data_key", "") if desc is not None else "") or ""
         from .cariad._channel_merge import is_held_source  # noqa: PLC0415
 
-        source = self._field_source
-        stamped_live = source == "website_authproxy"
-        if not data_key or (
-            source != "eu_data_act" and not is_held_source(source)
-            and not stamped_live
-        ):
+        if not data_key or not is_held_source(self._field_source):
             return {}
         attrs: dict[str, Any] = {}
         captured = self._vehicle.get("field_captured_ts")
         iso = captured.get(data_key) if isinstance(captured, dict) else None
-        if stamped_live and not (isinstance(iso, str) and iso):
-            return {}
-        # #2096 — a stamp borrowed from a neighbouring capture entry of the export
-        # moves with the list order: it stays in the snapshot for the readers that
-        # compare ages, but is not shown as THIS value's capture time.
-        borrowed = self._vehicle.get("field_captured_inherited")
-        if isinstance(borrowed, dict) and borrowed.get(data_key) is True:
-            iso = None
         if isinstance(iso, str) and iso:
             attrs["data_captured_at"] = iso
             attrs["freshness_source"] = "point"
         else:
             attrs["freshness_source"] = "dataset"
-        ambiguous = self._vehicle.get("ambiguous_fields")
-        if isinstance(ambiguous, dict) and isinstance(ambiguous.get(data_key), str):
-            attrs["ambiguous_reading"] = True
         return attrs
 
     def _carried_attributes(self) -> dict[str, Any]:
@@ -542,7 +440,7 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
         if read_at is not None:
             attrs["companion_read_at"] = datetime.fromtimestamp(read_at, tz=timezone.utc).isoformat()
 
-        fresh = self._eu_da_freshness_attributes()
+        fresh = self._held_freshness_attributes()
         if fresh:
             attrs.update(fresh)
 
@@ -666,11 +564,10 @@ def drop_unsendable_controls(
 
     entry = getattr(coordinator, "entry", None)
     entry_id = getattr(entry, "entry_id", None)
-    companion = is_companion_entry_data(getattr(entry, "data", None))
     registry = er.async_get(hass)
     for key in missing:
         entity_id = registry.async_get_entity_id(
-            platform, DOMAIN, vehicle_unique_id(vin, key, companion=companion)
+            platform, DOMAIN, vehicle_unique_id(vin, key, companion=True)
         )
         if entity_id is None:
             continue

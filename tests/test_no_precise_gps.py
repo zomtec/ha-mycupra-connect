@@ -195,7 +195,7 @@ def test_the_instrument_still_sees_the_baseline() -> None:
     # The two biggest holders are the ones to notice disappearing silently.
     assert counts.get("tests/test_968_companion_id3_nav.py", 0) >= 1
     assert counts.get("custom_components/mycupra_connect/companion/presets.py", 0) >= 1
-    assert sum(counts.values()) >= 9, counts
+    assert sum(counts.values()) >= 8, counts
 
 
 def test_the_guard_does_not_exempt_its_own_test() -> None:

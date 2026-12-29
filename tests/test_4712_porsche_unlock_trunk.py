@@ -46,21 +46,6 @@ def _coord(brand: str = "porsche", *, spin: str = "1234") -> VagConnectCoordinat
 
 
 class TestCoordinatorRouting:
-    @pytest.mark.asyncio
-    async def test_routes_to_command_unlock_trunk_with_spin(self) -> None:
-        coord = _coord()
-        await coord.async_unlock_trunk(VIN)
-        coord._cariad_cmd.assert_awaited_once_with(
-            VIN, "command_unlock_trunk", spin="1234"
-        )
-
-    @pytest.mark.asyncio
-    async def test_per_vin_spin_override_is_used(self) -> None:
-        """#759 — the per-VIN S-PIN lookup must be asked for THIS vin, not the
-        shared entry PIN blindly (the bug ``async_lock`` had for seat/cupra)."""
-        coord = _coord()
-        await coord.async_unlock_trunk(VIN)
-        coord._spin_from_entry.assert_called_once_with(VIN)
 
     @pytest.mark.asyncio
     async def test_missing_spin_raises_before_dispatch(self) -> None:
@@ -85,53 +70,6 @@ class TestBrandGate:
             await coord.async_unlock_trunk(VIN)
         assert err.value.translation_key == "feature_not_supported"
         coord._cariad_cmd.assert_not_awaited()
-
-    @pytest.mark.asyncio
-    async def test_brand_match_is_case_insensitive(self) -> None:
-        coord = _coord(brand="Porsche")
-        await coord.async_unlock_trunk(VIN)
-        coord._cariad_cmd.assert_awaited_once()
-
-
-class TestCapabilityGate:
-    @pytest.mark.asyncio
-    async def test_explicit_false_blocks_the_command(self) -> None:
-        coord = _coord()
-        coord.command_capability_supported = MagicMock(  # type: ignore[method-assign]
-            return_value=False
-        )
-        with pytest.raises(ServiceValidationError) as err:
-            await coord.async_unlock_trunk(VIN)
-        assert err.value.translation_key == "feature_not_supported"
-        coord._cariad_cmd.assert_not_awaited()
-        coord.command_capability_supported.assert_called_once_with(
-            VIN, "command_unlock_trunk"
-        )
-
-    @pytest.mark.parametrize("gate", [True, None])
-    @pytest.mark.asyncio
-    async def test_true_and_unknown_both_pass(self, gate: bool | None) -> None:
-        """Tri-state, same as every other command gate: only an explicit False
-        hides/blocks. ``None`` (empty capability cache — which is exactly what
-        Porsche returns today) must never block."""
-        coord = _coord()
-        coord.command_capability_supported = MagicMock(  # type: ignore[method-assign]
-            return_value=gate
-        )
-        await coord.async_unlock_trunk(VIN)
-        coord._cariad_cmd.assert_awaited_once()
-
-    def test_porsche_capability_map_is_permissive_today(self) -> None:
-        """Grounding note kept executable: the ``access`` cap-id is registered
-        for the CARIAD brands only, and the Porsche client publishes no
-        capability list at all — so the gate answers ``None`` for Porsche and
-        the command is attempted. If a future live capture adds a Porsche cap
-        row, this test is the reminder to re-check the gate direction."""
-        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
-
-        assert cap_id_for("porsche", "command_unlock_trunk") is None
-        assert cap_id_for("volkswagen", "command_unlock_trunk") == "access"
-
 
 class TestServiceRegistration:
     def test_service_registered_with_vin_schema(

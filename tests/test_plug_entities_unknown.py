@@ -19,10 +19,6 @@ from custom_components.mycupra_connect.binary_sensor import (
     VagConnectBinarySensor,
     async_setup_entry as bs_setup,
 )
-from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-    map_dataset_to_vehicle_data,
-)
-from custom_components.mycupra_connect.cariad.models import VehicleData
 from custom_components.mycupra_connect.sensor import async_setup_entry as s_setup
 
 
@@ -125,20 +121,6 @@ class TestSensorPlugState:
         on = _keys(s_setup, _ev(), hide=True)
         off = _keys(s_setup, _ev(), hide=False)
         assert off - on
-
-
-def test_mapper_guard_scheduled_plan_at_zero_power_leaves_plug_none() -> None:
-    # The #1739 lift is untouched: a scheduled plan at 0 kW with no plug field
-    # must NOT turn plug_connected into a value.
-    scn = "charging_state_report.charging_scenario"
-    for plan in (
-        "CHARGING_SCENARIO_OPTIMISED_CHARGING_ACTIVE",
-        "CHARGING_SCENARIO_CHARGING_TO_DEPARTURE_TIME_ACTIVE",
-    ):
-        d = map_dataset_to_vehicle_data(
-            {scn: plan, "charging_power": "0"}, VehicleData(vin="X")
-        )
-        assert d.plug_connected is None
 
 
 def test_exempt_keys_are_electric_only_descriptions() -> None:

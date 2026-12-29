@@ -11,48 +11,6 @@ diagnostic ``climate_mode`` sensor, data-present gated.
 """
 from __future__ import annotations
 
-from unittest.mock import MagicMock
-
-
-def _client():
-    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-    from custom_components.mycupra_connect.cariad.models import TokenSet
-    client = VWEUClient(MagicMock(), "u@t.de", "pw")
-    client._tokens = TokenSet("acc", "ref", "id")
-    return client
-
-
-def _raw(mode) -> dict:
-    return {
-        "climatisation": {
-            "climatisationSettings": {"value": {"climatisationMode": mode}},
-        },
-    }
-
-
-class TestClimateModeRead:
-    def test_mode_maps_to_climate_mode(self):
-        d = _client()._parse_status("VINX", _raw("comfort"), {})
-        assert d.climate_mode == "comfort"
-
-    def test_other_enum_value_preserved_raw(self):
-        # We surface the raw enum verbatim — no shortening/normalisation.
-        d = _client()._parse_status("VINX", _raw("economy"), {})
-        assert d.climate_mode == "economy"
-
-    def test_absent_stays_none(self):
-        d = _client()._parse_status("VINX", {"climatisation": {}}, {})
-        assert d.climate_mode is None
-
-    def test_empty_string_stays_none(self):
-        # Guarded by ``isinstance(cmode, str) and cmode`` → "" is not stored.
-        d = _client()._parse_status("VINX", _raw(""), {})
-        assert d.climate_mode is None
-
-    def test_non_string_stays_none(self):
-        # Defensive: a non-string upstream value must not be stored.
-        d = _client()._parse_status("VINX", _raw(123), {})
-        assert d.climate_mode is None
 
 
 class TestClimateModeSensorWiring:

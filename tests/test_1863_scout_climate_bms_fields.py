@@ -31,23 +31,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-    _walk_fields,
-    map_dataset_to_vehicle_data,
-)
-from custom_components.mycupra_connect.cariad.models import VehicleData
-
-E3 = "_XIX_E3V_VLAN_Connect"
-
-#: Verbatim from the Scout report, trailing spaces included.
-REAL = {
-    f"FS_Luftfeuchte_rel_XIX_Klima_Sensor_01{E3}": "65.5 Unit_PerCent",
-    f"KL_IstLeistung_XIX_Klima_EV_06{E3}": "0.0 Unit_Watt",
-    f"BMS_DC_Ladeprofil_XIX_BMS_26{E3}": "DCLaden ",
-    f"BMS_KundenWarnung_XIX_BMS_07{E3}": "keine_Warnung ",
-    f"BMS_Ladevorgang_aktiv_XIX_BMS_24{E3}": "inaktiv ",
-    f"BCM1_FStatus_Aussentemp_ungef_XIX_Klima_Sensor_02_MQB{E3}": "iO ",
-}
 
 _ROOT = Path(__file__).resolve().parent.parent
 _PKG = _ROOT / "custom_components" / "mycupra_connect"
@@ -59,113 +42,6 @@ _KEYS = (
     "hv_charging_signal_active",
     "outside_temp_sensor_status",
 )
-
-
-def _map(fields: dict, base: VehicleData | None = None) -> VehicleData:
-    return map_dataset_to_vehicle_data(
-        _walk_fields({"eu_data_act": fields}), base or VehicleData(vin="X")
-    )
-
-
-# ── the reported car ──────────────────────────────────────────────────────────
-def test_the_reported_car_yields_all_six() -> None:
-    d = _map(dict(REAL))
-    assert d.climate_humidity_pct == 65.5
-    assert d.climate_power_w == 0.0
-    assert d.hv_dc_charging_profile == "DCLaden"
-    assert d.hv_battery_warning == "keine_Warnung"
-    assert d.hv_charging_signal_active == "inaktiv"
-    assert d.outside_temp_sensor_status == "iO"
-
-
-def test_the_trailing_space_is_stripped() -> None:
-    """The portal ships these with one. Left on, every state carries it and a
-    user comparing against ``inaktiv`` or ``iO`` never matches."""
-    d = _map(dict(REAL))
-    for value in (
-        d.hv_dc_charging_profile, d.hv_battery_warning,
-        d.hv_charging_signal_active, d.outside_temp_sensor_status,
-    ):
-        assert value is not None
-        assert value == value.strip(), repr(value)
-
-
-def test_the_power_reading_keeps_a_true_zero() -> None:
-    """0 W with the climate off is a reading, not a missing value. A falsy
-    check instead of ``is not None`` would drop it and the sensor would go
-    unavailable exactly when the answer is "nothing"."""
-    d = _map({f"KL_IstLeistung_XIX_Klima_EV_06{E3}": "0.0 Unit_Watt"})
-    assert d.climate_power_w == 0.0
-    assert d.climate_power_w is not None
-
-
-# ── the two traps ─────────────────────────────────────────────────────────────
-def test_the_latching_charge_signal_never_becomes_the_charging_state() -> None:
-    """The trap the catalogue documents itself: the signal stays active after
-    ignition-on until the standstill flag clears, so "aktiv" does not mean
-    charging. Wiring it to ``charging_state`` would fire every "car is
-    charging" automation each time the owner parked.
-    """
-    d = _map({f"BMS_Ladevorgang_aktiv_XIX_BMS_24{E3}": "aktiv "})
-    assert d.hv_charging_signal_active == "aktiv"
-    assert d.charging_state is None, (
-        "the latching BMS signal reached charging_state — it reads active when "
-        "the car is merely switched on"
-    )
-
-
-def test_an_existing_charging_state_is_left_alone() -> None:
-    """And the other direction: a real state from a brand channel must survive
-    the portal parse untouched."""
-    base = VehicleData(vin="X")
-    base.charging_state = "charging"
-    d = _map({f"BMS_Ladevorgang_aktiv_XIX_BMS_24{E3}": "inaktiv "}, base)
-    assert d.charging_state == "charging"
-    assert d.hv_charging_signal_active == "inaktiv"
-
-
-def test_the_sensor_fault_status_is_not_read_as_a_temperature() -> None:
-    """``BCM1_FStatus_Aussentemp_ungef`` reads like a temperature and is not
-    one. The outside temperature comes off ``BCM1_Aussen_Temp_ungef`` — same
-    module, different leaf — and that one must still win."""
-    d = _map({
-        f"BCM1_FStatus_Aussentemp_ungef_XIX_Klima_Sensor_02_MQB{E3}": "iO ",
-        f"BCM1_Aussen_Temp_ungef_XIX_Klima_Sensor_02_MQB{E3}": "18.0 Unit_DegreCelsi",
-    })
-    assert d.outside_temp_sensor_status == "iO"
-    assert d.outside_temp == 18.0
-
-
-# ── bounds and absence ────────────────────────────────────────────────────────
-def test_an_impossible_humidity_is_refused() -> None:
-    """A relative humidity outside 0-100 is not a reading. These portal leaves
-    do ship out-of-range sentinels — the SAC temperature in this same parser is
-    consumed and dropped at exactly -40."""
-    for sample in ("-1.0 Unit_PerCent", "255.0 Unit_PerCent", "1000 Unit_PerCent"):
-        d = _map({f"FS_Luftfeuchte_rel_XIX_Klima_Sensor_01{E3}": sample})
-        assert d.climate_humidity_pct is None, sample
-    # The edges themselves are valid.
-    for sample, want in (("0.0 Unit_PerCent", 0.0), ("100.0 Unit_PerCent", 100.0)):
-        assert _map(
-            {f"FS_Luftfeuchte_rel_XIX_Klima_Sensor_01{E3}": sample}
-        ).climate_humidity_pct == want
-
-
-def test_a_car_without_these_leaves_gets_nothing() -> None:
-    """No phantom values on the cars that do not report them — which is most of
-    them, since this is one ID.4 Pro's feed."""
-    d = _map({f"BMS_Spannung_XIX_BMS_20{E3}": "355.0 Unit_Volt"})
-    for key in _KEYS:
-        assert getattr(d, key) is None, key
-
-
-def test_an_empty_string_is_absence_not_a_state() -> None:
-    d = _map({
-        f"BMS_DC_Ladeprofil_XIX_BMS_26{E3}": "   ",
-        f"BMS_KundenWarnung_XIX_BMS_07{E3}": "",
-    })
-    assert d.hv_dc_charging_profile is None
-    assert d.hv_battery_warning is None
 
 
 # ── the entity chain, which is where a half-done field shows up ──────────────

@@ -58,15 +58,6 @@ def test_identity_hash_is_written_on_save_and_compared_on_load() -> None:
     assert "_identity_ok" in src
 
 
-def test_only_the_vehicle_restore_is_gated_not_the_drop_state_budget() -> None:
-    src = _COORD.read_text(encoding="utf-8")
-    # the vehicles restore is gated by the identity check …
-    assert 'if _identity_ok and cached and isinstance(cached.get("vehicles"), dict):' in src
-    # … while the drop-retry budget restore stays account-independent (present,
-    # and NOT behind the identity gate).
-    assert "drop_state_from_cache(" in src
-
-
 def test_discard_only_on_present_and_different_fingerprint() -> None:
     # The missing-hash upgrade contract: discard requires a NON-None stored hash.
     src = _COORD.read_text(encoding="utf-8")

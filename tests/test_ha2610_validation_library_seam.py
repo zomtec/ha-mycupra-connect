@@ -99,29 +99,6 @@ def test_every_module_that_uses_vol_also_imports_it() -> None:
 # ── the repairs flow result ─────────────────────────────────────────────────
 
 
-def test_repair_flow_steps_are_annotated_with_the_repairs_result() -> None:
-    """HA 2026.10 parameterised RepairsFlow, so the bare FlowResult no longer
-    matches what async_show_form returns in a repair flow."""
-    src = (_PKG / "repairs.py").read_text(encoding="utf-8")
-    code = "\n".join(
-        line for line in src.split("\n") if not line.lstrip().startswith("#")
-    )
-
-    assert "-> RepairsFlowResult:" in code
-    assert "data_entry_flow" not in code, "the unparameterised result is back"
-    # The name still has to come from the repairs component, but it is a
-    # TYPE_CHECKING import now: at runtime it does not exist before HA
-    # 2026.9, and importing it there took the whole integration down
-    # (#1858, pinned in test_1858_repairs_import_floor). This line used to
-    # pin the combined one-liner, so it failed on the very change that
-    # fixed that setup breaker. The two halves are pinned separately now:
-    # the subclassed class at runtime, the annotation type wherever it is.
-    assert "from homeassistant.components.repairs import RepairsFlow\n" in code
-    assert (
-        "from homeassistant.components.repairs import RepairsFlowResult" in code
-    )
-
-
 def test_the_repairs_result_type_exists_on_the_installed_ha() -> None:
     """If a future HA drops the name, this fails here rather than as a red
     pipeline on an unrelated pull request."""

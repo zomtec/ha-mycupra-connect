@@ -11,62 +11,6 @@ from __future__ import annotations
 from pathlib import Path
 
 
-def _vw_client():
-    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-    client = VWEUClient.__new__(VWEUClient)
-    client._vehicle_metadata = {}
-    return client
-
-
-def test_battery_support_state_mapped() -> None:
-    client = _vw_client()
-    raw = {
-        "batterySupport": {
-            "batterySupportStatus": {"value": {"batterySupport": "enabled"}},
-        },
-    }
-    data = client._parse_status("VINX", raw, parking={})
-    assert data.battery_support_state == "enabled"
-
-
-def test_battery_support_state_charging_nested_variant() -> None:
-    client = _vw_client()
-    raw = {
-        "charging": {
-            "batterySupport": {
-                "batterySupportStatus": {"value": {"batterySupport": "disabled"}},
-            },
-        },
-    }
-    data = client._parse_status("VINX", raw, parking={})
-    assert data.battery_support_state == "disabled"
-
-
-def test_battery_support_state_absent_is_none() -> None:
-    client = _vw_client()
-    data = client._parse_status("VINX", {}, parking={})
-    assert data.battery_support_state is None
-
-
-def test_active_ventilation_status_container_variant() -> None:
-    # The activeVentilationStatus.value.{climatisationState,remainingClimatisationTime_min}
-    # spelling (#845/#856/#859) now feeds the existing active-ventilation fields.
-    client = _vw_client()
-    raw = {
-        "climatisation": {
-            "activeVentilationStatus": {
-                "value": {
-                    "climatisationState": "ventilation",
-                    "remainingClimatisationTime_min": 8,
-                },
-            },
-        },
-    }
-    data = client._parse_status("VINX", raw, parking={})
-    assert data.active_ventilation_state == "ventilation"
-    assert data.active_ventilation_remaining_time_min == 8
-
-
 def test_battery_support_sensor_registered_and_phantom_protected() -> None:
     from custom_components.mycupra_connect.sensor import (
         _DATA_PRESENT_REQUIRED,

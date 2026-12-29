@@ -54,19 +54,17 @@ def _entry(brand="volkswagen", options=None, data=None):
     return entry
 
 
-def _coordinator(companion=True):
+def _coordinator():
     coordinator = MagicMock()
-    coordinator.is_companion.return_value = companion
     return coordinator
 
 
-@pytest.mark.parametrize(("brand", "companion", "count"), [
-    ("volkswagen", True, len(COMPANION_READS)),
-    ("volkswagen", False, 0),
-    ("audi", True, 0),  # the Audi preset has no nav reads
+@pytest.mark.parametrize(("brand", "count"), [
+    ("volkswagen", len(COMPANION_READS)),
+    ("cupra", 0),  # the CUPRA preset has no nav reads yet
 ])
-def test_switches_exist_only_for_presets_with_nav_reads(brand, companion, count):
-    switches = _companion_read_switches(_coordinator(companion), _entry(brand))
+def test_switches_exist_only_for_presets_with_nav_reads(brand, count):
+    switches = _companion_read_switches(_coordinator(), _entry(brand))
     assert len(switches) == count
     assert all(s.entity_category == "config" for s in switches)
 

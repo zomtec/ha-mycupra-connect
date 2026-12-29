@@ -128,20 +128,6 @@ def test_driving_and_charging_still_take_precedence() -> None:
     assert _enrich(dict(PORTAL_PARKED, is_online=False))["vehicle_state"] == "OFFLINE"
 
 
-def test_a_withdrawn_charging_claim_reads_parked_not_unknown() -> None:
-    """The interaction above, pinned deliberately rather than as a surprise.
-
-    A cloud car claiming to charge with no plug information has that claim
-    cleared by the #32 guard. The result is an affirmative "not charging", so
-    PARKED is the honest reading of it — and it is the same treatment such a
-    car already got when ``is_online`` was True. This fix extends that to the
-    online-unknown case rather than inventing a new rule for it.
-    """
-    out = _enrich(dict(PORTAL_PARKED, is_charging=True))
-    assert out["is_charging"] is False, "the #32 plug guard no longer fires"
-    assert out["vehicle_state"] == "PARKED"
-
-
 def test_a_state_the_client_already_set_is_not_overwritten() -> None:
     """``_enrich`` only derives when the field is empty — the SEAT/CUPRA client
     writes DRIVING itself, and that must stand."""
@@ -150,18 +136,3 @@ def test_a_state_the_client_already_set_is_not_overwritten() -> None:
 
 
 # ── the premise, so a feed change fails here first ─────────────────────────
-
-
-def test_the_portal_still_never_sends_is_online() -> None:
-    """The whole reason the PARKED branch could not fire. If the portal ever
-    starts sending it, this fix becomes unnecessary rather than wrong — but
-    someone should find that out from a failing test, not by guessing."""
-    from custom_components.mycupra_connect.cariad.auth import _eu_data_act as eda
-
-    src = inspect.getsource(eda)
-    assert "d.is_online" not in src, (
-        "the portal mapper now writes is_online; re-check whether the #1415 "
-        "branch is still needed"
-    )
-    # control: the fields it DOES write are found by the same search
-    assert "d.is_driving" in src and "d.is_charging" in src

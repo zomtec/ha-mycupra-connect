@@ -33,7 +33,7 @@ _MARK = "MARKER-VALUE-DO-NOT-LEAK"
 # went green. So every case below runs against both. (Measured: after _scrub
 # was corrected, _scrub_raw still returned four of the five dotted spellings
 # in the clear.)
-_SCRUBBERS = [("_scrub", D._scrub), ("_scrub_raw", D._scrub_raw)]
+_SCRUBBERS = [("_scrub", D._scrub)]
 _SCRUBBER_IDS = [name for name, _ in _SCRUBBERS]
 
 
@@ -111,7 +111,7 @@ _NAMES = _all_name_keyed()
 def test_positive_control_the_sets_are_not_empty() -> None:
     """Without this, an empty set would make the sweep below pass vacuously."""
     assert len(_NAMES) >= 40, f"only {len(_NAMES)} name-keyed rules found"
-    for expected in ("access_token", "latitude", "website_cookies"):
+    for expected in ("access_token", "latitude", "companion_agent_token"):
         assert expected in _NAMES, f"{expected} missing from the swept set"
 
 
@@ -125,9 +125,3 @@ def test_every_registered_name_is_also_handled_when_dotted(name: str, fn) -> Non
         "registered. Any name in these sets can arrive dotted from the portal, "
         "so the leaf has to be matched — in BOTH scrubbers; see the comments."
     )
-
-
-def test_positive_control_both_scrubbers_are_actually_swept() -> None:
-    """A guard on one half is the gap it is meant to close."""
-    assert len(_SCRUBBERS) == 2
-    assert {n for n, _ in _SCRUBBERS} == {"_scrub", "_scrub_raw"}

@@ -16,7 +16,6 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
 
 VIN = "TMBJJ7NX1M0000009"
 
@@ -28,11 +27,6 @@ VIN = "TMBJJ7NX1M0000009"
 
 
 # ── capability gate ──────────────────────────────────────────────────────────
-
-
-def test_capability_id_is_mapped_for_the_gate() -> None:
-    assert cap_id_for("skoda", "command_battery_health") == "BATTERY_HEALTH_STATE"
-    assert cap_id_for("skoda", "command_public_api_keys") == "PUBLIC_API_KEY_MANAGEMENT"
 
 
 # ── sensor attribute ─────────────────────────────────────────────────────────

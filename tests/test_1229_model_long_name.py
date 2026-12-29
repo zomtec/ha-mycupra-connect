@@ -39,14 +39,6 @@ def _enrich(coord, data):
 
 
 class TestModelLongName:
-    def test_vgql_long_name_wins_over_nickname(self) -> None:
-        # VW/Audi: the vgql media.longName beats the carModel/nickname already set.
-        coord = _make_coord({"V1": SimpleNamespace(
-            long_name="Audi Q4 50 e-tron quattro", short_name="Q4 e-tron",
-            model_year=2024)})
-        out = _enrich(coord, {"vin": "V1", "model": "Q4"})
-        assert out["model"] == "Audi Q4 50 e-tron quattro"
-        assert out["model_year"] == 2024
 
     def test_media_long_name_field_wins_seat_cupra(self) -> None:
         # SEAT/CUPRA set media_long_name from their own image fetch (no _image_data).
@@ -67,9 +59,3 @@ class TestModelLongName:
         coord = _make_coord()
         out = _enrich(coord, {"vin": "V1", "model": "Octavia Combi iV Style"})
         assert out["model"] == "Octavia Combi iV Style"
-
-    def test_short_name_used_when_no_long(self) -> None:
-        coord = _make_coord({"V1": SimpleNamespace(
-            long_name=None, short_name="e-tron GT", model_year=None)})
-        out = _enrich(coord, {"vin": "V1", "model": ""})
-        assert out["model"] == "e-tron GT"

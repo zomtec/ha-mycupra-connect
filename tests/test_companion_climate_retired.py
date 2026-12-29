@@ -107,21 +107,10 @@ def test_companion_entry_builds_none_of_the_retired():
     )
 
 
-def test_cloud_entry_keeps_its_switches():
-    names = {type(e).__name__ for e in _build(False)}
-    assert {"VagClimatisationSwitch", "VagWindowHeatingSwitch"} <= names
-
-
 def test_registry_entries_of_the_retired_are_removed():
     registry = _Registry()
     _build(True, registry)
     assert registry.removed == set(registry.ids.values())
-
-
-def test_cloud_entry_removes_nothing():
-    registry = _Registry()
-    _build(False, registry)
-    assert registry.removed == set()
 
 
 @pytest.mark.parametrize("key", ["climate_zone_front_left_switch", "climate_zone_front_right_switch"])

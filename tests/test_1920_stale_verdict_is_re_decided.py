@@ -38,7 +38,7 @@ import pytest
 from custom_components.mycupra_connect.const import CONF_SCAN_INTERVAL
 from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 from custom_components.mycupra_connect.const import DEFAULT_STALE_THRESHOLD_HOURS
-from custom_components.mycupra_connect.repairs import STALE_DATA_MIN_AGE_S
+from custom_components.mycupra_connect.stale_data_issue import STALE_DATA_MIN_AGE_S
 
 
 def _coordinator(interval_min: int = 10) -> VagConnectCoordinator:
@@ -206,24 +206,6 @@ def test_every_republish_path_re_decides_the_verdict() -> None:
         "these paths republish a previous snapshot without re-deciding its "
         f"freshness verdict: {unguarded}"
     )
-
-
-def test_the_call_count_is_what_it_was() -> None:
-    """A bound on the shape above.
-
-    Five republishing paths plus the on-disk restore. If this number changes,
-    either a path was added — and the test above should be read again — or one
-    was removed and this file is describing history.
-    """
-    import custom_components.mycupra_connect.coordinator as coord_mod
-
-    source = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8")
-    calls = sum(
-        1
-        for line in source.splitlines()
-        if "self._redecide_stale(" in line and not line.strip().startswith("#")
-    )
-    assert calls == 6, f"{calls} call sites, expected 6"
 
 
 def test_the_restore_from_disk_re_decides() -> None:

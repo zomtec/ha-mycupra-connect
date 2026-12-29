@@ -15,8 +15,7 @@ charging / climatisation / target_soc_pct / one_off_day.
 - The service schema accepts valid rich values and rejects an out-of-range SoC.
 """
 
-import asyncio
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 import pytest
 import voluptuous as vol
@@ -26,88 +25,9 @@ import voluptuous as vol
 # helpers
 # ---------------------------------------------------------------------------
 
-def _vw_eu(cohort: bool):
-    """VWEUClient stub: only the attrs command_set_departure_timer touches."""
-    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-
-    client = VWEUClient.__new__(VWEUClient)
-    client._test_cohort = cohort
-    client._base_for_vin = lambda vin: "https://bff.example.test"  # type: ignore[method-assign]
-    client._post = AsyncMock()  # type: ignore[method-assign]
-    return client
-
-
-def _posted_body(client) -> dict:
-    """The ``json=`` kwarg of the single _post call."""
-    assert client._post.await_count == 1
-    return client._post.await_args.kwargs["json"]
-
-
 # ---------------------------------------------------------------------------
 # CARIAD (vw_eu) — cohort gating + byte-identical non-cohort body
 # ---------------------------------------------------------------------------
-
-class TestVwEuCohortGating:
-    def test_non_cohort_body_byte_identical_to_today(self):
-        """Rich fields supplied but cohort off → body == the pre-4.7.11 body."""
-        rich = _vw_eu(cohort=False)
-        asyncio.run(rich.command_set_departure_timer(
-            "VIN0000000000001", 1, True, "07:30",
-            recurring_on=["monday", "friday"],
-            charging=True, climatisation=True, target_soc_pct=80,
-            one_off_day="2026-09-20",
-        ))
-        got = _posted_body(rich)
-
-        # Reproduce exactly what the old signature would have produced.
-        expected = {
-            "id": 1,
-            "enabled": True,
-            "departureTime": {"time": "07:30"},
-            "recurringOn": ["MONDAY", "FRIDAY"],
-            "type": "RECURRING",
-        }
-        assert got == expected
-        for k in ("charging", "climatisation",
-                  "targetBatteryStateOfChargeInPercent", "singleTimer"):
-            assert k not in got
-
-    def test_cohort_recurring_includes_rich_fields(self):
-        client = _vw_eu(cohort=True)
-        asyncio.run(client.command_set_departure_timer(
-            "VIN0000000000002", 2, True, "06:00",
-            recurring_on=["MONDAY"],
-            charging=True, climatisation=False, target_soc_pct=90,
-        ))
-        got = _posted_body(client)
-        assert got["type"] == "RECURRING"
-        assert got["recurringOn"] == ["MONDAY"]
-        assert got["charging"] is True
-        assert got["climatisation"] is False
-        assert got["targetBatteryStateOfChargeInPercent"] == 90
-        assert "singleTimer" not in got
-
-    def test_cohort_one_off_overrides_recurring(self):
-        """one_off_day → type ONE_OFF and any recurring marker is dropped."""
-        client = _vw_eu(cohort=True)
-        asyncio.run(client.command_set_departure_timer(
-            "VIN0000000000003", 3, True, "05:15",
-            recurring_on=["TUESDAY"],  # should be superseded by the one-off day
-            one_off_day="2026-12-24",
-        ))
-        got = _posted_body(client)
-        assert got["type"] == "ONE_OFF"
-        assert got["singleTimer"] == {"startDateTime": "2026-12-24"}
-        assert "recurringOn" not in got
-
-    def test_cohort_no_rich_args_matches_plain_body(self):
-        """Cohort on but no extras passed → still the plain body."""
-        client = _vw_eu(cohort=True)
-        asyncio.run(client.command_set_departure_timer(
-            "VIN0000000000004", 1, False, None,
-        ))
-        assert _posted_body(client) == {"id": 1, "enabled": False}
-
 
 # ---------------------------------------------------------------------------
 # vw_na / porsche — accept kwargs, never emit the guessed fields

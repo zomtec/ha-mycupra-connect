@@ -29,11 +29,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-    _walk_fields,
-    map_dataset_to_vehicle_data,
-)
-from custom_components.mycupra_connect.cariad.models import VehicleData
 from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile, strip_runtime
 
 # The two energy figures of the reported delivery, as the mapper yields them.
@@ -88,92 +83,6 @@ def test_the_first_valid_hv_reading_of_a_car_is_not_replaced_either() -> None:
 
 
 # ── the delivery itself, through the mapper ───────────────────────────────────
-
-def _delivery(entries: list[tuple[str, str]]) -> dict[str, Any]:
-    """A flat portal delivery: name/value entries with no grouping."""
-    return {
-        "vin": "<REDACTED>",
-        "Data": [
-            {"key": f"00000000-0000-3000-8000-{i:012d}", "dataFieldName": name, "value": value}
-            for i, (name, value) in enumerate(entries)
-        ],
-    }
-
-
-# Field names, values and their order follow the reported delivery (129 entries).
-# Kept are the charge level, the energy contents and what the delivery says about
-# charging; the rest is left out. With entries missing, a field here does not
-# inherit the capture time it inherits in the full delivery, so these tests say
-# nothing about capture times.
-_REPORTED_DELIVERY = _delivery([
-    ("car_captured_time", "2026-11-13T06:37:09.338Z"),
-    ("car_captured_utc_timestamp", "2026-11-06T18:04:39Z"),
-    ("settings.target_soc", "80"),
-    ("battery_state_report.remaining_charging_time_complete", "5700s"),
-    ("energy_contents.maximal_energy_content.physical_value", "785.0"),
-    ("car_captured_utc_timestamp", "2026-11-06T18:04:38Z"),
-    ("mileage.value", "9101"),
-    ("car_captured_time", "2026-11-13T06:37:22Z"),
-    ("report_type", "REPORT_TYPE_CONSUMPTION_VALUES"),
-    ("car_captured_utc_timestamp", "2026-11-11T06:04:30Z"),
-    ("mileage.state", "VALID"),
-    ("battery_level_HV.value", "81.0"),
-    ("charging_state_report.charge_type", "CHARGE_TYPE_AC"),
-    ("battery_state_report.charge_energy", "41.5"),
-    ("battery_state_report.charge_rate", "62.0"),
-    ("battery_level_HV.state", "VALID"),
-    ("energy_contents.maximal_energy_content.value_type", "VALUE_TYPE_PHYSICAL"),
-    ("energy_contents.current_energy_content.value_type", "VALUE_TYPE_PHYSICAL"),
-    ("report_type", "REPORT_TYPE_ENERGY_CONTENTS"),
-    ("energy_contents.current_energy_content.physical_value", "391.0"),
-    ("car_captured_utc_timestamp", "2026-11-06T18:04:38Z"),
-])
-
-
-def _mapped(payload: dict[str, Any]) -> dict[str, Any]:
-    fts: dict = {}
-    fsyn: dict = {}
-    cont: dict = {}
-    fuu: dict = {}
-    fields = _walk_fields(payload, fts, fsyn, cont, fuu)
-    data = VehicleData(vin="TESTVIN0000000000")
-    return map_dataset_to_vehicle_data(fields, data, fts, fsyn, cont, fuu).to_dict()
-
-
-def test_the_reported_delivery_carries_what_the_case_rests_on() -> None:
-    """Guards the fixture: if the mapper stops reading one of these, the two
-    delivery tests below would pass for the wrong reason."""
-    fresh = _mapped(_REPORTED_DELIVERY)
-    assert fresh["battery_soc"] == 81
-    assert fresh["battery_soc_from_hv"] is True
-    assert fresh["battery_available_kwh"] == 39.1
-    assert fresh["battery_cap_kwh"] == 78.5
-    assert fresh.get("is_charging") is not True
-
-
-def test_the_reported_delivery_reads_81_on_every_poll() -> None:
-    """The first poll has nothing recorded and passes through untouched, before
-    and after the change. The second and third are the ones the check ran on."""
-    fresh = _mapped(_REPORTED_DELIVERY)
-    previous: dict[str, Any] | None = None
-    seen, notes_all = [], []
-    for _ in range(3):
-        merged, notes = reconcile(previous, dict(fresh))
-        seen.append(merged.get("battery_soc"))
-        notes_all += notes
-        previous = strip_runtime(merged)
-    assert seen == [81, 81, 81]
-    assert _energy_notes(notes_all) == []
-
-
-def test_an_installation_already_showing_50_recovers_with_the_next_delivery() -> None:
-    """The record a 5.3.0 installation holds: 50, provenance VALID pair, the same
-    energy figures. The next delivery with the VALID pair must bring 81 back."""
-    fresh = _mapped(_REPORTED_DELIVERY)
-    soc, notes = _poll({"battery_soc": 50, "battery_soc_from_hv": True, **_ENERGY}, fresh)
-    assert soc == 81
-    assert _energy_notes(notes) == []
-
 
 # ── a poll without the pair: the recorded VALID reading is held ───────────────
 

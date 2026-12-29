@@ -45,7 +45,8 @@ import pytest
 
 _ROOT = pathlib.Path(__file__).resolve().parents[1]
 _CLIMATE = _ROOT / "custom_components/mycupra_connect/climate.py"
-_HTTP2 = _ROOT / "custom_components/mycupra_connect/cariad/auth/_http2.py"
+
+
 _FLOOR_TEST = _ROOT / "tests/test_1858_repairs_import_floor.py"
 
 _DEPRECATED = ("_attr_temperature_unit", "current_temperature", "target_temperature")
@@ -137,23 +138,6 @@ def test_the_bridge_ends_when_the_floor_reaches_2026_11() -> None:
 
 
 # ── the other two, pinned so they cannot quietly come back ─────────────────
-
-
-def test_the_http2_text_returns_are_typed() -> None:
-    """``--warn-return-any`` only bites where httpx is absent, which is every
-    environment that does not install it for us. A bare return would pass here
-    and fail there, so the shape is pinned rather than the mypy run."""
-    src = _HTTP2.read_text(encoding="utf-8")
-    body = src.split("async def text(", 1)[1].split("async def json(", 1)[0]
-    offenders = [
-        ln.strip()
-        for ln in body.splitlines()
-        if ln.strip().startswith("return self._resp")
-    ]
-    assert offenders == [], (
-        f"these return an untyped expression from a function declared -> str, "
-        f"which fails mypy wherever httpx is not installed: {offenders}"
-    )
 
 
 def test_the_alpn_bucket_is_not_pinned_by_order() -> None:
