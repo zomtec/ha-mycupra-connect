@@ -19,69 +19,11 @@ rolled the per-door values up.
 """
 from __future__ import annotations
 
-from custom_components.mycupra_connect.cariad.api.vw_na import (
-    _na_measurement,
-    _na_measurement_unit,
-)
 
 
 # ── the measurement-wrapper helper ──────────────────────────────────────────
 
-def test_wrapper_is_unwrapped_when_valid() -> None:
-    node = {"value": 70.0, "unit": "FAHRENHEIT", "measurementState": "valid"}
-    assert _na_measurement(node) == 70.0
-    assert _na_measurement_unit(node) == "fahrenheit"
-
-
-def test_wrapper_with_an_invalid_state_reads_as_no_value() -> None:
-    """`measurementState` is the backend saying "no reading" — surfacing the
-    number anyway would invent data."""
-    assert _na_measurement(
-        {"value": 70.0, "measurementState": "invalid"}
-    ) is None
-    assert _na_measurement(
-        {"value": 0, "measurementState": "unavailable"}
-    ) is None
-
-
-def test_plain_scalars_pass_through_untouched() -> None:
-    """Every existing flat-key caller must be unaffected."""
-    assert _na_measurement(21.5) == 21.5
-    assert _na_measurement("21.5") == "21.5"
-    assert _na_measurement(None) is None
-    assert _na_measurement_unit(21.5) == ""
-
-
-def test_the_shape_this_client_itself_sends_is_readable() -> None:
-    """command_set_climate_temperature posts {temperature, unit} — the reader
-    never knew that key. It does now."""
-    node = {"temperature": 21.0, "unit": "celsius"}
-    assert _na_measurement(node) == 21.0
-    assert _na_measurement_unit(node) == "celsius"
-
-
 # ── climate target temperature ──────────────────────────────────────────────
-
-def _parse(raw_climate: dict):
-
-    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
-
-    client = VWNAClient.__new__(VWNAClient)
-    client._val = VWNAClient._val
-    return client, raw_climate
-
-
-def test_fahrenheit_wrapper_converts_to_celsius() -> None:
-    """The reporter's exact value: 70 °F must land as ~21.1 °C."""
-    val = _na_measurement(
-        {"value": 70.0, "unit": "FAHRENHEIT", "measurementState": "valid"}
-    )
-    unit = _na_measurement_unit(
-        {"value": 70.0, "unit": "FAHRENHEIT", "measurementState": "valid"}
-    )
-    assert unit.startswith("f")
-    assert round((float(val) - 32) * 5 / 9, 1) == 21.1
-
 
 # ── door lock ───────────────────────────────────────────────────────────────
 

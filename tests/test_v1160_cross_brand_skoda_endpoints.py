@@ -179,21 +179,6 @@ class TestParseChargingProfiles:
         assert out["charging_profiles"][0]["id"] == 99
 
 
-class TestGetChargingProfilesURL:
-    """SkodaClient.get_charging_profiles hits the right URL."""
-
-    def test_url_no_params(self):
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        client = SkodaClient.__new__(SkodaClient)
-        client._get = AsyncMock(return_value={"chargingProfiles": []})
-        asyncio.run(
-            client.get_charging_profiles("VINX")
-        )
-        client._get.assert_awaited_once_with(
-            "https://mysmob.api.connect.skoda-auto.cz/api/v1/charging/VINX/profiles"
-        )
-
-
 class TestRefreshChargingProfilesBrandRestriction:
     """Coordinator.refresh_charging_profiles is no-op for non-Skoda."""
 

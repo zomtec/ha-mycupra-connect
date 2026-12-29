@@ -175,22 +175,6 @@ class TestSeatGrouping:
 # ---------------------------------------------------------------------------
 
 
-class TestAudiInheritance:
-    def test_audi_inherits_method(self):
-        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
-        assert hasattr(AudiClient, "command_start_climate_control")
-
-    def test_audi_inherits_from_vweu(self):
-        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
-        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-        assert issubclass(AudiClient, VWEUClient)
-        # Inherited identity: same function object.
-        assert (
-            AudiClient.command_start_climate_control
-            is VWEUClient.command_start_climate_control
-        )
-
-
 # ---------------------------------------------------------------------------
 # G) Base stub raises NotImplementedError
 # ---------------------------------------------------------------------------

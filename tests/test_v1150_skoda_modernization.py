@@ -102,32 +102,6 @@ class TestParseChargingHistory:
         assert len(out["recent_charging_sessions"]) == 1
 
 
-class TestGetChargingHistoryURL:
-    """SkodaClient.get_charging_history hits the right URL with params."""
-
-    def test_url_and_default_params(self):
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        client = SkodaClient.__new__(SkodaClient)
-        client._get = AsyncMock(return_value={"periods": []})
-        asyncio.run(
-            client.get_charging_history("VINX")
-        )
-        client._get.assert_awaited_once_with(
-            "https://mysmob.api.connect.skoda-auto.cz/api/v1/charging/VINX/history",
-            params={"userTimezone": "UTC", "limit": 50},
-        )
-
-    def test_custom_limit(self):
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        client = SkodaClient.__new__(SkodaClient)
-        client._get = AsyncMock(return_value={})
-        asyncio.run(
-            client.get_charging_history("VINX", limit=10)
-        )
-        params = client._get.await_args.kwargs["params"]
-        assert params["limit"] == 10
-
-
 class TestRefreshChargingHistoryBrandRestriction:
     """Coordinator.refresh_charging_history is no-op for non-Skoda."""
 

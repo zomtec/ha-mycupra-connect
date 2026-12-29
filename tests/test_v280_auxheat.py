@@ -152,14 +152,6 @@ class TestCariadCommands:
         assert call.args[1] == "auxiliaryheating/stop"
         assert call.kwargs["json"] == {}
 
-    def test_audi_inherits_via_subclass(self):
-        """``AudiClient`` inherits from ``VWEUClient`` so the new
-        commands are available on Audi without a separate override."""
-        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
-        assert hasattr(AudiClient, "command_start_aux_heating")
-        assert hasattr(AudiClient, "command_stop_aux_heating")
-
-
 # ---------------------------------------------------------------------------
 # D+E) Coordinator wiring: options lookup, no S-PIN gate for VW/Audi
 # ---------------------------------------------------------------------------

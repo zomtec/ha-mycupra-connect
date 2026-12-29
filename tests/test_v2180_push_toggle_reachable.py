@@ -21,9 +21,7 @@ import pytest
 
 from custom_components.mycupra_connect.const import (
     CONF_BRAND,
-    CONF_ENABLE_PUSH_AUDI_VW,
     CONF_ENABLE_PUSH_FCM,
-    CONF_ENABLE_PUSH_MQTT,
 )
 
 
@@ -46,17 +44,6 @@ def _coord(data=None, options=None):
 
 
 @pytest.mark.asyncio
-async def test_skoda_mqtt_toggle_read_from_data() -> None:
-    c = _coord(data={CONF_BRAND: "skoda", CONF_ENABLE_PUSH_MQTT: True}, options={})
-    with patch(
-        "custom_components.mycupra_connect.cariad.push.skoda_mqtt.SkodaPushManager"
-    ) as mgr:
-        mgr.return_value.start = AsyncMock()
-        await c.async_start_push_managers()
-    assert c._skoda_push is not None, "Škoda MQTT toggle did not reach the manager"
-
-
-@pytest.mark.asyncio
 async def test_cupra_seat_fcm_toggle_read_from_data() -> None:
     c = _coord(data={CONF_BRAND: "cupra", CONF_ENABLE_PUSH_FCM: True}, options={})
     with patch(
@@ -68,36 +55,8 @@ async def test_cupra_seat_fcm_toggle_read_from_data() -> None:
 
 
 @pytest.mark.asyncio
-async def test_audi_vw_fcm_toggle_read_from_data() -> None:
-    c = _coord(
-        data={CONF_BRAND: "volkswagen", CONF_ENABLE_PUSH_AUDI_VW: True}, options={}
-    )
-    with patch(
-        "custom_components.mycupra_connect.cariad.push.audi_vw_fcm.AudiVWPushManager"
-    ) as mgr:
-        mgr.return_value.start = AsyncMock()
-        await c.async_start_push_managers()
-    assert c._audi_vw_push is not None
-
-
-@pytest.mark.asyncio
-async def test_options_still_win_over_data() -> None:
-    # An in-flight options dict must still take precedence (pre-listener state).
-    c = _coord(
-        data={CONF_BRAND: "skoda", CONF_ENABLE_PUSH_MQTT: False},
-        options={CONF_ENABLE_PUSH_MQTT: True},
-    )
-    with patch(
-        "custom_components.mycupra_connect.cariad.push.skoda_mqtt.SkodaPushManager"
-    ) as mgr:
-        mgr.return_value.start = AsyncMock()
-        await c.async_start_push_managers()
-    assert c._skoda_push is not None
-
-
-@pytest.mark.asyncio
 async def test_toggle_off_starts_nothing() -> None:
     # Default-off must stay default-off — this is an opt-in feature.
-    c = _coord(data={CONF_BRAND: "skoda"}, options={})
+    c = _coord(data={CONF_BRAND: "cupra"}, options={})
     await c.async_start_push_managers()
-    assert c._skoda_push is None
+    assert c._cupra_seat_push is None

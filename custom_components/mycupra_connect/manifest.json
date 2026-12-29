@@ -26,7 +26,6 @@
   ],
   "requirements": [
     "firebase-messaging>=0.4.0",
-    "aiomqtt>=2.0.0",
     "adb-shell>=0.4.4",
     "h2>=4.1.0"
   ],

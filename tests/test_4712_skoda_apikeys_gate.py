@@ -12,17 +12,8 @@ the app's name character class.
 from __future__ import annotations
 
 import asyncio
-import re
-from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.mycupra_connect.cariad.api.skoda import (
-    _KEY_NAME_ALLOWED,
-    _OFFICIAL_KEY_NAME,
-    SkodaClient,
-    _api_key_listing_extras,
-    _api_key_statuses,
-)
 from custom_components.mycupra_connect.const import CONF_BRAND, CONF_SKODA_OFFICIAL_KEYS
 from custom_components.mycupra_connect.coordinator import (
     _SKODA_KEY_MGMT_CAPABILITY,
@@ -152,115 +143,7 @@ def test_gate_does_not_poison_the_session_retry() -> None:
 
 # ── (2) the true list-response shape ─────────────────────────────────────────
 
-_LISTING = {
-    "maxKeys": 5,
-    "vehicleKeys": [
-        {
-            "vin": VIN1.lower(),
-            "keysRemaining": 3,
-            "keys": [
-                {"id": "k1", "name": "Home Assistant", "status": "ACTIVE",
-                 "validUntil": "2027-09-01T00:00:00Z"},
-                {"id": "k2", "name": "My script", "status": "EXPIRED",
-                 "validUntil": "2026-01-01T00:00:00Z"},
-            ],
-        },
-        {"vin": VIN2, "keysRemaining": 5, "keys": []},
-    ],
-    "links": {
-        "apiDocumentation": "https://example.invalid/docs",
-        "termsAndConditions": "https://example.invalid/terms",
-    },
-}
-
-
-def test_listing_extras_parse_keys_and_links() -> None:
-    extras = _api_key_listing_extras(_LISTING)
-    assert set(extras["keys_by_vin"]) == {VIN1, VIN2}  # VIN keys upper-cased
-    assert extras["keys_by_vin"][VIN1][0] == {
-        "id": "k1", "name": "Home Assistant", "status": "ACTIVE",
-        "validUntil": "2027-09-01T00:00:00Z",
-    }
-    assert extras["keys_by_vin"][VIN2] == []
-    assert extras["api_documentation_url"] == "https://example.invalid/docs"
-    assert extras["terms_and_conditions_url"] == "https://example.invalid/terms"
-
-
-def test_listing_extras_are_total_on_junk() -> None:
-    assert _api_key_listing_extras({}) == {
-        "keys_by_vin": {}, "api_documentation_url": None,
-        "terms_and_conditions_url": None,
-    }
-    junk = {"vehicleKeys": ["x", {}, {"vin": VIN1, "keys": "nope"}], "links": []}
-    extras = _api_key_listing_extras(junk)
-    assert extras["keys_by_vin"] == {VIN1: []}
-    assert extras["api_documentation_url"] is None
-
-
-def test_statuses_are_distinct_and_sorted() -> None:
-    assert _api_key_statuses(_api_key_listing_extras(_LISTING)["keys_by_vin"]) == [
-        "ACTIVE", "EXPIRED",
-    ]
-    assert _api_key_statuses({VIN1: [{"status": None}, {"status": "  "}]}) == []
-
-
-def _native_client() -> SkodaClient:
-    c = SkodaClient(MagicMock(), "u@t.de", "pw")
-    c._tokens = SimpleNamespace(strategy="", access_token="eyJ.a.b")  # type: ignore[assignment]
-    c._eu_portal = None
-    return c
-
-
-def test_list_api_keys_keeps_body_and_adds_extras() -> None:
-    c = _native_client()
-    c._get = AsyncMock(return_value=_LISTING)  # type: ignore[method-assign]
-    out = asyncio.run(c.list_api_keys())
-    assert out is not None
-    # original body intact (the quota + multi-integration callers read these)
-    assert out["maxKeys"] == 5
-    assert out["vehicleKeys"][0]["keysRemaining"] == 3
-    assert out["vehicleKeys"][0]["keys"][1]["id"] == "k2"
-    assert out["links"]["apiDocumentation"].endswith("/docs")
-    # plus the derived entries
-    assert out["keys_by_vin"][VIN1][1]["status"] == "EXPIRED"
-    assert out["terms_and_conditions_url"].endswith("/terms")
-
-
-def test_list_probe_is_pii_free_and_reports_statuses() -> None:
-    c = _native_client()
-    c._get = AsyncMock(return_value=_LISTING)  # type: ignore[method-assign]
-    asyncio.run(c.list_api_keys())
-    probe = c.probe_outcomes["skoda_official_keygen_list"]
-    assert probe == "GET 2xx maxKeys=5 vins=2 keys=2 statuses=[ACTIVE,EXPIRED]"
-    assert VIN1 not in probe and VIN1.lower() not in probe and "k1" not in probe
-
-
 # ── (3) observe statuses, never auto-delete ──────────────────────────────────
 
 
-def test_listing_never_deletes_a_stale_looking_key() -> None:
-    c = _native_client()
-    c._get = AsyncMock(return_value=_LISTING)  # type: ignore[method-assign]
-    c._request = AsyncMock()  # type: ignore[method-assign]
-    asyncio.run(c.list_api_keys())
-    c._request.assert_not_awaited()  # EXPIRED key present, still untouched
-
-
 # ── (4) the key name we send obeys the app's name character class ────────────
-
-
-def test_key_name_matches_app_regex() -> None:
-    assert re.match(_KEY_NAME_ALLOWED, _OFFICIAL_KEY_NAME)
-    assert "(" not in _OFFICIAL_KEY_NAME and ")" not in _OFFICIAL_KEY_NAME
-    # the parenthesised variant would NOT pass the app's class — pinned so a future
-    # rename can't quietly reintroduce it
-    assert not re.match(_KEY_NAME_ALLOWED, "Home Assistant (mycupra_connect)")
-
-
-def test_mint_sends_the_compliant_name() -> None:
-    c = _native_client()
-    c._post = AsyncMock(return_value={"id": "k1", "key": "S", "validUntil": "z"})  # type: ignore[method-assign]
-    asyncio.run(c.mint_api_key(VIN1))
-    sent = c._post.call_args.kwargs["json"]["name"]
-    assert sent == _OFFICIAL_KEY_NAME
-    assert re.match(_KEY_NAME_ALLOWED, sent)

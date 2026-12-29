@@ -45,11 +45,13 @@ import pytest
 
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_INIT_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "__init__.py"
+
+
 _CONST_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "const.py"
 _COORD_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "coordinator.py"
 _FACTORY_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "factory.py"
-_VW_NA_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_na.py"
+
+
 _VW_EU_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_eu.py"
 _SEAT_CUPRA_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "seat_cupra.py"
 _MODELS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "models.py"
@@ -216,32 +218,6 @@ class TestOLARepairIssue:
 # ──────────────────────────────────────────────────────────────────────
 # 2. VW NA garage envelope (#285)
 # ──────────────────────────────────────────────────────────────────────
-
-
-class TestVWNAGarageEnvelope:
-    """#285 roberttco — payload is wrapped in ``data`` envelope per matpoulin."""
-
-    def test_parser_walks_data_envelope(self) -> None:
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        # v2.23.3 (#503/#659) — robust recursive walk that finds a vehicle dict
-        # under any nesting, replacing the old rigid data.data.vehicles path.
-        assert "def _collect(" in src
-        assert 'node.get("vin")' in src
-        assert "len(vin) == 17" in src
-
-    def test_nickname_cache_added(self) -> None:
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert "_vin_to_nickname" in src
-
-    def test_model_cache_added(self) -> None:
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert "_vin_to_model" in src
-
-    def test_caches_initialized(self) -> None:
-        """Both caches must be initialized in __init__ to avoid AttributeError."""
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert "self._vin_to_nickname: dict[str, str] = {}" in src
-        assert "self._vin_to_model: dict[str, str] = {}" in src
 
 
 # ──────────────────────────────────────────────────────────────────────

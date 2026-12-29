@@ -53,8 +53,8 @@ _PASSWORD = "a-real-password"
 # Every brand that has or had the code sign-in, whose client reaches
 # ``CariadBaseClient.authenticate`` and whose refresh takes the generic branch.
 # SEAT, CUPRA and Škoda override ``authenticate`` and call ``super()``, so they
-# are in the same position. Audi North America is built on the same base client.
-_BRANDS = ["audi", "seat", "cupra", "skoda", "audi_na"]
+# are in the same position.
+_BRANDS = ["seat", "cupra"]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -489,32 +489,5 @@ def test_a_setup_run_on_a_stored_set_that_does_not_load_starts_no_login(
 
     assert logins == []
     assert wire.requests == [], "nothing should have left the machine"
-    assert isinstance(outcome, ValueError), repr(outcome)
-    assert str(outcome) == "device_login_expired"
-
-
-def test_the_portal_fallback_is_still_asked_before_setup_gives_up(
-    logins: list[tuple[str, str, str]],
-) -> None:
-    """Refusing the login must not also take away the way out that setup keeps
-    for a dead primary sign-in: an EU Data Act channel the user added with its
-    own credentials is asked for the vehicle list before setup gives up. The
-    refusal is an ``AuthenticationError`` like the failure it replaces, so it
-    lands in the same handler. Pinned because the more specific handler for it
-    further out would be the easy place to route it past that fallback."""
-    from unittest.mock import AsyncMock, MagicMock
-
-    portal = MagicMock()
-    portal.list_vehicle_vins = AsyncMock(return_value=[])
-    stored = TokenSet(
-        access_token="access-0", refresh_token="refresh-0", id_token="id-0",
-        expires_at=0.0, strategy="",
-    )
-    wire = _Wire(400, 400, 400, other=401)
-
-    outcome = _setup_run("audi", stored, wire, portal=portal)
-
-    assert logins == []
-    assert portal.list_vehicle_vins.await_count == 1
     assert isinstance(outcome, ValueError), repr(outcome)
     assert str(outcome) == "device_login_expired"

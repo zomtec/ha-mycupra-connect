@@ -69,15 +69,11 @@ class TestTheCoalescer:
     ("seat_cupra", "combustion"),
     ("seat_cupra", "electric"),
     ("seat_cupra", "battery_soc"),
-    ("skoda", "electric"),
-    ("skoda", "combustion"),
     # Ranges and charge readings, where zero is the everyday case.
     ("seat_cupra", "range_km"),
     ("seat_cupra", "charging_power_kw"),
     ("seat_cupra", "charging_rate_kmh"),
     ("seat_cupra", "adblue_range_km"),
-    ("vw_na", "odometer_km"),
-    ("vw_na", "charging_power_kw"),
     # VW EU brake service, the same family as their "remaining maintenance
     # fields" follow-up fix.
     ("vw_eu", "brake_fluid_raw"),

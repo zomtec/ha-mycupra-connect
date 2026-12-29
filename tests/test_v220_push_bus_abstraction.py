@@ -85,18 +85,6 @@ class TestBackoffConstantsExtracted:
 class TestPerBrandDuplicatesRemoved:
     """Source-level check that the duplicates are gone from brand modules."""
 
-    def test_skoda_no_local_backoff_constants(self) -> None:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.push import skoda_mqtt
-
-        src = inspect.getsource(skoda_mqtt)
-        # The old module-level names must NOT appear (would be dead code)
-        assert "_INITIAL_BACKOFF_S = " not in src
-        assert "_MAX_BACKOFF_S = " not in src
-        assert "_BACKOFF_MULTIPLIER = " not in src
-        assert "_FAST_RETRY_THRESHOLD = " not in src
-
     def test_cupra_no_local_backoff_constants(self) -> None:
         import inspect
 
@@ -105,52 +93,6 @@ class TestPerBrandDuplicatesRemoved:
         src = inspect.getsource(cupra_seat_fcm)
         assert "_INITIAL_BACKOFF_S = " not in src
         assert "_MAX_BACKOFF_S = " not in src
-
-    def test_audi_no_local_backoff_constants(self) -> None:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.push import audi_vw_fcm
-
-        src = inspect.getsource(audi_vw_fcm)
-        assert "_INITIAL_BACKOFF_S = " not in src
-        assert "_MAX_BACKOFF_S = " not in src
-
-    def test_no_brand_has_local_advance_backoff(self) -> None:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.push import (
-            audi_vw_fcm,
-            cupra_seat_fcm,
-            skoda_mqtt,
-        )
-
-        # The methods should ONLY appear as inherited refs (e.g. in
-        # comments) — not as ``def _advance_backoff`` redefinitions.
-        for mod in (skoda_mqtt, cupra_seat_fcm, audi_vw_fcm):
-            src = inspect.getsource(mod)
-            assert "def _advance_backoff" not in src, (
-                f"{mod.__name__}: duplicate _advance_backoff still present"
-            )
-            assert "def _reset_backoff" not in src, (
-                f"{mod.__name__}: duplicate _reset_backoff still present"
-            )
-
-    def test_no_brand_imports_random_module(self) -> None:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.push import (
-            audi_vw_fcm,
-            cupra_seat_fcm,
-            skoda_mqtt,
-        )
-
-        # ``random`` was only used for the jitter calc — now in base.py
-        for mod in (skoda_mqtt, cupra_seat_fcm, audi_vw_fcm):
-            src = inspect.getsource(mod)
-            assert "\nimport random" not in src, (
-                f"{mod.__name__}: stale random import"
-            )
-
 
 class TestInitialBackoffState:
     """``__init__`` of PushManager must set the initial backoff state."""
@@ -251,18 +193,6 @@ class TestAllManagersInheritMethods:
     """The 3 brand managers must inherit the methods from base, not
     redefine them locally."""
 
-    def test_skoda_inherits_advance_backoff(self) -> None:
-        from custom_components.mycupra_connect.cariad.push.base import PushManager
-        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import (
-            SkodaPushManager,
-        )
-
-        # The method must come from PushManager, not the subclass
-        assert (
-            SkodaPushManager._advance_backoff
-            is PushManager._advance_backoff
-        )
-
     def test_cupra_inherits_advance_backoff(self) -> None:
         from custom_components.mycupra_connect.cariad.push.base import PushManager
         from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
@@ -271,16 +201,5 @@ class TestAllManagersInheritMethods:
 
         assert (
             CupraSeatPushManager._advance_backoff
-            is PushManager._advance_backoff
-        )
-
-    def test_audi_inherits_advance_backoff(self) -> None:
-        from custom_components.mycupra_connect.cariad.push.audi_vw_fcm import (
-            AudiVWPushManager,
-        )
-        from custom_components.mycupra_connect.cariad.push.base import PushManager
-
-        assert (
-            AudiVWPushManager._advance_backoff
             is PushManager._advance_backoff
         )

@@ -15,76 +15,10 @@
 """
 from __future__ import annotations
 
-import pytest
 
-from custom_components.mycupra_connect.cariad.api.skoda import _primary_soc_or_none
 
 
 # ── 1. 12V-vs-fuel mirror guard ─────────────────────────────────────────────
-
-@pytest.mark.parametrize("soc,fuel,engine", [
-    (41, 41, "gasoline"),
-    (100, 100, "gasoline"),
-    (33, 33, "diesel"),
-    (60, 60, "PETROL"),  # case-insensitive
-    (50, 50, "cng"),
-])
-def test_combustion_soc_equal_to_fuel_is_suppressed(soc, fuel, engine) -> None:
-    # a combustion "SoC" that equals the fuel level is the fuel duplicated → None
-    assert _primary_soc_or_none(soc, fuel, engine) is None
-
-
-@pytest.mark.parametrize("soc,fuel,engine", [
-    (80, 41, "gasoline"),   # genuinely distinct value on a combustion car → kept
-    (12, 90, "diesel"),
-])
-def test_combustion_soc_distinct_from_fuel_is_kept(soc, fuel, engine) -> None:
-    assert _primary_soc_or_none(soc, fuel, engine) == soc
-
-
-@pytest.mark.parametrize("engine", ["hybrid", "", None])
-def test_non_combustion_non_electric_soc_kept(engine) -> None:
-    # not a combustion engine and not an electric primary → the field is neither a
-    # fuel mirror nor the HV SoC; keep it even if it equals the fuel value.
-    assert _primary_soc_or_none(80, 80, engine) == 80
-
-
-@pytest.mark.parametrize("engine", ["electric", "ELECTRIC", "Electric", "bev", "BEV"])
-def test_electric_primary_soc_suppressed_1359(engine) -> None:
-    # #1359 (Seccados, Enyaq iV80 BEV): on an electric primary engine
-    # currentSoCInPercent IS the HV traction-battery SoC (the main EV battery), not
-    # a 12V reading — must NOT be surfaced as the "12V Battery Power Level" sensor.
-    # Suppressed even when distinct from the fuel value (unlike the #1310 mirror).
-    assert _primary_soc_or_none(72, 40, engine) is None
-    assert _primary_soc_or_none(80, 80, engine) is None
-
-
-def test_electric_car_type_suppresses_even_if_engine_type_blank_1359() -> None:
-    # #1359 grounded against the diag archive: NO archived BEV-Škoda diag exists to
-    # pin whether the Enyaq reports the electric flag on the engine or on the car,
-    # so carType == "electric" must also suppress even when the engine type is
-    # blank/unknown (the safe ground when only one of the two fields is populated).
-    assert _primary_soc_or_none(72, 40, "", "electric") is None
-    assert _primary_soc_or_none(72, 40, None, "ELECTRIC") is None
-
-
-def test_phev_combustion_primary_not_over_suppressed_1286() -> None:
-    # #1286 (Superb iV PHEV, harvested diag): carType "hybrid" with a COMBUSTION
-    # primary engine — the electric engine is the secondaryEngineRange, so the
-    # primary SoC must still follow the fuel-mirror rule, never the electric rule.
-    # A distinct combustion-primary SoC on a hybrid is kept; a fuel-mirror is not.
-    assert _primary_soc_or_none(55, 40, "gasoline", "hybrid") == 55
-    assert _primary_soc_or_none(16, 16, "gasoline", "hybrid") is None
-
-
-def test_none_soc_stays_none() -> None:
-    assert _primary_soc_or_none(None, 41, "gasoline") is None
-
-
-def test_missing_fuel_keeps_soc() -> None:
-    # no fuel value to compare against → cannot be a mirror, keep the SoC
-    assert _primary_soc_or_none(55, None, "gasoline") == 55
-
 
 # ── 2. Trip-stats brand gates (spawn includes Škoda; fetch does not) ─────────
 
@@ -132,39 +66,6 @@ def test_suppressed_12v_soc_is_not_carried_forward() -> None:
     merged, _ = reconcile({"primary_engine_soc_pct": 100},
                           {"primary_engine_soc_pct": None})
     assert merged["primary_engine_soc_pct"] is None  # suppression sticks
-
-
-def test_skoda_weekly_overview_is_not_lifetime_and_last_trip_uses_date() -> None:
-    # #1310 — the mysmob /trip-statistics response is a CURRENT-WEEK window, so
-    # overallMileageInKm is weekly (not lifetime); and last_trip_* come from the
-    # most-recent per-DAY entry, timestamped by `date` (there is no tripEndTimestamp).
-    from custom_components.mycupra_connect.cariad.api.skoda import _apply_trip_statistics
-    from custom_components.mycupra_connect.cariad.models import VehicleData
-    d = VehicleData(vin="X")
-    _apply_trip_statistics({
-        "overallMileageInKm": 33, "overallAverageFuelConsumption": 5.4,
-        "detailedStatistics": [
-            {"date": "2026-08-29", "mileageInKm": 6, "averageSpeedInKmph": 30},
-            {"date": "2026-09-01", "mileageInKm": 33, "travelTimeInMin": 40,
-             "averageSpeedInKmph": 50, "averageFuelConsumption": 5.4},
-        ],
-    }, d)
-    assert d.lifetime_distance_km is None               # weekly total ≠ lifetime
-    assert d.lifetime_avg_fuel_consumption_l_100km is None
-    assert d.last_trip_distance_km == 33                # newest day (09-01), not [0]
-    assert d.last_trip_avg_speed_kmh == 50
-    assert d.last_trip_duration_min == 40
-    assert d.last_trip_timestamp == "2026-09-01"
-
-
-def test_skoda_empty_detailed_statistics_leaves_last_trip_none() -> None:
-    from custom_components.mycupra_connect.cariad.api.skoda import _apply_trip_statistics
-    from custom_components.mycupra_connect.cariad.models import VehicleData
-    d = VehicleData(vin="X")
-    _apply_trip_statistics({"overallMileageInKm": 33, "detailedStatistics": []}, d)
-    assert d.last_trip_distance_km is None
-    assert d.last_trip_timestamp is None
-    assert d.lifetime_distance_km is None
 
 
 def test_diagnostics_scrub_masks_vin_inside_a_url_under_an_unlisted_key() -> None:

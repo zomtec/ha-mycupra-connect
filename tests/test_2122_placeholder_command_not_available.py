@@ -28,13 +28,15 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 import custom_components.mycupra_connect.cariad.api as api_pkg
-from custom_components.mycupra_connect.cariad.api.audi import AudiClient
 from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
 from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
-from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-from custom_components.mycupra_connect.cariad.api.skoda_official import SkodaOfficialClient
 from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+
+
+class _PlainClient(CariadBaseClient):  # type: ignore[misc]
+    """A client that implements none of the optional commands."""
+
 
 _BASE_COMMANDS = sorted(n for n in CariadBaseClient.__dict__ if n.startswith("command_"))
 
@@ -95,21 +97,7 @@ def test_the_base_class_still_declares_placeholders() -> None:
     ],
 )
 def test_skoda_inherited_placeholders_are_not_available(command: str) -> None:
-    assert _coord(_bare(SkodaClient)).command_method_available(command) is False
-
-
-@pytest.mark.parametrize(
-    "command",
-    [
-        "command_lock",
-        "command_set_target_soc",
-        "command_set_battery_care",
-        "command_update_charging_settings",
-        "command_start_active_ventilation",
-    ],
-)
-def test_skoda_real_commands_stay_available(command: str) -> None:
-    assert _coord(_bare(SkodaClient)).command_method_available(command) is True
+    assert _coord(_bare(_PlainClient)).command_method_available(command) is False
 
 
 @pytest.mark.parametrize(
@@ -129,12 +117,12 @@ def test_seat_cupra_gate(command: str, expected: bool) -> None:
 
 def test_a_command_the_client_lacks_entirely_stays_unavailable() -> None:
     assert (
-        _coord(_bare(SkodaClient)).command_method_available("command_set_max_charge_current")
+        _coord(_bare(_PlainClient)).command_method_available("command_set_max_charge_current")
         is False
     )
 
 
-@pytest.mark.parametrize("cls", [VWEUClient, AudiClient], ids=lambda c: c.__name__)
+@pytest.mark.parametrize("cls", [VWEUClient], ids=lambda c: c.__name__)
 def test_vw_eu_family_keeps_every_shared_command(cls: type) -> None:
     coord = _coord(_bare(cls))
     missing = [c for c in _BASE_COMMANDS if not coord.command_method_available(c)]
@@ -156,7 +144,7 @@ def test_gate_matches_the_method_body() -> None:
 def test_a_method_set_on_the_instance_counts() -> None:
     # The dispatcher calls getattr(client, name), so an instance attribute is
     # what would run; the gate must judge that, not the class placeholder.
-    client = _bare(SkodaClient)
+    client = _bare(_PlainClient)
     client.command_set_charge_mode = AsyncMock()
     assert _coord(client).command_method_available("command_set_charge_mode") is True
 
@@ -219,7 +207,7 @@ def _added(
 
 @pytest.mark.parametrize(
     ("brand", "cls"),
-    [("skoda", SkodaClient), ("seat", SeatCupraClient), ("cupra", SeatCupraClient)],
+    [("skoda", _PlainClient), ("seat", SeatCupraClient), ("cupra", SeatCupraClient)],
 )
 def test_no_charge_mode_select_without_the_command(brand: str, cls: type) -> None:
     # Read-only is switched off by hand here. A real SEAT/CUPRA entry is forced
@@ -232,13 +220,9 @@ def test_vw_eu_still_gets_the_charge_mode_select() -> None:
     assert "VagChargeModeSelect" in _built("select", "volkswagen", _bare(VWEUClient))
 
 
-def test_skoda_keeps_its_charge_current_select() -> None:
-    assert "VagSkodaChargeCurrentSelect" in _built("select", "skoda", _bare(SkodaClient))
-
-
 @pytest.mark.parametrize(
     ("brand", "cls"),
-    [("skoda", SkodaClient), ("seat", SeatCupraClient)],
+    [("seat", SeatCupraClient)],
 )
 def test_no_min_soc_slider_without_the_command(brand: str, cls: type) -> None:
     built = _built("number", brand, _bare(cls))
@@ -255,22 +239,9 @@ def test_vw_eu_still_gets_the_min_soc_slider() -> None:
 _CARE = {"has_battery": True, "battery_care_enabled": True, "battery_care_target_soc_pct": 80}
 
 
-def test_skoda_gets_no_battery_care_target_slider() -> None:
-    # Škoda reports the care target but only inherits the placeholder for
-    # setting it, so the slider could only ever raise NotImplementedError.
-    built = _built("number", "skoda", _bare(SkodaClient), _CARE)
-    assert "battery_care_target" not in built
-    assert "target_soc" in built  # positive control: the builder did run
-
-
-def test_skoda_keeps_its_battery_care_switch() -> None:
-    # SkodaClient implements command_set_battery_care itself.
-    assert "VagBatteryCareSwitch" in _built("switch", "skoda", _bare(SkodaClient), _CARE)
-
-
 def test_skoda_official_gets_neither_battery_care_control() -> None:
     # The official API reads battery care but has no command for it at all.
-    client = _bare(SkodaOfficialClient)
+    client = _bare(_PlainClient)
     assert "VagBatteryCareSwitch" not in _built("switch", "skoda_official", client, _CARE)
     assert "battery_care_target" not in _built("number", "skoda_official", client, _CARE)
 
@@ -321,10 +292,10 @@ def _removed_after_setup(
 @pytest.mark.parametrize(
     ("module_name", "brand", "cls", "key"),
     [
-        ("select", "skoda", SkodaClient, "charge_mode_select"),
-        ("number", "skoda", SkodaClient, "min_soc"),
-        ("number", "skoda", SkodaClient, "battery_care_target"),
-        ("switch", "skoda_official", SkodaOfficialClient, "battery_care_switch"),
+        ("select", "skoda", _PlainClient, "charge_mode_select"),
+        ("number", "skoda", _PlainClient, "min_soc"),
+        ("number", "skoda", _PlainClient, "battery_care_target"),
+        ("switch", "skoda_official", _PlainClient, "battery_care_switch"),
     ],
 )
 def test_an_unsendable_control_left_by_an_earlier_version_is_removed(
@@ -346,16 +317,11 @@ def test_a_sendable_control_is_never_removed() -> None:
         assert _removed_after_setup(module_name, "volkswagen", _bare(VWEUClient), entries) == []
 
 
-def test_skoda_keeps_its_working_battery_care_switch_entry() -> None:
-    entries = {("switch", f"{_VIN}_battery_care_switch"): ("switch.care", "ENTRY_A")}
-    assert _removed_after_setup("switch", "skoda", _bare(SkodaClient), entries) == []
-
-
 def test_an_entity_of_another_entry_is_never_removed() -> None:
     # A Škoda entry and an official-API entry for the same car share unique
     # ids; the official entry must not delete the Škoda entry's working switch.
     entries = {("switch", f"{_VIN}_battery_care_switch"): ("switch.care", "ENTRY_B")}
-    assert _removed_after_setup("switch", "skoda_official", _bare(SkodaOfficialClient), entries) == []
+    assert _removed_after_setup("switch", "skoda_official", _bare(_PlainClient), entries) == []
 
 
 def test_cleanup_keys_are_the_keys_the_platforms_build() -> None:
@@ -401,8 +367,8 @@ def test_cleanup_against_a_real_entity_registry() -> None:
         "number", "mycupra_connect", f"{_VIN}_min_soc", config_entry=_owned_by("ENTRY_B"),
     )
     with patch("homeassistant.helpers.entity_registry.async_get", return_value=registry):
-        _built("select", "skoda", _bare(SkodaClient), _CARE)
-        _built("number", "skoda", _bare(SkodaClient), _CARE)
+        _built("select", "skoda", _bare(_PlainClient), _CARE)
+        _built("number", "skoda", _bare(_PlainClient), _CARE)
     assert registry.async_get(mine.entity_id) is None
     # Control: the other entry's entity survives, so removal is not wholesale.
     assert registry.async_get(theirs.entity_id) is not None

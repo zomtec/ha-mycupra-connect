@@ -94,20 +94,6 @@ def test_bff_real_value_kept() -> None:
 
 # ── path 3: Škoda ───────────────────────────────────────────────────────────
 
-def _skoda_charge_type(charge_type: str):
-    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-
-    client = SkodaClient.__new__(SkodaClient)
-    charging = {"status": {"chargeType": charge_type}}
-    # exercise the same expression the parser uses
-    return drop_charge_sentinel(client._val(charging["status"], "chargeType"))
-
-
-def test_skoda_sentinel_dropped_and_real_kept() -> None:
-    assert _skoda_charge_type("invalid") is None
-    assert _skoda_charge_type("AC") == "AC"
-
-
 # ── path 4: SEAT / CUPRA ────────────────────────────────────────────────────
 
 def test_seat_cupra_sentinel_does_not_shadow_a_legacy_spelling() -> None:

@@ -49,31 +49,17 @@ firmware invents.
 """
 from __future__ import annotations
 
-import asyncio
 from typing import Any
-from unittest.mock import AsyncMock
 
 import pytest
 
 from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 from custom_components.mycupra_connect.cariad.models import VehicleData
 
 VIN = "WVWZZZAUZFW000000"
 
 
 # ── harnesses ───────────────────────────────────────────────────────────────
-
-
-def na(raw: dict[str, Any]) -> VehicleData:
-    """The repo's own vw_na pattern: client via __new__, only the HTTP faked."""
-    c = VWNAClient.__new__(VWNAClient)
-    c._base = "https://example.test"
-    c._vin_to_uuid = {VIN: VIN}
-    c._vin_to_model = {VIN: "ID.4 Pro"}
-    c._vin_to_nickname = {VIN: "test"}
-    c._get = AsyncMock(side_effect=[raw, {}, {}])
-    return asyncio.run(c.get_status(VIN))
 
 
 def eu(doors: list | None = None, windows: list | None = None) -> VehicleData:
@@ -90,20 +76,6 @@ def member(name: str, *tokens: str) -> dict[str, Any]:
     return {"name": name, "status": list(tokens)}
 
 
-# The dict-iteration fallback only engages when the explicit ``*Door`` /
-# ``*Window`` keys are absent, so these fixtures use the short spellings.
-NA_DOORS_CLOSED = {
-    "frontLeft": "CLOSED", "frontRight": "CLOSED",
-    "rearLeft": "CLOSED", "rearRight": "CLOSED",
-}
-NA_DOORS_LOCKED = {
-    "frontLeft": "LOCKED", "frontRight": "LOCKED",
-    "rearLeft": "LOCKED", "rearRight": "LOCKED",
-}
-NA_WINDOWS_CLOSED = {
-    "frontLeft": "CLOSED", "frontRight": "CLOSED",
-    "rearLeft": "CLOSED", "rearRight": "CLOSED",
-}
 EU_DOORS_CLOSED = [
     member("frontLeft", "locked", "closed"), member("frontRight", "locked", "closed"),
     member("rearLeft", "locked", "closed"), member("rearRight", "locked", "closed"),
@@ -117,93 +89,10 @@ EU_WINDOWS_CLOSED = [
 # ── vw_na: doorStatus fallback ──────────────────────────────────────────────
 
 
-@pytest.mark.parametrize("non_door", ["trunk", "hood"], ids=["trunk", "hood"])
-def test_na_an_open_non_door_does_not_open_a_door(non_door: str) -> None:
-    d = na({"doorStatus": {**NA_DOORS_CLOSED, non_door: "OPEN"}})
-    assert d.doors_open is False, (
-        f"four closed doors reported open because the {non_door} was open"
-    )
-
-
-def test_na_the_non_door_keeps_its_own_field() -> None:
-    """Excluding it from the aggregate must not drop the reading."""
-    assert na({"doorStatus": {**NA_DOORS_CLOSED, "trunk": "OPEN"}}).trunk_open is True
-    assert na({"doorStatus": {**NA_DOORS_CLOSED, "hood": "OPEN"}}).hood_open is True
-
-
-def test_na_a_non_door_alone_states_no_door_verdict() -> None:
-    """The fabrication direction. No door reported, so no door verdict."""
-    d = na({"doorStatus": {"trunk": "OPEN"}})
-    assert d.doors_open is None
-    assert d.trunk_open is True
-
-
-def test_na_an_unlocked_boot_does_not_unlock_the_car() -> None:
-    d = na({"doorStatus": {**NA_DOORS_LOCKED, "trunk": "UNLOCKED"}})
-    assert d.doors_locked is True, "the boot unlocked four locked doors"
-
-
-def test_na_all_doors_locked_still_reads_locked() -> None:
-    assert na({"doorStatus": NA_DOORS_LOCKED}).doors_locked is True
-
-
-def test_na_one_unlocked_door_still_unlocks_the_car() -> None:
-    d = na({"doorStatus": {**NA_DOORS_LOCKED, "rearRight": "UNLOCKED"}})
-    assert d.doors_locked is False
-
-
-def test_na_an_unrecognised_member_is_still_treated_as_a_door() -> None:
-    """The deny-list must not become an allow-list: this fallback exists so a
-    firmware-specific door id works without being enumerated anywhere."""
-    d = na({"doorStatus": {**NA_DOORS_CLOSED, "middleSlidingLeft": "OPEN"}})
-    assert d.doors_open is True
-
-
 # ── vw_na: exteriorStatus.doorLockStatus ────────────────────────────────────
 
 
-def test_na_exterior_lock_roll_up_excludes_the_boot() -> None:
-    d = na({"exteriorStatus": {"doorLockStatus": {
-        **NA_DOORS_LOCKED, "trunk": "UNLOCKED"}}})
-    assert d.doors_locked is True
-
-
-def test_na_exterior_lock_roll_up_does_not_invent_from_the_boot() -> None:
-    """The dangerous direction, in the other dialect: a locked boot alone used
-    to report the doors locked on no door evidence."""
-    d = na({"exteriorStatus": {"doorLockStatus": {"trunk": "LOCKED"}}})
-    assert d.doors_locked is None
-
-
-def test_na_exterior_lock_roll_up_still_works_on_doors() -> None:
-    d = na({"exteriorStatus": {"doorLockStatus": NA_DOORS_LOCKED}})
-    assert d.doors_locked is True
-
-
 # ── vw_na: windowStatus fallback ────────────────────────────────────────────
-
-
-def test_na_an_open_roof_does_not_open_a_window() -> None:
-    d = na({"windowStatus": {**NA_WINDOWS_CLOSED, "sunroof": "OPEN"}})
-    assert d.windows_open is False
-
-
-def test_na_the_roof_gets_its_own_field_rather_than_being_dropped() -> None:
-    """There was no sunroof mapping in this file at all, so excluding the roof
-    without routing it would have lost the reading entirely."""
-    assert na({"windowStatus": {**NA_WINDOWS_CLOSED, "sunroof": "OPEN"}}).sunroof_open is True
-    assert na({"windowStatus": {**NA_WINDOWS_CLOSED, "sunroof": "CLOSED"}}).sunroof_open is False
-
-
-def test_na_a_roof_alone_states_no_window_verdict() -> None:
-    d = na({"windowStatus": {"sunroof": "OPEN"}})
-    assert d.windows_open is None
-    assert d.sunroof_open is True
-
-
-def test_na_an_open_window_still_opens_the_aggregate() -> None:
-    d = na({"windowStatus": {**NA_WINDOWS_CLOSED, "rearLeft": "OPEN"}})
-    assert d.windows_open is True
 
 
 # ── vw_eu: doors ────────────────────────────────────────────────────────────

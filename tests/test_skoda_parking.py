@@ -9,11 +9,7 @@ method exists (pinned by a test).
 """
 from __future__ import annotations
 
-import asyncio
-import inspect
-from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 from custom_components.mycupra_connect.coordinator import _parse_parking
 
 _ACTIVE = {"id": "p2", "location": {"name": "Parkhaus Bahnhof"},
@@ -60,26 +56,3 @@ def test_parse_accepts_wrapped_and_empty() -> None:
     assert _parse_parking([]) == {}
     assert _parse_parking({}) == {}
     assert _parse_parking(None) == {}
-
-
-def test_client_read_hits_mine_route() -> None:
-    c = SkodaClient(MagicMock(), "u@t.de", "pw")
-    # real endpoint returns a single ParkingSessionDto object, not a list
-    c._get = AsyncMock(return_value=_ACTIVE)  # type: ignore[method-assign]
-    out = asyncio.run(c.get_my_parking())
-    assert c._get.call_args.args[0].endswith("/api/v1/parking/sessions/mine")
-    assert out["id"] == "p2"
-
-
-def test_client_read_empty_on_error() -> None:
-    c = SkodaClient(MagicMock(), "u@t.de", "pw")
-    c._get = AsyncMock(side_effect=RuntimeError("403"))  # type: ignore[method-assign]
-    assert asyncio.run(c.get_my_parking()) == {}
-
-
-def test_no_parking_write_method_exists() -> None:
-    # House rule: no method that starts/pays a parking session (financial).
-    for name, _ in inspect.getmembers(SkodaClient, predicate=inspect.isfunction):
-        low = name.lower()
-        if "parking" in low:
-            assert "get" in low, f"SkodaClient.{name} looks like a parking write"

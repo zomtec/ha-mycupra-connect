@@ -25,10 +25,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.mycupra_connect.cariad.exceptions import (
-    AuthenticationError,
-    EuropeAttestationError,
-)
 from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 from custom_components.mycupra_connect.repairs import (
     _SIGNIN_STATUS_UNKNOWN,
@@ -42,121 +38,6 @@ _LANGS = ("cs", "da", "de", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "sv"
 
 
 # ── authenticate() remembers a failed primary sign-in ───────────────────────
-
-
-def _err(status: int | None, cls: type = AuthenticationError) -> AuthenticationError:
-    e = cls("Škoda token exchange failed (secret-looking text)")
-    if status is not None:
-        e.status = status
-    return e
-
-
-def _client(idk: Any) -> Any:
-    """A real Škoda client: idk strategy #0 = *idk*, portal strategy #1 works."""
-    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-
-    c = SkodaClient(MagicMock(), "u@t.de", "pw")
-    c._auth.authenticate = idk
-    c._arm_eu_portal = AsyncMock(return_value=None)
-    return c
-
-
-def _failing(err: BaseException) -> Any:
-    async def _boom(*_a: Any, **_k: Any) -> Any:
-        raise err
-    return _boom
-
-
-def _ok(*_a: Any, **_k: Any) -> Any:
-    async def _fine() -> Any:
-        return MagicMock(auth_cookies=None)
-    return _fine()
-
-
-def _run(c: Any) -> None:
-    asyncio.run(c.authenticate())
-
-
-def test_positive_control_a_working_primary_leaves_nothing_behind() -> None:
-    c = _client(_ok)
-    _run(c)
-    assert c._primary_signin_failed is False
-    assert c._primary_signin_status is None
-
-
-def test_a_403_on_the_primary_is_remembered_as_the_integer() -> None:
-    c = _client(_failing(_err(403)))
-    _run(c)
-    c._arm_eu_portal.assert_awaited()  # the fallback really took over
-    assert c._primary_signin_failed is True
-    assert c._primary_signin_status == 403
-    assert type(c._primary_signin_status) is int
-
-
-def test_an_error_without_a_status_is_failed_but_unknown() -> None:
-    """No number is invented; nothing of the message is kept."""
-    c = _client(_failing(_err(None)))
-    _run(c)
-    assert c._primary_signin_failed is True
-    assert c._primary_signin_status is None
-
-
-def test_a_non_authentication_exception_at_idx0_counts_too() -> None:
-    boom = RuntimeError("https://example.invalid/cb#access_token=SECRET")
-    boom.status = 502  # type: ignore[attr-defined]
-    c = _client(_failing(boom))
-    _run(c)
-    assert (c._primary_signin_failed, c._primary_signin_status) == (True, 502)
-    assert "SECRET" not in repr(vars(c).get("_primary_signin_status"))
-
-
-def test_the_eu_attestation_wall_does_not_count() -> None:
-    """VW/Audi fail strategy #0 by design; the repair must not add the line."""
-    c = _client(_failing(_err(400, EuropeAttestationError)))
-    _run(c)
-    c._arm_eu_portal.assert_awaited()
-    assert c._primary_signin_failed is False
-    assert c._primary_signin_status is None
-
-
-def test_a_later_good_sign_in_clears_the_note() -> None:
-    c = _client(_failing(_err(403)))
-    _run(c)
-    assert c._primary_signin_failed is True
-    c._auth.authenticate = _ok
-    _run(c)
-    assert c._primary_signin_failed is False
-    assert c._primary_signin_status is None
-
-
-def test_a_bool_is_not_stored_as_a_status() -> None:
-    c = _client(_failing(_err(True)))  # type: ignore[arg-type]
-    _run(c)
-    assert c._primary_signin_failed is True
-    assert c._primary_signin_status is None
-
-
-def test_the_skoda_token_exchange_carries_its_status() -> None:
-    """Drive the real exchange with a mocked 403 answer."""
-    from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
-    from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
-
-    resp = AsyncMock()
-    resp.status = 403
-    resp.text = AsyncMock(return_value="denied")
-    resp.__aenter__ = AsyncMock(return_value=resp)
-    resp.__aexit__ = AsyncMock(return_value=False)
-    session = MagicMock()
-    session.post = MagicMock(return_value=resp)
-
-    auth = IDKAuth(session, BRAND_SKODA)
-    with pytest.raises(AuthenticationError) as exc:
-        asyncio.run(auth._exchange_code_skoda("CODE", "VERIFIER"))
-    assert exc.value.status == 403
-    assert str(exc.value) == (
-        "Škoda token exchange failed HTTP 403 (body 6 chars) — non-JSON body"
-    )
-    assert AuthenticationError("x").status is None
 
 
 # ── the repair ──────────────────────────────────────────────────────────────

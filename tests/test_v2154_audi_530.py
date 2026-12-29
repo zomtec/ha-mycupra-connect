@@ -16,15 +16,6 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 
-def _audi_client() -> object:
-    from custom_components.mycupra_connect.cariad.api.audi import AudiClient
-    from custom_components.mycupra_connect.cariad.models import TokenSet
-
-    client = AudiClient(MagicMock(), "u@t.de", "pw")
-    client._tokens = TokenSet("acc", "ref", "id")
-    return client
-
-
 def _vw_client() -> object:
     from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
     from custom_components.mycupra_connect.cariad.models import TokenSet
@@ -32,49 +23,6 @@ def _vw_client() -> object:
     client = VWEUClient(MagicMock(), "u@t.de", "pw")
     client._tokens = TokenSet("acc", "ref", "id")
     return client
-
-
-def test_audi_routes_status_through_vw_eu_reader() -> None:
-    # AudiClient does not override _parse_status / _val — it inherits VWEUClient.
-    from custom_components.mycupra_connect.cariad.api.audi import AudiClient
-    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-
-    assert issubclass(AudiClient, VWEUClient)
-    assert AudiClient._parse_status is VWEUClient._parse_status
-
-
-def test_530_fallback_container_populates() -> None:
-    # ONLY the chargingProfilesStatus container present (no automation path).
-    raw = {
-        "chargingProfiles": {
-            "chargingProfilesStatus": {
-                "value": {
-                    "nextChargingTimer": {
-                        "id": 0,
-                        "targetSOCreachable": "reachable",
-                    }
-                }
-            }
-        }
-    }
-    client = _audi_client()
-    d = client._parse_status("VIN1", raw, {})
-    assert d.next_charging_timer_id == 0
-    assert d.next_charging_timer_target_soc_reachable == "reachable"
-
-
-def test_530_target_soc_reachable_stays_string_verbatim() -> None:
-    # No enum invention — the string passes through unchanged.
-    for token in ("reachable", "notReachable", "calculating", "80"):
-        raw = {
-            "chargingProfiles": {
-                "chargingProfilesStatus": {
-                    "value": {"nextChargingTimer": {"targetSOCreachable": token}}
-                }
-            }
-        }
-        d = _audi_client()._parse_status("VIN1", raw, {})
-        assert d.next_charging_timer_target_soc_reachable == token
 
 
 def test_530_automation_path_still_primary() -> None:
@@ -92,35 +40,6 @@ def test_530_automation_path_still_primary() -> None:
         }
     }
     d = _vw_client()._parse_status("VIN1", raw, {})
-    assert d.next_charging_timer_id == 3
-    assert d.next_charging_timer_target_soc_reachable == "notReachable"
-
-
-def test_530_automation_wins_over_fallback() -> None:
-    # When BOTH containers are present, the primary automation path wins.
-    raw = {
-        "automation": {
-            "chargingProfiles": {
-                "value": {
-                    "nextChargingTimer": {
-                        "id": 3,
-                        "targetSOCreachable": "notReachable",
-                    }
-                }
-            }
-        },
-        "chargingProfiles": {
-            "chargingProfilesStatus": {
-                "value": {
-                    "nextChargingTimer": {
-                        "id": 9,
-                        "targetSOCreachable": "reachable",
-                    }
-                }
-            }
-        },
-    }
-    d = _audi_client()._parse_status("VIN1", raw, {})
     assert d.next_charging_timer_id == 3
     assert d.next_charging_timer_target_soc_reachable == "notReachable"
 

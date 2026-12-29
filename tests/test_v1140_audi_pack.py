@@ -25,7 +25,6 @@ import threading
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock
 
-import pytest
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -185,70 +184,6 @@ class TestRefreshTripStatisticsBrandRestriction:
 # ─────────────────────────────────────────────────────────────────────────────
 # B) #28 — Audi ICE Engine Start
 # ─────────────────────────────────────────────────────────────────────────────
-
-
-class TestAudiEngineStart:
-    """AudiClient.command_engine_start two-step S-PIN flow."""
-
-    def _client(self, spin="9999"):
-        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
-        client = AudiClient.__new__(AudiClient)
-        client._spin = spin
-        client._request = AsyncMock(return_value={"userPromptProof": "TOKEN_ABC"})
-        client._post = AsyncMock(return_value={"data": {"requestID": "r1"}})
-        return client
-
-    def test_engine_start_two_step_flow(self):
-        client = self._client()
-        asyncio.run(
-            client.command_engine_start("vinx")
-        )
-        # Step 1: PUT userpromptproof with S-PIN
-        client._request.assert_awaited_once_with(
-            "PUT",
-            "https://emea.bff.cariad.digital/vehicle/v1/engine/VINX/userpromptproof",
-            json={"spin": "9999"},
-        )
-        # Step 2: POST start with proof token
-        client._post.assert_awaited_once_with(
-            "https://emea.bff.cariad.digital/vehicle/v1/engine/VINX/start",
-            json={"securedActivationData": "TOKEN_ABC", "spin": "9999"},
-        )
-
-    def test_engine_start_uppercases_vin(self):
-        client = self._client()
-        asyncio.run(
-            client.command_engine_start("wvwzzz1jzcw000123")
-        )
-        url = client._request.await_args.args[1]
-        assert "WVWZZZ1JZCW000123" in url
-
-    def test_engine_start_no_spin_raises(self):
-        from custom_components.mycupra_connect.cariad.exceptions import SpinError
-
-        client = self._client(spin="")
-        with pytest.raises(SpinError):
-            asyncio.run(
-                client.command_engine_start("vinx")
-            )
-
-    def test_engine_start_missing_proof_in_response_raises(self):
-        from custom_components.mycupra_connect.cariad.exceptions import SpinError
-
-        client = self._client()
-        client._request = AsyncMock(return_value={})  # no userPromptProof
-        with pytest.raises(SpinError):
-            asyncio.run(
-                client.command_engine_start("vinx")
-            )
-
-    def test_engine_stop_no_body_no_spin(self):
-        client = self._client(spin="")  # stop ignores S-PIN
-        client._post = AsyncMock(return_value=None)
-        asyncio.run(client.command_engine_stop("vinx"))
-        client._post.assert_awaited_once_with(
-            "https://emea.bff.cariad.digital/vehicle/v1/engine/VINX/stop"
-        )
 
 
 # ─────────────────────────────────────────────────────────────────────────────

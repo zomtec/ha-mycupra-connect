@@ -44,25 +44,6 @@ from __future__ import annotations
 # ── the check that makes the widening honest ───────────────────────────────
 
 
-def test_the_commercial_client_can_actually_arm_the_channel() -> None:
-    """The gate is only half the path. If the commercial client did not inherit
-    the arming method, widening it would let someone add a channel that is
-    stored, shown as configured, and never armed — a worse outcome than the
-    refusal it replaces, because nothing would say so.
-    """
-    from custom_components.mycupra_connect.cariad.api.commercial import (
-        VWCommercialClient,
-    )
-    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-
-    assert issubclass(VWCommercialClient, VWEUClient)
-    assert callable(getattr(VWCommercialClient, "arm_supplementary_authproxy",
-                            None))
-    # Same implementation, not a stub that happens to share the name.
-    assert (VWCommercialClient.arm_supplementary_authproxy
-            is VWEUClient.arm_supplementary_authproxy)
-
-
 def test_the_login_cannot_follow_the_entrys_brand() -> None:
     """The connector names *volkswagen.de*, never the entry's brand. A
     Commercial entry must not hand the site a brand it does not know — exactly

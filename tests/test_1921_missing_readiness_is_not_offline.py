@@ -207,7 +207,7 @@ def _is_online_is_guarded(source: str) -> tuple[bool, str]:
     return False, "no assignment to is_online found at all"
 
 
-@pytest.mark.parametrize("module_name", ["vw_eu", "vw_na", "skoda", "seat_cupra"])
+@pytest.mark.parametrize("module_name", ["vw_eu", "seat_cupra"])
 def test_every_connector_guards_the_assignment(module_name: str) -> None:
     """Including the one this issue fixed, so it cannot quietly regress, and
     so a later "cleanup" that unifies the four on the *wrong* implementation
@@ -237,7 +237,7 @@ def test_every_connector_is_covered_by_this_check() -> None:
         for path in sorted(api_dir.glob("*.py"))
         if ".is_online =" in path.read_text(encoding="utf-8")
     ]
-    assert set(writers) == {"vw_eu", "vw_na", "skoda", "seat_cupra"}, (
+    assert set(writers) == {"vw_eu", "seat_cupra"}, (
         f"the set of connectors writing is_online changed: {writers}. A new one "
         "must either guard the assignment or be added to the test above."
     )

@@ -108,29 +108,6 @@ class TestPorscheRangeFields:
         assert d.electric_range_km == 0
 
 
-class TestCrossBrandParityRegression:
-    """Source-level check that Porsche now populates the split fields,
-    not just the aggregate."""
-
-    def _source(self) -> str:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import porsche
-
-        return inspect.getsource(porsche)
-
-    def test_porsche_assigns_electric_range(self) -> None:
-        assert "d.electric_range_km" in self._source()
-
-    def test_porsche_assigns_combustion_range(self) -> None:
-        assert "d.combustion_range_km" in self._source()
-
-    def test_porsche_keeps_range_km_for_backcompat(self) -> None:
-        # Aggregate must still be populated for Porsche users whose
-        # current sensor is `range_km`
-        assert "d.range_km" in self._source()
-
-
 class TestNoNewEntityDescriptions:
     """Pure parser expansion — no new sensor.py / translations changes."""
 
@@ -145,42 +122,3 @@ class TestNoNewEntityDescriptions:
 
         keys = {d.key for d in SENSOR_DESCRIPTIONS}
         assert "combustion_range_km" in keys
-
-
-class TestBrandCoverageMatrix:
-    """After this PR, electric_range_km + combustion_range_km should
-    be populated by at least 5 brand parsers."""
-
-    def test_electric_range_in_multiple_parsers(self) -> None:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import (
-            porsche,
-            seat_cupra,
-            skoda,
-            vw_eu,
-        )
-
-        # All 4 modules should reference electric_range_km
-        for mod in (vw_eu, skoda, seat_cupra, porsche):
-            src = inspect.getsource(mod)
-            assert "electric_range_km" in src, (
-                f"regression: {mod.__name__} no longer references "
-                f"electric_range_km"
-            )
-
-    def test_combustion_range_in_multiple_parsers(self) -> None:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import (
-            porsche,
-            skoda,
-            vw_eu,
-        )
-
-        for mod in (vw_eu, skoda, porsche):
-            src = inspect.getsource(mod)
-            assert "combustion_range_km" in src, (
-                f"regression: {mod.__name__} no longer references "
-                f"combustion_range_km"
-            )

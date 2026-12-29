@@ -9,45 +9,14 @@ commands in the whole AiAssistantApi package.
 """
 from __future__ import annotations
 
-import asyncio
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 
 VIN = "TMBJJ7NX1M0000005"
 _ROOT = Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
-
-
-def _client() -> SkodaClient:
-    c = SkodaClient(MagicMock(), "u@t.de", "pw")
-    c._post = AsyncMock(return_value={  # type: ignore[method-assign]
-        "type": "ROUTE", "summary": "You'll make it with 20% to spare.",
-        "sessionId": "sess-1", "routeDetails": {},
-    })
-    return c
-
-
-def test_ask_builds_minimal_body() -> None:
-    c = _client()
-    out = asyncio.run(c.ask_assistant(VIN, "Reicht meine Ladung bis München?"))
-    url = c._post.call_args.args[0]
-    body = c._post.call_args.kwargs["json"]
-    assert url.endswith("/api/v2/ai-assistant/ask")
-    assert body == {"userInput": "Reicht meine Ladung bis München?", "vin": VIN}
-    assert out["summary"].startswith("You'll make it")
-
-
-def test_ask_passes_timezone_and_session() -> None:
-    c = _client()
-    asyncio.run(c.ask_assistant(
-        VIN, "next stop?", user_timezone="Europe/Zurich", session_id="sess-1",
-    ))
-    body = c._post.call_args.kwargs["json"]
-    assert body["userTimezone"] == "Europe/Zurich"
-    assert body["sessionId"] == "sess-1"
 
 
 @pytest.mark.asyncio

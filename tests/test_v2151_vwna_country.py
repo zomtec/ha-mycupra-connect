@@ -39,65 +39,11 @@ _CONST_PY = _COMPONENT / "const.py"
 
 
 _COORDINATOR_PY = _COMPONENT / "coordinator.py"
-_FACTORY_PY = _COMPONENT / "cariad" / "api" / "factory.py"
-_VW_NA_PY = _COMPONENT / "cariad" / "api" / "vw_na.py"
 
 
 # ──────────────────────────────────────────────────────────────────────
 # (a) Schema + selector wiring in config_flow.py / const.py
 # ──────────────────────────────────────────────────────────────────────
-
-
-class TestCaUsesOwnHostAndClient:
-    """v2.29.x (#915/#990/#659) — Canada uses BOTH its own regional data host
-    (ca00) AND its own APK-confirmed authorize client_id (69eb3c39). N7 collapsed
-    the client onto the US 59992128 on the SAME static-scan artefact that also
-    wrongly dropped ca00 (a runtime-templated value never appears as a literal);
-    v2.26.0 restored the host but not the client, and CA sign-in kept 500ing for
-    two testers. Both the host and the client are per-country again. These tests
-    lock that so the collapse cannot silently return."""
-
-    def test_ca_client_id_constant_present(self) -> None:
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert "_CA_CLIENT_ID" in src
-
-    def test_ca_client_id_is_apk_confirmed(self) -> None:
-        # The per-CA authorize client is the real DEX literal, restored (b13).
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert "69eb3c39" in src
-
-    def test_ca_base_points_to_ca00(self) -> None:
-        # The _COUNTRY_BASES["ca"] entry must resolve to Canada's own ca00 host.
-        import re
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        m = re.search(r'"ca":\s*"([^"]+)"', src)
-        assert m is not None
-        assert m.group(1) == "https://b-h-s.spr.ca00.p.con-veh.net"
-
-    def test_us_base_still_us00(self) -> None:
-        import re
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        m = re.search(r'"us":\s*"([^"]+)"', src)
-        assert m is not None
-        assert m.group(1) == "https://b-h-s.spr.us00.p.con-veh.net"
-
-    def test_client_id_is_per_country(self) -> None:
-        # A country ternary selects the per-CA client; US keeps the shared one.
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert '_CA_CLIENT_ID if self._country == "ca" else BRAND_VW_NA.client_id' in src
-
-    def test_auth_proxy_and_api_base_are_per_country(self) -> None:
-        # v2.29.x (#915/#990/#659) — the OIDC authorize+token proxy is per-country
-        # (CA -> ca00, US -> us00), each with its own client. Live probe: ca00
-        # /oidc/v1/authorize 302s to the en-CA sign-in with the CA client and 400s
-        # with the US client; the old us00-for-all choice landed CA accounts on
-        # the US sign-in whose password POST 500s for CA.
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert 'authorize_url_override=f"{self._base}/oidc/v1/authorize"' in src
-        assert 'token_url_override=f"{self._base}/oidc/v1/token"' in src
-        assert 'api_base=self._base' in src
-        # the fixed us00 proxy constant is gone
-        assert '_NA_OIDC_PROXY_BASE' not in src
 
 
 class TestCountryConstAndSelector:
@@ -111,16 +57,6 @@ class TestCountryConstAndSelector:
 # ──────────────────────────────────────────────────────────────────────
 # (b) _validate_credentials forwards country to the factory
 # ──────────────────────────────────────────────────────────────────────
-
-
-class TestValidateForwardsCountry:
-    """_validate_credentials accepts country and passes it to the factory."""
-
-    def test_factory_create_accepts_country_kwarg(self) -> None:
-        """Sanity: the factory really does take a country kwarg (the WHY)."""
-        src = _FACTORY_PY.read_text(encoding="utf-8")
-        assert 'country: str = "us"' in src
-        assert "country=country" in src
 
 
 # ──────────────────────────────────────────────────────────────────────

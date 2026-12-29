@@ -28,9 +28,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from .const import (
     CONF_BRAND,
     CONF_COUNTRY,
-    CONF_ENABLE_PUSH_AUDI_VW,
     CONF_ENABLE_PUSH_FCM,
-    CONF_ENABLE_PUSH_MQTT,
     CONF_ENABLE_REVERSE_GEOCODING,
     CONF_FORCE_PPE_CLIMATE,
     CONF_BATTERY_NOMINAL_KWH,
@@ -7221,17 +7219,7 @@ class VagConnectCoordinator(DataUpdateCoordinator):
         coordinator refresh. Idempotent — subsequent calls return
         immediately if a manager is already running.
 
-        Opt-in is per-brand via OptionsFlow toggles:
-        - Skoda → ``CONF_ENABLE_PUSH_MQTT``
-        - CUPRA/SEAT → ``CONF_ENABLE_PUSH_FCM``
-        - Audi/VW EU → ``CONF_ENABLE_PUSH_AUDI_VW``
-
-        All three push managers now have their real ``_connect_and_listen``
-        wired (opt-in BETA, default-off toggles). Škoda MQTT + CUPRA/SEAT
-        FCM are grounded against upstream (myskoda / pycupra); Audi/VW EU
-        ships GATED (subscription host/path/body unverified off-device) with
-        a runtime warning. Live activation is confirmed per-brand by a tester
-        with a real car; the circuit-breaker keeps a wrong body inert.
+        Only SEAT and CUPRA have a push manager (``CONF_ENABLE_PUSH_FCM``).
         """
         # v2.18.0 — data THEN options, mirroring the merge the update-listener
         # itself performs. The listener folds options into entry.data and blanks
@@ -7349,16 +7337,6 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 tokens = getattr(client, "_tokens", None)
                 return getattr(tokens, "access_token", "") or ""
 
-        if brand == "skoda" and options.get(CONF_ENABLE_PUSH_MQTT) and self._skoda_push is None:
-            from .cariad.push.skoda_mqtt import SkodaPushManager  # noqa: PLC0415
-            self._skoda_push = SkodaPushManager(
-                _on_push_event,
-                user_id=user_id,
-                access_token_provider=token_provider,
-                vins=vins,
-            )
-            await self._skoda_push.start()
-
         if brand in ("cupra", "seat") and options.get(CONF_ENABLE_PUSH_FCM) and self._cupra_seat_push is None:
             from .cariad.push.cupra_seat_fcm import CupraSeatPushManager  # noqa: PLC0415
             self._cupra_seat_push = CupraSeatPushManager(
@@ -7369,17 +7347,6 @@ class VagConnectCoordinator(DataUpdateCoordinator):
                 brand=brand,
             )
             await self._cupra_seat_push.start()
-
-        if brand in ("audi", "volkswagen") and options.get(CONF_ENABLE_PUSH_AUDI_VW) and self._audi_vw_push is None:
-            from .cariad.push.audi_vw_fcm import AudiVWPushManager  # noqa: PLC0415
-            self._audi_vw_push = AudiVWPushManager(
-                _on_push_event,
-                user_id=user_id,
-                access_token_provider=token_provider,
-                vins=vins,
-                brand=brand,
-            )
-            await self._audi_vw_push.start()
 
     async def async_stop_push_managers(self) -> None:
         """Stop any running push managers. Idempotent.

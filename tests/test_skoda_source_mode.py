@@ -12,12 +12,9 @@ failover / auto-enrol coordinator-side.
 from __future__ import annotations
 
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
-import pytest
 
-from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-from custom_components.mycupra_connect.cariad.models import VehicleData
 from custom_components.mycupra_connect.const import SKODA_OFFICIAL_MODES
 from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
@@ -77,38 +74,3 @@ def test_push_official_mode_accepts_an_explicit_client():
     captured = MagicMock()
     c._push_official_mode(captured)
     captured.set_official_mode.assert_called_once_with("prefer_official")
-
-
-def test_set_official_mode_stores_on_client():
-    client = SkodaClient.__new__(SkodaClient)
-    client.set_official_mode("official_only")
-    assert client._official_mode == "official_only"
-    client.set_official_mode("")  # empty → auto
-    assert client._official_mode == "auto"
-
-
-@pytest.mark.asyncio
-async def test_official_only_routes_get_status_to_the_official_api():
-    client = SkodaClient.__new__(SkodaClient)
-    client._eu_portal = None
-    client._official_mode = "official_only"
-    off = VehicleData(vin="V", battery_soc=55)
-    client._official_read_rate_safe = AsyncMock(return_value=off)  # type: ignore[method-assign]
-    result = await client.get_status("V")
-    assert result is off  # served straight from the official API, no mysmob read
-    client._official_read_rate_safe.assert_awaited_once_with("V")
-
-
-@pytest.mark.asyncio
-async def test_official_only_degrades_to_mysmob_when_no_official_read():
-    # per-VIN degrade: no official key / rate-limited → official read is None, so
-    # get_status must NOT return early — it falls through to the mysmob path. We
-    # prove the fall-through by leaving the mysmob internals unset so the very next
-    # access (self._val) raises AttributeError rather than returning None early.
-    client = SkodaClient.__new__(SkodaClient)
-    client._eu_portal = None
-    client._official_mode = "official_only"
-    client._official_read_rate_safe = AsyncMock(return_value=None)  # type: ignore[method-assign]
-    with pytest.raises(AttributeError):
-        await client.get_status("V")
-    client._official_read_rate_safe.assert_awaited_once_with("V")
