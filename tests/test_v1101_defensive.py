@@ -19,59 +19,12 @@ Three groups:
 
 from __future__ import annotations
 
-import logging
 
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # safe_int
 # ─────────────────────────────────────────────────────────────────────────────
-
-
-class TestSafeInt:
-    def test_passes_through_int(self):
-        from custom_components.mycupra_connect.cariad._util import safe_int
-
-        assert safe_int(42) == 42
-        assert safe_int(0) == 0
-        assert safe_int(-5) == -5
-
-    def test_truncates_float(self):
-        from custom_components.mycupra_connect.cariad._util import safe_int
-
-        assert safe_int(12.5) == 12
-        assert safe_int(-3.7) == -3
-
-    def test_parses_numeric_string(self):
-        from custom_components.mycupra_connect.cariad._util import safe_int
-
-        assert safe_int("42") == 42
-        assert safe_int("  100  ") == 100
-
-    def test_parses_decimal_string_via_float(self):
-        from custom_components.mycupra_connect.cariad._util import safe_int
-
-        # Real-world breakage from #58 — Skoda firmware shipped
-        # ``"12.5"`` for ``remainingTimeToFullyChargedInMinutes`` once.
-        assert safe_int("12.5") == 12
-
-    def test_returns_default_on_garbage(self):
-        from custom_components.mycupra_connect.cariad._util import safe_int
-
-        assert safe_int(None) is None
-        assert safe_int("") is None
-        assert safe_int("   ") is None
-        assert safe_int("abc") is None
-        assert safe_int({}) is None
-        assert safe_int([]) is None
-        assert safe_int(None, default=0) == 0
-
-    def test_bool_subclass_preserved(self):
-        from custom_components.mycupra_connect.cariad._util import safe_int
-
-        # Python bool is int subclass — be explicit about the contract.
-        assert safe_int(True) == 1
-        assert safe_int(False) == 0
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -113,71 +66,6 @@ class TestSafeFloat:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class TestSafeEnum:
-    KNOWN = ("CHARGING", "NOT_CHARGING", "COMPLETE", "ERROR")
-
-    def test_known_value_returned_as_is(self):
-        from custom_components.mycupra_connect.cariad._util import safe_enum
-
-        assert safe_enum("CHARGING", self.KNOWN) == "CHARGING"
-        assert safe_enum("ERROR", self.KNOWN) == "ERROR"
-
-    def test_unknown_value_logs_and_returns_default(self, caplog):
-        from custom_components.mycupra_connect.cariad._util import safe_enum
-
-        with caplog.at_level(logging.WARNING):
-            result = safe_enum(
-                "CHARGING_INTERRUPTED", self.KNOWN,
-                log_name="charging_state",
-            )
-        assert result is None
-        # Warning text must mention the field + the unexpected value
-        assert any(
-            "charging_state" in r.message and "CHARGING_INTERRUPTED" in r.message
-            for r in caplog.records
-        ), "expected log line missing"
-
-    def test_unknown_returns_explicit_default(self):
-        from custom_components.mycupra_connect.cariad._util import safe_enum
-
-        assert safe_enum(
-            "EXOTIC_NEW_STATE", self.KNOWN, default="unknown",
-        ) == "unknown"
-
-    def test_case_insensitive_match_returns_original(self):
-        from custom_components.mycupra_connect.cariad._util import safe_enum
-
-        # The original casing is preserved on match (stays loyal to
-        # what the API actually sent).
-        assert safe_enum("charging", self.KNOWN) == "charging"
-        assert safe_enum("Charging", self.KNOWN) == "Charging"
-
-    def test_strict_case_sensitive(self):
-        from custom_components.mycupra_connect.cariad._util import safe_enum
-
-        # Opt-in strict mode for places where casing matters.
-        assert safe_enum(
-            "charging", self.KNOWN, case_insensitive=False,
-        ) is None
-        assert safe_enum(
-            "CHARGING", self.KNOWN, case_insensitive=False,
-        ) == "CHARGING"
-
-    def test_none_and_empty(self):
-        from custom_components.mycupra_connect.cariad._util import safe_enum
-
-        assert safe_enum(None, self.KNOWN) is None
-        assert safe_enum("", self.KNOWN) is None
-        assert safe_enum("   ", self.KNOWN) is None
-
-    def test_non_string_coerced(self):
-        from custom_components.mycupra_connect.cariad._util import safe_enum
-
-        # Explicit contract: non-strings are str()-coerced before
-        # comparison. Avoids surprises when JSON deserialiser ships int.
-        assert safe_enum(42, ("42", "13")) == "42"
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Parser hardening — narrow regression check
 # ─────────────────────────────────────────────────────────────────────────────
@@ -186,17 +74,6 @@ class TestSafeEnum:
 class TestParserHardening:
     """Each formerly-crashing value is now tolerated."""
 
-    def test_skoda_remaining_minutes_as_decimal_string_does_not_crash(self):
-        """myskoda #503 — backend shipped ``"12.5"`` for the remaining-
-        minutes field once. Pre-1.10.1 raised ValueError."""
-        # Construct the relevant slice exactly as get_status does.
-        # We don't run the whole pipeline — just the snippet that used
-        # to break.
-        from custom_components.mycupra_connect.cariad._util import safe_int
-
-        remaining = safe_int("12.5")  # used to be int("12.5") → boom
-        assert remaining == 12
-
     def test_vw_eu_max_charge_current_as_string_does_not_crash(self):
         """``maxChargeCurrentAC_A`` shipped as enum string ``"MAXIMUM"``
         in pre-2024 firmware. Bare float() blew up. safe_float handles it."""
@@ -204,14 +81,6 @@ class TestParserHardening:
 
         assert safe_float("MAXIMUM") is None  # gracefully degrades
         assert safe_float(16) == 16.0  # modern numeric form still works
-
-    def test_vw_eu_model_year_as_int_or_string(self):
-        from custom_components.mycupra_connect.cariad._util import safe_int
-
-        assert safe_int("2021") == 2021
-        assert safe_int(2021) == 2021
-        assert safe_int(None, default=2020) == 2020
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Coordinator parse-guard

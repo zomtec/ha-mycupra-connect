@@ -20,20 +20,6 @@ _ROOT = Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect
 
 
 @pytest.mark.asyncio
-async def test_coordinator_falls_back_to_ha_timezone() -> None:
-    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
-
-    coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
-    coord.hass = MagicMock()
-    coord.hass.config.time_zone = "Europe/Berlin"
-    coord._cariad_client = MagicMock()
-    coord._cariad_client.ask_assistant = AsyncMock(return_value={"summary": "ok"})
-    await coord.async_ask_assistant(VIN, "hi")
-    _, kwargs = coord._cariad_client.ask_assistant.call_args
-    assert kwargs["user_timezone"] == "Europe/Berlin"
-
-
-@pytest.mark.asyncio
 async def test_coordinator_rejects_non_skoda_brand() -> None:
     from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 

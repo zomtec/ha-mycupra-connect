@@ -22,36 +22,6 @@ from __future__ import annotations
 
 # ── 2. Trip-stats brand gates (spawn includes Škoda; fetch does not) ─────────
 
-def test_skoda_in_sensor_spawn_gate() -> None:
-    from custom_components.mycupra_connect.sensor import _TRIP_STATS_BRANDS
-    assert "skoda" in _TRIP_STATS_BRANDS
-    assert {"audi", "volkswagen"} <= _TRIP_STATS_BRANDS
-
-
-def test_spawn_gate_covers_trip_stat_keys() -> None:
-    # last_trip_* (Škoda + Audi/VW) and lifetime_* (Audi/VW only) must all be in
-    # the spawn key-set. Škoda leaves lifetime_* None → hide-empty → no sensor, but
-    # the keys stay so Audi/VW's lifetime aggregates still spawn.
-    from custom_components.mycupra_connect.sensor import _TRIP_STATS_KEYS
-    assert {
-        "last_trip_distance_km",
-        "last_trip_avg_speed_kmh",
-    } <= _TRIP_STATS_KEYS
-    assert {
-        "lifetime_distance_km",
-        "lifetime_avg_fuel_consumption_l_100km",
-        "lifetime_avg_electric_consumption_kwh_100km",
-    } <= _TRIP_STATS_KEYS
-
-
-def test_skoda_not_in_coordinator_fetch_gate() -> None:
-    # the CARIAD-BFF /tripstatistics fetch must NOT fire for Škoda (its trip data
-    # comes from the mysmob parse), so the fetch gate stays audi/volkswagen only.
-    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
-    assert "skoda" not in VagConnectCoordinator._TRIP_STATS_BRANDS
-    assert set(VagConnectCoordinator._TRIP_STATS_BRANDS) == {"audi", "volkswagen"}
-
-
 # ── follow-up fixes from indigomejor's v4.6.0b1 field test (comment 5507008727) ──
 
 def test_suppressed_12v_soc_is_not_carried_forward() -> None:

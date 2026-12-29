@@ -25,7 +25,6 @@ import threading
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
-import pytest
 
 from custom_components.mycupra_connect.const import (
     CONF_BRAND,
@@ -97,23 +96,6 @@ def test_listener_refreshes_on_a_genuine_options_change() -> None:
     hass.config_entries.async_update_entry.assert_called_once()  # soft-update ran
 
 
-def test_listener_reloads_on_a_credential_change() -> None:
-    """A password change is a reload key and is never mistaken for a self-write."""
-    from custom_components.mycupra_connect.coordinator import entry_settings_fingerprint
-
-    data = {CONF_BRAND: "volkswagen", CONF_USERNAME: "u", CONF_PASSWORD: "old"}
-    entry = SimpleNamespace(
-        entry_id="e1", data=data, options={CONF_PASSWORD: "new"},
-    )
-    coord = _coord_stub()
-    coord._self_entry_write_fp = entry_settings_fingerprint(data, {})
-
-    hass = _run_listener(entry, coord)
-
-    hass.config_entries.async_reload.assert_awaited_once()
-    coord.async_request_refresh.assert_not_awaited()
-
-
 def test_self_update_entry_records_the_resulting_fingerprint() -> None:
     """``_self_update_entry`` stamps the fingerprint of the state it is about to
     write, so a listener firing afterwards recognises it. Race-free: HA runs the
@@ -152,94 +134,6 @@ def test_fingerprint_is_key_order_independent_and_hashed() -> None:
 
 
 # ── (2) one silent-resume GET per cycle ──────────────────────────────────────
-
-def _connector():
-    from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
-        WebsiteAuthProxyConnector,
-    )
-
-    c = WebsiteAuthProxyConnector.__new__(WebsiteAuthProxyConnector)
-    c.logged_in = True
-    c._last_roll = float("-inf")
-    c._resume_dead_this_cycle = False
-    c._session = MagicMock()
-    c._headers = MagicMock(return_value={})
-    return c
-
-
-def test_reactive_refresh_short_circuits_after_a_dead_proactive_roll() -> None:
-    """When the proactive roll already latched the SSO dead this cycle, the
-    reactive refresh() re-raises the verdict WITHOUT a second network GET."""
-    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
-
-    c = _connector()
-    c._resume_dead_this_cycle = True
-    with pytest.raises(AuthenticationError, match="SSO session expired"):
-        asyncio.run(c.refresh())
-    c._session.get.assert_not_called()
-
-
-def test_reactive_refresh_hits_the_network_when_not_latched() -> None:
-    """With no dead-SSO latch, refresh() proceeds to the silent-resume GET (the
-    safety net stays intact for cycles where the proactive roll was debounced)."""
-    c = _connector()
-    c._resume_dead_this_cycle = False
-    c._session.get = MagicMock(side_effect=RuntimeError("reached network"))
-    with pytest.raises(RuntimeError, match="reached network"):
-        asyncio.run(c.refresh())
-    c._session.get.assert_called_once()
-
-
-def test_proactive_roll_latches_dead_sso_and_opens_a_fresh_cycle() -> None:
-    """maybe_roll clears the latch BEFORE rolling (new cycle) and re-sets it only
-    if THIS roll finds a dead SSO."""
-    from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
-
-    c = _connector()
-    c._resume_dead_this_cycle = True  # stale verdict from a previous cycle
-    seen: dict[str, object] = {}
-
-    async def _dead():
-        seen["flag_at_roll"] = c._resume_dead_this_cycle
-        raise AuthenticationError("SSO session expired — full re-login required")
-
-    c.refresh = _dead  # type: ignore[method-assign]
-    asyncio.run(c.maybe_roll(force=True))
-
-    assert seen["flag_at_roll"] is False   # reset before the GET
-    assert c._resume_dead_this_cycle is True  # re-latched after the dead verdict
-
-
-def test_proactive_roll_clears_latch_on_a_live_resume() -> None:
-    c = _connector()
-    c._resume_dead_this_cycle = True
-
-    async def _ok():
-        return None
-
-    c.refresh = _ok  # type: ignore[method-assign]
-    asyncio.run(c.maybe_roll(force=True))
-    assert c._resume_dead_this_cycle is False
-
-
-def test_debounced_roll_keeps_the_dead_latch_sticky() -> None:
-    """A debounced maybe_roll neither rolls nor clears the latch, so a prior dead
-    verdict keeps the reactive path suppressed until the next real roll."""
-    import time
-
-    c = _connector()
-    c._resume_dead_this_cycle = True
-    c._last_roll = time.monotonic()  # just rolled -> debounced
-    calls = {"n": 0}
-
-    async def _count():
-        calls["n"] += 1
-
-    c.refresh = _count  # type: ignore[method-assign]
-    asyncio.run(c.maybe_roll())  # not forced
-    assert calls["n"] == 0
-    assert c._resume_dead_this_cycle is True
-
 
 # ── (3) manual refresh recomputes channel_status ─────────────────────────────
 
@@ -355,20 +249,3 @@ def test_provenance_falls_back_to_primary_when_supplier_contributes_nothing() ->
     # A supplier that returned nothing must not blank the origin — the sensor
     # would otherwise flip to unknown between polls.
     assert out.source_channel == "website_authproxy"
-
-
-def test_provenance_is_kept_when_the_supplier_does_contribute() -> None:
-    from custom_components.mycupra_connect.cariad.models import VehicleData
-
-    async def _reader():
-        return VehicleData(vin="WVWZZZ1JZXW000004", odometer_km=12345)
-
-    c = _merge_coord([("eu_data_act", _reader())])
-    primary = VehicleData(vin="WVWZZZ1JZXW000004", battery_soc=55)
-
-    out = asyncio.run(c._merge_supplementary("WVWZZZ1JZXW000004", primary))
-
-    # Both channels fed a value -> the guard does NOT override the real merge.
-    assert out.source_channel is not None
-    assert "eu_data_act" in out.source_channel
-    assert "website_authproxy" in out.source_channel

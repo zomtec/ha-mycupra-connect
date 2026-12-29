@@ -26,12 +26,8 @@ import aiohttp
 import pytest
 from yarl import URL
 
-from custom_components.mycupra_connect.cariad.exceptions import (
-    PorscheCaptchaRequiredError,
-)
 
 _IDP = URL("https://identity.porsche.com/")
-_IMG = "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="
 
 
 # ── the property the whole fix rests on ─────────────────────────────────────
@@ -54,9 +50,3 @@ async def test_a_cookie_jar_outlives_the_session_it_was_handed_to() -> None:
 
 
 # ── the config flow carries it across the pause ─────────────────────────────
-
-
-def test_the_error_defaults_to_no_jar_so_older_callers_still_work() -> None:
-    err = PorscheCaptchaRequiredError(_IMG, "s", "v")
-    assert err.cookie_jar is None
-    assert err.resume is None

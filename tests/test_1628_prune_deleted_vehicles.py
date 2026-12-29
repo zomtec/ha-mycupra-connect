@@ -23,8 +23,6 @@ def _coord() -> VagConnectCoordinator:
     c.vehicle_failure_count = {}  # type: ignore[attr-defined]
     c.vehicle_last_good_at = {}  # type: ignore[attr-defined]
     c._optimistic_hold = {}  # type: ignore[attr-defined]
-    c._data_act_kickoff_error = {}  # type: ignore[attr-defined]
-    c._capabilities_fetched_at = {}  # type: ignore[attr-defined]
     return c
 
 
@@ -33,12 +31,10 @@ def test_prunes_vin_no_longer_on_account() -> None:
     c.vehicles = {"WVWKEEP0000000001": {}, "WVWGONE0000000002": {}, "_meta": {}}
     c.vehicle_failure_count = {"WVWGONE0000000002": 3, "WVWKEEP0000000001": 0}
     c.vehicle_last_good_at = {"WVWGONE0000000002": object()}
-    c._data_act_kickoff_error = {"WVWGONE0000000002": "HTTP 404"}
     c._prune_absent_vehicles({"WVWKEEP0000000001"}, "volkswagen")
     assert set(c.vehicles) == {"WVWKEEP0000000001", "_meta"}
     assert "WVWGONE0000000002" not in c.vehicle_failure_count
     assert "WVWGONE0000000002" not in c.vehicle_last_good_at
-    assert "WVWGONE0000000002" not in c._data_act_kickoff_error
     assert c.vehicle_failure_count == {"WVWKEEP0000000001": 0}
 
 

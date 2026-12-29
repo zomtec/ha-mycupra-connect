@@ -27,27 +27,6 @@ def _coord(readers_return):
     return c
 
 
-def test_persist_runs_after_a_successful_supplementary_read(monkeypatch):
-    from custom_components.mycupra_connect.cariad import _channel_merge as cm
-
-    # #1827 — **kwargs rather than naming each parameter: this fake broke when
-    # gather_and_merge gained an ``outcomes`` sink, and it broke INVISIBLY,
-    # because the coordinator wraps that call in a broad except that logs at
-    # DEBUG and falls back to the primary. A TypeError from a signature change
-    # then looks exactly like a channel outage. Tolerating extra keywords keeps
-    # this test about what it is for (persist runs after a supplementary read).
-    async def _fake_gather(name, primary, suppliers, **_kw):
-        return primary  # a real read here would rotate the cookie jar
-
-    monkeypatch.setattr(cm, "gather_and_merge", _fake_gather)
-    monkeypatch.setattr(cm, "annotate_provenance", lambda name, primary: primary)
-
-    c = _coord(["reader1"])  # a supplementary channel IS armed
-    out = asyncio.run(c._merge_supplementary("VIN", {"battery_soc": 50}))
-    assert out == {"battery_soc": 50}
-    c._persist_supplementary_cookies.assert_called_once()
-
-
 def test_no_persist_when_no_supplementary_channel(monkeypatch):
     from custom_components.mycupra_connect.cariad import _channel_merge as cm
 
@@ -56,27 +35,3 @@ def test_no_persist_when_no_supplementary_channel(monkeypatch):
     c = _coord([])  # no supplier for this VIN -> nothing rotated
     asyncio.run(c._merge_supplementary("VIN", {"battery_soc": 50}))
     c._persist_supplementary_cookies.assert_not_called()
-
-
-def test_persist_still_runs_is_guarded_idempotent(monkeypatch):
-    # The method is called on every read; the entry-write guard (fresh == stored)
-    # makes the redundant calls no-ops. Here we only assert it is INVOKED — the
-    # equality no-op is covered by the _persist_supplementary_cookies unit tests.
-    from custom_components.mycupra_connect.cariad import _channel_merge as cm
-
-    # #1827 — **kwargs rather than naming each parameter: this fake broke when
-    # gather_and_merge gained an ``outcomes`` sink, and it broke INVISIBLY,
-    # because the coordinator wraps that call in a broad except that logs at
-    # DEBUG and falls back to the primary. A TypeError from a signature change
-    # then looks exactly like a channel outage. Tolerating extra keywords keeps
-    # this test about what it is for (persist runs after a supplementary read).
-    async def _fake_gather(name, primary, suppliers, **_kw):
-        return primary
-
-    monkeypatch.setattr(cm, "gather_and_merge", _fake_gather)
-    monkeypatch.setattr(cm, "annotate_provenance", lambda name, primary: primary)
-
-    c = _coord(["r1"])
-    asyncio.run(c._merge_supplementary("V1", {"a": 1}))
-    asyncio.run(c._merge_supplementary("V2", {"a": 2}))
-    assert c._persist_supplementary_cookies.call_count == 2

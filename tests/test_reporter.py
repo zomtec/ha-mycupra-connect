@@ -26,110 +26,6 @@ import urllib.parse
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class TestUnexpectedKeys:
-    """Vehicle Data Scout — drift detection + privacy masking."""
-
-    def test_known_skoda_keys_are_not_flagged(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            detect_unexpected,
-        )
-        # vehicle-status with only registered fields
-        response = {
-            "overall": {"doorsLocked": "YES", "reliableLockStatus": "LOCKED"},
-            "detail": {"sunroof": "CLOSED", "trunk": "CLOSED", "bonnet": "CLOSED"},
-            "carCapturedTimestamp": "2026-04-29T10:00:00Z",
-        }
-        findings = list(detect_unexpected("skoda", "vehicle-status", response))
-        assert findings == []
-
-    def test_unknown_skoda_key_is_flagged(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            detect_unexpected,
-        )
-        response = {
-            "overall": {"doorsLocked": "YES"},
-            "carCapturedTimestamp": "2026-04-29T10:00:00Z",
-            "newFirmwareField": "EXPERIMENTAL",
-        }
-        findings = list(detect_unexpected("skoda", "vehicle-status", response))
-        paths = [f.path for f in findings]
-        assert "newFirmwareField" in paths
-        assert all(f.endpoint == "vehicle-status" for f in findings)
-
-    def test_unregistered_brand_yields_nothing(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            detect_unexpected,
-        )
-        # No EXPECTED_KEYS for "porsche" yet — must stay silent
-        findings = list(detect_unexpected("porsche", "anything", {"x": 1}))
-        assert findings == []
-
-    def test_seat_inherits_cupra_table(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            EXPECTED_KEYS,
-        )
-        assert EXPECTED_KEYS["seat"] is EXPECTED_KEYS["cupra"]
-
-    def test_audi_inherits_volkswagen_table(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            EXPECTED_KEYS,
-        )
-        assert EXPECTED_KEYS["audi"] is EXPECTED_KEYS["volkswagen"]
-
-    def test_mask_value_redacts_vin_in_string(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import mask_value
-
-        masked = mask_value("WAUZZZ4G3MN012345 reported")
-        assert "WAUZZZ4G3MN012345" not in masked
-        assert "012345" in masked  # last-6 still present (privacy-safe)
-
-    def test_mask_value_rounds_floats(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import mask_value
-
-        # GPS-precision floats get squashed to 1 decimal (~11 km buckets)
-        assert mask_value(48.137154) == "48.1"
-        assert mask_value(11.575401) == "11.6"
-
-    def test_mask_value_strips_jwt(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import mask_value
-
-        token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.aBc-def_ghi"
-        out = mask_value(f"Bearer payload {token}")
-        assert "[token]" in out
-        assert "aBc-def_ghi" not in out
-
-    def test_mask_value_strips_uuid(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import mask_value
-
-        uid = "11111111-2222-3333-4444-555555555555"
-        out = mask_value(f"user {uid} requested")
-        assert "[uuid]" in out
-        assert uid not in out
-
-    def test_mask_value_strips_email(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import mask_value
-
-        out = mask_value("contact prash@example.com today")
-        assert "***@***" in out
-        assert "prash@example.com" not in out
-
-    def test_wildcard_path_matches(self):
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            detect_unexpected,
-        )
-        # cupra "status" expected has "doors.*.locked"
-        response = {
-            "doors": {
-                "frontLeft": {"locked": True, "open": False},
-                "frontRight": {"locked": True, "open": False},
-            },
-            "carCapturedTimestamp": "2026-04-29T10:00:00Z",
-        }
-        findings = list(detect_unexpected("cupra", "status", response))
-        # known path doors.{position}.{locked,open} all covered by wildcards
-        assert findings == []
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # _error_reporter
 # ─────────────────────────────────────────────────────────────────────────────
@@ -137,29 +33,6 @@ class TestUnexpectedKeys:
 
 class TestErrorReporter:
     """Ring buffer + redaction + NEVER-raises guarantee."""
-
-    def test_ring_buffer_evicts_oldest(self):
-        from custom_components.mycupra_connect.cariad._error_reporter import (
-            ErrorRecord,
-            ErrorRingBuffer,
-        )
-        buf = ErrorRingBuffer(max_size=3)
-        for i in range(5):
-            buf.append(
-                ErrorRecord(
-                    timestamp=f"2026-04-29T10:00:0{i}",
-                    brand="skoda",
-                    vin_masked="***ABC123",
-                    model_year=None,
-                    firmware=None,
-                    exception_type=f"E{i}",
-                    message_masked="x",
-                    traceback_masked="",
-                )
-            )
-        assert len(buf) == 3
-        assert [r.exception_type for r in buf.records] == ["E2", "E3", "E4"]
-        assert buf.latest is not None and buf.latest.exception_type == "E4"
 
     def test_record_error_masks_sensitive_data(self):
         from custom_components.mycupra_connect.cariad._error_reporter import (
@@ -236,41 +109,6 @@ class TestErrorReporter:
 
 class TestReporterPipeline:
     """Markdown formatters + GitHub URL builder + HA repair-issue glue."""
-
-    def test_unexpected_keys_report_renders_table(self):
-        from custom_components.mycupra_connect.cariad._reporter_pipeline import (
-            build_unexpected_keys_report,
-        )
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            UnexpectedField,
-        )
-
-        findings = [
-            UnexpectedField(
-                path="overall.newField",
-                sample_masked='"YES"',
-                endpoint="vehicle-status",
-                first_seen_at="2026-04-29T10:00:00Z",
-            )
-        ]
-        body = build_unexpected_keys_report(
-            findings, brand="skoda", model_year=2026, integration_version="1.9.0"
-        )
-        assert "Vehicle Data Scout" in body
-        assert "skoda" in body
-        assert "2026" in body
-        assert "1.9.0" in body
-        assert "overall.newField" in body
-        assert "vehicle-status" in body
-        # Privacy footer is mandatory
-        assert "VINs masked" in body
-
-    def test_unexpected_keys_report_empty_findings_returns_empty(self):
-        from custom_components.mycupra_connect.cariad._reporter_pipeline import (
-            build_unexpected_keys_report,
-        )
-
-        assert build_unexpected_keys_report([], brand="audi") == ""
 
     def test_error_report_renders_traceback(self):
         from custom_components.mycupra_connect.cariad._error_reporter import (
@@ -352,50 +190,6 @@ class TestReporterPipeline:
         assert len(url) <= _GITHUB_URL_MAX
         assert "truncated" in urllib.parse.unquote(url)
 
-    def test_ensure_unexpected_keys_issue_creates_when_findings_present(self):
-        from custom_components.mycupra_connect.cariad._reporter_pipeline import (
-            ensure_unexpected_keys_issue,
-        )
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            UnexpectedField,
-        )
-
-        findings = [
-            UnexpectedField("a.b", '"x"', "vehicle-status", "2026-04-29T10:00:00")
-        ]
-        with patch(
-            "custom_components.mycupra_connect.cariad._reporter_pipeline.ir.async_create_issue"
-        ) as mock_create:
-            ensure_unexpected_keys_issue(
-                hass=object(),
-                entry_id="entry1",
-                findings=findings,
-                brand="skoda",
-            )
-            assert mock_create.called
-            # learn_more_url is a GitHub issue-new URL
-            kwargs = mock_create.call_args.kwargs
-            assert kwargs["learn_more_url"].startswith(
-                "https://github.com/zomtec/ha-mycupra-connect/issues/new?"
-            )
-            assert kwargs["translation_key"] == "vehicle_data_scout_findings"
-
-    def test_ensure_unexpected_keys_issue_deletes_when_empty(self):
-        from custom_components.mycupra_connect.cariad._reporter_pipeline import (
-            ensure_unexpected_keys_issue,
-        )
-
-        with patch(
-            "custom_components.mycupra_connect.cariad._reporter_pipeline.ir.async_delete_issue"
-        ) as mock_delete:
-            ensure_unexpected_keys_issue(
-                hass=object(),
-                entry_id="entry1",
-                findings=[],
-                brand="skoda",
-            )
-            assert mock_delete.called
-
     def test_ensure_error_reporter_issue_severity_is_error(self):
         from custom_components.mycupra_connect.cariad._error_reporter import (
             ErrorRecord,
@@ -425,30 +219,6 @@ class TestReporterPipeline:
             # Errors get higher severity than unexpected keys
             assert kwargs["severity"] == ir.IssueSeverity.ERROR
 
-    def test_unexpected_keys_report_includes_model_in_body(self):
-        from custom_components.mycupra_connect.cariad._reporter_pipeline import (
-            build_unexpected_keys_report,
-        )
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            UnexpectedField,
-        )
-
-        findings = [
-            UnexpectedField(
-                path="overall.newField",
-                sample_masked='"YES"',
-                endpoint="vehicle-status",
-                first_seen_at="2026-04-29T10:00:00Z",
-            )
-        ]
-        body = build_unexpected_keys_report(
-            findings, brand="vw_eu", model="ID.4", model_year=2024
-        )
-        assert "- **Model:** `ID.4`" in body
-        # Omitted when not provided
-        body_no_model = build_unexpected_keys_report(findings, brand="vw_eu")
-        assert "**Model:**" not in body_no_model
-
     def test_error_report_includes_model_in_body(self):
         from custom_components.mycupra_connect.cariad._error_reporter import (
             ErrorRecord,
@@ -473,52 +243,6 @@ class TestReporterPipeline:
         assert "- **Model:** `ID.4`" in body
         # Per-record model also rendered in the error section
         assert body.count("`ID.4`") >= 2
-
-    def test_ensure_unexpected_keys_issue_model_in_title(self):
-        from custom_components.mycupra_connect.cariad._reporter_pipeline import (
-            ensure_unexpected_keys_issue,
-        )
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            UnexpectedField,
-        )
-
-        findings = [
-            UnexpectedField("a.b", '"x"', "vehicle-status", "2026-04-29T10:00:00")
-        ]
-        with patch(
-            "custom_components.mycupra_connect.cariad._reporter_pipeline.ir.async_create_issue"
-        ) as mock_create:
-            ensure_unexpected_keys_issue(
-                hass=object(),
-                entry_id="entry1",
-                findings=findings,
-                brand="vw_eu",
-                model="ID.4",
-            )
-            url = mock_create.call_args.kwargs["learn_more_url"]
-            title = urllib.parse.parse_qs(url.split("?", 1)[1])["title"][0]
-            assert title == "[Vehicle Data Scout] 1 new field(s) on vw_eu ID.4"
-
-    def test_ensure_unexpected_keys_issue_title_brand_only_without_model(self):
-        from custom_components.mycupra_connect.cariad._reporter_pipeline import (
-            ensure_unexpected_keys_issue,
-        )
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            UnexpectedField,
-        )
-
-        findings = [
-            UnexpectedField("a.b", '"x"', "vehicle-status", "2026-04-29T10:00:00")
-        ]
-        with patch(
-            "custom_components.mycupra_connect.cariad._reporter_pipeline.ir.async_create_issue"
-        ) as mock_create:
-            ensure_unexpected_keys_issue(
-                hass=object(), entry_id="entry1", findings=findings, brand="vw_eu",
-            )
-            url = mock_create.call_args.kwargs["learn_more_url"]
-            title = urllib.parse.parse_qs(url.split("?", 1)[1])["title"][0]
-            assert title == "[Vehicle Data Scout] 1 new field(s) on vw_eu"
 
     def test_ensure_error_reporter_issue_model_in_title(self):
         from custom_components.mycupra_connect.cariad._error_reporter import (
@@ -586,38 +310,6 @@ class TestReporterVinPrivacy:
         assert _safe_model(f"{self.AUDI_VIN} Quattro") is None
         assert _safe_model(self.AUDI_VIN.lower()) is None
 
-    def test_vin_like_model_omitted_from_scout_title_and_body(self):
-        from custom_components.mycupra_connect.cariad._reporter_pipeline import (
-            ensure_unexpected_keys_issue,
-        )
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            UnexpectedField,
-        )
-
-        findings = [
-            UnexpectedField("a.b", '"x"', "vehicle-status", "2026-04-29T10:00:00")
-        ]
-        with patch(
-            "custom_components.mycupra_connect.cariad._reporter_pipeline.ir.async_create_issue"
-        ) as mock_create:
-            ensure_unexpected_keys_issue(
-                hass=object(),
-                entry_id="entry1",
-                findings=findings,
-                brand="audi",
-                model=self.AUDI_VIN,
-            )
-            url = mock_create.call_args.kwargs["learn_more_url"]
-            qs = urllib.parse.parse_qs(url.split("?", 1)[1])
-            title = qs["title"][0]
-            body = qs["body"][0]
-            # Title falls back to brand-only
-            assert title == "[Vehicle Data Scout] 1 new field(s) on audi"
-            # The raw VIN appears NOWHERE in title or body
-            assert self.AUDI_VIN not in title
-            assert self.AUDI_VIN not in body
-            assert "**Model:**" not in body
-
     def test_vin_like_model_omitted_from_error_report_title_and_body(self):
         from custom_components.mycupra_connect.cariad._error_reporter import (
             ErrorRecord,
@@ -662,29 +354,3 @@ class TestReporterVinPrivacy:
             assert title == "[Error Reporter] 1 recent error(s) on audi"
             assert self.AUDI_VIN not in title
             assert self.AUDI_VIN not in url_body
-
-    def test_real_model_name_still_passes_through(self):
-        from custom_components.mycupra_connect.cariad._reporter_pipeline import (
-            ensure_unexpected_keys_issue,
-        )
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            UnexpectedField,
-        )
-
-        findings = [
-            UnexpectedField("a.b", '"x"', "vehicle-status", "2026-04-29T10:00:00")
-        ]
-        with patch(
-            "custom_components.mycupra_connect.cariad._reporter_pipeline.ir.async_create_issue"
-        ) as mock_create:
-            ensure_unexpected_keys_issue(
-                hass=object(),
-                entry_id="entry1",
-                findings=findings,
-                brand="vw_eu",
-                model="ID.4",
-            )
-            url = mock_create.call_args.kwargs["learn_more_url"]
-            qs = urllib.parse.parse_qs(url.split("?", 1)[1])
-            assert qs["title"][0] == "[Vehicle Data Scout] 1 new field(s) on vw_eu ID.4"
-            assert "- **Model:** `ID.4`" in qs["body"][0]

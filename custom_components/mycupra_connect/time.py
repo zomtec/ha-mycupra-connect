@@ -52,11 +52,6 @@ async def async_setup_entry(
     def _build_for_vin(vin: str, vehicle: dict) -> list:
         if not vehicle.get("has_battery"):
             return []
-        if (
-            coordinator.command_capability_supported(vin, "command_set_departure_timer")
-            is False
-        ):
-            return []
         # v3.0.0a1 — client must implement it (the VW companion maps it from
         # app 4.6.4 on; other companion presets do not).
         if not coordinator.command_method_available("command_set_departure_timer"):
@@ -70,7 +65,6 @@ class VagDepartureTimerTime(VagConnectEntity, TimeEntity):
     """Departure timer time-of-day editing entity."""
 
     _attr_icon = "mdi:clock-edit-outline"
-    _command_id = "command_set_departure_timer"  # for Phase 2 gating
 
     def __init__(
         self, coordinator: VagConnectCoordinator, vin: str, timer_id: int

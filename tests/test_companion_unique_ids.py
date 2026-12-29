@@ -47,16 +47,6 @@ def test_is_companion_entry_data() -> None:
     assert not is_companion_entry_data(MagicMock())
 
 
-def test_companion_entity_does_not_collide_with_cloud_entity() -> None:
-    from custom_components.mycupra_connect.entity_base import VagConnectEntity
-
-    cloud = VagConnectEntity(_coordinator(False), VIN, "battery_soc")
-    companion = VagConnectEntity(_coordinator(True), VIN, "battery_soc")
-    assert cloud.unique_id == f"{VIN}_battery_soc"
-    assert companion.unique_id == f"{VIN}_companion_battery_soc"
-    assert cloud.unique_id != companion.unique_id
-
-
 class _FakeRegistry:
     def __init__(self, entries: list[SimpleNamespace]) -> None:
         self.entries = entries
@@ -182,5 +172,3 @@ def test_migration_runs_once_per_entry_and_version() -> None:
     assert not integ._companion_uid_migration_due(
         {**base, CONF_COMPANION_UID_NAMESPACE: integ.COMPANION_UID_NAMESPACE_VERSION}
     )
-    assert not integ._companion_uid_migration_due({})
-    assert not integ._companion_uid_migration_due({CONF_STRATEGY: "cloud"})

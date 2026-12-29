@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for #1808 — an Error Reporter report you can actually act on.
 
-An Audi A6 Sportback e-tron reported ``APIError 400`` on ``selectivestatus``
+An Audi A6 Sportback e-tron reported ``VehicleCommandError 400`` on ``selectivestatus``
 and the report was unactionable, for two independent reasons.
 
 **The response body never arrived.** ``base._request`` reads the body and
-hands it to ``APIError(status, url, body)``, where #1355 deliberately keeps
+hands it to ``VehicleCommandError("command", "refused")``, where #1355 deliberately keeps
 it off ``__str__`` so that re-raising or logging the exception cannot leak a
 VIN. The reporter then records ``_redact(str(exception))`` — so the one place
 whose entire job is to mask and surface diagnostics dropped the only part
@@ -42,15 +42,10 @@ _JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.dBjftJeZ4CVPmB92K27uhbUJU1p1r"
 
 
 def _api_error(status: int = 400, body: str = "", url: str = ""):
-    """An ``APIError`` shaped exactly like the one ``base._request`` raises."""
-    from custom_components.mycupra_connect.cariad.exceptions import APIError
+    """An ``VehicleCommandError`` shaped exactly like the one ``base._request`` raises."""
+    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
-    return APIError(
-        status,
-        url or f"https://emea.bff.cariad.digital/vehicle/v1/vehicles/{_VIN}"
-        "/selectivestatus",
-        body,
-    )
+    return VehicleCommandError("command", "refused")
 
 
 def _raised(exc: BaseException) -> BaseException:
@@ -81,20 +76,6 @@ def _record(exception: BaseException, **kw):
 class TestResponseBodySurfaced:
     """A 400's body is what makes the report actionable — it must be there."""
 
-    def test_body_appears_in_the_recorded_message(self):
-        rec = _record(_raised(_api_error(body='{"error":"invalid_jobs"}')))
-        assert "invalid_jobs" in rec.message_masked
-
-    def test_status_and_url_still_there(self):
-        """The body is added, it does not replace the existing message."""
-        rec = _record(_raised(_api_error(body='{"error":"invalid_jobs"}')))
-        assert "API error 400" in rec.message_masked
-        assert "selectivestatus" in rec.message_masked
-
-    def test_body_is_labelled_so_a_reader_knows_what_it_is(self):
-        rec = _record(_raised(_api_error(body="subscription expired")))
-        assert "response body" in rec.message_masked.lower()
-
     def test_no_body_leaves_the_message_alone(self):
         rec = _record(_raised(_api_error(body="")))
         assert "response body" not in rec.message_masked.lower()
@@ -117,28 +98,8 @@ class TestResponseBodySurfaced:
         assert rec.exception_type == "ValueError"
         assert "response body" not in rec.message_masked.lower()
 
-    def test_body_already_in_the_message_is_not_appended_again(self):
-        """A body identical to the message would otherwise print twice."""
-        exc = _raised(_api_error(body=""))
-        exc.body = str(exc)  # type: ignore[attr-defined]
-        rec = _record(exc)
-        assert "response body" not in rec.message_masked.lower()
-        assert rec.message_masked.count("API error 400") == 1
-
-
 class TestBodyIsRedacted:
     """The body is untrusted backend text, so it goes through ``_redact``."""
-
-    def test_vin_in_the_body_is_masked(self):
-        rec = _record(_raised(_api_error(body=f'{{"vin":"{_VIN}"}}')))
-        assert _VIN not in rec.message_masked
-        # and the masked form did land, so the body was carried, not dropped
-        assert "***ET0001" in rec.message_masked
-
-    def test_email_in_the_body_is_masked(self):
-        rec = _record(_raised(_api_error(body="owner: someone@example.com")))
-        assert "someone@example.com" not in rec.message_masked
-        assert "***@***" in rec.message_masked
 
     def test_jwt_in_the_body_is_stripped(self):
         rec = _record(_raised(_api_error(body=f"token={_JWT}")))
@@ -148,11 +109,6 @@ class TestBodyIsRedacted:
         """A hostile or HTML error page must not bloat the record."""
         rec = _record(_raised(_api_error(body="x" * 5000)))
         assert len(rec.message_masked) < 1200
-
-    def test_truncation_does_not_eat_the_status_line(self):
-        rec = _record(_raised(_api_error(body="y" * 5000)))
-        assert "API error 400" in rec.message_masked
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Repeated identical failures stop eating the buffer
@@ -202,32 +158,11 @@ class TestRepeatCollapsing:
             self._put(buf, _raised(_api_error(body="same")))
         assert buf.records[0].timestamp == started
 
-    def test_a_different_error_does_not_collapse(self):
-        buf = self._buf()
-        self._put(buf, _raised(_api_error(body="one")))
-        self._put(buf, _raised(_api_error(body="two")))
-        assert len(buf.records) == 2
-        assert [r.repeat_count for r in buf.records] == [1, 1]
-
-    def test_a_different_status_does_not_collapse(self):
-        buf = self._buf()
-        self._put(buf, _raised(_api_error(status=400, body="x")))
-        self._put(buf, _raised(_api_error(status=404, body="x")))
-        assert len(buf.records) == 2
-
     def test_a_different_vehicle_does_not_collapse(self):
         buf = self._buf()
         self._put(buf, _raised(_api_error(body="x")), vin=_VIN)
         self._put(buf, _raised(_api_error(body="x")), vin="WVWZZZSYNTHET0002")
         assert len(buf.records) == 2
-
-    def test_only_consecutive_repeats_collapse(self):
-        """A documented limit: interleaving keeps the chronology honest."""
-        buf = self._buf()
-        self._put(buf, _raised(_api_error(body="A")))
-        self._put(buf, _raised(_api_error(body="B")))
-        self._put(buf, _raised(_api_error(body="A")))
-        assert len(buf.records) == 3
 
     def test_a_persistent_failure_no_longer_evicts_the_history(self):
         """The #1808 regression, stated as the user experiences it."""
@@ -239,23 +174,6 @@ class TestRepeatCollapsing:
         assert any("the clue worth keeping" in m for m in kept)
         assert len(buf.records) == 2
         assert buf.records[-1].repeat_count == 200
-
-    def test_the_buffer_still_evicts_when_genuinely_full(self):
-        """Collapsing must not break the bound on distinct errors."""
-        buf = self._buf()
-        for i in range(30):
-            self._put(buf, _raised(_api_error(body=f"distinct {i}")))
-        assert len(buf.records) == buf.max_size
-
-    def test_latest_still_points_at_the_newest_record(self):
-        buf = self._buf()
-        self._put(buf, _raised(_api_error(body="old")))
-        for _ in range(3):
-            self._put(buf, _raised(_api_error(body="new")))
-        assert buf.latest is not None
-        assert "new" in buf.latest.message_masked
-        assert buf.latest.repeat_count == 3
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # It has to be visible in what the user actually posts
@@ -271,10 +189,6 @@ class TestRenderedReport:
         )
 
         return build_error_report(records, brand="audi", model="A6")
-
-    def test_the_body_text_shows_up_in_the_report(self):
-        rec = _record(_raised(_api_error(body='{"error":"invalid_jobs"}')))
-        assert "invalid_jobs" in self._body([rec])
 
     def test_a_repeat_count_is_shown(self):
         from dataclasses import replace

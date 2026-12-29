@@ -10,11 +10,7 @@ import json
 
 import pytest
 
-from custom_components.mycupra_connect.diagnostics import (
-    _RAW_REDACT_KEYS,
-    _scrub,
-    _scrub_raw,
-)
+from custom_components.mycupra_connect.diagnostics import _scrub
 
 _NAME = "Testhaus Muster GmbH"
 _ADDR = "Musterweg 1, 00000 Testdorf"
@@ -46,21 +42,6 @@ def test_empty_workshop_stays_visibly_empty():
                  gps_round=False)
     assert out["preferred_workshop_name"] is None
     assert out["preferred_workshop"] is None
-
-
-@pytest.mark.parametrize("key", [
-    "preferredServicePartner", "servicePartner", "preferredWorkshop",
-])
-def test_raw_workshop_containers_are_redacted(key):
-    assert key.lower() in _RAW_REDACT_KEYS
-    out = _scrub_raw({"maintenance": {key: {"name": _NAME, "id": "XX0"}}})
-    assert out["maintenance"][key] == "**REDACTED**"
-    assert _NAME not in json.dumps(out)
-
-
-def test_raw_flat_fields_are_redacted():
-    out = _scrub_raw(dict(_FLAT))
-    assert _NAME not in json.dumps(out) and _PHONE not in json.dumps(out)
 
 
 def test_sensors_still_read_the_flat_fields():

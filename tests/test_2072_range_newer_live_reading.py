@@ -18,10 +18,6 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from custom_components.mycupra_connect.cariad._channel_merge import merge_channels
-from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-    _walk_fields,
-    map_dataset_to_vehicle_data,
-)
 from custom_components.mycupra_connect.cariad.models import VehicleData
 from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
@@ -210,27 +206,6 @@ def test_hybrid_in_the_stored_snapshot_blocks_the_rule() -> None:
 
 
 # --- the mapper marks the portal range's own time ------------------------------
-
-def _mapped(item: dict[str, str]) -> VehicleData:
-    ts: dict[str, float] = {}
-    syn: dict[str, set[str]] = {}
-    inh: set[str] = set()
-    flat = _walk_fields({"data": [item]}, ts, syn, {}, {}, None, inh, set())
-    return map_dataset_to_vehicle_data(
-        flat, VehicleData(vin="X"), ts, syn, {}, {}, inh, set()
-    )
-
-
-def test_mapper_marks_an_own_range_time_and_leaves_the_stamp_alone() -> None:
-    own = _mapped({"dataFieldName": "range", "value": "700",
-                   "timestampUtc": "2026-11-27T08:11:59Z"})
-    assert own.range_km == 700
-    assert own.field_captured_inherited.get("range_km") is False
-    assert "range_km" in own.field_captured_ts
-    bare = _mapped({"dataFieldName": "range", "value": "700"})
-    assert "range_km" not in bare.field_captured_inherited
-    assert "range_km" not in bare.field_captured_ts
-
 
 def test_a_newer_portal_total_range_is_not_a_live_reading() -> None:
     """A batch-owned candidate never replaces the portal's own headline."""

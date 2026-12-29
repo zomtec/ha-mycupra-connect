@@ -40,22 +40,6 @@ def _coord(*, climate: bool | None, aux: bool | None) -> VagConnectCoordinator:
     return coord
 
 
-class TestAuxOnlyRoute:
-    @pytest.mark.asyncio
-    async def test_start_routes_to_aux_when_climatisation_absent(self) -> None:
-        coord = _coord(climate=False, aux=True)
-        await coord.async_start_climatisation(VIN)
-        coord.async_start_aux_heating.assert_awaited_once_with(VIN)
-        coord._cariad_cmd_optimistic.assert_not_awaited()
-
-    @pytest.mark.asyncio
-    async def test_stop_routes_to_aux_when_climatisation_absent(self) -> None:
-        coord = _coord(climate=False, aux=True)
-        await coord.async_stop_climatisation(VIN)
-        coord.async_stop_aux_heating.assert_awaited_once_with(VIN)
-        coord._cariad_cmd_optimistic.assert_not_awaited()
-
-
 class TestNormalPathUnchanged:
     @pytest.mark.parametrize("climate", [True, None])
     @pytest.mark.asyncio

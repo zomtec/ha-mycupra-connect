@@ -16,10 +16,6 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from custom_components.mycupra_connect.cariad._channel_merge import merge_channels
-from custom_components.mycupra_connect.cariad.auth._website_authproxy import (
-    map_charging_to_vehicle_data,
-    map_maintenance_to_vehicle_data,
-)
 from custom_components.mycupra_connect.cariad.models import VehicleData
 from custom_components.mycupra_connect.coordinator import _capture_age_s
 
@@ -75,50 +71,6 @@ def test_merge_tolerates_datetime_and_iso_mixed_typing() -> None:
     merged = merge_channels([("mbb", bff), ("website_authproxy", vwde)])
     assert merged.last_seen_at == _VWDE_FRESH
     assert merged.field_sources["last_seen_at"] == "website_authproxy"
-
-
-def test_vwde_charging_mapper_sets_last_seen_from_newest_block_ts() -> None:
-    """The charging mapper anchors last_seen_at on the NEWEST carCapturedTimestamp
-    across batteryStatus/chargingStatus/plugStatus (BFF-shaped blocks)."""
-    payload = {"data": {
-        "batteryStatus": {"currentSOC_pct": 77,
-                          "carCapturedTimestamp": "2026-09-14T08:00:00Z"},
-        "chargingStatus": {"chargingState": "readyForCharging",
-                           "carCapturedTimestamp": "2026-09-14T09:00:00Z"},
-        "plugStatus": {"plugConnectionState": "connected",
-                       "carCapturedTimestamp": "2026-09-14T07:00:00Z"},
-    }}
-    d = map_charging_to_vehicle_data(payload, VehicleData(vin="X"))
-    assert d.last_seen_at == "2026-09-14T09:00:00Z"  # the newest block wins
-
-
-def test_vwde_maintenance_mapper_sets_last_seen_and_keeps_dedicated_field() -> None:
-    """The maintenance mapper feeds last_seen_at from carCapturedTimestamp while
-    leaving the dedicated maintenance_report_captured_at untouched."""
-    payload = {"data": {
-        "carCapturedTimestamp": "2026-06-22T18:20:30Z",
-        "mileage_km": 162062,
-    }}
-    d = map_maintenance_to_vehicle_data(payload, VehicleData(vin="X"))
-    assert d.maintenance_report_captured_at == "2026-06-22T18:20:30Z"
-    assert d.last_seen_at == "2026-06-22T18:20:30Z"
-
-
-def test_vwde_mappers_accumulate_newest_across_payloads() -> None:
-    """Charging then maintenance on the same VehicleData: last_seen_at ends on the
-    freshest capture across BOTH payloads (advance-only), never regressing."""
-    d = VehicleData(vin="X")
-    map_charging_to_vehicle_data(
-        {"data": {"batteryStatus": {"currentSOC_pct": 50,
-                                    "carCapturedTimestamp": "2026-09-14T09:00:00Z"}}},
-        d,
-    )
-    # older maintenance capture must NOT roll last_seen_at backwards
-    map_maintenance_to_vehicle_data(
-        {"data": {"carCapturedTimestamp": "2026-09-10T00:00:00Z", "mileage_km": 1}},
-        d,
-    )
-    assert d.last_seen_at == "2026-09-14T09:00:00Z"
 
 
 def test_capture_age_reflects_fresh_value_after_merge() -> None:

@@ -46,15 +46,6 @@ _TWINS: dict[tuple[str, str], tuple[str, bool]] = {
 }
 
 
-# Diagnostics of the cloud clients that a companion entry never fills: the
-# push event stream, the cloud API field observer and the cloud wake counter.
-_CLOUD_ONLY: frozenset[tuple[str, str]] = frozenset({
-    ("event", "push_event"),
-    ("sensor", "api_observer_findings"),
-    ("sensor", "wake_count_today"),
-})
-
-
 # Climate entities the Companion's climate entity replaced: the climate and
 # window heating switches, the start mode select and sensor, and the desired
 # temperature number. Not created on a Companion entry, and an entry left by
@@ -66,11 +57,6 @@ RETIRED_COMPANION_CLIMATE: frozenset[tuple[str, str]] = frozenset({
     ("number", "target_temperature"),
     ("sensor", "climate_start_mode"),
 })
-
-
-def is_cloud_only(coordinator: Any, platform: str, key: str) -> bool:
-    """True for a cloud-client diagnostic on a companion entry, which stays empty."""
-    return (platform, key) in _CLOUD_ONLY and bool(coordinator.is_companion())
 
 
 def has_control_twin(
@@ -85,8 +71,7 @@ def has_control_twin(
         return False
     client = coordinator._cariad_client
     return bool(
-        coordinator.command_capability_supported(vin, command) is not False
-        and client is not None
+        client is not None
         and hasattr(client, command)
         and coordinator.command_method_available(command)
     )

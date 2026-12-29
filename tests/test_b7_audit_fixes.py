@@ -17,7 +17,6 @@ exact behaviour the fix changed so it can't silently regress:
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from unittest.mock import AsyncMock, MagicMock
 
 
 # ── P0-2a — parking_city redaction ──────────────────────────────────────────
@@ -58,33 +57,6 @@ class TestPositionAgeDatetime:
 
 # ── P1-4 — official merge never regresses the odometer ──────────────────────
 
-class TestOfficialMergeOdometerGuard:
-    def _coord_with_official(self, official_odo):
-        import custom_components.mycupra_connect.coordinator as coord_mod
-        from custom_components.mycupra_connect.cariad.models import VehicleData
-        coord = coord_mod.VagConnectCoordinator.__new__(coord_mod.VagConnectCoordinator)
-        official = VehicleData(vin="VINX")
-        official.odometer_km = official_odo
-        client = MagicMock()
-        client.official_live_read = AsyncMock(return_value=official)
-        coord._cariad_client = client
-        return coord
-
-    def test_staler_official_odometer_does_not_regress(self):
-        import asyncio
-        coord = self._coord_with_official(45000)  # staler / lower
-        enriched = {"odometer_km": 45010, "field_sources": {}}  # fresher / higher
-        asyncio.run(coord._merge_official_live("VINX", enriched))
-        assert enriched["odometer_km"] == 45010  # kept, not jumped backwards
-
-    def test_official_fills_odometer_gap(self):
-        import asyncio
-        coord = self._coord_with_official(45000)
-        enriched = {"field_sources": {}}  # primary had no odometer
-        asyncio.run(coord._merge_official_live("VINX", enriched))
-        assert enriched["odometer_km"] == 45000  # gap-filled
-
-
 # ── P1-5 — charged-energy totalizer clamped monotonic ───────────────────────
 
 class TestChargedEnergyMonotonic:
@@ -111,38 +83,6 @@ class TestChargedEnergyMonotonic:
 
 # ── P1-6 — tyre-pressure warning polarity ───────────────────────────────────
 
-def _tyre_warning(status: str):
-    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-    client = VWEUClient.__new__(VWEUClient)
-    client._vehicle_metadata = {}
-    client._tokens = None
-    client._spin = ""
-    raw = {"tyrePressure": {"tyrePressureStatus": {"value": {"overallStatus": status}}}}
-    return client._parse_status("VINX", raw, parking={}).tire_pressure_warning
-
-
-class TestTyrePressurePolarity:
-    def test_absent_telemetry_never_lights_red(self):
-        # the bug: any non-allowlisted token → True → fake red on a fault-free car.
-        for status in ("unavailable", "unknown", "notSupported", "invalid", "na"):
-            assert _tyre_warning(status) is not True, status
-
-    def test_ok_states_are_false(self):
-        assert _tyre_warning("ok") is False
-        assert _tyre_warning("normal") is False
-
-    def test_real_fault_is_true(self):
-        assert _tyre_warning("warning") is True
-        assert _tyre_warning("alert") is True
-
-
 # ── P1-7 — SEAT/CUPRA trip statistics ───────────────────────────────────────
-
-def test_trip_stats_brands_includes_seat_cupra():
-    from custom_components.mycupra_connect.sensor import _TRIP_STATS_BRANDS
-    assert {"seat", "cupra"} <= _TRIP_STATS_BRANDS
-    # regression guard: the brands that already had it stay.
-    assert {"audi", "volkswagen", "skoda"} <= _TRIP_STATS_BRANDS
-
 
 # ── Commit I — Škoda-official parser expansion ──────────────────────────────

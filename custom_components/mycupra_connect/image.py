@@ -481,8 +481,6 @@ def _write_file(path: str, content: bytes) -> None:
         f.write(content)
 
 
-
-
 # v2.23.3 — the fixed Audi/VW GraphQL render viewpoints ship a localised name
 # under entity.image.<entity_suffix> in all 12 locales, so wire them to a
 # translation_key. Without this they used view_description, a hardcoded GERMAN

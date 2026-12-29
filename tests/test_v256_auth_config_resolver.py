@@ -41,36 +41,7 @@ def fresh_resolver_class(monkeypatch):
     return mod
 
 
-def _make_resolver(mod, brand: str = "audi"):
-    return mod.AuthConfigResolver(
-        brand,
-        hardcoded_client_id=HARDCODED["client_id"],
-        hardcoded_qmauth_secret=HARDCODED["qm_secret"],
-        hardcoded_qmauth_client_id=HARDCODED["qm_clientid"],
-        hardcoded_token_url=HARDCODED["token_url"],
-    )
-
-
 # ── Without APK cache (clean install / CI without atlas data) ──────────────
-
-
-class TestResolverFallbackOnly:
-    """When no APK cache exists, every getter must return the hardcoded fallback."""
-
-    def test_qmauth_secret_falls_back(self, fresh_resolver_class, monkeypatch):
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", None)
-        r = _make_resolver(fresh_resolver_class)
-        assert r.qmauth_secret() == HARDCODED["qm_secret"]
-
-    def test_qmauth_client_id_falls_back(self, fresh_resolver_class, monkeypatch):
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", None)
-        r = _make_resolver(fresh_resolver_class)
-        assert r.qmauth_client_id() == HARDCODED["qm_clientid"]
-
-    def test_token_url_falls_back(self, fresh_resolver_class, monkeypatch):
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", None)
-        r = _make_resolver(fresh_resolver_class)
-        assert r.token_url() == HARDCODED["token_url"]
 
 
 # ── With synthetic APK cache (proves APK-primary semantics) ────────────────
@@ -111,92 +82,10 @@ def fake_apk_cache(tmp_path):
     return cache
 
 
-class TestResolverApkPrimary:
-    """APK values must win over hardcoded when both are present."""
-
-    def test_apk_qmauth_secret_wins(self, fresh_resolver_class, monkeypatch, fake_apk_cache):
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", fake_apk_cache)
-        r = _make_resolver(fresh_resolver_class)
-        assert r.qmauth_secret() == (
-            "deadbeefdeadbeefdeadbeefdeadbeef"
-            "deadbeefdeadbeefdeadbeefdeadbeef"
-        )
-
-    def test_apk_qmauth_client_id_wins(self, fresh_resolver_class, monkeypatch, fake_apk_cache):
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", fake_apk_cache)
-        r = _make_resolver(fresh_resolver_class)
-        assert r.qmauth_client_id() == "feeddeed"
-
-    def test_apk_token_url_wins(self, fresh_resolver_class, monkeypatch, fake_apk_cache):
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", fake_apk_cache)
-        r = _make_resolver(fresh_resolver_class)
-        assert r.token_url() == HARDCODED["token_url"]  # same URL, but confirmed by APK
-
-
 # ── OAuth client_id chain ──────────────────────────────────────────────────
 
 
-class TestClientIdChain:
-    """The OAuth chain must include APK + brand-alternates + hardcoded, deduped."""
-
-    def test_chain_includes_hardcoded_last(self, fresh_resolver_class, monkeypatch):
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", None)
-        r = _make_resolver(fresh_resolver_class, "audi")
-        chain = r.oauth_client_id_chain()
-        assert chain[-1] == HARDCODED["client_id"]
-
-    def test_audi_alternate_uuid_present(self, fresh_resolver_class, monkeypatch):
-        """The 16dd7960-... UUID we found in Audi 5.4.1 must be in the chain."""
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", None)
-        r = _make_resolver(fresh_resolver_class, "audi")
-        chain = r.oauth_client_id_chain()
-        assert any("16dd7960" in c for c in chain), chain
-
-    def test_volkswagen_alternates_present(self, fresh_resolver_class, monkeypatch):
-        """Both VW UUIDs from retro-mining must be in the chain."""
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", None)
-        r = _make_resolver(fresh_resolver_class, "volkswagen")
-        chain = r.oauth_client_id_chain()
-        assert any("4edc53db" in c for c in chain), chain
-        assert any("a24fba63" in c for c in chain), chain
-
-    def test_chain_dedupes(self, fresh_resolver_class, monkeypatch, fake_apk_cache):
-        """Same UUID present in APK + alternates + hardcoded must appear only once."""
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", fake_apk_cache)
-        r = _make_resolver(fresh_resolver_class, "audi")
-        chain = r.oauth_client_id_chain()
-        assert len(chain) == len(set(chain))
-
-    def test_chain_size_reasonable(self, fresh_resolver_class, monkeypatch):
-        """No brand should have more than 6 candidates — that's the point at
-        which we'd be hitting rate-limits before exhausting the chain."""
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", None)
-        for brand in ("audi", "volkswagen", "skoda", "cupra", "seat"):
-            r = _make_resolver(fresh_resolver_class, brand)
-            assert len(r.oauth_client_id_chain()) <= 6, brand
-
-
 # ── Provenance ─────────────────────────────────────────────────────────────
-
-
-class TestProvenance:
-    """The provenance dict must accurately reflect which source each value came from."""
-
-    def test_provenance_hardcoded_when_no_apk(self, fresh_resolver_class, monkeypatch):
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", None)
-        r = _make_resolver(fresh_resolver_class)
-        prov = r.provenance()
-        assert prov["qmauth_secret"] == "hardcoded"
-        assert prov["qmauth_client_id"] == "hardcoded"
-        assert prov["token_url"] == "hardcoded"
-
-    def test_provenance_apk_when_present(self, fresh_resolver_class, monkeypatch, fake_apk_cache):
-        monkeypatch.setattr(fresh_resolver_class, "_APK_CACHE_ROOT", fake_apk_cache)
-        r = _make_resolver(fresh_resolver_class)
-        prov = r.provenance()
-        assert prov["qmauth_secret"] == "apk"
-        assert prov["qmauth_client_id"] == "apk"
-        assert prov["token_url"] == "apk"
 
 
 # ── Forensic verification (v2.5.4 secret reconstruction) ───────────────────

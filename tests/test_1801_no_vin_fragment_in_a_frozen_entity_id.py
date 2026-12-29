@@ -38,31 +38,7 @@ from __future__ import annotations
 
 import inspect
 
-from custom_components.mycupra_connect import entity_base, event as event_mod
-
-
-def test_the_event_entity_waits_for_the_first_poll() -> None:
-    """The fix, read where it is made."""
-    src = inspect.getsource(event_mod.async_setup_entry)
-    assert "if not vehicle:" in src, (
-        "the event entity no longer waits for data, so it can spawn before "
-        "the device can be named and freeze a VIN fragment into its id again"
-    )
-    assert "return []" in src
-
-
-def test_it_is_not_gated_on_a_particular_field() -> None:
-    """The distinction that keeps the event stream's purpose intact: it waits
-    for a poll, not for a value. Gating it on, say, a charging field would
-    silently remove the event entity from cars that never report one."""
-    src = inspect.getsource(event_mod.async_setup_entry)
-    marker = src.index("if not vehicle:")
-    guard = src[marker:marker + 120]
-    for field in ("battery_soc", "is_charging", "model", "odometer"):
-        assert field not in guard, (
-            f"the event entity is now gated on {field!r}; it must wait for a "
-            "poll, not for a particular reading"
-        )
+from custom_components.mycupra_connect import entity_base
 
 
 def test_the_vin_fallback_is_still_there() -> None:

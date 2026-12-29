@@ -142,7 +142,7 @@ def _restore_block_statements() -> list[ast.stmt]:
     # dedent first: getsource on a METHOD keeps its class indentation, and
     # ast.parse raises IndentationError on it. A failure there reads exactly
     # like "the call is missing", which is the instrument lying about the code.
-    src = textwrap.dedent(inspect.getsource(VagConnectCoordinator.async_setup))
+    src = textwrap.dedent(inspect.getsource(VagConnectCoordinator._async_connect_phone))
     tree = ast.parse(src)
     for node in ast.walk(tree):
         body = getattr(node, "body", None)

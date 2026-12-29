@@ -7,32 +7,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-    _RAW_FIELD_CAP,
-    map_dataset_to_vehicle_data,
-)
-from custom_components.mycupra_connect.cariad.models import VehicleData
 from custom_components.mycupra_connect.sensor import VagConnectSensor, VagSensorDescription
-
-
-def _map(fields: dict[str, str]) -> VehicleData:
-    return map_dataset_to_vehicle_data(fields, VehicleData(vin="X"))
-
-
-class TestParserRawCapture:
-    def test_unmapped_fields_captured_with_values(self) -> None:
-        d = _map({"soc": "80", "totally_unknown_x": "42", "another_unknown": "hi"})
-        assert d.battery_soc == 80                      # mapped → consumed
-        assert "soc" not in d.raw_unmapped_fields       # not surfaced as raw
-        assert d.raw_unmapped_fields["totally_unknown_x"] == "42"
-        assert d.raw_unmapped_fields["another_unknown"] == "hi"
-
-    def test_all_mapped_leaves_raw_empty(self) -> None:
-        assert _map({"soc": "80"}).raw_unmapped_fields == {}
-
-    def test_cap_respected(self) -> None:
-        fields = {f"unknown_{i:04d}": str(i) for i in range(_RAW_FIELD_CAP + 50)}
-        assert len(_map(fields).raw_unmapped_fields) == _RAW_FIELD_CAP
 
 
 def _coord(raw: dict[str, str]) -> MagicMock:

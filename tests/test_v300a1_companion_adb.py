@@ -246,7 +246,7 @@ class TestWriteQuarantine:
         # Even with a matching version, an unverified preset must refuse to tap.
         now, _ = _clock()
         t = _FakeTransport(version="anything", dump=VW_SCREEN)
-        ch = CompanionChannel(t, PRESETS["audi"], time_fn=now)
+        ch = CompanionChannel(t, PRESETS["cupra"], time_fn=now)
         await ch.read()
         assert ch.writes_enabled is False
         with pytest.raises(CompanionWriteBlocked):
@@ -427,7 +427,7 @@ class TestCompanionClient:
         from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
         t = _FakeTransport(version="x", dump=VW_SCREEN)
-        c = self._client(t, brand="audi")
+        c = self._client(t, brand="cupra")
         await c.get_status("WVWZZZAUZFW000000")  # decide writes
         with pytest.raises(VehicleCommandError):
             await c.command_start_climate("WVWZZZAUZFW000000")
@@ -488,7 +488,7 @@ class TestCoordinatorGuards:
         assert c.command_method_available("command_lock") is True
 
     def test_s1_unverified_brand_is_read_only(self) -> None:
-        c = self._coord(brand="audi", client=self._companion_client("audi"))
+        c = self._coord(brand="cupra", client=self._companion_client("audi"))
         assert c.is_read_only() is True
 
     def test_s1_vw_command_maps_can_expose_commands_unless_user_read_only(self) -> None:
@@ -501,8 +501,8 @@ class TestCoordinatorGuards:
 # ── preset integrity ────────────────────────────────────────────────────────
 
 class TestPresetIntegrity:
-    def test_all_five_brands_present(self) -> None:
-        assert set(PRESETS) == {"volkswagen", "audi", "skoda", "seat", "cupra"}
+    def test_only_cupra_and_its_reference_are_left(self) -> None:
+        assert set(PRESETS) == {"volkswagen", "cupra"}
 
     def test_exactly_one_brand_is_verified(self) -> None:
         verified = [b for b, p in PRESETS.items() if p.verified]

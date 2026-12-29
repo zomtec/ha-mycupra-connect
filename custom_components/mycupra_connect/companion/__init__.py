@@ -4,8 +4,7 @@
 
 The source that the setup offers. It drives the official manufacturer Android app on a spare, signed-in phone over
 ADB and reads the displayed values off the screen. Because it is the real app
-on a real device, it needs no separate login, stores no credentials, and is a
-last-resort two-way path on cars where every network channel is read-only.
+on a real device, it needs no separate login and stores no credentials.
 
 Design notes and honesty markers live in the individual modules. The short
 version:
@@ -16,10 +15,9 @@ version:
   content-description where the app exposes them, falling back to localized
   visible labels. That label fallback is why the app language has to be German
   or English for now, exactly like the prior-art projects in this space.
-- Volkswagen is the only brand we can test in-house (a Golf GTE). Audi, Škoda,
-  SEAT and CUPRA ship as ``verified=False`` presets: the structure is there,
-  but the field selectors are best-effort until a real uiautomator dump from
-  that brand's app confirms them. An unverified preset reads what it can and
+- The Volkswagen preset was tested on real cars by the original project and is
+  kept as the reference. CUPRA is ``verified=False``: the field selectors are
+  best-effort until a real uiautomator dump of My CUPRA confirms them. An unverified preset reads what it can and
   refuses writes, rather than guessing a tap onto the wrong button.
 """
 from __future__ import annotations

@@ -100,14 +100,6 @@ def _registered(entry_id: str = ENTRY_ID) -> _Registry:
     return _Registry({("sensor", uid): ("sensor.tayron_fuel_range", entry_id)})
 
 
-def test_existing_fuel_range_sensor_is_built_although_equal(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    keys = _built_keys(_COMBUSTION, monkeypatch, _registered())
-    assert "combustion_range_km" in keys
-    assert "range_km" in keys
-
-
 def test_car_without_the_sensor_keeps_the_deduplication(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

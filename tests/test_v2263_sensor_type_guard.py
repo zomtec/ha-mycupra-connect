@@ -75,38 +75,3 @@ class TestSensorTypeGuard:
 
 
 # ── target-SoC gap-fill from the battery-care threshold ─────────────────────
-
-class TestTargetSocFallback:
-    """Cars that report only a battery-care ceiling still get a charge target.
-
-    Some exports (the Audi Q4 e-tron is the known case) carry
-    battery_care_mode.charge_bcam_threshold and no settings.target_soc, so the
-    headline target sensor was never populated even though the car has a
-    ceiling. Gap-fill only: an explicit target always wins.
-    """
-
-    @staticmethod
-    def _map(fields: dict[str, str]):
-        from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-            map_dataset_to_vehicle_data,
-        )
-        from custom_components.mycupra_connect.cariad.models import VehicleData
-
-        return map_dataset_to_vehicle_data(fields, VehicleData(vin="X"))
-
-    def test_threshold_fills_an_empty_target(self) -> None:
-        d = self._map({"battery_care_mode.charge_bcam_threshold": "80"})
-        assert d.target_soc == 80
-        assert d.battery_care_target_soc_pct == 80  # still exposed separately
-
-    def test_explicit_target_wins(self) -> None:
-        d = self._map({
-            "settings.target_soc": "90",
-            "battery_care_mode.charge_bcam_threshold": "80",
-        })
-        assert d.target_soc == 90
-        assert d.battery_care_target_soc_pct == 80
-
-    def test_no_threshold_leaves_target_empty(self) -> None:
-        d = self._map({"battery_state_report.soc": "55"})
-        assert d.target_soc is None

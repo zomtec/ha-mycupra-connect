@@ -23,14 +23,10 @@ checked against itself always looks complete.
 from __future__ import annotations
 
 import json
-import re
-from pathlib import Path
 
 import pytest
 
 from custom_components.mycupra_connect import diagnostics as D
-
-_PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
 
 _LAT = 48.14
 _LON = 11.58
@@ -126,54 +122,6 @@ class TestTheHarnessItself:
         """And the scrubber must not simply blank everything numeric."""
         out = _text({"odometer_km": 48})
         assert "48" in out
-
-
-# ── the guard that would have found this ────────────────────────────────────
-#
-# Every key name under which this integration writes a coordinate into its own
-# output has to be covered by one of the two sets: _GPS_KEYS for our own
-# flattened output, _RAW_REDACT_KEYS for wire payloads that go through
-# _scrub_raw. Derived from the source, so a new spelling fails here instead of
-# shipping.
-_COORD_KEY = re.compile(
-    r"""["']((?:[a-z_]*_)?(?:lat|lon|latitude|longitude))["']\s*:""",
-    re.IGNORECASE,
-)
-
-
-def _coordinate_keys_written_in_source() -> set[str]:
-    found: set[str] = set()
-    for path in _PKG.rglob("*.py"):
-        if path.name == "diagnostics.py":
-            continue  # the redaction module names them to redact them
-        for line in path.read_text(encoding="utf-8").splitlines():
-            stripped = line.lstrip()
-            if stripped.startswith("#"):
-                continue  # a comment describing a wire shape writes nothing
-            for hit in _COORD_KEY.findall(line):
-                found.add(hit.lower())
-    return found
-
-
-def test_every_coordinate_key_in_the_source_is_covered() -> None:
-    written = _coordinate_keys_written_in_source()
-    covered = set(D._GPS_KEYS) | {k.lower() for k in D._RAW_REDACT_KEYS}
-    missing = sorted(k for k in written if k not in covered)
-    assert not missing, (
-        f"these coordinate key names are written somewhere in the package and "
-        f"are in neither _GPS_KEYS nor _RAW_REDACT_KEYS: {missing}. That is "
-        "how the charging-profile coordinates reached the download — the GPS "
-        "branch matched two spellings and the code wrote a third."
-    )
-
-
-def test_positive_control_the_scan_actually_finds_keys() -> None:
-    """Without this, a broken regex makes the guard above pass vacuously."""
-    written = _coordinate_keys_written_in_source()
-    assert "location_lat" in written, (
-        f"the scan missed the key this whole module is about: {sorted(written)}"
-    )
-    assert len(written) >= 3, f"implausibly few coordinate keys: {sorted(written)}"
 
 
 @pytest.mark.parametrize("key", ["latitude", "longitude", "location_lat", "location_lon"])

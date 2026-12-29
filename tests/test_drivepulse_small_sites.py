@@ -18,55 +18,13 @@ from unittest.mock import MagicMock
 import pytest
 
 from custom_components.mycupra_connect import abrp, const, diagnostics
-from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS, VagConnectSensor
 from custom_components.mycupra_connect.trigger_detect import VehicleTransitionDetector
 
-_STAMP = "2026-11-12T08:30:00+00:00"
 _VIN = "WVWZZZFAKE0000001"
 _DEVICE = "dp-device-secret-0042"
 
 
 # --- 1. sensor freshness attributes -------------------------------------
-
-
-def _soc_entity(owner: str, *, stamped: bool) -> Any:
-    desc = next(d for d in SENSOR_DESCRIPTIONS if d.key == "battery_soc")
-    vehicle: dict[str, Any] = {
-        "battery_soc": 55,
-        "field_sources": {"battery_soc": owner},
-    }
-    if stamped:
-        vehicle["field_captured_ts"] = {"battery_soc": _STAMP}
-    ent = VagConnectSensor.__new__(VagConnectSensor)
-    ent.coordinator = MagicMock()
-    ent.coordinator.data = {"V": vehicle}
-    ent._vin = "V"
-    ent._key = desc.key
-    ent.entity_description = desc
-    return ent
-
-
-def test_held_value_with_stamp_reports_point_freshness() -> None:
-    attrs = _soc_entity("drivepulse", stamped=True)._eu_da_freshness_attributes()
-    assert attrs["data_captured_at"] == _STAMP
-    assert attrs["freshness_source"] == "point"
-
-
-def test_held_value_without_stamp_reports_dataset() -> None:
-    attrs = _soc_entity("drivepulse", stamped=False)._eu_da_freshness_attributes()
-    assert "data_captured_at" not in attrs
-    assert attrs["freshness_source"] == "dataset"
-
-
-@pytest.mark.parametrize("owner", ["eu_data_act"])
-def test_batch_owner_unchanged(owner: str) -> None:
-    attrs = _soc_entity(owner, stamped=True)._eu_da_freshness_attributes()
-    assert attrs["freshness_source"] == "point"
-
-
-@pytest.mark.parametrize("owner", ["cariad", "mbb", "skoda"])
-def test_live_owner_still_gets_nothing(owner: str) -> None:
-    assert _soc_entity(owner, stamped=True)._eu_da_freshness_attributes() == {}
 
 
 # --- 2. ABRP -------------------------------------------------------------
@@ -179,10 +137,3 @@ def test_drivepulse_links_redacted_in_scrub() -> None:
     assert _VIN not in rendered
     assert len(out[const.CONF_DRIVEPULSE_LINKS]) == 1
     assert list(out[const.CONF_DRIVEPULSE_LINKS].values()) == ["**REDACTED**"]
-
-
-def test_drivepulse_links_redacted_in_scrub_raw() -> None:
-    out = diagnostics._scrub_raw({const.CONF_DRIVEPULSE_LINKS: {_VIN: _DEVICE}})
-    rendered = json.dumps(out)
-    assert _DEVICE not in rendered
-    assert _VIN not in rendered

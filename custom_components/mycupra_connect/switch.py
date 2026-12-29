@@ -11,7 +11,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .companion.entity_twins import drop_retired_climate
-from .const import CONF_BRAND
 from .coordinator import VagConnectCoordinator
 from .entity_base import (
     VagConnectEntity,
@@ -42,7 +41,6 @@ async def async_setup_entry(
     client = coordinator._cariad_client
 
     def _supported(vin: str, command_id: str) -> bool:
-        cap_supported = coordinator.command_capability_supported(vin, command_id) is not False
         # Same guard as the other command platforms: a companion client maps
         # only the controls its brand preset confirms.
         client_has_method = (
@@ -50,41 +48,13 @@ async def async_setup_entry(
             and hasattr(client, command_id)
             and coordinator.command_method_available(command_id)
         )
-        return cap_supported and client_has_method
+        return client_has_method
 
     def _build_for_vin(vin: str, vehicle: dict) -> list:
         entities: list = []
         drop_unsendable_controls(hass, coordinator, "switch", vin)
-        # No toggle beside the companion's lock entity, which can ask for the S-PIN.
-        if _supported(vin, "command_lock") and not coordinator.is_companion():
-            entities.append(VagLockSwitch(coordinator, vin))
-        if coordinator.is_companion():
-            # The climate entity runs both (its presets); see entity_twins.
-            drop_retired_climate(hass, coordinator, "switch", vin)
-        else:
-            if _supported(vin, "command_start_climate"):
-                entities.append(VagClimatisationSwitch(coordinator, vin))
-                # #922 — per-seat climate selection (stored setting). Only
-                # Audi + VW EU carry the zone flags in the rich climate payload.
-                if str(coordinator.entry.data.get(CONF_BRAND, "")).lower() in (
-                    "audi", "volkswagen",
-                ):
-                    for pos, key, icon in CLIMATE_SEAT_SWITCHES:
-                        entities.append(
-                            VagClimateSeatSelectSwitch(
-                                coordinator, vin, pos, key, icon,
-                            )
-                        )
-            # #2268 — where only climatisation stands for window heating, the
-            # switch also needs a reported window heating state (an A6 e-tron
-            # with neither refused the command). The spawner re-checks on every
-            # update, so it appears once a state arrives.
-            if _supported(vin, "command_start_window_heating") and (
-                vehicle.get("window_heating_front") is not None
-                or vehicle.get("window_heating_back") is not None
-                or not coordinator.window_heating_rests_on_climatisation(vin)
-            ):
-                entities.append(VagWindowHeatingSwitch(coordinator, vin))
+        # The climate entity runs both (its presets); see entity_twins.
+        drop_retired_climate(hass, coordinator, "switch", vin)
         if _supported(vin, "command_start_ventilation"):
             entities.append(VagVentilationSwitch(coordinator, vin))
         # Aux heating (fuel-fired Standheizung). Gated like every other switch:
@@ -150,112 +120,12 @@ async def async_setup_entry(
     register_dynamic_spawner(entry, coordinator, async_add_entities, _build_for_vin)
 
 
-class VagLockSwitch(VagConnectEntity, SwitchEntity):
-    """Door lock toggle."""
-
-    _attr_translation_key = "lock_switch"
-    _attr_icon = "mdi:car-door-lock"
-    # v1.9.1 — Phase 2 gating mirrors VagDoorLock (same backend command).
-    _command_id = "command_lock"
-
-    def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
-        super().__init__(coordinator, vin, "lock_switch")
-
-    @property
-    def is_on(self) -> bool | None:
-        return self._vehicle.get("doors_locked")
-
-    async def async_turn_on(self, **kwargs: object) -> None:
-        await self.coordinator.async_lock(self._vin)
-
-    async def async_turn_off(self, **kwargs: object) -> None:
-        await self.coordinator.async_unlock(self._vin)
-
-
-class VagClimatisationSwitch(VagConnectEntity, SwitchEntity):
-    """Pre-conditioning toggle."""
-
-    _attr_translation_key = "climatisation_switch"
-    _attr_icon = "mdi:thermometer"
-    # v1.9.1 — Phase 2 gating.
-    _command_id = "command_start_climate"
-
-    def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
-        super().__init__(coordinator, vin, "climatisation_switch")
-
-    @property
-    def is_on(self) -> bool | None:
-        # b9 regression fix — prefer the parser-computed ``climatisation_active``
-        # boolean (correct for terminal/no-data states like COMPLETED / UNKNOWN /
-        # unsupported, where a raw state deny-list wrongly read "on"); fall back to
-        # the state deny-list only when a channel leaves the boolean unset. Keeps
-        # the switch, the climate entity and the binary sensor in agreement.
-        active = self._vehicle.get("climatisation_active")
-        if active is not None:
-            return bool(active)
-        state = self._vehicle.get("climatisation_state")
-        if state is None:
-            return None
-        return str(state).lower() not in ("off", "stopped", "")
-
-    async def async_turn_on(self, **kwargs: object) -> None:
-        await self.coordinator.async_start_climatisation(self._vin)
-
-    async def async_turn_off(self, **kwargs: object) -> None:
-        await self.coordinator.async_stop_climatisation(self._vin)
-
-
-# #922 — per-seat climate pre-conditioning selection. (position, entity key,
-# icon). Audi + VW EU only; the rich climate payload carries the zone flags.
-CLIMATE_SEAT_SWITCHES: tuple[tuple[str, str, str], ...] = (
-    ("fl", "climate_seat_fl", "mdi:car-seat"),
-    ("fr", "climate_seat_fr", "mdi:car-seat"),
-    ("rl", "climate_seat_rl", "mdi:car-seat"),
-    ("rr", "climate_seat_rr", "mdi:car-seat"),
-)
-
-
-class VagClimateSeatSelectSwitch(VagConnectEntity, SwitchEntity):
-    """Which seat the next climate start heats (stored choice, not a command).
-
-    #922 — the choice lives in the entry options (per VIN), so it survives a
-    restart and an automation can set it. When the climate entity or the
-    ``start_climatisation`` service turns climate on, the coordinator reads
-    these and pre-heats exactly the chosen seats via the rich climate payload.
-    A CONFIG entity: it sends nothing by itself.
-    """
-
-    _attr_entity_category = EntityCategory.CONFIG
-
-    def __init__(
-        self, coordinator: VagConnectCoordinator, vin: str, pos: str,
-        key: str, icon: str,
-    ) -> None:
-        super().__init__(coordinator, vin, key)
-        self._attr_translation_key = key
-        self._attr_icon = icon
-        self._pos = pos
-
-    @property
-    def is_on(self) -> bool:
-        return self.coordinator.is_climate_seat_on(self._vin, self._pos)
-
-    async def async_turn_on(self, **kwargs: Any) -> None:
-        self.coordinator.set_climate_seat(self._vin, self._pos, True)
-        self.async_write_ha_state()
-
-    async def async_turn_off(self, **kwargs: Any) -> None:
-        self.coordinator.set_climate_seat(self._vin, self._pos, False)
-        self.async_write_ha_state()
-
-
 class VagChargingSwitch(VagConnectEntity, SwitchEntity):
     """Charging toggle."""
 
     _attr_translation_key = "charging_switch"
     _attr_icon = "mdi:ev-plug-type2"
     # v1.9.1 — Phase 2 gating.
-    _command_id = "command_start_charging"
 
     def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
         super().__init__(coordinator, vin, "charging_switch")
@@ -294,7 +164,6 @@ class VagBatteryCareSwitch(VagConnectEntity, SwitchEntity):
 
     _attr_translation_key = "battery_care_switch"
     _attr_icon = "mdi:battery-heart-variant"
-    _command_id = "command_set_battery_care"
 
     def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
         super().__init__(coordinator, vin, "battery_care_switch")
@@ -320,7 +189,6 @@ class VagCampingSwitch(VagConnectEntity, SwitchEntity):
 
     _attr_translation_key = "camping_switch"
     _attr_icon = "mdi:tent"
-    _command_id = "command_start_camping"
 
     def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
         super().__init__(coordinator, vin, "camping_switch")
@@ -354,7 +222,6 @@ class VagAutoUnlockPlugSwitch(VagConnectEntity, SwitchEntity):
 
     _attr_translation_key = "auto_unlock_plug_switch"
     _attr_icon = "mdi:ev-plug-type2"
-    _command_id = "command_set_auto_unlock_plug"
 
     def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
         super().__init__(coordinator, vin, "auto_unlock_plug_switch")
@@ -369,29 +236,6 @@ class VagAutoUnlockPlugSwitch(VagConnectEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: object) -> None:
         await self.coordinator.async_set_auto_unlock_plug(self._vin, False)
-
-
-class VagWindowHeatingSwitch(VagConnectEntity, SwitchEntity):
-    """Window heating on/off."""
-
-    _attr_translation_key = "window_heating_switch"
-    _attr_icon = "mdi:car-windshield"
-    # v1.9.1 — Phase 2 gating.
-    _command_id = "command_start_window_heating"
-
-    def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
-        super().__init__(coordinator, vin, "window_heating_switch")
-
-    @property
-    def is_on(self) -> bool | None:
-        val = self._vehicle.get("window_heating_front")
-        return bool(val) if val is not None else None
-
-    async def async_turn_on(self, **kwargs: object) -> None:
-        await self.coordinator.async_start_window_heating(self._vin)
-
-    async def async_turn_off(self, **kwargs: object) -> None:
-        await self.coordinator.async_stop_window_heating(self._vin)
 
 
 class VagDepartureTimerSwitch(VagConnectEntity, SwitchEntity):
@@ -429,7 +273,6 @@ class VagVentilationSwitch(VagConnectEntity, SwitchEntity):
 
     _attr_translation_key = "ventilation_switch"
     _attr_icon = "mdi:fan"
-    _command_id = "command_start_ventilation"
 
     def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
         super().__init__(coordinator, vin, "ventilation_switch")
@@ -462,7 +305,6 @@ class VagActiveVentilationSwitch(VagConnectEntity, SwitchEntity):
 
     _attr_translation_key = "active_ventilation_switch"
     _attr_icon = "mdi:fan"
-    _command_id = "command_start_active_ventilation"
 
     def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
         super().__init__(coordinator, vin, "active_ventilation_switch")
@@ -499,7 +341,6 @@ class VagAuxHeatingSwitch(VagConnectEntity, SwitchEntity):
 
     _attr_translation_key = "aux_heating_switch"
     _attr_icon = "mdi:fire"
-    _command_id = "command_start_aux_heating"
 
     def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
         super().__init__(coordinator, vin, "aux_heating_switch")
@@ -568,7 +409,6 @@ class VagCompanionClimateSettingSwitch(VagConnectEntity, SwitchEntity):
         self._attr_translation_key = key
         self._attr_icon = icon
         self._field = field
-        self._command_id = command_id
         self._command = command_id  # non-optional copy for the command call
 
     @property
@@ -608,8 +448,6 @@ def _companion_read_switches(
     coordinator: VagConnectCoordinator, entry: ConfigEntry,
 ) -> list[SwitchEntity]:
     """One switch per nav read the entry's brand preset has."""
-    if not coordinator.is_companion():
-        return []
     from .companion.presets import PRESETS  # noqa: PLC0415
     from .const import CONF_BRAND  # noqa: PLC0415
 

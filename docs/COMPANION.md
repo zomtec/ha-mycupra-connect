@@ -87,7 +87,7 @@ controls. The whole contract is **screen in, taps out**.
 - **No root, no tokens, no traffic.** The Companion does not read the app's storage or
   credentials, does not intercept network traffic and stores no VW login. The phone is
   already signed in. The entry stores the ADB key (`<config>/.storage/mycupra_connect_adbkey`), and any add-on or agent token.
-- **Why it exists.** Volkswagen's backends are increasingly closed to third parties, and the EU Data Act portal delivers a thin slice of data (no GPS and no commands on VW EU cars). On the cars this fork targets, the app shows more than those channels and accepts commands they do not. The Companion is a last-resort channel for that.
+- **Why it exists.** The manufacturer's backends are increasingly closed to third parties. The app keeps working, shows more than the open channels and accepts commands.
 - **Trade-offs.** It is slow (a walk takes seconds to tens of seconds), fragile against
   app updates (hence the version gates in [3.6](#36-the-command-pipeline)), it needs a
   phone that stays reachable, and its commands spend the car's request budget
@@ -98,11 +98,9 @@ controls. The whole contract is **screen in, taps out**.
 These are the rules the code is held to. They explain most of the behaviour below.
 
 1. **Screen in, taps out.** Besides screen navigation the Companion only does the transport and app-lifecycle work listed in [3.9](#39-transports): waking the display, starting or force-stopping the app, reading the app's resource table, a temporary dump file, and for a 4.8.1 departure edit a temporary accessibility helper. A read taps only the navigation needed to reach a screen and presses BACK to leave.
-2. **A separate stream.** Companion values feed the same fields the VW cloud parser
-   (`cariad/api/vw_eu.py`) fills for the same value, and never a field that only the
-   EU Data Act portal fills. Cloud and EU Data Act parsers are not changed for the
-   Companion; the few shared-code fixes are listed in the changelog. Where the cloud has no equivalent (departure-timer weekdays, charging
-   locations) the Companion has its own fields.
+2. **One data model.** Companion values feed the fields of `VehicleData`
+   (`cariad/models.py`), which come from the original project. Where that has no equivalent
+   (departure-timer weekdays, charging locations) the Companion has its own fields.
 3. **Read before tap, read back after tap.** Every control is verified on screen. A screen that is not the expected one stops the walk, and a staged change is cancelled where the cleanup succeeds, so it is not carried into the next command. A mismatch stops further action; a request that an earlier tap already sent (a moved climate dial) cannot be recalled.
 4. **No device pixels.** Tap points come from nodes in the live dump and from the dp
    scale measured on that phone, never from coordinates measured on one device. This was
@@ -237,7 +235,7 @@ the Read switches, intervals and Reset stay in **Configuration**.
 | Next Service, Service In | sensors | Distance and days to the next service; oil service where the app shows it. |
 | Warning Active, Vehicle Warning Messages | binary sensor, sensor | Warning header and the categories that carry a warning. |
 | Auto Unlock When Charged | binary sensor | The vehicle-wide *Automatically release AC connector*. |
-| Max AC Charge Current | sensor (Diagnostic) | The vehicle-wide *Reduced AC charging current*: `REDUCED` when the switch is on, `MAXIMUM` when it is off, the same values the EU Data Act portal sends. |
+| Max AC Charge Current | sensor (Diagnostic) | The vehicle-wide *Reduced AC charging current*: `REDUCED` when the switch is on, `MAXIMUM` when it is off. |
 | Charge Target | number (Controls) | Vehicle Settings also holds *Charging up to*, read on **every** poll (it can change in the app at any time). |
 
 **Climate** (*Read climate detail*, *Read climate settings*)
@@ -298,16 +296,13 @@ All three are in the device's Configuration section: they maintain the data and 
 
 Moving the three controls out of Configuration changes no names, unique ids or entity ids.
 
-- **Unique ids** of companion entities are `{vin}_companion_{key}`, a namespace of their own, so a car
-  that is also set up through the EU Data Act portal does not drop the Companion's entities as
-  duplicates. A one-time migration kept existing entity ids and history.
+- **Unique ids** of companion entities are `{vin}_companion_{key}`, a namespace of their own.
+  A one-time migration kept existing entity ids and history.
 - **Entity ids** of newly created companion entities carry the tag `adb` (`sensor.tiguan_adb_battery_level`)
-  so they cannot be mistaken for the cloud entry's `sensor.tiguan_battery_level`. Entity **names** carry
+  so they cannot be mistaken for the entities of another integration for the same car. Entity **names** carry
   no tag. Entities created earlier keep their ids.
 - Entities on the *MyCupra Connect Settings* device can have either `adb_settings_…` or
   `vw_group_connect_settings_…` ids, depending on when they were created. They are the same device.
-- Cloud-only diagnostics (push event, API observer findings, wake count today) are not created on a
-  companion entry.
 - Where the companion needs another name or section for a shared entity, it uses a companion subclass
   with the same unique id: `VagCompanionRefreshButton` (`button.py`) is the shared refresh button with
   the name *Refresh app screen data* and the Configuration category.
@@ -409,10 +404,6 @@ the time the screen was read (not when the car last sent data). Expiry adds no n
 request. Values from the overview are not cached this way; an overview that cannot be read leaves the
 last known values visible. After a restart, entities are restored from the last snapshot until the
 first read completes.
-
-**Coexistence with the EU Data Act (and any other cloud) entry.** The same VIN can be read by an EU Data
-Act entry and by the Companion at once. They are separate streams: separate unique ids, separate
-entity ids, and a visible source label. Neither feeds the other.
 
 **Read-only Mode.** Control platforms (switch, number, button, select, time, climate) are not created
 for controls; sensors, binary sensors, the tracker and the read switches stay (*App request status*, which exists only for writable entries, is omitted).
@@ -630,8 +621,8 @@ flowchart TB
     tr -->|"ADB over TCP, HTTP to the add-on, or agent long-poll"| phone["Android phone<br/>VW app com.volkswagen.weconnect"]
 ```
 
-The client imitates the surface the coordinator already expects from a cloud client (`authenticate`,
-`get_vehicles`, `get_status`, `command_*`), so the channel slots in as one more data source; the coordinator adds only Companion-specific startup, scheduling and lifecycle handling. There is no network login: "authenticated" means the phone is signed in. It serves
+The client offers the coordinator `authenticate`, `get_vehicles`, `get_status` and `command_*`; startup, scheduling and
+lifecycle handling are the coordinator's. There is no network login: "authenticated" means the phone is signed in. It serves
 **one VIN**, the one entered at setup.
 
 ### 3.2 Code map
@@ -651,7 +642,7 @@ device so most of it is tested without hardware.
 | `charge_target.py` | Charge-limit slider geometry from neighbouring nodes. |
 | `climate.py`, `climate_settings.py` | Dial geometry and climate controller; Air Conditioning Settings page. |
 | `app_sync.py`, `sync_time.py` | *Synchronise now* button; parsing of *Synchronised … ago* (units from the app's plurals). |
-| `entity_twins.py` | The control-versus-sensor rules; the list of cloud-only diagnostics. |
+| `entity_twins.py` | The control-versus-sensor rules. |
 | `transport.py`, `addon_transport.py`, `relay_transport.py`, `relay.py` | The three ways to reach the phone ([3.9](#39-transports)). |
 
 Outside the package: `coordinator.py` (poll loop, app-sync loop and its due time from the car's sync time and
@@ -859,8 +850,7 @@ To add a value or a screen:
    the tree at all, and the same screen can look different during a request-limit pause.
 2. **Prefer a resource key** (`resources.py`, `_SINGLE_KEYS`) over a literal; keep the English/German pattern only as
    fallback.
-3. **Name the field** in `cariad/models.py` as a companion-only field unless the VW cloud parser already fills the same
-   value, in which case use that field. Never a field only the EU Data Act portal fills.
+3. **Name the field** in `cariad/models.py`: use the field that already has this meaning, or add a new one.
 4. **Add a `NavReadSelector`** (opt-in, cadence, `back_presses`, `resource_targets`), then the switch
    (`COMPANION_READS`), coordinator opt-in, option constant and translation.
 5. **Entities.** Keep the value `None` when unread so no phantom entity appears; add the key to the hide-empty gates;
@@ -914,8 +904,7 @@ What makes the app hard to read, observed live on 4.6.4 (and 4.3.2) and confirme
   invisible to the dump. The charge slider's geometry is derived from its neighbours; the location sliders'
   **values cannot be read at all**. Other routes were checked and carry nothing: the slider card's text is never
   rendered, the info sheet is static, the settings screen's navigation argument is only the location id, the widget
-  shows range and fuel only, release builds log no HTTP bodies, the app's external files hold only a map cache, and
-  the EU Data Act feed of the test car does not deliver per-profile limits.
+  shows range and fuel only, release builds log no HTTP bodies, and the app's external files hold only a map cache.
 - **The window is `FLAG_SECURE`.** Screenshots come back empty. `uiautomator dump` still works.
 - **`enabled=true` on disabled buttons.** A greyed-out *Start charging* can report enabled; its hint says to check
   the charging status. Hints are read.
@@ -1004,7 +993,6 @@ What the VW app itself does, and what follows from it. This list is about the ap
 | Charging locations, timers or health values vanish or freeze | A request-limit pause empties those screens; or the 24 h expiry passed | Wait for the pause; values return on the next successful walk |
 | A switch's data never appears | The matching read switch is off | Turn it on; the walk runs on the next poll |
 | Charge Target differs from the car | A saved charging location overrides the vehicle-wide limit while parked there | See [2.4](#24-how-the-entities-depend-on-each-other) |
-| Duplicate-looking entities | Both an EU Data Act entry and the Companion read the same car | Intended; the Companion's ids carry `adb` |
 | Parking position stops updating after an app update | The update reset the Google Maps consent | The opted-in parking walk accepts it again once it is shown |
 | Entities unavailable after hours | Detail values not refreshed for 24 h | Check the phone, or the gate (a trip must end for trip walks) |
 

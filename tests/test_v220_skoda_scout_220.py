@@ -23,46 +23,6 @@ shapes, and EXPECTED_KEYS no false-positives on legacy 1-key shape.
 from __future__ import annotations
 
 
-class TestScout220Silencing:
-    """The EXPECTED_KEYS table must now silence the new paths."""
-
-    def test_air_conditioning_without_external_power_silenced(self) -> None:
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            EXPECTED_KEYS,
-            _path_matches,
-        )
-
-        keys = EXPECTED_KEYS["skoda"]["air-conditioning"]
-        assert _path_matches("airConditioningWithoutExternalPower", keys)
-
-    def test_secondary_engine_range_container_silenced(self) -> None:
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            EXPECTED_KEYS,
-            _path_matches,
-        )
-
-        keys = EXPECTED_KEYS["skoda"]["driving-range"]
-        # container itself
-        assert _path_matches("secondaryEngineRange", keys)
-
-    def test_secondary_engine_range_children_silenced(self) -> None:
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            EXPECTED_KEYS,
-            _path_matches,
-        )
-
-        keys = EXPECTED_KEYS["skoda"]["driving-range"]
-        # wildcard "secondaryEngineRange.*" covers all current + future children
-        for child in (
-            "secondaryEngineRange.distanceInKm",
-            "secondaryEngineRange.engineType",
-            "secondaryEngineRange.currentFuelLevelInPercent",
-            "secondaryEngineRange.currentSoCInPercent",  # forward-compat
-            "secondaryEngineRange.remainingRangeInKm",  # forward-compat
-        ):
-            assert _path_matches(child, keys), f"missing: {child}"
-
-
 class TestScout220ParserWiring:
     """Verify the Skoda mysmob parser populates the new dataclass fields."""
 

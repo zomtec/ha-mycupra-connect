@@ -19,53 +19,7 @@ nor charged and the app showing 71.
 """
 from __future__ import annotations
 
-from custom_components.mycupra_connect.cariad.auth._eu_data_act import _walk_fields
 from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
-
-
-def _log(entries: list[tuple[str, str]]) -> dict:
-    return {"data": [{"dataFieldName": n, "value": v} for n, v in entries]}
-
-
-class TestParserRecordsCandidates:
-    def test_tie_under_one_capture_time_is_recorded(self) -> None:
-        contested: dict[str, set[str]] = {}
-        fields = _walk_fields(_log([
-            ("car_captured_time", "2026-07-29T05:22:20Z"),
-            ("battery_state_report.soc", "71"),
-            ("battery_state_report.soc", "50"),
-        ]), {}, {}, contested)
-        assert contested["battery_state_report.soc"] == {"50", "71"}
-        # The parser's own pick is deliberately unchanged.
-        assert fields["battery_state_report.soc"] == "50"
-
-    def test_distinct_inherited_capture_times_are_contested(self) -> None:
-        """#465 (Arno-MA-73): these capture times are INHERITED from running
-        markers in the flat log, and VW reorders that log between exports — so a
-        distinct inherited ts is NOT proof of which value is newer. The walk
-        still surfaces the later-by-this-order value, but the disagreement is now
-        recorded contested so reconcile-against-last (order-independent) decides.
-        (Before this fix the field was trusted and the SoC flipped 57<->81.)"""
-        contested: dict[str, set[str]] = {}
-        fields = _walk_fields(_log([
-            ("car_captured_time", "2026-07-29T05:00:00Z"),
-            ("battery_state_report.soc", "40"),
-            ("car_captured_time", "2026-07-29T06:00:00Z"),
-            ("battery_state_report.soc", "55"),
-        ]), {}, {}, contested)
-        assert contested.get("battery_state_report.soc") == {"40", "55"}
-        assert fields["battery_state_report.soc"] == "55"  # walk pick unchanged
-
-    def test_envelope_keys_are_not_reported_as_contested(self) -> None:
-        """Per-point UUIDs and message ids legitimately differ; they are not
-        a contested vehicle reading."""
-        contested: dict[str, set[str]] = {}
-        _walk_fields(_log([
-            ("car_captured_time", "2026-07-29T05:22:20Z"),
-            ("message_id", "RPT_0"),
-            ("message_id", "RbcErrorReport_0"),
-        ]), {}, {}, contested)
-        assert "message_id" not in contested
 
 
 class TestResolverPrefersThePlausibleCandidate:
@@ -125,32 +79,3 @@ class TestResolverPrefersThePlausibleCandidate:
 
 
 # ── Scout #1030: the climate-timer queue under the automation container ──────
-
-class TestClimatisationTimerAlias:
-    """Audi firmware ships the queued climate-timer changes under
-    ``automation.climatisationTimer.requests`` (singular Timer) instead of
-    ``climatisationTimers.climatisationTimersStatus.requests``. Same queue,
-    same meaning, so it fills the same sensor rather than being a new field.
-    The duality already exists for charging profiles.
-    """
-
-    @staticmethod
-    def _parse(raw: dict):
-        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-
-        c = VWEUClient.__new__(VWEUClient)
-        return c._parse_status("VIN123", raw, {})
-
-    def test_known_spelling_still_counts(self) -> None:
-        d = self._parse({"climatisationTimers": {
-            "climatisationTimersStatus": {"requests": [{"id": 1}, {"id": 2}]}}})
-        assert d.climatisation_timers_pending == 2
-
-    def test_automation_spelling_counts_too(self) -> None:
-        d = self._parse({"automation": {
-            "climatisationTimer": {"requests": [{"id": 1}]}}})
-        assert d.climatisation_timers_pending == 1
-
-    def test_neither_present_leaves_it_unset(self) -> None:
-        d = self._parse({"charging": {}})
-        assert d.climatisation_timers_pending is None

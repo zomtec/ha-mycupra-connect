@@ -20,44 +20,7 @@ Omitting both reproduces the previous fixed 10-second lights-only signal.
 """
 from __future__ import annotations
 
-import asyncio
-from unittest.mock import AsyncMock
 
-
-from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-
-def _vw() -> tuple[VWEUClient, AsyncMock]:
-    c = VWEUClient.__new__(VWEUClient)
-    c._mbb_command_target = lambda: None  # type: ignore[method-assign]
-    post = AsyncMock()
-    c._post_command = post  # type: ignore[method-assign]
-    return c, post
-
-
-class TestVolkswagenAudi:
-    def test_default_is_the_previous_behaviour(self) -> None:
-        c, post = _vw()
-        asyncio.run(c.command_flash("VIN"))
-        assert post.await_args.kwargs["json"] == {
-            "mode": "flash", "duration_s": 10
-        }
-
-    def test_horn_uses_the_grounded_enum_value(self) -> None:
-        c, post = _vw()
-        asyncio.run(c.command_flash("VIN", honk=True))
-        assert post.await_args.kwargs["json"]["mode"] == "honkandflash"
-
-    def test_duration_is_sent_as_seconds(self) -> None:
-        c, post = _vw()
-        asyncio.run(c.command_flash("VIN", duration_s=30))
-        assert post.await_args.kwargs["json"]["duration_s"] == 30
-
-    def test_both_together(self) -> None:
-        c, post = _vw()
-        asyncio.run(c.command_flash("VIN", duration_s=20, honk=True))
-        assert post.await_args.kwargs["json"] == {
-            "mode": "honkandflash", "duration_s": 20
-        }
 
 
 class TestWiring:

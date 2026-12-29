@@ -156,11 +156,6 @@ class ErrorRingBuffer:
     def __len__(self) -> int:
         return len(self.records)
 
-    @property
-    def latest(self) -> ErrorRecord | None:
-        """The most recent record, or ``None`` if buffer is empty."""
-        return self.records[-1] if self.records else None
-
 
 def _redact(text: str | None, *, max_len: int = 500) -> str:
     """Strip VINs, emails, JWTs, UUIDs, Bearer tokens, opaque tokens

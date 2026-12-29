@@ -36,27 +36,6 @@ def _coord(brand: str = "audi") -> VagConnectCoordinator:
     return coord
 
 
-class TestSeatSelectionStore:
-    def test_round_trip_one_seat(self) -> None:
-        coord = _coord()
-        coord.set_climate_seat(VIN, "fl", True)
-        assert coord.is_climate_seat_on(VIN, "fl") is True
-        for pos in ("fr", "rl", "rr"):
-            assert coord.is_climate_seat_on(VIN, pos) is False
-
-    def test_default_all_off(self) -> None:
-        coord = _coord()
-        assert coord._climate_seat_selection(VIN) == {
-            "fl": False, "fr": False, "rl": False, "rr": False,
-        }
-
-    def test_selection_is_per_vin(self) -> None:
-        coord = _coord()
-        coord.set_climate_seat(VIN, "fl", True)
-        other = "WAUZZZTESTVHN0002"
-        assert coord.is_climate_seat_on(other, "fl") is False
-
-
 class TestClimateStartRouting:
     @pytest.mark.asyncio
     async def test_no_seats_uses_plain_start(self) -> None:
@@ -67,58 +46,3 @@ class TestClimateStartRouting:
         assert coord._cariad_cmd_optimistic.await_args.args[:2] == (
             VIN, "command_start_climate",
         )
-
-    @pytest.mark.asyncio
-    async def test_selected_seats_route_to_rich_start(self) -> None:
-        coord = _coord()
-        coord.set_climate_seat(VIN, "fl", True)
-        coord.set_climate_seat(VIN, "rr", True)
-        await coord.async_start_climatisation(VIN)
-        coord._cariad_cmd_optimistic.assert_not_awaited()
-        coord.async_start_climate_control.assert_awaited_once_with(
-            VIN, seat_fl=True, seat_fr=False, seat_rl=False, seat_rr=True,
-        )
-
-    @pytest.mark.asyncio
-    async def test_non_cariad_brand_never_routes(self) -> None:
-        # A stale seat option on a non-Audi/VW entry must not reroute (and must
-        # not risk recursion through async_start_climate_control's fallback).
-        coord = _coord(brand="skoda")
-        coord.set_climate_seat(VIN, "fl", True)
-        await coord.async_start_climatisation(VIN)
-        coord.async_start_climate_control.assert_not_awaited()
-        coord._cariad_cmd_optimistic.assert_awaited_once()
-
-
-class TestSeatSwitchDelegates:
-    """The switch is a thin CONFIG toggle over the coordinator store."""
-
-    def _switch(self, pos: str = "fl"):
-        from custom_components.mycupra_connect.switch import VagClimateSeatSelectSwitch
-
-        sw = VagClimateSeatSelectSwitch.__new__(VagClimateSeatSelectSwitch)
-        sw._vin = VIN
-        sw._pos = pos
-        sw.coordinator = MagicMock()
-        sw.async_write_ha_state = MagicMock()
-        return sw
-
-    def test_is_on_reads_coordinator(self) -> None:
-        sw = self._switch()
-        sw.coordinator.is_climate_seat_on.return_value = True
-        assert sw.is_on is True
-        sw.coordinator.is_climate_seat_on.assert_called_once_with(VIN, "fl")
-
-    @pytest.mark.asyncio
-    async def test_turn_on_sets_true(self) -> None:
-        sw = self._switch("rr")
-        await sw.async_turn_on()
-        sw.coordinator.set_climate_seat.assert_called_once_with(VIN, "rr", True)
-        sw.async_write_ha_state.assert_called_once()
-
-    @pytest.mark.asyncio
-    async def test_turn_off_sets_false(self) -> None:
-        sw = self._switch("rl")
-        await sw.async_turn_off()
-        sw.coordinator.set_climate_seat.assert_called_once_with(VIN, "rl", False)
-        sw.async_write_ha_state.assert_called_once()

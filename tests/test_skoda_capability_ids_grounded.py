@@ -14,11 +14,8 @@ capability cache populates, silently hiding the control.
 """
 from __future__ import annotations
 
-from unittest.mock import MagicMock
 
-import pytest
 
-from custom_components.mycupra_connect.cariad._capabilities import CAPABILITY_MAP, cap_id_for
 
 # MySkoda 8.16.0 CapabilityId enum (Lnj0/b;), androguard-verified.
 MYSKODA_CAPABILITY_IDS = frozenset({
@@ -76,76 +73,4 @@ def test_vocabulary_has_expected_size():
     assert len(MYSKODA_CAPABILITY_IDS) == 158
 
 
-def _flatten(value):
-    return list(value) if isinstance(value, tuple) else [value]
-
-
-def test_every_skoda_capability_id_is_a_real_enum_member():
-    offenders = {}
-    for command_id, value in CAPABILITY_MAP["skoda"].items():
-        for cid in _flatten(value):
-            if cid not in MYSKODA_CAPABILITY_IDS:
-                offenders.setdefault(command_id, []).append(cid)
-    assert not offenders, f"non-enum (guessed) Škoda capability ids: {offenders}"
-
-
-@pytest.mark.parametrize("command_id,expected", [
-    ("command_start_aux_heating", "AUXILIARY_HEATING"),
-    ("command_start_active_ventilation", "ACTIVE_VENTILATION"),
-    ("command_start_window_heating", "WINDOW_HEATING"),
-    ("command_start_climate", "AIR_CONDITIONING"),
-    ("command_flash", "HONK_AND_FLASH"),
-    ("command_set_departure_timer", "DEPARTURE_TIMERS"),
-])
-def test_single_id_mappings(command_id, expected):
-    assert cap_id_for("skoda", command_id) == expected
-
-
-@pytest.mark.parametrize("command_id,expected", [
-    ("command_lock", ("ACCESS", "ACCESS_WITHOUT_SPIN")),
-    ("command_start_charging", ("CHARGING", "CHARGING_MEB")),
-    ("command_wake", ("VEHICLE_WAKE_UP", "VEHICLE_WAKE_UP_TRIGGER")),
-])
-def test_variant_tuple_mappings(command_id, expected):
-    assert cap_id_for("skoda", command_id) == expected
-
-
 # ── set-match resolution in command_capability_supported ─────────────────────
-
-
-def _coord(capabilities):
-    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
-    coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
-    coord.entry = MagicMock()
-    coord.entry.data = {"brand": "skoda"}
-    coord.vehicle_capabilities = (
-        {"VINX": {"capabilities": capabilities}} if capabilities is not None else {}
-    )
-    return coord
-
-
-def test_charging_supported_via_primary_variant():
-    coord = _coord([{"id": "CHARGING", "status": []}])
-    assert coord.command_capability_supported("VINX", "command_start_charging") is True
-
-
-def test_charging_supported_via_meb_variant_only():
-    # An MEB car advertises CHARGING_MEB but not the classic CHARGING — must
-    # still resolve supported, not hide the charging switch.
-    coord = _coord([{"id": "CHARGING_MEB", "status": []}])
-    assert coord.command_capability_supported("VINX", "command_start_charging") is True
-
-
-def test_charging_absent_when_neither_variant_present():
-    coord = _coord([{"id": "AIR_CONDITIONING", "status": []}])
-    assert coord.command_capability_supported("VINX", "command_start_charging") is False
-
-
-def test_charging_unknown_when_cache_empty():
-    coord = _coord(None)  # no cache → don't hide
-    assert coord.command_capability_supported("VINX", "command_start_charging") is None
-
-
-def test_lock_supported_via_without_spin_variant():
-    coord = _coord([{"id": "ACCESS_WITHOUT_SPIN", "status": []}])
-    assert coord.command_capability_supported("VINX", "command_lock") is True

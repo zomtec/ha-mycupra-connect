@@ -20,7 +20,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from .const import DOMAIN, is_companion_entry_data, vehicle_unique_id
+from .const import DOMAIN, vehicle_unique_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -92,7 +92,6 @@ async def async_ensure_utility_meters(
         from homeassistant.const import CONF_NAME  # noqa: PLC0415
 
         registry = er.async_get(hass)
-        companion = is_companion_entry_data(entry.data)
         # Existing (source_entity_id, cycle) pairs, so we never double-provision.
         existing: set[tuple[str, str]] = set()
         for ce in hass.config_entries.async_entries("utility_meter"):
@@ -104,7 +103,7 @@ async def async_ensure_utility_meters(
         for vin in vins:
             for spec in _SPECS:
                 source_eid = registry.async_get_entity_id(
-                    "sensor", DOMAIN, vehicle_unique_id(vin, spec.suffix, companion=companion)
+                    "sensor", DOMAIN, vehicle_unique_id(vin, spec.suffix, companion=True)
                 )
                 if source_eid is None:
                     continue  # source sensor not present for this car

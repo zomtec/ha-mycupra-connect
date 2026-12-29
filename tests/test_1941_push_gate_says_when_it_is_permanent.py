@@ -51,85 +51,8 @@ def _coordinator(client: object, *, brand: str = "volkswagen", vins=("WVW1",)):
     return coord
 
 
-class _NoSlot:
-    """A brand client that never had a user-id concept (VW EU / Audi today)."""
-
-
-class _EmptySlot:
-    """A brand client that has the slot and has not filled it yet."""
-
-    user_id = ""
-
-
 async def _run(coord) -> None:
     await coord.async_start_push_managers()
-
-
-@pytest.mark.asyncio
-async def test_no_user_id_slot_warns_and_says_it_is_permanent(caplog) -> None:
-    coord = _coordinator(_NoSlot())
-    with caplog.at_level(logging.DEBUG, logger=_LOGGER_NAME):
-        await _run(coord)
-
-    warnings = [r for r in caplog.records if r.levelno >= logging.WARNING]
-    assert warnings, (
-        "a condition that cannot resolve was reported below WARNING, so the "
-        "person who switched the toggle on sees nothing"
-    )
-    text = warnings[0].getMessage()
-    assert "volkswagen" in text.lower(), "the warning must name the brand"
-    assert "not resolve on its own" in text, (
-        "the wording must not read as transient — that is the whole defect"
-    )
-    assert "1941" in text, "point at the tracking issue"
-
-
-@pytest.mark.asyncio
-async def test_the_permanent_warning_is_said_once_per_entry(caplog) -> None:
-    coord = _coordinator(_NoSlot())
-    with caplog.at_level(logging.DEBUG, logger=_LOGGER_NAME):
-        await _run(coord)
-        await _run(coord)
-        await _run(coord)
-
-    warnings = [r for r in caplog.records if r.levelno >= logging.WARNING]
-    assert len(warnings) == 1, (
-        f"{len(warnings)} warnings for three setups — a per-refresh warning "
-        "becomes noise and gets filtered, which is how the first version of "
-        "this line stopped being read"
-    )
-
-
-@pytest.mark.asyncio
-async def test_an_unfilled_slot_stays_transient_and_quiet(caplog) -> None:
-    """The case that really does resolve on its own keeps the old treatment."""
-    coord = _coordinator(_EmptySlot())
-    with caplog.at_level(logging.DEBUG, logger=_LOGGER_NAME):
-        await _run(coord)
-
-    assert not [r for r in caplog.records if r.levelno >= logging.WARNING], (
-        "a transient state must not warn, or every cold start warns once"
-    )
-    debug = " ".join(
-        r.getMessage() for r in caplog.records if r.levelno == logging.DEBUG
-    )
-    assert "not captured yet" in debug
-    assert "re-tries" in debug
-
-
-@pytest.mark.asyncio
-async def test_no_vehicles_is_reported_as_its_own_reason(caplog) -> None:
-    """Positive control: the gate's other branch still says which one it is."""
-    coord = _coordinator(_EmptySlot(), vins=())
-    with caplog.at_level(logging.DEBUG, logger=_LOGGER_NAME):
-        await _run(coord)
-
-    debug = " ".join(
-        r.getMessage() for r in caplog.records if r.levelno == logging.DEBUG
-    )
-    assert "no vehicles known yet" in debug or "not captured yet" in debug, (
-        f"the gate went quiet on an empty vehicle list: {debug!r}"
-    )
 
 
 @pytest.mark.asyncio

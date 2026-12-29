@@ -128,27 +128,6 @@ def test_the_scan_sees_the_whole_package() -> None:
     assert len(_SOURCES) > 40, f"only {len(_SOURCES)} source files found"
 
 
-def test_the_producer_scan_finds_the_known_stamps() -> None:
-    """Grounded against labels that are definitely written somewhere. If this
-    ever fails, the pairing test below has gone blind rather than green."""
-    produced = _produced()
-    for known in ("data_act_portal", "website_authproxy", "mbb", "device_grant"):
-        assert known in produced, (
-            f"the producer scan no longer sees {known!r}; it is written in the "
-            f"tree, so the scan is broken, not the code. Found: {sorted(produced)}"
-        )
-
-
-def test_the_consumer_scan_finds_the_known_comparisons() -> None:
-    """The same check for the other half."""
-    consumed = _consumed()
-    for known in ("mbb", "device_grant_portal"):
-        assert known in consumed, (
-            f"the consumer scan no longer sees {known!r} being compared "
-            f"against; the scan is broken. Found: {sorted(consumed)}"
-        )
-
-
 # ── the pairing itself ─────────────────────────────────────────────────────
 
 

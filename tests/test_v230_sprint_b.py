@@ -50,72 +50,16 @@ import pytest
 
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
-_IDK_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "auth" / "idk.py"
 
 
-_VW_EU_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_eu.py"
 _MODELS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "models.py"
 _SENSOR_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "sensor.py"
 _STRINGS_JSON = _REPO_ROOT / "custom_components" / "mycupra_connect" / "strings.json"
-_UNEXPECTED_KEYS_PY = (
-    _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "_unexpected_keys.py"
-)
 
 
 # ──────────────────────────────────────────────────────────────────────
 # 1. #269 — VW NA IDKAuth overrides + vw_na.py wiring
 # ──────────────────────────────────────────────────────────────────────
-
-
-class TestIDKAuthOverrides:
-    """IDKAuth must accept 4 optional kwargs without breaking EU callers."""
-
-    def test_init_accepts_authorize_url_override(self) -> None:
-        src = _IDK_PY.read_text(encoding="utf-8")
-        assert "authorize_url_override:" in src
-        assert "self._authorize_url = authorize_url_override or _AUTHORIZE_URL" in src
-
-    def test_init_accepts_token_url_override(self) -> None:
-        src = _IDK_PY.read_text(encoding="utf-8")
-        assert "token_url_override:" in src
-        assert "self._token_url_override = token_url_override" in src
-
-    def test_init_accepts_idk_base_override(self) -> None:
-        src = _IDK_PY.read_text(encoding="utf-8")
-        assert "idk_base_override:" in src
-        assert "self._idk_base = idk_base_override or _IDK_BASE" in src
-
-    def test_init_accepts_signin_client_id_override(self) -> None:
-        src = _IDK_PY.read_text(encoding="utf-8")
-        assert "signin_client_id_override:" in src
-        assert "self._signin_client_id = signin_client_id_override" in src
-
-    def test_authorize_url_uses_instance_attribute(self) -> None:
-        """The GET-authorize call must use self._authorize_url, not the constant."""
-        src = _IDK_PY.read_text(encoding="utf-8")
-        # The actual aiohttp request site:
-        import re as _re
-        assert _re.search(
-            r"self\._session\.get\(\s+self\._authorize_url,", src
-        ), "authorize GET must use self._authorize_url"
-
-    def test_token_endpoint_honors_override(self) -> None:
-        """_get_token_endpoint must short-circuit to override when set."""
-        src = _IDK_PY.read_text(encoding="utf-8")
-        assert "if self._token_url_override:" in src
-        assert "return self._token_url_override" in src
-
-    def test_idk_base_threaded_through_origin_header(self) -> None:
-        """Auth0 form POSTs must use self._idk_base for Origin header."""
-        src = _IDK_PY.read_text(encoding="utf-8")
-        assert '"Origin": self._idk_base,' in src
-
-    def test_signin_fallback_uses_override(self) -> None:
-        """Fallback signin URL must use self._signin_client_id, not _brand.client_id."""
-        src = _IDK_PY.read_text(encoding="utf-8")
-        # Two fallback sites (identifier + authenticate) — both must use override.
-        assert "{self._signin_base}/{self._signin_client_id}/login/identifier" in src
-        assert "{self._signin_base}/{self._signin_client_id}/login/authenticate" in src
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -134,16 +78,6 @@ class TestScout264NavAwareCharging:
         src = _MODELS_PY.read_text(encoding="utf-8")
         assert "remaining_charge_time_nav_min: int | None" in src
 
-    def test_nav_target_soc_parser(self) -> None:
-        src = _VW_EU_PY.read_text(encoding="utf-8")
-        assert "d.nav_target_soc_pct = int(nav_target)" in src
-        assert '"navigationTargetSOC_pct"' in src
-
-    def test_nav_eta_parser(self) -> None:
-        src = _VW_EU_PY.read_text(encoding="utf-8")
-        assert "d.remaining_charge_time_nav_min = int(nav_eta)" in src
-        assert '"remainingChargingTimeNavigation_min"' in src
-
     def test_nav_target_soc_sensor(self) -> None:
         src = _SENSOR_PY.read_text(encoding="utf-8")
         assert 'key="nav_target_soc_pct"' in src
@@ -159,38 +93,6 @@ class TestScout264NavAwareCharging:
         src = _STRINGS_JSON.read_text(encoding="utf-8")
         assert '"nav_target_soc_pct"' in src
         assert '"remaining_charge_time_nav_min"' in src
-
-    def test_silencer_navigation_paths_registered(self) -> None:
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert '"charging.batteryStatus.value.navigationTargetSOC_pct"' in src
-        assert '"charging.chargingStatus.value.remainingChargingTimeNavigation_min"' in src
-
-    def test_silencer_departure_timers_subblocks(self) -> None:
-        """5 paths from moltke69 under the new departureTimers parent shape."""
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert '"departureTimers.chargingTimersStatus"' in src
-        assert '"departureTimers.chargingTimersStatus.value"' in src
-        assert '"departureTimers.chargingTimersStatus.value.*"' in src
-        assert '"departureTimers.climatisationTimersStatus"' in src
-        assert '"departureTimers.climatisationTimersStatus.value"' in src
-        assert '"departureTimers.climatisationTimersStatus.value.*"' in src
-
-    def test_climate_timer_parser_has_departure_fallback(self) -> None:
-        """Newer firmware nests timers under departureTimers — must be reached."""
-        src = _VW_EU_PY.read_text(encoding="utf-8")
-        # The fallback walk: when the legacy climatisationTimers.* path is empty,
-        # the new departureTimers.climatisationTimersStatus path still feeds the
-        # climate count. #2639 read that path into its own variable and stopped it
-        # from filling the departure fields, so this is now a whitespace-insensitive
-        # presence check rather than a fragile exact-source match.
-        assert '"departureTimers", "climatisationTimersStatus"' in src
-        assert "departure_block_timers" in src
-
-    def test_audi_inherits_via_brand_alias(self) -> None:
-        """All silencer-adds in volkswagen catalog → Audi inherits."""
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert 'EXPECTED_KEYS["audi"] = EXPECTED_KEYS["volkswagen"]' in src
-
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

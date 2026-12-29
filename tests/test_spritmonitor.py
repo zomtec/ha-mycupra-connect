@@ -632,9 +632,7 @@ ACCOUNT = {
 
 @pytest.mark.ha_required
 def test_only_brands_with_session_records_offer_it() -> None:
-    assert _flow("skoda")._spritmonitor_possible()  # noqa: SLF001
-    assert _flow("porsche")._spritmonitor_possible()  # noqa: SLF001
-    assert not _flow("audi")._spritmonitor_possible()  # noqa: SLF001
+    assert _flow("cupra")._spritmonitor_possible()  # noqa: SLF001
     assert not _flow("volkswagen")._spritmonitor_possible()  # noqa: SLF001
 
 

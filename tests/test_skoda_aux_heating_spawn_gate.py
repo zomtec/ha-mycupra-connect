@@ -22,7 +22,6 @@ import asyncio
 from typing import Any
 from unittest.mock import MagicMock
 
-from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
 
 VIN = "TMBJJ7NX1M0000001"
 
@@ -67,20 +66,6 @@ def test_aux_cap_unknown_shows_switch() -> None:
     assert _has(added, "VagAuxHeatingSwitch")
 
 
-def test_aux_cap_absent_hides_switch() -> None:
-    # A populated capability list that does NOT advertise AUXILIARY_HEATING.
-    added = _run({"vin": VIN}, aux_cap=False)
-    assert not _has(added, "VagAuxHeatingSwitch")
-
-
 def test_aux_cap_present_shows_switch() -> None:
     added = _run({"vin": VIN}, aux_cap=True)
     assert _has(added, "VagAuxHeatingSwitch")
-
-
-def test_skoda_capability_ids_are_real_mysmob_enum_values() -> None:
-    # androguard-verified against the 8.15.0 CapabilityId enum (Lnj0/b;).
-    assert cap_id_for("skoda", "command_start_aux_heating") == "AUXILIARY_HEATING"
-    assert cap_id_for("skoda", "command_start_active_ventilation") == "ACTIVE_VENTILATION"
-    assert cap_id_for("skoda", "command_start_window_heating") == "WINDOW_HEATING"
-    assert cap_id_for("skoda", "command_start_climate") == "AIR_CONDITIONING"

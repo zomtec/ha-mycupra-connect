@@ -38,24 +38,6 @@ code.)
 """
 from __future__ import annotations
 
-from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-    _walk_fields,
-    map_dataset_to_vehicle_data,
-)
-from custom_components.mycupra_connect.cariad.models import VehicleData
-
-# @dazj1990's real payload (#709), trip half only — every value positive.
-REAL_TRIP_CAPTURE = {
-    "long_term_data_start_mileage": "121492",
-    "long_term_data_mileage": "5431",
-    "long_term_data_average_speed": "56",
-    "short_term_data_mileage": "38",
-    "short_term_data_travel_time": "41",
-    "short_term_data_average_fuel_consumption": "43",
-    "long_term_data_average_fuel_consumption": "32",
-    "short_term_data_average_electr_engine_consumption": "17",
-    "long_term_data_average_electr_engine_consumption": "56",
-}
 
 #: field -> (source leaf, attribute) for every member that must drop a negative
 GUARDED = {
@@ -114,76 +96,6 @@ NET_ENERGY = {
         "short_term_data_average_recuperation",
         "last_trip_avg_recuperation_kwh_100km"),
 }
-
-
-def _map(fields: dict) -> VehicleData:
-    syn: dict = {}
-    return map_dataset_to_vehicle_data(
-        _walk_fields(fields, None, syn), VehicleData(vin="X"), field_syn=syn
-    )
-
-
-def test_a_negative_reading_is_dropped_on_every_guarded_field() -> None:
-    """Collected rather than fail-fast: an unguarded sibling should be named in
-    the failure, not hidden behind the first one."""
-    leaked = []
-    for label, (leaf, attr) in GUARDED.items():
-        for negative in ("-1", "-38", "-12553"):
-            got = getattr(_map({leaf: negative}), attr)
-            if got is not None:
-                leaked.append(f"{label} ({attr}) kept {negative} as {got}")
-    assert not leaked, "\n".join(leaked)
-
-
-def test_the_same_fields_still_map_a_real_reading() -> None:
-    """The guard must not cost the normal case — including zero, which is a
-    legitimate reading for a trip that has just been reset."""
-    for label, (leaf, attr) in GUARDED.items():
-        assert getattr(_map({leaf: "12"}), attr) is not None, label
-        assert getattr(_map({leaf: "0"}), attr) == 0, f"{label} dropped a real 0"
-
-
-def test_the_real_capture_maps_completely() -> None:
-    d = _map(REAL_TRIP_CAPTURE)
-    assert d.lifetime_trip_start_odometer_km == 121492
-    assert d.lifetime_trip_distance_km == 5431
-    assert d.lifetime_avg_speed_kmh == 56
-    assert d.last_trip_distance_km == 38
-    assert d.last_trip_duration_min == 41
-    assert d.last_trip_avg_fuel_consumption_l_100km == 4.3
-    assert d.lifetime_avg_fuel_consumption_l_100km == 3.2
-
-
-def test_the_maintenance_countdowns_keep_their_documented_negatives() -> None:
-    """The catalogue says a negative here means "overdue by", and the parser
-    normalises it to a positive magnitude. A blanket non-negative guard would
-    have turned an overdue service into no reading at all — @dazj1990's real
-    payload is exactly that car.
-    """
-    d = _map({
-        "maintenance_interval_distance_until_oil_change": "-12553",
-        "maintenance_interval_distance_until_inspection": "-13679",
-        "maintenance_interval__time_until_inspection": "-203",
-    })
-    assert d.oil_service_km == 12553
-    assert d.service_km == 13679
-    assert d.service_due_in_days == 203
-
-
-def test_the_net_energy_averages_may_stay_negative() -> None:
-    """A downhill trip can recuperate more than it draws, so these are the one
-    part of the family where a negative reading may be the truth. Pinned so the
-    "inconsistency" is not tidied away."""
-    for label, (leaf, attr) in NET_ENERGY.items():
-        d = _map({leaf: "-25"})
-        assert getattr(d, attr) == -2.5, f"{label} ({attr}) was dropped"
-
-
-def test_the_warning_flags_are_untouched() -> None:
-    d = _map({"maintenance_interval_oil_change_warning": "1",
-              "maintenance_interval_inspection_warning": "0"})
-    assert d.warning_oil is True
-    assert d.warning_inspection is False
 
 
 def test_no_guarded_field_is_also_a_signed_one() -> None:

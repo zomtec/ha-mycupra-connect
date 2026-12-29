@@ -25,37 +25,6 @@ Brand coverage matrix for ``secondary_engine_{range_km,type,fuel_level_pct}``:
 from __future__ import annotations
 
 
-class TestCupraScout232Silencing:
-    """The EXPECTED_KEYS table must silence the new path."""
-
-    def test_engines_secondary_container_silenced(self) -> None:
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            EXPECTED_KEYS,
-            _path_matches,
-        )
-
-        keys = EXPECTED_KEYS["cupra"]["mycar"]
-        assert _path_matches("engines.secondary", keys)
-
-    def test_engines_secondary_children_silenced(self) -> None:
-        from custom_components.mycupra_connect.cariad._unexpected_keys import (
-            EXPECTED_KEYS,
-            _path_matches,
-        )
-
-        keys = EXPECTED_KEYS["cupra"]["mycar"]
-        # Wildcard "engines.secondary.*" must cover all observed +
-        # forward-compat children
-        for child in (
-            "engines.secondary.range",
-            "engines.secondary.fuelLevel_pct",
-            "engines.secondary.fuelType",
-            "engines.secondary.rangeInKm",  # forward-compat alt
-            "engines.secondary.engineType",  # Skoda-style alt
-        ):
-            assert _path_matches(child, keys), f"missing: {child}"
-
-
 class TestCupraScout232ParserMirror:
     """Pure-python mirror of the seat_cupra.py parser body for the
     engines.secondary block. Same defensive multi-variant lookup."""

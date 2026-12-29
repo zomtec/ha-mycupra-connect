@@ -125,58 +125,6 @@ class TestWakeBudgetUtcMidnightReset:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class TestConnectionStateTimestampBoundaries:
-    """v1.8.12 connection-state walks every nested ``carCapturedTimestamp``
-    and picks the latest. The bug class is mixing naive + tz-aware
-    datetimes (would raise TypeError).
-    """
-
-    def test_naive_vs_tz_aware_comparison_handled(self):
-        """compute_connection_state must accept timestamps of either form."""
-        from custom_components.mycupra_connect.cariad._util import compute_connection_state
-
-        recent_naive = datetime.now() - timedelta(minutes=5)
-        recent_aware = datetime.now(tz=timezone.utc) - timedelta(minutes=5)
-
-        # Mix of naive + aware timestamps in payloads
-        payload_naive = {
-            "access": {
-                "accessStatus": {
-                    "value": {"carCapturedTimestamp": recent_naive.isoformat()}
-                }
-            }
-        }
-        payload_aware = {
-            "access": {
-                "accessStatus": {
-                    "value": {"carCapturedTimestamp": recent_aware.isoformat() + "Z"}
-                }
-            }
-        }
-        # Should not raise TypeError on either. Result may be None when
-        # the helper can't determine state from the given shape (legit
-        # for partial payloads — what we're testing is the comparison
-        # doesn't blow up, not that a specific state is returned).
-        state_naive, _ = compute_connection_state(payload_naive)
-        state_aware, _ = compute_connection_state(payload_aware)
-        assert state_naive in {"online", "offline", "stale", None}
-        assert state_aware in {"online", "offline", "stale", None}
-
-    def test_year_end_timestamp_parsing(self):
-        """Timestamp at year-end 2025-12-31 23:59:59 UTC parses + compares."""
-        from custom_components.mycupra_connect.cariad._util import compute_connection_state
-
-        ts = datetime(2025, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
-        payload = {
-            "any": {"value": {"carCapturedTimestamp": ts.isoformat()}}
-        }
-        # Won't raise. State will be "offline" (timestamp is in the past).
-        state, last_seen = compute_connection_state(payload)
-        # Year preserved correctly across formatting roundtrip
-        if last_seen is not None:
-            assert last_seen.year == 2025
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # D) DST transition timestamps
 # ─────────────────────────────────────────────────────────────────────────────

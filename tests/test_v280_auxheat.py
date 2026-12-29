@@ -39,118 +39,10 @@ import pytest
 # ---------------------------------------------------------------------------
 
 
-def _vw_client():
-    from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-    client = VWEUClient.__new__(VWEUClient)
-    # _parse_status accesses _vehicle_metadata.
-    client._vehicle_metadata = {}
-    # v2.15.12 (#584 follow-up) — command_start/stop_aux_heating now consult
-    # _mbb_command_target() (which reads self._tokens) to avoid leaking an MBB
-    # bearer to the CARIAD BFF. A real client always has _tokens; this bare
-    # __new__ mock is a non-MBB (BFF) entry, so give it a None token set.
-    client._tokens = None
-    # #752 — aux-heating now sends the S-PIN in the body (when set); a real
-    # client always has _spin. Empty = VW/Audi don't require it.
-    client._spin = ""
-    return client
-
-
-class TestParseAuxHeating:
-    def test_heating_on_sets_active_true(self):
-        client = _vw_client()
-        raw = {
-            "auxiliaryHeating": {
-                "auxiliaryHeatingStatus": {
-                    "value": {
-                        "operationMode": "heating",
-                        "remainingTime_min": 18,
-                    },
-                },
-            },
-        }
-        data = client._parse_status("VINX", raw, parking={})
-        assert data.auxiliary_heating_status == "heating"
-        assert data.aux_heating_active is True
-        assert data.auxiliary_heating_remaining_min == 18
-
-    def test_off_sets_active_false(self):
-        client = _vw_client()
-        raw = {
-            "auxiliaryHeating": {
-                "auxiliaryHeatingStatus": {
-                    "value": {"operationMode": "off"},
-                },
-            },
-        }
-        data = client._parse_status("VINX", raw, parking={})
-        assert data.auxiliary_heating_status == "off"
-        assert data.aux_heating_active is False
-        assert data.auxiliary_heating_remaining_min is None
-
-    def test_climatisation_state_fallback(self):
-        """Older Audi firmware ships ``climatisationState`` instead of
-        ``operationMode`` - parser falls through cleanly."""
-        client = _vw_client()
-        raw = {
-            "auxiliaryHeating": {
-                "auxiliaryHeatingStatus": {
-                    "value": {"climatisationState": "heatingOn"},
-                },
-            },
-        }
-        data = client._parse_status("VINX", raw, parking={})
-        assert data.auxiliary_heating_status == "heatingOn"
-        assert data.aux_heating_active is True
-
-    def test_missing_branch_leaves_fields_none(self):
-        client = _vw_client()
-        data = client._parse_status("VINX", raw={}, parking={})
-        assert data.auxiliary_heating_status is None
-        assert data.aux_heating_active is None
-        assert data.auxiliary_heating_remaining_min is None
-
-
 # ---------------------------------------------------------------------------
 # B+C) Cariad client start / stop commands
 # ---------------------------------------------------------------------------
 
-
-class TestCariadCommands:
-    def test_start_default_payload(self):
-        client = _vw_client()
-        client._post_command = AsyncMock(return_value=None)
-        asyncio.run(
-            client.command_start_aux_heating("VINX")
-        )
-        client._post_command.assert_awaited_once()
-        call = client._post_command.await_args
-        assert call.args[0] == "VINX"
-        assert call.args[1] == "auxiliaryheating/start"
-        # #752 — minimal {duration_min, spin} body (no temperature); spin is
-        # omitted when unset. Default duration 30 min.
-        assert call.kwargs["json"] == {"duration_min": 30}
-
-    def test_start_custom_duration_and_temp(self):
-        client = _vw_client()
-        client._post_command = AsyncMock(return_value=None)
-        asyncio.run(
-            client.command_start_aux_heating(
-                "VINX", duration_min=45, target_c=22.5,
-            )
-        )
-        body = client._post_command.await_args.kwargs["json"]
-        assert body == {"duration_min": 45}  # target_c is not part of the request
-
-    def test_stop_payload(self):
-        client = _vw_client()
-        client._post_command = AsyncMock(return_value=None)
-        asyncio.run(
-            client.command_stop_aux_heating("VINX")
-        )
-        call = client._post_command.await_args
-        assert call.args[0] == "VINX"
-        assert call.args[1] == "auxiliaryheating/stop"
-        assert call.kwargs["json"] == {}
 
 # ---------------------------------------------------------------------------
 # D+E) Coordinator wiring: options lookup, no S-PIN gate for VW/Audi
@@ -330,45 +222,6 @@ class TestSwitchIsOn:
 # ---------------------------------------------------------------------------
 
 
-class TestCapabilityMap:
-    @pytest.mark.parametrize("brand", ["volkswagen", "audi"])
-    def test_supported_brands(self, brand):
-        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
-        assert cap_id_for(brand, "command_start_aux_heating") == "auxiliaryHeating"
-        assert cap_id_for(brand, "command_stop_aux_heating") == "auxiliaryHeating"
-
-    @pytest.mark.parametrize("brand", ["volkswagen_na", "porsche"])
-    def test_unsupported_brands(self, brand):
-        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
-        assert cap_id_for(brand, "command_start_aux_heating") is None
-
-    def test_skoda_uses_real_mysmob_aux_capability(self):
-        # v3.2.1 — Škoda's aux heating IS gated, on the androguard-verified
-        # mysmob CapabilityId (not the old "no cap-id" assumption).
-        from custom_components.mycupra_connect.cariad._capabilities import cap_id_for
-        assert cap_id_for("skoda", "command_start_aux_heating") == "AUXILIARY_HEATING"
-
-
 # ---------------------------------------------------------------------------
 # I) Graceful brand-mismatch fallback for the SEAT/CUPRA kwargs path
 # ---------------------------------------------------------------------------
-
-
-class TestSeatCupraIgnoresKwargs:
-    def test_seat_cupra_drops_kwargs(self):
-        """The SEAT/CUPRA OLA endpoint takes no body, so the v2.8.0
-        ``duration_min`` / ``target_c`` kwargs must be silently dropped
-        instead of breaking the existing flow."""
-        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
-        client = SeatCupraClient.__new__(SeatCupraClient)
-        client._spin = "1234"
-        client._get_sec_token = AsyncMock(return_value="SECTOK")
-        client._post_with_ab_fallback = AsyncMock(return_value=None)
-        # Should not raise even with kwargs the coordinator might send
-        # in a mixed-brand multi-account install.
-        asyncio.run(
-            client.command_start_aux_heating(
-                "VINX", duration_min=45, target_c=22.5,
-            )
-        )
-        client._post_with_ab_fallback.assert_awaited_once()

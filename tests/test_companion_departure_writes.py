@@ -750,20 +750,6 @@ async def test_service_without_enabled_on_the_companion_sends_no_switch():
 
 
 @pytest.mark.asyncio
-async def test_service_without_enabled_still_required_on_other_channels():
-    from unittest.mock import MagicMock
-
-    from homeassistant.exceptions import ServiceValidationError
-
-    coord, (handler, schema) = _service_hass(companion=False)
-    call = MagicMock()
-    call.data = schema({"vin": "VIN", "timer_id": 1, "departure_time": "07:30"})
-    with pytest.raises(ServiceValidationError):
-        await handler(call)
-    coord._cariad_client.command_set_departure_timer.assert_not_awaited()
-
-
-@pytest.mark.asyncio
 async def test_days_only_edit_on_the_channel_taps_no_switch():
     phone = DeparturePhone()
     await _client(phone).command_set_departure_timer("VIN", timer_id=1, recurring_on=["MONDAY"])

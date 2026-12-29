@@ -38,42 +38,6 @@ def _registry(resolver) -> MagicMock:
 
 
 @pytest.mark.asyncio
-async def test_provisions_a_monthly_meter_per_source() -> None:
-    hass = _hass([])
-    reg = _registry(lambda d, i, uid: _UIDS.get(uid))
-    with patch(
-        "homeassistant.helpers.entity_registry.async_get", return_value=reg
-    ):
-        await async_ensure_utility_meters(hass, MagicMock(), [VIN])
-    calls = hass.config_entries.flow.async_init.call_args_list
-    assert len(calls) == 2  # one per spec
-    for c in calls:
-        assert c.args[0] == "utility_meter"
-        assert c.kwargs["context"] == {"source": "user"}
-        data = c.kwargs["data"]
-        assert data["cycle"] == "monthly"                 # CONF_METER_TYPE
-        assert data["source"].startswith("sensor.a_")     # CONF_SOURCE_SENSOR
-        assert data["periodically_resetting"] is True
-        assert data["tariffs"] == []
-
-
-@pytest.mark.asyncio
-async def test_skips_a_source_that_already_has_a_monthly_meter() -> None:
-    existing = MagicMock()
-    existing.data = {"source": "sensor.a_charged", "cycle": "monthly"}
-    existing.options = {}
-    hass = _hass([existing])
-    reg = _registry(lambda d, i, uid: _UIDS.get(uid))
-    with patch(
-        "homeassistant.helpers.entity_registry.async_get", return_value=reg
-    ):
-        await async_ensure_utility_meters(hass, MagicMock(), [VIN])
-    calls = hass.config_entries.flow.async_init.call_args_list
-    assert len(calls) == 1                                  # only the odometer one
-    assert calls[0].kwargs["data"]["source"] == "sensor.a_odo"
-
-
-@pytest.mark.asyncio
 async def test_skips_car_whose_source_sensor_is_not_registered() -> None:
     hass = _hass([])
     reg = _registry(lambda d, i, uid: None)                 # nothing registered yet

@@ -21,51 +21,15 @@ English source. A wrong-but-fluent translation would pass here.
 """
 from __future__ import annotations
 
-import json
 import pathlib
 
 
 _PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
-_SOURCE = _PKG / "strings.json"
+
+
 _LOCALES = sorted((_PKG / "translations").glob("*.json"))
 
-# the claim that had to go, verbatim
-_BLAME = "did not work for this account"
-# the check that replaced it
-_THE_CHECK = "Open the portal in a browser"
-_NOT_YOUR_FAULT = "nothing on your side needs changing"
-
-_SPOTS = (
-    ("config", "error", "eu_signin_attestation"),
-    ("issues", "eu_signin_attestation", "description"),
-)
-
-
-def _load(path: pathlib.Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _at(obj: dict, spot: tuple[str, ...]) -> object:
-    node: object = obj
-    for key in spot:
-        assert isinstance(node, dict), f"{'/'.join(spot)} is not reachable"
-        node = node.get(key)
-    return node
-
-
 # ── the English source, which is the one text these tests can judge ────────
-
-
-def test_the_setup_error_text_matches() -> None:
-    """``__init__.py`` carries its own shorter copy for the setup path, which is
-    the text both reporters actually saw. It is a separate literal from
-    strings.json, so it is asserted separately rather than assumed to follow."""
-    from custom_components.mycupra_connect import _SETUP_ERRORS  # noqa: PLC0415
-
-    text = _SETUP_ERRORS["eu_signin_attestation"]
-    assert _BLAME not in text, f"the setup text blames the account: {text!r}"
-    assert _THE_CHECK in text
-    assert _NOT_YOUR_FAULT in text
 
 
 # ── the mirror rule CONTRIBUTING.md states ─────────────────────────────────
@@ -76,10 +40,3 @@ def test_every_locale_is_present() -> None:
     change is mirrored into all 12 language files. Pinned so a dropped locale
     is a failure rather than a silently English repair card."""
     assert len(_LOCALES) == 12, [p.name for p in _LOCALES]
-
-
-def test_the_english_locale_mirrors_the_source_exactly() -> None:
-    """en.json is not a translation; a divergence there is a mistake."""
-    src, en = _load(_SOURCE), _load(_PKG / "translations/en.json")
-    for spot in _SPOTS:
-        assert _at(src, spot) == _at(en, spot), f"en.json diverges at {'/'.join(spot)}"

@@ -277,12 +277,6 @@ def test_no_write_this_run_keeps_the_stored_time():
     c.hass.config_entries.async_update_entry.assert_not_called()
 
 
-def test_other_channels_persist_nothing():
-    c = _coord({CONF_STRATEGY: "device_grant_portal"}, until=WALL, last=WALL)
-    c._persist_companion_rate_limit()
-    c.hass.config_entries.async_update_entry.assert_not_called()
-
-
 # ── review follow-ups: climate gap, late alerts after the readback ──────────
 
 def _climate(phone, wall):

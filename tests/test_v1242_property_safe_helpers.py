@@ -47,13 +47,9 @@ def _load(name: str, file: str):
 
 
 _util = _load("_util", "_util.py")
-_mbb = _load("_mbb", "_mbb.py")
 
-safe_int = _util.safe_int
 safe_float = _util.safe_float
-safe_enum = _util.safe_enum
 mask_vin = _util.mask_vin
-is_cariad_wrapper_404 = _mbb.is_cariad_wrapper_404
 
 
 # Universe of "anything Python" used as input for NEVER-raise invariants.
@@ -74,32 +70,6 @@ ANY_OBJECT = st.one_of(
 # ─────────────────────────────────────────────────────────────────────────────
 # A) safe_int — NEVER raises, output is int|None
 # ─────────────────────────────────────────────────────────────────────────────
-
-
-class TestSafeIntProperty:
-    @given(value=ANY_OBJECT)
-    @settings(max_examples=400)
-    def test_never_raises_for_arbitrary_input(self, value):
-        out = safe_int(value)
-        assert out is None or isinstance(out, int)
-
-    @given(value=ANY_OBJECT, default=st.integers(min_value=-99, max_value=99))
-    @settings(max_examples=200)
-    def test_default_returned_for_unparseable(self, value, default):
-        out = safe_int(value, default=default)
-        assert out is None or isinstance(out, int)
-        # If value has no int-shape AND default is non-None, default is returned.
-        # (Round-trip cover; full equivalence is too strict because str("42")
-        # is parseable.)
-
-    @given(n=st.integers(min_value=-(10 ** 9), max_value=10 ** 9))
-    def test_int_passthrough(self, n):
-        assert safe_int(n) == n
-
-    @given(s=st.from_regex(r"-?[1-9]\d{0,8}", fullmatch=True))
-    def test_numeric_string_parses(self, s):
-        out = safe_int(s)
-        assert out == int(s)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -136,34 +106,6 @@ class TestSafeFloatProperty:
 # ─────────────────────────────────────────────────────────────────────────────
 # C) safe_enum — output always in known_values OR equals default
 # ─────────────────────────────────────────────────────────────────────────────
-
-
-class TestSafeEnumProperty:
-    @given(
-        value=st.one_of(st.none(), st.text(max_size=20), st.integers()),
-        known=st.sets(st.text(min_size=1, max_size=20), min_size=1, max_size=10),
-    )
-    @settings(max_examples=300)
-    def test_output_is_in_known_or_default(self, value, known):
-        default = "FALLBACK"
-        out = safe_enum(value, known, default=default)
-        # Output is None, default, or in known_values (case-insensitively)
-        if out is None:
-            return
-        if out == default:
-            return
-        assert out.upper() in {k.upper() for k in known}
-
-    @given(
-        value=st.text(min_size=1, max_size=20),
-        known=st.sets(st.text(min_size=1, max_size=20), min_size=1, max_size=10),
-    )
-    @settings(max_examples=200)
-    def test_case_insensitive_match_returns_original(self, value, known):
-        # If value (upper) happens to be in known (upper), original is returned
-        if value.strip().upper() in {k.upper() for k in known}:
-            out = safe_enum(value, known, default="X")
-            assert out == value.strip()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -222,45 +164,12 @@ class TestMaskVinProperty:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class TestCariadWrapper404Property:
-    @given(body=st.one_of(st.none(), st.text(), st.binary()))
-    @settings(max_examples=400)
-    def test_never_raises_for_arbitrary_body(self, body):
-        try:
-            out = is_cariad_wrapper_404(body)
-        except Exception as e:  # noqa: BLE001
-            raise AssertionError(
-                f"is_cariad_wrapper_404 raised {type(e).__name__} for {body!r}"
-            ) from e
-        assert isinstance(out, bool)
-
-    def test_known_wrapper_marker_detected(self):
-        body = '{"error":{"info":"Upstream service responded","retry":true}}'
-        assert is_cariad_wrapper_404(body) is True
-
-    def test_plain_404_not_misclassified(self):
-        body = '{"error":"not found"}'
-        assert is_cariad_wrapper_404(body) is False
-
-    @given(prefix=st.text(max_size=200), suffix=st.text(max_size=200))
-    @settings(max_examples=200)
-    def test_marker_anywhere_in_body_detected(self, prefix, suffix):
-        marker = '"retry":true'
-        body = f"{prefix} upstream service responded {marker} {suffix}"
-        # Marker present somewhere → must classify as wrapper-404
-        assert is_cariad_wrapper_404(body) is True
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # F) Sanity: confirm helpers are pure (idempotent on same input)
 # ─────────────────────────────────────────────────────────────────────────────
 
 
 class TestPurity:
-    @given(value=ANY_OBJECT)
-    @settings(max_examples=200)
-    def test_safe_int_idempotent(self, value):
-        assert safe_int(value) == safe_int(value)
 
     @given(value=ANY_OBJECT)
     @settings(max_examples=200)

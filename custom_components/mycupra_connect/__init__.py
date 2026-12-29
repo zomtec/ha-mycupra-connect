@@ -19,7 +19,6 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import (
-    ConfigEntryAuthFailed,
     ConfigEntryNotReady,
     HomeAssistantError,
     ServiceValidationError,
@@ -34,10 +33,7 @@ from .const import (
     COMPANION_UNIQUE_ID_INFIX,
     CONF_COMPANION_UID_NAMESPACE,
     CONF_BRAND,
-    CONF_PASSWORD,
-    CONF_USERNAME,
     DOMAIN,
-    is_companion_entry_data,
     vehicle_unique_id,
 )
 from .coordinator import (
@@ -53,7 +49,6 @@ PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.CALENDAR,
     Platform.DEVICE_TRACKER,
-    Platform.EVENT,
     Platform.UPDATE,
     Platform.SWITCH,
     Platform.BUTTON,
@@ -70,9 +65,6 @@ PLATFORMS: list[Platform] = [
 ]
 
 SERVICE_VIN_SCHEMA = vol.Schema({vol.Required("vin"): cv.string})
-SERVICE_IMPORT_FILE_SCHEMA = vol.Schema(
-    {vol.Required("vin"): cv.string, vol.Required("file"): cv.string}
-)
 # #1009 — the signal screen's two settings. Both optional: omitting them keeps
 # the previous fixed 10-second lights-only signal.
 SERVICE_FLASH_SCHEMA = vol.Schema(
@@ -110,102 +102,6 @@ EXECUTE_VEHICLE_ACTION_MAP: dict[str, str] = {
 }
 
 VagConnectConfigEntry: TypeAlias = ConfigEntry[VagConnectCoordinator]
-
-_SETUP_ERRORS: dict[str, str] = {
-    "terms_and_conditions": (
-        # #465/#1027 — both reporters had already accepted everything in the
-        # brand app and still hit this, because the DATA PORTAL sign-in has its
-        # own separate terms page. Naming only the app sent them looking in the
-        # wrong place (one concluded the integration used the wrong identity
-        # service). Name both.
-        "Terms and conditions must be accepted. This can be the brand app OR "
-        "the data portal, which asks separately: open the portal sign-in in a "
-        "browser, sign in with the same account, accept what it shows, then "
-        "reload the integration."
-    ),
-    "marketing_consent": (
-        "New privacy consent required. App → Profile → Consents."
-    ),
-    # #1813 (ratclma) — an entry created by scanning the sign-in code has no
-    # stored credentials, so the credential catch-all could never fix it. Name
-    # the sign-in, and nothing about a portal: the reporter was in the UK, where
-    # the EU Data Act portal is not available for his car at all.
-    "device_login_expired": (
-        "The sign-in session for this entry has expired and could not be "
-        "renewed. This entry was set up by scanning the sign-in code, so there "
-        "is nothing stored to retry with: choose Reauthenticate and scan the "
-        "code again. Your vehicle data returns once the new session is in."
-    ),
-    # #1712 — the sign-in works and only the token exchange is refused (device
-    # attestation). Say so; the password is not the problem.
-    #
-    # #1932/#1933 — the portal half used to assert "did not work for this
-    # ACCOUNT" and send the user to check their consent. The code never
-    # established that. On 2026-10-22 VW let the portal's TLS certificate
-    # expire and this text told two reporters to go through settings that were
-    # already correct; one filed the wording itself as the bug. What is known
-    # is only that the fallback delivered nothing, so that is what it says now,
-    # with the one check that separates the two causes.
-    "eu_signin_attestation": (
-        "Volkswagen refuses the final sign-in step (it wants a device "
-        "attestation only the official app can produce). Your email and "
-        "password are fine and retrying will not help. The read-only EU Data "
-        "Act portal, which normally takes over, did not deliver either — and "
-        "this message cannot tell you why. Open the portal in a browser: if "
-        "it loads, check that data sharing is enabled for your car, then "
-        "reauthenticate. If it does not load, the portal itself is down and "
-        "nothing on your side needs changing. Audi: reauthenticate and pick "
-        "the browser sign-in with myAudi — it gets past this wall."
-    ),
-    # #1813 follow-up — the same expiry on a brand whose app device-code client
-    # the manufacturer retired. The sentence above would send that user into the
-    # device_grant_retired banner, which is where @ratclma already was. The way
-    # back in is reconfigure with email and password, which merges onto the
-    # existing entry and keeps its history.
-    "device_login_grant_retired": (
-        "The sign-in session for this entry has expired and cannot be renewed: "
-        "the manufacturer switched off the app sign-in this brand used, so a "
-        "new code cannot be requested. Open the repair notice and sign in with "
-        "your email and password; the entry keeps its history and settings."
-    ),
-    "too_many_requests": (
-        "Account temporarily blocked (rate limit). Wait 15 minutes, then restart HA."
-    ),
-    "two_factor_required": (
-        "2FA required. Sign in manually in the app once and confirm the code."
-    ),
-    # v2.2.0 PR #7/20 (#183 follow-on) — Email-OTP discriminated copy.
-    "email_two_factor_required": (
-        "Email 2FA required. Check your inbox (and spam) for a 6-digit code "
-        "from VAG IDP, then sign in manually in the brand app once."
-    ),
-    "invalid_credentials": (
-        "Invalid credentials. Check email and password in the app."
-    ),
-}
-
-# #909 (2026-07, Audi e-tron GT — Lagaff86) — setup reasons that CANNOT clear on
-# their own. Each one comes from an ``AuthenticationError`` subclass and needs a
-# one-time human action (accept terms, give consent, pass 2FA, finish a portal
-# step, fix the password). Retrying them as ``ConfigEntryNotReady`` re-ran the
-# whole blocking login on every HA backoff tick — minutes of stalled setup that
-# could never succeed — instead of showing the reauth prompt that actually
-# resolves it. ``too_many_requests`` is deliberately NOT here: a rate limit does
-# clear by itself, so it stays a retry.
-_HARD_AUTH_SETUP_ERRORS: frozenset[str] = frozenset({
-    "device_login_expired",   # #1813 — only a new sign-in can fix it
-    "device_login_grant_retired",  # #1813 — same, but the code route is gone
-    # #1712 — a server-side wall: a soft retry would re-run the whole login on
-    # every backoff tick against a rate-limited endpoint, for nothing.
-    "eu_signin_attestation",
-    "terms_and_conditions",
-    "marketing_consent",
-    "two_factor_required",
-    "email_two_factor_required",
-    "portal_interaction_required",
-    "invalid_credentials",
-})
-
 
 def _get_coordinator(hass: HomeAssistant, vin: str) -> VagConnectCoordinator | None:
     """Return the coordinator that owns *vin*, or None if not found.
@@ -287,12 +183,7 @@ def _pin_companion_app_sync_off(hass: HomeAssistant, entry: VagConnectConfigEntr
     from .const import (  # noqa: PLC0415
         COMPANION_APP_SYNC_OFF,
         CONF_COMPANION_APP_SYNC_INTERVAL,
-        CONF_STRATEGY,
-        STRATEGY_COMPANION_ADB,
     )
-
-    if entry.data.get(CONF_STRATEGY) != STRATEGY_COMPANION_ADB:
-        return
     if CONF_COMPANION_APP_SYNC_INTERVAL in entry.data or CONF_COMPANION_APP_SYNC_INTERVAL in (
         entry.options or {}
     ):
@@ -308,89 +199,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: VagConnectConfigEntry) -
     _pin_companion_app_sync_off(hass, entry)
     coordinator = VagConnectCoordinator(hass, entry)
 
-    try:
-        ok = await coordinator.async_setup()
-    except ValueError as err:
-        reason = str(err)
-        _brand = entry.data.get(CONF_BRAND) or ""
-        # #1813 follow-up — the expired-sign-in notice tells the user to scan
-        # the code again, which is a dead end for the one brand whose app
-        # device-code client VW retired: the reauth flow routes it straight back
-        # to that client and shows the device_grant_retired banner. Same brand is
-        # live on the durable strategy, so brand alone cannot decide it — the
-        # stored strategy has to be read too. Reported by @ratclma, who hit the
-        # banner once more following our own advice.
-        if reason == "device_login_expired":
-            from .cariad.auth._device_grant import qr_signin_live  # noqa: PLC0415
-            _strategy = (entry.data.get("dag_initial_tokens") or {}).get(
-                "strategy", ""
-            )
-            if not qr_signin_live(_brand, _strategy):
-                reason = "device_login_grant_retired"
-        from .repairs import raise_issue_auth_required  # noqa: PLC0415
-        # brand= was omitted here, so every auth repair raised on the setup path
-        # rendered its title as "VW Group" instead of naming the brand; the
-        # coordinator-path call has always passed it.
-        raise_issue_auth_required(hass, entry.entry_id, reason, brand=_brand)
-        message = _SETUP_ERRORS.get(reason, str(err))
-        # #909 — a hard auth failure gets the reauth prompt instead of looping
-        # ConfigEntryNotReady retries forever (see _HARD_AUTH_SETUP_ERRORS).
-        if reason in _HARD_AUTH_SETUP_ERRORS:
-            raise ConfigEntryAuthFailed(message) from err
-        raise ConfigEntryNotReady(message) from err
-    except Exception as err:  # noqa: BLE001
-        if "RequirementsNotFound" in type(err).__name__ or "requirements" in str(err).lower():
-            from .repairs import raise_issue_requirements_conflict  # noqa: PLC0415
-            raise_issue_requirements_conflict(hass)
-            raise ConfigEntryNotReady(
-                "MyCupra Connect setup failed. Check logs for details."
-            ) from err
-        # class only — str(err) can carry an aiohttp request URL; keep the raw
-        # detail on the chained cause, not in the user-facing not-ready message.
-        _LOGGER.debug("MyCupra Connect setup not ready (%s)", type(err).__name__)
+    if not await coordinator.async_setup():
+        # The class of the error is in the log; the phone, its app or the add-on
+        # can come back at any time, so Home Assistant keeps retrying.
         raise ConfigEntryNotReady(
-            "MyCupra Connect setup failed. Check logs for details."
-        ) from err
-
-    if not ok:
-        # #1848 — a server outage (a 5xx, a timeout, also of the portal
-        # sign-in, or the portal's 429) is retried like before, but "the login
-        # itself worked" would be false for it. Its message is fixed wording
-        # plus the HTTP status and the brand, never a URL or a token, so it is
-        # safe to show. The same class also stands for a 404 or 410 on the
-        # portal's vehicle list (#1964); that is not an outage and keeps the
-        # text below.
-        from .cariad.exceptions import UpstreamUnavailableError  # noqa: PLC0415
-        _failure = getattr(coordinator, "setup_failure", None)
-        _status = getattr(_failure, "status", None)
-        if (
-            isinstance(_failure, UpstreamUnavailableError)
-            and isinstance(_status, int)
-            and (_status >= 500 or _status == 429)
-        ):
-            raise ConfigEntryNotReady(str(_failure)) from _failure
-        raise ConfigEntryNotReady(
-            "No vehicles found for this account. The login itself worked, so "
-            "this is usually not a credentials problem — check the log for the "
-            "exact reason (e.g. a VW data-sharing request still propagating, or "
-            "a primary-user / Hauptnutzer re-confirmation needed in the brand "
-            "app after a recent S-PIN or account change)."
+            "The phone could not be reached. Check the log for the reason.",
+            translation_domain=DOMAIN,
+            translation_key="phone_unreachable",
         )
-
-    from .repairs import clear_auth_issues  # noqa: PLC0415
-    clear_auth_issues(hass, entry.entry_id)
-    # #1848 — setup went on via volkswagen.de after the main sign-in was
-    # refused. The refusal still needs the user, so it gets the notice and
-    # the reauth prompt a failed setup would have given, here after the
-    # clean-up above, which would otherwise remove the notice again. The
-    # entry stays loaded meanwhile; a completed reauth reloads it.
-    _refusal = getattr(coordinator, "primary_refusal_reason", None)
-    if isinstance(_refusal, str) and _refusal:
-        from .repairs import raise_issue_auth_required  # noqa: PLC0415
-        raise_issue_auth_required(
-            hass, entry.entry_id, _refusal, brand=entry.data.get(CONF_BRAND) or ""
-        )
-        entry.async_start_reauth(hass)
 
     coordinator.async_set_updated_data(dict(coordinator.vehicles))
     entry.runtime_data = coordinator
@@ -404,22 +220,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: VagConnectConfigEntry) -
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
-
-    # v2.0.0 (Big-Bang) — wire brand-specific push managers (opt-in
-    # via OptionsFlow toggles). Idempotent: managers are scaffolding
-    # today, so this stands up the lifecycle without making real
-    # broker / FCM connections. Activation flips on at the moment a
-    # tester confirms FCM keys / MQTT broker auth — coordinator
-    # changes already in place, so it's a single inner-method swap.
-    try:
-        await coordinator.async_start_push_managers()
-    except Exception as exc:  # noqa: BLE001
-        # class-only, not .exception() — a push-connect error's str() can carry the
-        # broker URL / auth token, and a traceback re-renders it. Level kept ERROR.
-        _LOGGER.error(
-            "MyCupra Connect: push manager startup failed (%s) — falling back to"
-            " polling", type(exc).__name__,
-        )
 
     if not hass.services.has_service(DOMAIN, "lock"):
         _register_services(hass)
@@ -439,8 +239,6 @@ COMPANION_UID_NAMESPACE_VERSION = 2
 
 def _companion_uid_migration_due(data: Any) -> bool:
     """True for a companion entry whose ids are not at the current namespace version."""
-    if not is_companion_entry_data(data):
-        return False
     return (data.get(CONF_COMPANION_UID_NAMESPACE) or 0) < COMPANION_UID_NAMESPACE_VERSION
 
 
@@ -544,28 +342,13 @@ def _register_services(hass: HomeAssistant) -> None:
             (o for o in _get_coordinators(hass, vin) if not o.is_read_only()), c
         )
         if c.is_read_only():
-            # #543 — a portal/website car is STRUCTURALLY read-only: the
-            # token has no command path, so "disable the option" is wrong
-            # advice. Use an honest message that says it isn't toggleable.
+            # "Disable the option" is wrong advice when the brand's app screens
+            # are not verified for commands: say so instead (#543).
             if c.is_structural_read_only():
-                # v2.20.0 — SEAT/CUPRA are attestation-walled, not portal-gated;
-                # give the honest device-attestation message rather than the
-                # EU-Data-Act-portal one.
-                if str(c.entry.data.get(CONF_BRAND, "")).lower() in ("seat", "cupra"):
-                    raise ServiceValidationError(
-                        "VW blocks remote commands for SEAT/CUPRA behind a "
-                        "Google device-attestation check that only the official "
-                        "app on a real phone can pass, so lock/climate/charging "
-                        "can't be sent from here. This is a permanent VW-side "
-                        "lockdown, not a setting — vehicle data still updates.",
-                        translation_domain=DOMAIN,
-                        translation_key="read_only_attestation_blocked",
-                    )
                 raise ServiceValidationError(
-                    "This vehicle connects through VW's read-only EU Data "
-                    "Act portal, so remote commands aren't available for it.",
+                    "Commands through this brand's app are not verified yet.",
                     translation_domain=DOMAIN,
-                    translation_key="read_only_portal_active",
+                    translation_key="read_only_app_unverified",
                 )
             raise ServiceValidationError(
                 "Read-only mode is enabled. Disable it in the integration "
@@ -700,32 +483,6 @@ def _register_services(hass: HomeAssistant) -> None:
             call.data["vin"], float(call.data["temperature"])
         )
 
-    async def _handle_request_historical_export(call: ServiceCall) -> None:
-        # Phase C — portal read op, so _coord (not _coord_writeable): the cars
-        # that have this export are exactly the read-only portal ones.
-        await _coord(call.data["vin"]).async_request_historical_export(
-            call.data["vin"]
-        )
-
-    async def _handle_import_historical_export(call: ServiceCall) -> None:
-        await _coord(call.data["vin"]).async_import_historical_export(
-            call.data["vin"]
-        )
-
-    async def _handle_import_export_file(call: ServiceCall) -> None:
-        # Offline import of a EU Data Act export ZIP the user downloaded from the
-        # portal by hand (no portal session needed), for cars whose data cannot
-        # be fetched through the connector's own portal channel.
-        await _coord(call.data["vin"]).async_import_export_file(
-            call.data["vin"], call.data["file"]
-        )
-
-    async def _handle_cancel_historical_export(call: ServiceCall) -> None:
-        # #1273 — off-switch for an accidentally-triggered one-time export.
-        await _coord(call.data["vin"]).async_cancel_historical_export(
-            call.data["vin"]
-        )
-
     async def _handle_set_departure_timer(call: ServiceCall) -> None:
         # v2.0.0 (Big-Bang) — accept optional ``recurring_on`` weekday
         # list (e.g. ``["MONDAY","TUESDAY","FRIDAY"]``). Forwarded to
@@ -736,16 +493,6 @@ def _register_services(hass: HomeAssistant) -> None:
         # CARIAD client sends them only for test-cohort entries; the companion
         # (ADB) client refuses the first three and honours ``one_off_day``.
         coord = _coord_writeable(call.data["vin"])
-        # ``enabled`` may be left out on the companion (ADB) channel, to edit
-        # only the time or days; the cloud clients still need it.
-        if "enabled" not in call.data and not coord.is_companion():
-            raise ServiceValidationError(
-                "Set 'enabled' for this vehicle's departure timer: its "
-                "connection needs it. Only the companion (ADB) channel can "
-                "leave it out.",
-                translation_domain=DOMAIN,
-                translation_key="departure_timer_enabled_required",
-            )
         await coord.async_set_departure_timer(
             call.data["vin"],
             int(call.data["timer_id"]),
@@ -946,10 +693,6 @@ def _register_services(hass: HomeAssistant) -> None:
         ("stop_window_heating",            _handle_stop_window,         SERVICE_VIN_SCHEMA),
         ("wake_vehicle",                   _handle_wake,                SERVICE_VIN_SCHEMA),
         ("flash_lights",                   _handle_flash,               SERVICE_FLASH_SCHEMA),
-        ("request_historical_export",      _handle_request_historical_export, SERVICE_VIN_SCHEMA),
-        ("import_historical_export",       _handle_import_historical_export,  SERVICE_VIN_SCHEMA),
-        ("import_export_file",             _handle_import_export_file,        SERVICE_IMPORT_FILE_SCHEMA),
-        ("cancel_historical_export",       _handle_cancel_historical_export,  SERVICE_VIN_SCHEMA),
         ("refresh_vehicle",                _handle_refresh,             vol.Schema({})),
         # v1.13.0 (#63 Phase 3) — explicit semantic-clear alias.
         ("refresh_cloud_cache",            _handle_refresh_cloud_cache, vol.Schema({})),
@@ -1253,32 +996,7 @@ def _register_services(hass: HomeAssistant) -> None:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: VagConnectConfigEntry) -> None:
-    """Clean up persisted IDK tokens when the user removes the integration.
-
-    v1.19.2 (#118 follow-up) — coordinator's TokenStorage writes
-    tokens to ``.storage/mycupra_connect_tokens_<entry_id>``; on
-    full-remove (not reload!) we delete that file so the next
-    setup of this same brand+account doesn't accidentally pick up
-    stale tokens that were issued for a now-removed config-entry.
-    """
-    from homeassistant.helpers.storage import Store  # noqa: PLC0415
-    from .cariad.auth._token_storage import (  # noqa: PLC0415
-        TokenStorage,
-        storage_key_for_entry,
-        _STORAGE_VERSION,
-    )
-    store: Store[dict[str, Any]] = Store(
-        hass, _STORAGE_VERSION, storage_key_for_entry(entry.entry_id),
-    )
-    storage = TokenStorage(store)
-    await storage.clear()
-    # #1879 - the portal-fallback notice is persistent; it goes with its entry.
-    try:
-        from .repairs import clear_issue_portal_fallback  # noqa: PLC0415
-
-        clear_issue_portal_fallback(hass, entry.entry_id)
-    except Exception:  # noqa: BLE001
-        pass
+    """Remove what this entry stored when the user removes it."""
     # The opt-in held push source keeps its own small store (a linked dongle's
     # last reading). It is keyed by the entry id, so a removed entry would
     # leave it behind for good. Fail-soft: a leftover file must not block the
@@ -1416,8 +1134,8 @@ async def _async_update_listener(
         )
         return
 
-    # Fields that require a full reload (new auth client needed)
-    _RELOAD_KEYS = {CONF_BRAND, CONF_USERNAME, CONF_PASSWORD}
+    # Fields that require a full reload
+    _RELOAD_KEYS = {CONF_BRAND}
     options: dict = dict(entry.options) if entry.options else {}
 
     changed = {
@@ -1436,28 +1154,6 @@ async def _async_update_listener(
             _LOGGER.debug(
                 "MyCupra Connect: settings applied live (no restart needed)"
             )
-            # v2.17.x (#666) — push a later-edited S-PIN into an already-armed
-            # MBB command connector so it takes effect without a restart.
-            refresh_spin = getattr(coordinator, "_refresh_mbb_command_spin", None)
-            if callable(refresh_spin):
-                refresh_spin()
-            # v4.7.9 (#584/#923) — the test-cohort opt-in was applied at setup
-            # only, so toggling it here silently needed a restart. Re-apply live.
-            apply_cohort = getattr(coordinator, "_apply_test_cohort", None)
-            if callable(apply_cohort):
-                try:
-                    await apply_cohort()
-                except Exception:  # noqa: BLE001 — never break a settings save
-                    _LOGGER.debug("test-cohort re-apply skipped", exc_info=True)
-            # v4.7.11 (#465/#632/#966) — the vw.de credential-relogin opt-in was
-            # applied at setup only, so toggling it here silently needed a restart.
-            # Re-apply live, same fail-soft contract as the cohort flag.
-            apply_relogin = getattr(coordinator, "_apply_cred_relogin", None)
-            if callable(apply_relogin):
-                try:
-                    await apply_relogin()
-                except Exception:  # noqa: BLE001 — never break a settings save
-                    _LOGGER.debug("vw.de cred-relogin re-apply skipped", exc_info=True)
             apply_flags = getattr(coordinator, "_apply_companion_transport_flags", None)
             if callable(apply_flags):
                 try:

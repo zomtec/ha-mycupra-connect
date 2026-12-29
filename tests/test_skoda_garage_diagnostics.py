@@ -22,17 +22,13 @@ import asyncio
 import json
 import threading
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 from homeassistant.const import EntityCategory
 
 from custom_components.mycupra_connect.cariad.models import VehicleData
-from custom_components.mycupra_connect.coordinator import (
-    VagConnectCoordinator,
-    _skoda_garage_extras,
-)
+from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "TMBJJ7NX0PY000001"
 
@@ -44,25 +40,6 @@ _PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_conn
 
 
 # ── coordinator helper ───────────────────────────────────────────────────────
-
-
-def test_connected_services_capped_at_40_keeping_restricted_rows() -> None:
-    caps = [{"id": f"CAP_{i:03d}", "statuses": []} for i in range(60)]
-    caps.append({"id": "TRAILER", "statuses": ["WORKSHOP_MODE"]})
-    rows = _skoda_garage_extras({"capabilities": caps})["connected_services"]
-    assert len(rows) == 40
-    assert rows[0]["id"] == "TRAILER"
-
-
-def test_no_extras_from_garbage() -> None:
-    assert _skoda_garage_extras(None) == {}
-    assert _skoda_garage_extras({"capabilities": "x"}) == {}
-
-
-def test_false_workshop_mode_survives_the_helper() -> None:
-    assert _skoda_garage_extras({"workshopModeEnabled": False}) == {
-        "workshop_mode": False,
-    }
 
 
 # ── coordinator._enrich ──────────────────────────────────────────────────────
@@ -99,36 +76,7 @@ def test_enrich_without_cached_document_adds_nothing() -> None:
     assert out.get("connectivity_sunset_impact") is None
 
 
-def test_enrich_refreshes_the_garage_document_lazily_for_skoda_only() -> None:
-    sk = _coord("skoda", None)
-    _enrich(sk, {"vin": VIN})
-    sk.refresh_capabilities.assert_awaited_once_with(VIN)
-    au = _coord("audi", None)
-    _enrich(au, {"vin": VIN})
-    au.refresh_capabilities.assert_not_awaited()
-
-
 # ── coordinator.refresh_capabilities: an empty answer keeps the last document ─
-
-
-def _refresh(previous: dict[str, Any] | None, answer: Any) -> VagConnectCoordinator:
-    coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
-    coord.entry = MagicMock()
-    coord.entry.data = {"brand": "skoda"}
-    coord._cariad_client = MagicMock()
-    coord._cariad_client._tokens = SimpleNamespace(strategy="")
-    if isinstance(answer, Exception):
-        coord._cariad_client.get_capabilities = AsyncMock(side_effect=answer)
-    else:
-        coord._cariad_client.get_capabilities = AsyncMock(return_value=answer)
-    coord.vehicle_capabilities = {VIN: previous} if previous is not None else {}
-    coord._capabilities_fetched_at = {}
-    asyncio.run(coord.refresh_capabilities(VIN, force=True))
-    return coord
-
-
-def test_empty_answer_is_stored_when_nothing_was_held() -> None:
-    assert _refresh(None, {}).vehicle_capabilities[VIN] == {}
 
 
 # ── entities ─────────────────────────────────────────────────────────────────

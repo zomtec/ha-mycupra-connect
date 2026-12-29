@@ -38,7 +38,7 @@ def _coord(options: dict | None = None, interval_min: int = 10) -> VagConnectCoo
     c.hass = MagicMock()
     c.hass.async_add_executor_job = AsyncMock(return_value=None)
     c.entry = MagicMock()
-    c.entry.data = {"brand": "volkswagen", "username": "t@t.com", "password": "x", "spin": ""}
+    c.entry.data = {"strategy": "companion_adb", "brand": "volkswagen", "username": "t@t.com", "password": "x", "spin": ""}
     c.entry.options = {"scan_interval": interval_min, **(options or {})}
     c.entry.entry_id = "entryX"
     c._vehicles_lock = threading.Lock()
@@ -55,8 +55,8 @@ def _coord(options: dict | None = None, interval_min: int = 10) -> VagConnectCoo
 
 def _enrich(c: VagConnectCoordinator, age_h: float):
     data = {"vin": VIN, "latitude": None, "longitude": None, "last_seen_at": _iso(age_h)}
-    with patch("custom_components.mycupra_connect.repairs.raise_issue_stale_data") as raise_m, \
-            patch("custom_components.mycupra_connect.repairs.clear_stale_data_issue") as clear_m:
+    with patch("custom_components.mycupra_connect.stale_data_issue.raise_issue_stale_data") as raise_m, \
+            patch("custom_components.mycupra_connect.stale_data_issue.clear_stale_data_issue") as clear_m:
         out = asyncio.run(c._enrich(data))
     return out, raise_m, clear_m
 
@@ -123,19 +123,6 @@ def test_a_republished_snapshot_follows_the_option() -> None:
 # ── the portal health state ────────────────────────────────────────────────
 
 
-def test_portal_health_gets_the_option_threshold() -> None:
-    c = _coord({OPT: 24})
-    seen: list[float] = []
-
-    def _spy(data, age_s, threshold_s):
-        seen.append(threshold_s)
-        return None
-
-    with patch.object(c, "_apply_portal_diagnostics", side_effect=_spy):
-        _enrich(c, 30)
-    assert seen == [24 * 3600]
-
-
 # ── the Repair keeps its own 72 h floor ────────────────────────────────────
 
 
@@ -168,7 +155,7 @@ def test_a_higher_option_holds_the_repair_back_with_the_verdict() -> None:
 def _flow(options: dict | None = None) -> VagConnectOptionsFlow:
     entry = MagicMock()
     entry.entry_id = "E1"
-    entry.data = {"brand": "volkswagen", "scan_interval": 10}
+    entry.data = {"strategy": "companion_adb", "brand": "volkswagen", "scan_interval": 10}
     entry.options = options or {}
     entry.runtime_data = MagicMock(vehicles={})
     flow = VagConnectOptionsFlow(entry)

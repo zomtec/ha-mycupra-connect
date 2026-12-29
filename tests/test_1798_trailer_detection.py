@@ -20,72 +20,9 @@ because people automate on it.
 """
 from __future__ import annotations
 
-from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-    map_dataset_to_vehicle_data,
-)
 from custom_components.mycupra_connect.cariad.models import VehicleData
 
-_KEY = "AAG_Anhaenger_erkannt"
-
-
-def _map(fields: dict) -> VehicleData:
-    return map_dataset_to_vehicle_data(fields, VehicleData(vin="X"))
-
-
-class TestTheObservedValue:
-    """Both reporting cars send the negative spelling."""
-
-    def test_no_trailer_reads_false(self):
-        d = _map({_KEY: "kein_Anhaenger_erkannt "})
-        assert d.trailer_connected is False
-
-    def test_no_trailer_without_the_unit_separator(self):
-        d = _map({_KEY: "kein_Anhaenger_erkannt"})
-        assert d.trailer_connected is False
-
-    def test_the_leaf_is_consumed(self):
-        """The whole point: two issues filed for a field nothing read."""
-        d = _map({_KEY: "kein_Anhaenger_erkannt "})
-        assert _KEY not in d.raw_unmapped_fields
-
-
-class TestThePositiveValue:
-    """Never observed, so it is inferred from the negative spelling only."""
-
-    def test_trailer_detected_reads_true(self):
-        d = _map({_KEY: "Anhaenger_erkannt "})
-        assert d.trailer_connected is True
-
-    def test_case_does_not_matter(self):
-        d = _map({_KEY: "ANHAENGER_ERKANNT"})
-        assert d.trailer_connected is True
-
-
-class TestAnythingElseIsUnknown:
-    """An unrecognised value must not become a confident False."""
-
-    def test_an_unexpected_token_reads_unknown(self):
-        d = _map({_KEY: "nicht_verfuegbar "})
-        assert d.trailer_connected is None
-
-    def test_an_empty_value_reads_unknown(self):
-        d = _map({_KEY: " "})
-        assert d.trailer_connected is None
-
-    def test_a_car_without_the_field_reads_unknown(self):
-        d = _map({"mileage": "1000"})
-        assert d.trailer_connected is None
-
-    def test_an_unexpected_token_does_not_fall_back_to_false(self):
-        """Stated as the failure it prevents, not as an implementation detail."""
-        d = _map({_KEY: "Anhaengererkennung_gestoert"})
-        assert d.trailer_connected is not False
-
-
 class TestItReachesTheRestOfTheIntegration:
-    def test_the_value_is_in_to_dict(self):
-        d = _map({_KEY: "Anhaenger_erkannt "})
-        assert d.to_dict()["trailer_connected"] is True
 
     def test_the_field_exists_on_a_bare_model(self):
         assert VehicleData(vin="X").trailer_connected is None

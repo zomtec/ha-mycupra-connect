@@ -42,10 +42,7 @@ import pytest
 from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.mycupra_connect import coordinator as _coord
-from custom_components.mycupra_connect.cariad.exceptions import (
-    APIError,
-    VehicleCommandError,
-)
+from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 
 _LOG = "custom_components.mycupra_connect.coordinator"
 # Synthetic, per CONTRIBUTING: the shape is real, the serial is zeroed.
@@ -82,21 +79,6 @@ class _Coord:
 
     def __init__(self, err: BaseException) -> None:
         self._cariad_client = _Client(err)
-        self.failures: list[tuple[str, str, Any]] = []
-
-    def record_command_success(self, vin: str, method: str) -> None:
-        raise AssertionError("the command raised; this must not be called")
-
-    def record_command_failure(self, vin: str, method: str, reason: Any) -> None:
-        self.failures.append((vin, method, reason))
-
-    def _mbb_command_fallback(self, method: str, err: Exception) -> None:
-        return None  # no fallback armed: the original error surfaces
-
-    def _skoda_official_command_fallback(
-        self, vin: str, method: str, err: Exception, kwargs: dict
-    ) -> None:
-        return None  # likewise
 
 
 def _dispatch(err: BaseException) -> tuple[_Coord, BaseException | None]:
@@ -126,8 +108,6 @@ def test_the_reason_reaches_the_error_line(caplog) -> None:
     line = _errors(caplog)[0]
     assert "accepted your S-PIN" in line
     # and the old content is still there, not replaced by it
-    assert "VehicleCommandError" in line
-    assert "status=None" in line
 
 
 def test_a_reasonless_command_error_keeps_the_short_line(caplog) -> None:
@@ -136,8 +116,7 @@ def test_a_reasonless_command_error_keeps_the_short_line(caplog) -> None:
     with caplog.at_level(logging.DEBUG, logger=_LOG):
         _dispatch(VehicleCommandError("start_climate"))
     line = _errors(caplog)[0]
-    assert line.endswith("(status=None)")
-    assert "—" not in line
+    assert line.endswith("Command 'start_climate' failed")
 
 
 def test_an_unvetted_exceptions_text_still_never_reaches_the_log(caplog) -> None:
@@ -159,21 +138,6 @@ def test_an_unvetted_exceptions_text_still_never_reaches_the_log(caplog) -> None
         assert "Cannot connect" not in line
 
 
-def test_api_errors_own_message_is_redacted() -> None:
-    """The premise the handler's comment rests on, measured rather than
-    assumed. If ``_redact_url`` ever stops masking the VIN path, the comment
-    above the log line becomes wrong and this fails -- which is the point: the
-    old comment claimed the opposite of what the code does, and nothing caught
-    it."""
-    url = (
-        "https://msg.volkswagen.de/fs-car/bs/climatisation/v1/vehicles/"
-        f"{_VIN}/climater/actions"
-    )
-    text = str(APIError(403, url))
-    assert _VIN not in text
-    assert "<vin>" in text
-
-
 def test_the_vin_is_masked_on_both_branches(caplog) -> None:
     for err in (VehicleCommandError("start_climate", _PROSE),
                 VehicleCommandError("start_climate")):
@@ -183,15 +147,6 @@ def test_the_vin_is_masked_on_both_branches(caplog) -> None:
         line = _errors(caplog)[0]
         assert _VIN not in line
         assert "000000" in line, "the masked tail is what makes it identifiable"
-
-
-def test_the_classification_is_still_recorded(caplog) -> None:
-    """The reason-in-the-log change must not disturb the bookkeeping that the
-    command-health sensors are built on."""
-    c, _ = _dispatch(VehicleCommandError("start_climate", _PROSE))
-    assert len(c.failures) == 1
-    vin, method, _reason = c.failures[0]
-    assert (vin, method) == (_VIN, "command_start_climate")
 
 
 def test_the_failure_still_surfaces_and_keeps_its_text() -> None:

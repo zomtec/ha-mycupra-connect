@@ -73,13 +73,3 @@ class CommandDispatcher:
             lock = asyncio.Lock()
             self._command_locks[key] = lock
         return lock
-
-    def is_command_in_flight(self, vin: str, command_class: str) -> bool:
-        """True if a command for this VIN+command-class is currently locked.
-
-        Entity layer can use this to render a ``transitioning`` / ``busy``
-        UI hint without taking the entity unavailable.
-        """
-        lock = self._command_locks.get((vin, command_class))
-        return bool(lock and lock.locked())
-

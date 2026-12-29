@@ -351,9 +351,6 @@
       "climate_heatpump_state": {
         "name": "Klimat och värmepump"
       },
-      "wake_count_today": {
-        "name": "Väckningar idag"
-      },
       "last_trip_distance_km": {
         "name": "Senaste Resa — Avstånd"
       },
@@ -474,9 +471,6 @@
       },
       "adblue_range_km": {
         "name": "AdBlue-räckvidd"
-      },
-      "api_observer_findings": {
-        "name": "API-spanare"
       },
       "raw_api_fields": {
         "name": "Råa API-fält"
@@ -2119,29 +2113,8 @@
       }
     },
     "switch": {
-      "lock_switch": {
-        "name": "Dörrlås"
-      },
-      "climatisation_switch": {
-        "name": "Klimatisering"
-      },
-      "climate_seat_fl": {
-        "name": "Vänster framsäte"
-      },
-      "climate_seat_fr": {
-        "name": "Höger framsäte"
-      },
-      "climate_seat_rl": {
-        "name": "Vänster baksäte"
-      },
-      "climate_seat_rr": {
-        "name": "Höger baksäte"
-      },
       "charging_switch": {
         "name": "Laddning"
-      },
-      "window_heating_switch": {
-        "name": "Rutavfrostning"
       },
       "ventilation_switch": {
         "name": "Kabin-Ventilation"
@@ -2251,20 +2224,8 @@
       }
     },
     "button": {
-      "flash_button": {
-        "name": "Ljussignal"
-      },
       "refresh_button": {
         "name": "Uppdatera data"
-      },
-      "wake_button": {
-        "name": "Väck fordonet"
-      },
-      "data_act_request_button": {
-        "name": "Skapa EU Data Act-databegäran"
-      },
-      "historical_export_button": {
-        "name": "Begär historisk export"
       },
       "companion_refresh_button": {
         "name": "Uppdatera data från appskärmen"
@@ -2304,13 +2265,6 @@
           "only_own_current": "Endast egen el",
           "immediate_discharging": "Ladda ur nu",
           "timer_charging_climatization": "Tidsstyrd laddning med klimatanläggning"
-        }
-      },
-      "skoda_charge_current_select": {
-        "name": "Max. laddström",
-        "state": {
-          "maximum": "Maximal",
-          "reduced": "Reducerad"
         }
       },
       "companion_climate_start_mode": {
@@ -2363,26 +2317,6 @@
         "name": "Dörrlås"
       }
     },
-    "event": {
-      "push_event": {
-        "name": "Push-händelse",
-        "state_attributes": {
-          "event_type": {
-            "state": {
-              "operation-request": "Åtgärdsbegäran",
-              "service-event": "Servicehändelse",
-              "account-event": "Kontohändelse",
-              "vehicle-event": "Fordonshändelse",
-              "alarm": "Larm",
-              "other": "Övrigt",
-              "lock_state": "Låsstatus",
-              "charging_state": "Laddningsstatus",
-              "climate_state": "Klimatstatus"
-            }
-          }
-        }
-      }
-    },
     "update": {
       "software_update": {
         "name": "Programvaruuppdatering"
@@ -2398,218 +2332,13 @@
     }
   },
   "issues": {
-    "skoda_official_manual_key": {
-      "title": "Škodas officiella API — lägg till din API-nyckel",
-      "fix_flow": {
-        "step": {
-          "enter_key": {
-            "title": "Lägg till en MyŠkoda API-nyckel",
-            "description": "Home Assistant kunde inte automatiskt skapa en officiell Škoda API-nyckel för den här bilen. Skapa en i MyŠkoda-appen, välj sedan fordonet och klistra in nyckeln här. Den automatiska skapelsen fortsätter att försöka i bakgrunden — det här är bara det manuella alternativet.",
-            "data": {
-              "vin": "Fordon",
-              "api_key": "MyŠkoda API-nyckel (börjar med msk_)"
-            }
-          }
-        },
-        "error": {
-          "key_required": "Klistra in din MyŠkoda API-nyckel."
-        },
-        "abort": {
-          "entry_gone": "Den integrationsposten finns inte längre."
-        }
-      }
-    },
-    "invalid_credentials": {
-      "title": "Inloggning misslyckades — {brand}",
-      "description": "Home Assistant kunde inte logga in på ditt {brand}-konto — vanligtvis fel eller ändrat lösenord, men en tillfällig spärr kan se likadan ut.\n\nInställningar → Enheter och tjänster → MyCupra Connect → ⋮ → Konfigurera om för att ange dina inloggningsuppgifter igen."
-    },
-    "vweu_twoway_disabled": {
-      "title": "VW EU Two-Way: inaktiverad av Volkswagen",
-      "description": "Den 2026-08-18 inaktiverade Volkswagen den inloggning som kanalen VW EU Two-Way (moderna CARIAD-backendet) använde, så dess 1-timmestoken kan inte längre förnyas och tvåvägskommandon via den kanalen har slutat fungera. Detta är en ändring på Volkswagens sida — inget är felkonfigurerat hos dig, och ditt konto är inte i fara (felet inträffar innan något lösenord skickas).\n\n**Dina live-avläsningar fungerar fortfarande** via EU Data Act-portalen, så dina sensorer påverkas inte.\n\n**För tvåvägskommandon (lås/lås upp, klimat, laddning):** en varaktig ersättning via det klassiska Car-Net-backendet (MBB) — som Volkswagen INTE har inaktiverat — är nu i beta. Se issue #584 för hur du aktiverar och testar den.\n\nDu kan ta bort den nu inaktiva kanalen när som helst under integrationens inställningar (VW EU Two-Way → ta bort). Det här meddelandet är endast informativt; integrationen fortsätter att köras på dina läskanaler.\n\n**Tips:** aktivera bara EN tvåvägsintegration för en och samma bil åt gången. VW har hastighetsbegränsningar och kan tillfälligt låsa ett konto som flera appar hamrar på samtidigt — när det händer kan inte ens den officiella VW-appen styra bilen, vilket är tecknet på att det är en kontospärr, inte den här integrationen."
-    },
-    "two_factor_required": {
-      "title": "Tvåfaktorsautentisering krävs — {brand}",
-      "description": "Ditt {brand}-konto ({username}) kräver en e-postbekräftelsekod.\n\n**Engångsfix:**\n1. Öppna **{brand}-appen** på din telefon\n2. Logga in manuellt\n3. Bekräfta koden som skickats via e-post\n4. Starta om Home Assistant\n\nEfter det här engångssteget sparar integrationen inloggningstoken — du behöver inte upprepa det här."
-    },
-    "email_two_factor_required": {
-      "title": "E-post 2FA — kolla din inkorg",
-      "description": "Ditt {brand}-konto ({username}) kräver en **e-postbekräftelsekod**.\n\n**Engångsfix:**\n1. **Kolla din e-post** (och skräppost) — 6-siffrig kod från VAG IDP\n2. Öppna **{brand}-appen**\n3. Logga in manuellt och ange koden\n4. Starta om Home Assistant"
-    },
-    "terms_and_conditions": {
-      "title": "Acceptera villkor — {brand}",
-      "description": "Du behöver godkänna villkor för {brand} ({username}). Appen och dataportalen kräver var sitt godkännande.\n\n1. Öppna {brand}-appen, logga in och godkänn villkoren som visas.\n2. Öppna dataportalen i en webbläsare, logga in med samma konto och godkänn villkoren även där. Portalen kan fortfarande be om godkännande även om appen inte längre visar något meddelande.\n3. Läs in integrationen på nytt."
-    },
-    "marketing_consent": {
-      "title": "Samtycke krävs — {brand}",
-      "description": "Ett nytt dataskyddssamtycke krävs för {brand} ({username}).\n\nÖppna appen → Profil → Samtycken → bekräfta → starta om Home Assistant."
-    },
-    "too_many_requests": {
-      "title": "Kontot är tillfälligt spärrat — {brand}",
-      "description": "Kontot {brand} ({username}) är tillfälligt spärrat på grund av för många förfrågningar.\n\n**Vänta 15 minuter** och starta om Home Assistant.\nTips: Öka uppdateringsintervallet till minst 15 minuter."
-    },
-    "auth_failed": {
-      "title": "Inloggning misslyckades — {brand}",
-      "description": "Anslutningen till {brand} ({username}) misslyckades.\n\nInställningar → Enheter och tjänster → MyCupra Connect → ⋮ → Omkonfigurera."
-    },
-    "vehicle_data_scout_findings": {
-      "title": "API-spanare — {count} nytt fält på {brand}",
-      "description": "API-spanaren hittade **{count}** nya fält i {brand}-API-svaret som MyCupra Connect inte läser ännu.\n\nDet betyder oftast att din bil har en funktion eller firmware-version som vi inte har kartlagt — och **att skicka in den här rapporten är precis det som låter oss bygga stöd för den**, för din bil och alla andra med samma modell.\n\n**1-klick-rapport:** klicka på **Läs mer** nedan för att öppna ett förifyllt GitHub-ärende.\n\n**Ännu mer användbart:** bifoga din diagnostik — Inställningar → Enheter och tjänster → MyCupra Connect → ⋮ → **Ladda ner diagnostik**. Den innehåller nu hela API-svaret med de nya fälten i sitt sammanhang, vilket är precis vad vi behöver för att göra dem till entiteter.\n\n_5.2.1+: VIN maskeras, GPS tas bort, tokens, användar-ID, e-postadresser och registreringsskyltar rensas bort. Ingenting delas någonsin om du inte bifogar det själv._"
-    },
     "error_reporter_findings": {
       "title": "Felrapportör — {count} senaste fel på {brand}",
       "description": "Felrapportören fångade **{count}** senaste integrationsfel för {brand}.\n\nAtt rapportera dem hjälper oss hitta buggar som bara uppstår på vissa fordon eller firmware-versioner.\n\n**1-klick-rapport:**\n📤 Klicka på **Läs mer** nedan för att öppna ett förifyllt GitHub-ärende.\n\n**För Facebook / forum:** Inställningar → Enheter → MyCupra Connect → Diagnostik → Ladda ner — rapporten ingår, VIN och tokens maskerade.\n\n_Integritet: VIN maskerade, Bearer/JWT/UUID/e-post-tokens borttagna från meddelanden och tracebacks. Inga inloggningsuppgifter._"
     },
-    "quota_low": {
-      "title": "Låg API-kvot — {remaining} förfrågningar kvar idag",
-      "description": "Ditt VAG-konto närmar sig den dagliga gränsen för API-förfrågningar ({remaining} av {limit} kvar, {pct}%).\n\nFör att skydda mot kvotlåsning (tillverkarens backend kan tillfälligt stänga av kontot när den dagliga gränsen nås) kan du överväga att:\n\n1. **Öka uppdateringsintervallet** — Inställningar → Enheter och tjänster → MyCupra Connect → Konfigurera → Uppdateringsintervall (för närvarande vanligtvis 5–10 min)\n2. **Minska antalet andra VAG-integrationer** som körs på samma konto (var och en räknas mot samma kvot)\n3. **Vänta på den dagliga återställningen** — vanligtvis runt midnatt i tillverkarens hemtidszon\n\nDenna varning försvinner automatiskt när antalet kvarvarande förfrågningar återhämtar sig."
-    },
-    "quota_critical": {
-      "title": "API-kvot KRITISK — {remaining} förfrågningar kvar idag",
-      "description": "Ditt VAG-konto har färre än 25 API-förfrågningar kvar idag ({remaining} av {limit}, {pct}%). Tillverkarens backend kan tillfälligt stänga av kontot om du gör slut på budgeten.\n\n**Omedelbar åtgärd:**\n1. **Pausa pollningen** — Inställningar → Enheter och tjänster → MyCupra Connect → Konfigurera → Uppdateringsintervall → ställ in på 30 min eller mer\n2. Undvik manuella uppdateringar/väckningar av fordonet tills budgeten återställs\n\nDenna varning försvinner automatiskt när antalet kvarvarande förfrågningar återhämtar sig."
-    },
-    "account_locked": {
-      "title": "{brand}-kontot verkar vara tillfälligt låst",
-      "description": "Märkets backend har returnerat **3 låsklassade autentiseringssvar** de senaste 30 minuterna (senast HTTP {last_status}). Detta betyder vanligtvis att VW tillfälligt har blockerat det underliggande märkeskontot efter för många misslyckade försök att förnya token.\n\nLåset släpper vanligtvis inom **några timmar upp till 24 timmar**. Integrationen har slutat göra nya försök så att låsperioden inte förlängs.\n\n**Medan du väntar**:\n\n1. Logga **inte** in och ut ur tillverkarens app upprepade gånger — det förlänger låset.\n2. Vänta minst 1–2 timmar och öppna sedan den officiella tillverkarappen på din telefon. Om appen loggar in dig utan problem har backend låst upp ditt konto.\n3. När det är upplåst höjer du `scan_interval` i Inställningar → Enheter och tjänster → MyCupra Connect → Konfigurera till 15–30 minuter för att minska framtida belastning.\n4. Valfritt: aktivera det skrivskyddade EU Data Act-portalläget via OptionsFlow för att hålla en del data flödande vid framtida incidenter.\n\nDenna varning försvinner automatiskt första gången nästa token-förnyelse lyckas."
-    },
-    "data_act_no_data": {
-      "title": "EU Data Act-portalen: ingen fordonsdata ännu ({cars})",
-      "description": "EU Data Act-portalen loggade in för {brand} men returnerar ännu inga fordonsdata.\n\nIntegrationen försöker skapa den kontinuerliga dataförfrågan åt dig automatiskt, men på vissa konton håller portalen webbläsarsessionen anonym — och då kan den automatiska förfrågan (och knappen \"Skapa dataförfrågan enligt EU:s dataakt\" i appen) inte slutföras, så du måste skapa förfrågan själv i portalen. De vanliga orsakerna till ett tomt flöde:\n\n1. **Ägarskap/nyttjanderätt är inte bekräftat för den här bilen.** Portalen måste visa ditt fordons ägarskap (eller nyttjanderätt) som bekräftat. Om det inte gör det, bekräfta det där först — nödvändigt, men inte alltid tillräckligt i sig.\n2. **Samtycke till datadelning är inte beviljat för den här bilen.** Du beviljar samtycket till datadelning enligt EU:s dataakt per fordon, en gång. Tills du gör det förblir förfrågan tom.\n3. **Ingen kontinuerlig förfrågan finns ännu.** Om den automatiska skapelsen inte gick igenom, skapa den själv: lägg till en anpassad dataförfrågan (Custom Data Request) i portalen med alla kluster ikryssade och en frekvens på 15 minuter. **Ta först bort alla äldre förfrågningar för just den här bilen** — portalen tillåter bara en aktiv förfrågan per fordon, så en äldre (till exempel en månatlig) förfrågan för den här bilen blockerar den nya. Ta inte bort en annan bils förfrågan: på ett blandat konto med person- och nyttofordon behåller varje bil sin egen förfrågan under sitt eget område (personbilar under Volkswagen Personenkraftwagen, skåpbilar under Volkswagen Nutzfahrzeuge). Integrationen plockar upp den vid nästa avläsning — ingen omstart behövs.\n4. **Bilen har inte skickat något nytt ännu.** En ny datamängd publiceras först efter att bilen har körts, laddats eller låsts/låsts upp, så en ny förfrågan kan ta 15–60 minuter (eller en kort körtur) innan den börjar fyllas.\n5. **Ett avbrott på VW:s sida.** VW rapporterade ett avbrott i EU Data Act-portalen för alla varumärken från slutet av maj 2026; så länge det pågår returnerar portalen tomma data för alla verktyg och återhämtar sig varumärke för varumärke.\n6. **Eller lägg till läskanalen för webbplatsen volkswagen.de.** I integrationens inställningar kan du lägga till den skrivskyddade webbplatskanalen volkswagen.de som en alternativ källa: den loggar in på webbplatsen volkswagen.de (inte app-backenden som blockerar den huvudlösa inloggningen), och returnerar för vissa bilar fält som portalflödet inte gör. Det kräver att ditt Volkswagen ID är fordonets bekräftade primära användare.\n\n**Snabbaste kontrollen:** öppna `eu-data-act.vwgroup-datahub.com`, logga in och bekräfta (a) att ägarskap/nyttjanderätt är bekräftat, (b) att samtycket till datadelning är beviljat för den här bilen, och (c) att det finns en aktiv kontinuerlig dataförfrågan (15 minuter) med alla kluster ikryssade — skapa den själv om ingen finns. Om du inte ser några data där heller är det VW:s sida — inget den här integrationen kan göra förrän VW återställer den.\n\nDetta är den skrivskyddade portal-betan — varningen försvinner av sig själv när data kommer in."
-    },
-    "data_act_browser_missing": {
-      "description": "Du aktiverade headless-webbläsar-fallbacken för EU Data Act-portalen, men Python-paketet `playwright` är inte installerat i din Home Assistant-container.\n\n**För att installera:** öppna HA-containerns skal (Tillägg → Terminal & SSH, eller `docker exec` för en manuell installation) och kör:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nChromium-nedladdningen är stor (runt 100 MB), därför är detta beroende valfritt i stället för inbyggt i integrationen. Starta om Home Assistant efter installationen.\n\nAlternativt kan du stänga av reglaget under Inställningar → Enheter & tjänster → MyCupra Connect → Konfigurera → 'EU Data Act-portalen: headless-webbläsar-fallback'.",
-      "title": "EU Data Act-portalen: valfritt paket 'playwright' saknas"
-    },
-    "data_act_session_expired": {
-      "description": "{brand}-portalen på `eu-data-act.vwgroup-datahub.com` svarade med HTTP 401 på ett API-anrop för en Custom Data Request, vilket betyder att sessionscookies har gått ut. Portalen stöder inte tokenförnyelse i bakgrunden, så Home Assistant kan inte återställa detta automatiskt.\n\n**Vad du ska göra:** Inställningar → Enheter & tjänster → MyCupra Connect → 3-punktsmeny → Konfigurera om → ange dina uppgifter igen. Nästa konfigurationscykel öppnar portalsessionen på nytt och integrationen återupptar hämtningen av den aktiva Custom Data Request.\n\nDen här varningen försvinner av sig själv så snart nästa API-anrop till portalen lyckas.",
-      "title": "EU Data Act-portalsessionen har gått ut – autentisera på nytt"
-    },
-    "ola_headers_outdated": {
-      "description": "VW Groups backend för onlinetjänster (OLA) avvisade **{count}** förfrågningar i rad för {brand} med HTTP 403 Forbidden.\n\nDet här är en **server-sidig låsning från VW** — varken en uppdatering, headerändring eller ny inloggning åtgärdar det. VW kräver nu en Google-signerad enhetsattesterings-token (Firebase App Check / Play Integrity) plus en web-application-firewall-token på SEAT/CUPRA-backenden — den officiella appen skapar dem från ett härdat, Google-signerat bygge, vilket en öppen-källkodsklient inte kan återskapa. Fjärr**kommandon** för {brand} (och SEAT) kommer därför sannolikt inte tillbaka.\n\nFordons**data** kommer fortfarande via det skrivskyddade EU Data Act-portalen där det är tillgängligt — det är vägen framåt för dessa märken. Detta ligger helt hos VW; inget att åtgärda på din sida. (Spåras: #464.)",
-      "title": "{brand}-kommandon blockerade av VW (enhetsattestering) — {count} 403-fel i rad"
-    },
-    "vw_na_data_forbidden": {
-      "title": "Volkswagen US/CA: fordonsdata blockerad (HTTP 403)",
-      "description": "Ditt Volkswagen-konto loggade in och ditt garage lästes, men databegärandena per fordon (status, laddning, klimat) avvisas med HTTP 403 Forbidden.\n\nEn vanlig orsak är ett inaktivt Car-Net-/VW Connect-abonnemang. Men det händer också när abonnemanget är aktivt och MyVW-appen visar aktuella data. I så fall tillåter VW helt enkelt inte den här tredjepartsklienten att läsa fordonet, och det finns inget att ändra på din sida.\n\n**Vad du gör:**\n\n1. Öppna den officiella MyVW-appen och kontrollera att ditt Remote Access-/Car-Net-abonnemang är aktivt för den här bilen.\n2. Om det har löpt ut, förnya det via VW och vänta sedan på nästa avläsning.\n\nIntegrationen fortsätter visa den senast cachade datan. Den här varningen försvinner av sig själv så snart en databegäran lyckas igen."
-    },
-    "vw_na_data_forbidden_attestation": {
-      "title": "Volkswagen US/CA: fordonsdata blockerad av VW (enhetsattestering)",
-      "description": "Ditt Volkswagen-konto loggade in och ditt garage lästes, men databegärandena per fordon (status, laddning, klimat) avvisas med HTTP 403 Forbidden, och svaret bär en **enhetsattesterings**-markering.\n\nDet här är en **serversidig låsning från VW**, inte ett abonnemangsproblem och inget som en ny inloggning kan lösa — att förnya Car-Net hjälper alltså inte. VW kräver nu en Google-signerad enhetsattesteringstoken (Firebase App Check / Play Integrity) som den officiella appen skapar från ett härdat bygge, vilket en öppen källkodsklient inte kan återskapa.\n\nIntegrationen fortsätter visa den senast cachade datan. Den här varningen försvinner av sig själv om VW öppnar dataplanet igen."
-    },
-    "supplementary_reauth": {
-      "title": "Volkswagen.de-läskanalen behöver logga in igen — {car}",
-      "fix_flow": {
-        "step": {
-          "confirm": {
-            "title": "Anslut Volkswagen.de-kanalen igen",
-            "description": "Volkswagen.de-läskanalen kunde inte återuppta sin session — Volkswagen vill ha engångskoden via e-post igen. Bilens huvuddata påverkas inte. Fortsätt, och du kommer direkt till inloggningen för den här bilen; du behöver inte leta upp integrationens inställningar själv."
-          },
-          "credentials": {
-            "title": "Volkswagen.de-webbplats (BETA, skrivskyddad)",
-            "data": {
-              "username": "E-postadress",
-              "password": "Lösenord",
-              "scan_interval": "Uppdateringsintervall"
-            },
-            "data_description": {
-              "username": "E-postadressen för ditt Volkswagen ID-/myVolkswagen-konto.",
-              "password": "Ditt Volkswagen ID-lösenord.",
-              "scan_interval": "Hur ofta data hämtas (minuter). Minst: 5."
-            }
-          },
-          "otp": {
-            "title": "Verifieringskod via e-post",
-            "description": "En verifieringskod skickades till e-postadressen för **{username}**.\n\nAnge koden för att slutföra inloggningen till kanalen för Volkswagen.de-webbplatsen (beta).",
-            "data": {
-              "mfa_code": "Verifieringskod"
-            },
-            "data_description": {
-              "mfa_code": "Kod från din inkorg — giltig i några minuter."
-            }
-          }
-        },
-        "error": {
-          "invalid_credentials": "Felaktig e-postadress eller lösenord.",
-          "cannot_connect": "Kunde inte nå Volkswagen. Försök igen.",
-          "website_login_failed": "Din e-postadress och ditt lösenord är inte problemet — inloggningen på volkswagen.de kom förbi dem och misslyckades i ett senare steg (till exempel en utgången session, en omdirigeringsloop eller en sida den inte kände igen). Orsaken finns i Home Assistant-loggen. Ett nytt lösenord hjälper inte; om det fortsätter, öppna ett ärende och bifoga den loggraden.",
-          "website_consent_required": "Inloggningen på volkswagen.de stannade vid en fråga om samtycke på ditt Volkswagen-konto. Din e-postadress och ditt lösenord är inte problemet. Logga in en gång på volkswagen.de i en vanlig webbläsare, svara på frågan där och försök sedan igen här.",
-          "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
-          "invalid_otp": "Den e-postkoden godtogs inte. Det är inte lösenordet — det har redan kontrollerats, vilket är varför en kod skickades. Begär en ny kod och försök igen; om det fortsätter att misslyckas, logga in en gång på volkswagen.de i en webbläsare och lägg till kanalen därefter.",
-          "upstream_unavailable": "VW backend tillfälligt otillgänglig. Detta är ett serverproblem hos VW, INTE ett autentiseringsfel. Vänta 5–15 minuter och försök igen. Konfigurera INTE om integrationen."
-        },
-        "abort": {
-          "entry_gone": "Den integrationsposten finns inte längre."
-        }
-      }
-    },
-    "meb_commands_unavailable": {
-      "title": "Fjärrkommandon är inte tillgängliga för den här bilen ({brand})",
-      "description": "Du slog på MBB-fjärrkommandon när du ställde in {brand}, men den varaktiga Car-Net-inloggningen svarade \"Unknown user\" för den här bilen, så lås, klimat och laddning kan inte skickas den vägen.\n\nSvaret betyder att bilen inte är registrerad i VW:s gamla Car-Net-system. Det är det förväntade svaret för ID- och MEB-modeller, som aldrig var registrerade där, och det är också vad en äldre bil svarar när märket har flyttat den ut ur systemet. Svaret i sig säger inte vilket av de två fallen din bil är.\n\nPosten hålls **skrivskyddad**: fordonsdata kommer fortfarande in via EU Data Act-portalen, bara kommando-entiteterna saknas. Du kan stänga det här meddelandet."
-    },
-    "mbb_mint_failed": {
-      "title": "Fjärrkommandon är inte tillgängliga för den här bilen ({brand})",
-      "description": "Du slog på MBB-fjärrkommandon när du ställde in {brand}, men den varaktiga Car-Net-inloggningen kunde inte slutföras, och backend sa inte varför.\n\nTill skillnad från fallet \"Unknown user\" betyder det **inte** att din bil är oregistrerad — det kan vara ett tillfälligt backend-fel. Det är värt att försöka igen senare.\n\nTills dess hålls posten **skrivskyddad**: fordonsdata kommer fortfarande in via EU Data Act-portalen, bara kommando-entiteterna saknas. Du kan stänga det här meddelandet."
-    },
-    "refresh_interval_too_frequent": {
-      "title": "{brand}: uppdateringsintervallet är för tätt",
-      "description": "{brand} utfärdar kortlivade åtkomsttoken, så vid ditt nuvarande uppdateringsintervall på **{current} minuter** måste nästan varje hämtning förnya token. Det utlöser skyddet mot förnyelsestormar — en gräns för hur ofta integrationen får förnya, som finns för att förhindra att märkeskontot låses — och data slutar uppdateras tills skyddet återställs.\n\nDetta är ett problem med pollningsfrekvensen, inte ett inloggningsproblem: att autentisera på nytt löser det inte.\n\n**Lösningen:** höj uppdateringsintervallet till **{recommended} minuter** eller mer i Inställningar → Enheter och tjänster → MyCupra Connect → Konfigurera. Det håller token-förnyelserna under gränsen och data flödande.\n\nDenna varning försvinner automatiskt första gången en token-förnyelse lyckas igen."
-    },
-    "mandatory_consent_missing": {
-      "title": "Škoda: obligatoriskt samtycke ej accepterat",
-      "description": "Ditt {brand}-konto har inte accepterat ett obligatoriskt tjänstesamtycke, så vissa data eller funktioner kan vara otillgängliga. Öppna MyŠkoda-appen och acceptera det begärda samtycket — den här notisen försvinner av sig själv."
-    },
-    "test_cohort_share_request": {
-      "title": "Hjälp till att bekräfta en ny funktion — vill du dela ditt testresultat?",
-      "description": "Tack för att du gick med i den frivilliga testgruppen. Din bil ingår i ett eller flera experiment — till exempel att återställa GPS-position eller batteriets hälsa (State-of-Health) för VW:s EU-bilar via volkswagen.de-kanalen, eller att fånga exakt hur bilens backend svarar på ett kommando. För att kunna bekräfta resultatet på olika modeller och plattformar vore det till verklig hjälp om du delade en diagnostikfil: öppna bilens EGEN enhet (Settings → Devices & Services → MyCupra Connect → enheten som är döpt efter din bil — inte \"MyCupra Connect Settings\", som bara innehåller konfiguration och ingen fordonsdata) → trepunktsmenyn → Ladda ner diagnostik, och bifoga sedan den filen till det aktuella testar-ärendet som länkas nedan.\n\nExporten rensas automatiskt innan du laddar ner den — inget VIN, ingen GPS, inga tokens eller e-postadresser ingår — så den är trygg att dela offentligt. Du ser det här bara för att du valde att delta; du kan avfärda meddelandet, och om du stänger av testgruppen igen i integrationens inställningar upphör de här aviseringarna helt. Tack för att du hjälper till att låsa upp funktioner för alla som kör din modell."
-    },
     "stale_data": {
       "title": "{car}: fordonsdata har inte uppdaterats på {age} h",
-      "description": "De senaste uppgifterna som din bil rapporterade samlades in för **ungefär {age} timmar sedan**, trots att integrationen fortfarande hämtar data utan problem. Den åldern är tidpunkten då `{field}` samlades in (källa: {source}). Det kan bero på två saker: bilen kan helt enkelt stå parkerad i viloläge (helt normalt — inget att göra), eller så har källan den läses från slutat leverera färska värden.\n\nVärdena du ser nu är de senast kända, inte de aktuella.\n\n**Om den här bilen läses via EU Data Act-portalen** (dess datakällesensor säger det) är ett utgånget dataflöde den vanliga orsaken: öppna `eu-data-act.vwgroup-datahub.com` och kontrollera att den löpande 15-minutersbegäran för *den här* bilen finns kvar. Skapa en ny bara om den är borta — en begäran som fungerar låter du vara.\n\n**Läses den via en varumärkeskanal** finns det inget att lägga till igen: då har bilen själv inte rapporterat sedan dess.\n\nVarningen försvinner automatiskt så snart ett färskare värde kommer in."
-    },
-    "stale_data_signin": {
-      "title": "{car}: fordonsdata har inte uppdaterats på {age} h",
-      "description": "De senaste uppgifterna från din bil registrerades för ungefär **{age} timmar** sedan, trots att integrationen fortfarande hämtar data utan fel. Den åldern är tidpunkten då `{field}` registrerades (källa: {source}).\n\nIntegrationen loggade senast in på ditt konto via en reservinloggning, eftersom den primära inloggningen misslyckades (HTTP-status: {status}). Värdena du ser nu är de senast kända, inte live.\n\nEn parkerad bil rapporterar inte heller något nytt, och det är normalt. Det här kan du prova: ladda om integrationsposten och kontrollera i varumärkets app om villkor eller samtycken väntar på ditt godkännande. Om inloggningen fortsätter att misslyckas, skapa ett ärende (issue) och bifoga en felsökningslogg.\n\nDen här varningen försvinner av sig själv så fort en nyare avläsning kommer in."
-    },
-    "historical_timeout": {
-      "title": "{vin}: engångsexporten av historik slutfördes inte",
-      "description": "Engångsexporten av historik som begärdes för den här bilen skapade ingen fil inom tidsgränsen. VW-portalen ger den här begäran inget slutläge, så den kan ha försvunnit tyst. Begäran har rensats — du kan begära den igen eller titta direkt i portalen."
-    },
-    "skoda_official_enrolled": {
-      "title": "Škodas officiella API – du är nu automatiskt ansluten",
-      "description": "Goda nyheter: vi använde din befintliga Škoda-inloggning för att skapa en officiell Škoda-API-nyckel till din bil, så att Home Assistant nu kan läsa den via Škodas egen officiella och varaktiga kanal. Den läses vid varje vanlig uppdatering tillsammans med din normala anslutning, och mätvärdena från tillverkaren fyller i och rättar det som anslutningen rapporterar — och den tar över av sig själv om den normala anslutningen slutar fungera. Eftersom den officiella kanalen bara tillåter ett litet antal förfrågningar i timmen fördelar integrationen budgeten och hoppar över kanalen när den börjar ta slut, så ingenting blir långsammare. Du behöver inte göra något; det här är bara en upplysning som du kan stänga."
-    },
-    "skoda_official_quota_full": {
-      "title": "Škodas officiella API – nyckelgränsen är nådd",
-      "description": "Vi försökte ställa in Škodas officiella API för din bil automatiskt, men ditt konto har redan det maximala antalet på 5 API-nycklar för det här fordonet. För att kunna använda det, frigör en plats i MyŠkoda-appen (Inställningar → API-nycklar → ta bort en oanvänd) och ladda om integrationen, eller klistra in en befintlig nyckel manuellt i integrationens alternativ. Allt annat fungerar som vanligt."
-    },
-    "skoda_official_multi_integration": {
-      "title": "Škodas officiella API — en annan integration använder det också",
-      "description": "Vi hittade fler officiella API-nycklar på ditt Škoda-konto än den här integrationen skapade — oftast ett tecken på att en andra integration eller app också läser Škodas officiella API. Det är helt okej att köra, men de delar samma lilla förfrågningsbudget per bil, så den sammanlagda trafiken kan nå Škodas hastighetsgräns snabbare och i värsta fall få kontot tillfälligt — eller till slut permanent — blockerat. Om du inte behöver båda, ta bort den officiella API-nyckel du inte använder i MyŠkoda-appen (Inställningar → API-nycklar). Du kan avfärda det här meddelandet."
-    },
-    "device_login_expired": {
-      "title": "Logga in igen för att återställa {brand}",
-      "description": "The sign-in session for this entry has expired and could not be renewed on its own.\n\nThis entry was set up by scanning the sign-in code, so there are no stored credentials to retry with and nothing to correct. Choose **Reauthenticate** on the integration and scan the code again; the vehicle data returns as soon as the new session is in.\n\nUntil then the entities stay unavailable. This is not a wrong-password problem and it is nothing you did wrong."
-    },
-    "device_login_grant_retired": {
-      "title": "Återställ {brand} med e-post och lösenord",
-      "description": "The sign-in session for this entry has expired and cannot be renewed.\n\nThis entry was set up with the code sign-in, and that route is closed: the manufacturer switched off the app sign-in this brand used, so a new code can no longer be requested. This is not a wrong-password problem and it is nothing you did wrong.\n\nChoose **Repair** and sign in with your email and password. The entry keeps its history, its settings and its entity names, so nothing has to be removed and added again.\n\nUntil then the entities stay unavailable."
-    },
-    "eu_signin_attestation": {
-      "title": "Volkswagen blockerar inloggningen för {brand}",
-      "description": "Din e-post och ditt lösenord är korrekta — själva inloggningen fungerade och auktoriseringskoden kom tillbaka. Volkswagen vägrar nu det sista steget, att byta den koden mot en token, eftersom de kräver ett Google-signerat enhetsintyg (Play Integrity) som bara den officiella appen på en äkta telefon kan skapa. Att skriva lösenordet igen hjälper inte, och inte heller att försöka igen. Den skrivskyddade EU Data Act-portalen, som normalt tar över i det här fallet, levererade inte heller något — och det här meddelandet kan inte säga varför. Öppna portalen i en webbläsare: om den laddar, kontrollera att datadelning är påslagen för din bil. Om den inte laddar är det portalen själv som ligger nere, och inget behöver ändras hos dig. (Spåras: #1712.) Audi: välj Reparera och sedan webbläsarinloggning med myAudi — den tar sig förbi den här spärren."
-    },
-    "portal_fallback": {
-      "title": "EU Data Act-portalen har tagit över för {brand}",
-      "fix_flow": {
-        "step": {
-          "confirm": {
-            "title": "Tillåta en löpande dataförfrågan?",
-            "description": "Din {brand}-post konfigurerades med en egen inloggning. Den inloggningen slutade fungera, så EU Data Act-portalen tog över som sista utväg. Portalen är skrivskyddad: den ger fordonsdata men inga kommandon (låsa, klimat, laddning). Data kommer i omgångar och kan vara flera timmar gammal.\n\nPortalen skickar bara data så länge det finns en pågående dataförfrågan (en ”Custom Data Request”) på ditt konto där. Du valde inte portalen för den här posten, så Home Assistant har inte skapat någon och gör det bara om du tillåter det.\n\nHome Assistant skapar en löpande dataförfrågan på ditt konto i EU Data Act-portalen så att portalen kan skicka data för den här bilen. Utan den levererar portalen ingenting. Du kan ta bort förfrågan i portalen när som helst. Bekräfta för att tillåta det, eller stäng det här fönstret för att låta allt vara som det är."
-          }
-        },
-        "abort": {
-          "entry_gone": "Den integrationsposten finns inte längre."
-        }
-      }
+      "description": "De senaste uppgifterna som din bil rapporterade samlades in för **ungefär {age} timmar sedan**, trots att integrationen fortfarande hämtar data utan problem. Den åldern är tidpunkten då `{field}` samlades in (källa: {source}). Det kan bero på två saker: bilen kan helt enkelt stå parkerad i viloläge (helt normalt — inget att göra), eller så har källan den läses från slutat leverera färska värden.\n\nVärdena du ser nu är de senast kända, inte de aktuella.\n\nKontrollera i telefonen om appen själv visar aktuella värden.\n\nVarningen försvinner automatiskt så snart ett färskare värde kommer in."
     }
   },
   "services": {
@@ -2820,7 +2549,7 @@
       "message": "Funktionen {feature} stöds inte av ditt fordon eller den nuvarande API-klienten. Åtgärden skickades inte."
     },
     "wake_budget_exhausted": {
-      "message": "Dagligt väckningsbudget förbrukad ({count}/{budget}). För att skydda 12V-batteriet skickas inga fler väckningsförfrågningar förrän midnatt UTC. Se sensor.wake_count_today."
+      "message": "Dagligt väckningsbudget förbrukad ({count}/{budget}). För att skydda 12V-batteriet skickas inga fler väckningsförfrågningar förrän midnatt UTC."
     },
     "wake_cooldown_active": {
       "message": "Wake-up nedkylning aktiv ({remaining_s}s kvar). För att skydda 12V-batteriet är väckningar begränsade till en var {cooldown_min}:e minut per fordon."
@@ -2828,47 +2557,8 @@
     "read_only_mode_active": {
       "message": "Skrivskyddat läge är aktiverat i integrationsalternativen. Inaktivera det under Inställningar → Enheter och tjänster → MyCupra Connect → Konfigurera för att skicka fordonskommandon."
     },
-    "read_only_portal_active": {
-      "message": "Det här fordonet ansluter via VW:s skrivskyddade EU Data Act-portal, så fjärrkommandon (lås, klimat, laddning) är inte tillgängliga för det. Det här är ingen inställning du kan slå av eller på — portalkanalen har ingen kommandoväg."
-    },
-    "read_only_attestation_blocked": {
-      "message": "VW blockerar fjärrkommandon för SEAT/CUPRA bakom en enhetskontroll från Google (Play Integrity / App Check) som bara den officiella appen på en riktig telefon klarar. Lås, klimat och laddning kan därför inte skickas härifrån. Det är en permanent blockering på VW:s serversida, inte en inställning du kan stänga av. Fordonsdata uppdateras fortfarande via EU Data Act-portalen."
-    },
-    "departure_timer_enabled_required": {
-      "message": "Ange 'enabled' för fordonets avgångstimer: anslutningen kräver det. Bara companion-kanalen (ADB) kan utelämna det."
-    },
-    "export_file_not_allowed": {
-      "message": "Home Assistant får inte läsa {path}. Lägg exportfilen i konfigurationsmappen (eller en mapp som anges under allowlist_external_dirs) och ange sökvägen igen."
-    },
-    "export_file_not_found": {
-      "message": "Ingen fil hittades på {path}. Kontrollera sökvägen. Ett relativt namn söks i konfigurationsmappen."
-    },
-    "export_file_no_data": {
-      "message": "Filen innehöll ingen läsbar EU Data Act-datamängd. Kontrollera att det är den .zip du laddade ner från VW:s dataportal för den här bilen."
-    },
-    "portal_request_requires_cookie_login": {
-      "message": "Den här anslutningen använder inloggning med enhetskod. Skapa kontinuerliga dataförfrågningar och historiska exporter direkt i EU Data Act-portalen; för att skapa dem här krävs en portalinloggning med kakor."
-    },
-    "historical_portal_not_ready": {
-      "message": "EU Data Act-portalen är inte redo ännu. Vänta tills integrationen har hämtat data en gång efter installationen och försök sedan med den historiska exporten igen."
-    },
-    "historical_export_empty": {
-      "message": "Inget importerades: EU Data Act-portalen har just nu ingen engångsexport av historik för det här fordonet ({reason}). Står det no_request har exporten ännu inte beställts i portalen, eller så har den du beställde gått ut. Står det empty eller no_content har portalen tagit emot beställningen men ännu inte skapat filen, vilket kan ta flera timmar."
-    },
-    "data_act_request_refused": {
-      "message": "EU Data Act-portalen nekade att skapa databegäran ({reason}). Inget skapades. Kontrollera i portalen att ägande eller användning av fordonet är bekräftat och att datadelningen är godkänd; finns det redan en aktiv begäran för bilen tillåter portalen bara en."
-    },
-    "historical_export_refused": {
-      "message": "EU Data Act-portalen accepterade inte begäran om engångsexport av historik, så inget begärdes. Vanligtvis nekar portalen en andra begäran så länge en är på gång för fordonet — kontrollera portalen och försök igen."
-    },
-    "portal_session_expired": {
-      "message": "EU Data Act-portalen avvisade sessionen, så inget begärdes. Logga in igen: Inställningar → Enheter och tjänster → MyCupra Connect → trepunktsmenyn → Konfigurera om."
-    },
-    "historical_disabled": {
-      "message": "Engångsexporten av historik är för närvarande avstängd."
-    },
-    "historical_wedge_blocked": {
-      "message": "En engångsexport av historiken pågår redan för den här bilen. Portalen hanterar bara en sådan begäran i taget, så vänta tills den pågående är klar (eller når tidsgränsen) innan du begär en ny."
+    "read_only_app_unverified": {
+      "message": "Kommandon via det här märkets app är inte verifierade ännu, så integrationen läser den bara. Det är ingen inställning som du kan ändra."
     },
     "hvac_mode_not_supported": {
       "message": "HVAC-läget {hvac_mode} stöds inte; använd ett av: {modes}. Inget skickades."
@@ -2878,6 +2568,9 @@
     },
     "climate_preset_not_supported": {
       "message": "Läget {preset} stöds inte; använd ett av: {presets}. Inget skickades."
+    },
+    "phone_unreachable": {
+      "message": "Telefonen kunde inte nås. Orsaken står i loggen."
     }
   },
   "selector": {

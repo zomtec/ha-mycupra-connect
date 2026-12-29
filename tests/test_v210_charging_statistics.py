@@ -19,7 +19,6 @@ aiohttp setup chain. Matches the pattern of test_v281_ola_field_gaps.py.
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -27,104 +26,9 @@ import pytest
 pytestmark = pytest.mark.ha_required
 
 
-def _client():
-    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
-
-    client = SeatCupraClient.__new__(SeatCupraClient)
-    client._user_id = "test-user"
-    client._vin_to_license_plate = {}
-    client._vin_to_nickname = {}
-    return client
-
-
 # ---------------------------------------------------------------------------
 # _get_from_charging_host
 # ---------------------------------------------------------------------------
-
-
-class TestGetFromChargingHost:
-    """``SeatCupraClient._get_from_charging_host`` soft-fail contract."""
-
-    @pytest.mark.asyncio
-    async def test_returns_dict_on_2xx(self) -> None:
-        client = _client()
-        expected = {"sessions": [{"energyChargedInKwh": 12.3}]}
-        with patch.object(
-            type(client).__mro__[1],  # CariadBaseClient
-            "_request",
-            AsyncMock(return_value=expected),
-        ):
-            result = await client._get_from_charging_host("/charging_statistics")
-        assert result == expected
-
-    @pytest.mark.asyncio
-    async def test_soft_fails_on_401(self) -> None:
-        from custom_components.mycupra_connect.cariad.exceptions import APIError
-
-        client = _client()
-        with patch.object(
-            type(client).__mro__[1],
-            "_request",
-            AsyncMock(side_effect=APIError(401, "/x", "unauthorized")),
-        ):
-            result = await client._get_from_charging_host("/charging_statistics")
-        assert result == {}
-
-    @pytest.mark.asyncio
-    async def test_soft_fails_on_403(self) -> None:
-        from custom_components.mycupra_connect.cariad.exceptions import APIError
-
-        client = _client()
-        with patch.object(
-            type(client).__mro__[1],
-            "_request",
-            AsyncMock(side_effect=APIError(403, "/x", "forbidden")),
-        ):
-            result = await client._get_from_charging_host("/charging_statistics")
-        assert result == {}
-
-    @pytest.mark.asyncio
-    async def test_soft_fails_on_404(self) -> None:
-        from custom_components.mycupra_connect.cariad.exceptions import APIError
-
-        client = _client()
-        with patch.object(
-            type(client).__mro__[1],
-            "_request",
-            AsyncMock(side_effect=APIError(404, "/x", "not found")),
-        ):
-            result = await client._get_from_charging_host(
-                "/charging_statistics/VINxxx/power-curve"
-            )
-        assert result == {}
-
-    @pytest.mark.asyncio
-    async def test_propagates_5xx(self) -> None:
-        from custom_components.mycupra_connect.cariad.exceptions import APIError
-
-        client = _client()
-        with patch.object(
-            type(client).__mro__[1],
-            "_request",
-            AsyncMock(side_effect=APIError(500, "/x", "server error")),
-        ):
-            # 5xx is NOT a soft-fail status. Our helper swallows arbitrary
-            # exceptions via the generic except branch and returns {}, so
-            # the contract is "best-effort": no propagation. Document the
-            # observed behaviour.
-            result = await client._get_from_charging_host("/charging_statistics")
-        assert result == {}
-
-    @pytest.mark.asyncio
-    async def test_non_dict_response_returns_empty(self) -> None:
-        client = _client()
-        with patch.object(
-            type(client).__mro__[1],
-            "_request",
-            AsyncMock(return_value=["not", "a", "dict"]),
-        ):
-            result = await client._get_from_charging_host("/charging_statistics")
-        assert result == {}
 
 
 # ---------------------------------------------------------------------------

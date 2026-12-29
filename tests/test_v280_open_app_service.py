@@ -51,11 +51,11 @@ class TestBuildDeeplinkUrl:
         return _build_deeplink_url(brand, action)
 
     def test_default_open_returns_base_scheme(self) -> None:
-        assert self._build("audi", "open") == "myaudi://"
+        assert self._build("cupra", "open") == "cupra://"
 
     def test_non_default_action_appends_path(self) -> None:
-        assert self._build("audi", "lock") == "myaudi://lock"
-        assert self._build("skoda", "climate_on") == "myskoda://climate_on"
+        assert self._build("cupra", "lock") == "cupra://lock"
+        assert self._build("volkswagen", "climate_on") == "weconnect://climate_on"
 
     def test_unknown_brand_returns_empty(self) -> None:
         assert self._build("not-a-brand", "open") == ""
@@ -129,7 +129,7 @@ async def _call_service(hass: MagicMock, **call_data: Any) -> None:
 async def test_open_app_fires_event_with_brand_and_url() -> None:
     """Happy path: valid VIN fires event with full payload."""
     vin = "WVWZZZ123456"
-    hass, _coord = _make_hass_with_vin(vin, "audi")
+    hass, _coord = _make_hass_with_vin(vin, "cupra")
 
     await _call_service(hass, vin=vin, action="open")
 
@@ -138,8 +138,8 @@ async def test_open_app_fires_event_with_brand_and_url() -> None:
     assert event_name == "mycupra_connect_open_app"
     assert payload == {
         "vin": vin,
-        "brand": "audi",
-        "deeplink_url": "myaudi://",
+        "brand": "cupra",
+        "deeplink_url": "cupra://",
         "action": "open",
     }
 
@@ -148,15 +148,15 @@ async def test_open_app_fires_event_with_brand_and_url() -> None:
 async def test_open_app_propagates_action_into_payload() -> None:
     """``action != open`` must be reflected in payload + deeplink path."""
     vin = "WSKODATEST00001"
-    hass, _coord = _make_hass_with_vin(vin, "skoda")
+    hass, _coord = _make_hass_with_vin(vin, "volkswagen")
 
     await _call_service(hass, vin=vin, action="lock")
 
     hass.bus.async_fire.assert_called_once()
     _event_name, payload = hass.bus.async_fire.call_args.args
     assert payload["action"] == "lock"
-    assert payload["deeplink_url"] == "myskoda://lock"
-    assert payload["brand"] == "skoda"
+    assert payload["deeplink_url"] == "weconnect://lock"
+    assert payload["brand"] == "volkswagen"
 
 
 @pytest.mark.asyncio
@@ -164,7 +164,7 @@ async def test_open_app_unknown_vin_raises_validation_error() -> None:
     """Unknown VIN raises ``ServiceValidationError`` with i18n hooks."""
     from homeassistant.exceptions import ServiceValidationError
 
-    hass, _coord = _make_hass_with_vin("OWNEDVIN0000001", "audi")
+    hass, _coord = _make_hass_with_vin("OWNEDVIN0000001", "cupra")
 
     with pytest.raises(ServiceValidationError) as excinfo:
         await _call_service(hass, vin="NOTOWNED9999999", action="open")

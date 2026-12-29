@@ -33,12 +33,6 @@ async def async_setup_entry(
         return
 
     def _build_for_vin(vin: str, vehicle: dict) -> list:  # noqa: ARG001
-        # v1.13.0 (#56 Phase 3) — capability-filter PRE entity creation.
-        # ``False`` only when backend explicitly reports lock capability
-        # missing/limited; ``None`` (unknown) keeps the entity (Phase 2
-        # catches at runtime via classify_command_failure).
-        if coordinator.command_capability_supported(vin, "command_lock") is False:
-            return []
         # v3.0.0a1 — the client must actually implement the command, or the
         # entity would raise AttributeError on press (companion/ADB: only if allowed in the options).
         if not coordinator.command_method_available("command_lock"):
@@ -55,7 +49,6 @@ class VagDoorLock(VagConnectEntity, LockEntity):
     # v1.9.1 — Phase 2 gating. If a previous lock/unlock attempt was
     # rejected as missing-capability or not-entitled, the entity goes
     # unavailable instead of throwing 403/400 on every press.
-    _command_id = "command_lock"
 
     def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
         super().__init__(coordinator, vin, "door_lock")
@@ -63,8 +56,6 @@ class VagDoorLock(VagConnectEntity, LockEntity):
     @property
     def code_format(self) -> str | None:
         """Companion asks for the S-PIN every time; it is never the stored one (#968)."""
-        if not self.coordinator.is_companion():
-            return None
         return r"^\d{4}$"
 
     @property
@@ -72,16 +63,10 @@ class VagDoorLock(VagConnectEntity, LockEntity):
         return self._vehicle.get("doors_locked")
 
     async def async_lock(self, **kwargs: object) -> None:
-        if self.coordinator.is_companion():
-            await self._through_the_app(True, kwargs.get(ATTR_CODE))
-            return
-        await self.coordinator.async_lock(self._vin)
+        await self._through_the_app(True, kwargs.get(ATTR_CODE))
 
     async def async_unlock(self, **kwargs: object) -> None:
-        if self.coordinator.is_companion():
-            await self._through_the_app(False, kwargs.get(ATTR_CODE))
-            return
-        await self.coordinator.async_unlock(self._vin)
+        await self._through_the_app(False, kwargs.get(ATTR_CODE))
 
     async def _through_the_app(self, lock: bool, code: object) -> None:
         """Run a command that takes up to minutes, showing that it is under way."""

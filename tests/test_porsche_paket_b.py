@@ -61,9 +61,6 @@ def _number_keys(brand: str, vehicle: dict) -> set[str]:
 
 
 class TestAcLimitSlider:
-    def test_porsche_without_the_value_gets_no_slider(self) -> None:
-        keys = _number_keys("porsche", {"has_battery": True})
-        assert "max_charge_current" not in keys
 
     def test_porsche_with_the_value_gets_the_slider(self) -> None:
         keys = _number_keys("porsche", {"has_battery": True, "max_charge_current": 16})

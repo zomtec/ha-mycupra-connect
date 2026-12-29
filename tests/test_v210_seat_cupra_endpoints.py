@@ -39,18 +39,6 @@ import pytest
 pytestmark = pytest.mark.ha_required
 
 
-def _client():
-    from custom_components.mycupra_connect.cariad.api.seat_cupra import (
-        SeatCupraClient,
-    )
-
-    client = SeatCupraClient.__new__(SeatCupraClient)
-    client._user_id = "test-user"
-    client._vin_to_license_plate = {}
-    client._vin_to_nickname = {}
-    return client
-
-
 # ---------------------------------------------------------------------------
 # Notifications endpoint parser
 # ---------------------------------------------------------------------------
@@ -459,113 +447,6 @@ class TestChargingModesParser:
 # Client method coverage (get_charging_modes, get_charging_profiles,
 # command_update_charging_settings, find_charging_stations)
 # ---------------------------------------------------------------------------
-
-
-class TestSeatCupraClientNewMethods:
-    @pytest.mark.asyncio
-    async def test_get_charging_modes_returns_dict(self):
-        client = _client()
-        expected = {"availableChargeModes": ["manual"]}
-        client._get = AsyncMock(return_value=expected)
-        result = await client.get_charging_modes("VINxxxx")
-        assert result == expected
-
-    @pytest.mark.asyncio
-    async def test_get_charging_modes_soft_fails_on_404(self):
-        from custom_components.mycupra_connect.cariad.exceptions import APIError
-
-        client = _client()
-        client._get = AsyncMock(
-            side_effect=APIError(404, "/x", "not found")
-        )
-        result = await client.get_charging_modes("VINxxxx")
-        assert result == {}
-
-    @pytest.mark.asyncio
-    async def test_get_charging_profiles_soft_fails_on_403(self):
-        from custom_components.mycupra_connect.cariad.exceptions import APIError
-
-        client = _client()
-        client._get = AsyncMock(
-            side_effect=APIError(403, "/x", "forbidden")
-        )
-        result = await client.get_charging_profiles("VINxxxx")
-        assert result == {}
-
-    @pytest.mark.asyncio
-    async def test_command_update_charging_settings_builds_body(self):
-        client = _client()
-        client._post = AsyncMock()
-        await client.command_update_charging_settings(
-            "VINxxxx",
-            target_soc=80,
-            max_charge_current="reduced",
-            auto_unlock_charge=True,
-        )
-        client._post.assert_awaited_once()
-        url, kwargs = client._post.await_args.args, client._post.await_args.kwargs
-        body = kwargs["json"]
-        assert body["targetSOC_pct"] == 80
-        assert body["maxChargeCurrentAC"] == "reduced"
-        assert body["autoUnlockPlugWhenCharged"] == "on"
-        assert "actions/update-settings" in url[0]
-
-    @pytest.mark.asyncio
-    async def test_command_update_charging_settings_partial(self):
-        client = _client()
-        client._post = AsyncMock()
-        await client.command_update_charging_settings(
-            "VINxxxx", target_soc=70
-        )
-        body = client._post.await_args.kwargs["json"]
-        assert body == {"targetSOC_pct": 70}
-
-    @pytest.mark.asyncio
-    async def test_command_update_charging_settings_rejects_empty(self):
-        client = _client()
-        client._post = AsyncMock()
-        with pytest.raises(ValueError):
-            await client.command_update_charging_settings("VINxxxx")
-        client._post.assert_not_awaited()
-
-    @pytest.mark.asyncio
-    async def test_find_charging_stations_returns_list(self):
-        client = _client()
-        client._get = AsyncMock(
-            return_value={
-                "points": [
-                    {"id": "p1", "name": "Wallbox A"},
-                    {"id": "p2", "name": "Wallbox B"},
-                ],
-            }
-        )
-        result = await client.find_charging_stations(47.0, 8.0)
-        assert len(result) == 2
-        assert result[0]["id"] == "p1"
-
-    @pytest.mark.asyncio
-    async def test_find_charging_stations_404_returns_empty(self):
-        from custom_components.mycupra_connect.cariad.exceptions import APIError
-
-        client = _client()
-        client._get = AsyncMock(
-            side_effect=APIError(404, "/x", "not found")
-        )
-        result = await client.find_charging_stations(47.0, 8.0)
-        assert result == []
-
-    @pytest.mark.asyncio
-    async def test_find_charging_stations_respects_max_results(self):
-        client = _client()
-        client._get = AsyncMock(
-            return_value={
-                "points": [{"id": str(i)} for i in range(50)],
-            }
-        )
-        result = await client.find_charging_stations(
-            47.0, 8.0, max_results=5
-        )
-        assert len(result) == 5
 
 
 # ---------------------------------------------------------------------------

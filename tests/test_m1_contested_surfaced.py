@@ -16,7 +16,7 @@ from custom_components.mycupra_connect.sensor import VagConnectSensor, VagSensor
 
 def _coord(vehicle: dict) -> MagicMock:
     coord = MagicMock()
-    coord.data = {"X": {"vin": "X", "source_channel": "eu_data_act", **vehicle}}
+    coord.data = {"X": {"vin": "X", "source_channel": "companion_adb", **vehicle}}
     coord.vehicles = coord.data
     coord.is_read_only = MagicMock(return_value=False)
     coord.last_update_success = True
@@ -32,8 +32,8 @@ def test_contested_fields_surfaced() -> None:
     # contested tie is surfaced alongside the friendly channel overview
     s = _sensor({"contested_fields": {"battery_soc": ["50", "71"]}})
     assert s.extra_state_attributes == {
-        "channels": ["EU Data Act portal"],
-        "raw": "eu_data_act",
+        "channels": ["Companion app (ADB)"],
+        "raw": "companion_adb",
         "contested_fields": {"battery_soc": ["50", "71"]},
     }
 
@@ -41,7 +41,7 @@ def test_contested_fields_surfaced() -> None:
 def test_channel_overview_without_contested() -> None:
     # a clean poll still names its source(s); no contested_fields key
     attrs = _sensor({"contested_fields": {}}).extra_state_attributes
-    assert attrs == {"channels": ["EU Data Act portal"], "raw": "eu_data_act"}
+    assert attrs == {"channels": ["Companion app (ADB)"], "raw": "companion_adb"}
     assert "contested_fields" not in attrs
 
 

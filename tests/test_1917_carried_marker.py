@@ -200,54 +200,6 @@ def test_an_energy_derived_state_of_charge_is_not_marked_carried() -> None:
     assert set(since) == {"range_km"}
 
 
-def _overlay_poll(previous: dict[str, Any], fresh: dict[str, Any],
-                  official: dict[str, Any]) -> dict[str, Any]:
-    """The poll order: reconcile(), then the Škoda official overlay."""
-    import asyncio
-    from types import SimpleNamespace
-
-    from custom_components.mycupra_connect.cariad.models import VehicleData
-    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
-
-    enriched, _ = reconcile(previous, fresh)
-    data = VehicleData(vin="X")
-    for k, v in official.items():
-        setattr(data, k, v)
-
-    async def _read(_vin: str) -> Any:
-        return data
-
-    fake = SimpleNamespace(_cariad_client=SimpleNamespace(official_live_read=_read))
-    asyncio.new_event_loop().run_until_complete(
-        VagConnectCoordinator._merge_official_live(fake, "X", enriched)  # type: ignore[arg-type]
-    )
-    return enriched
-
-
-def test_a_fresh_official_value_clears_the_carried_marker() -> None:
-    previous = {"range_km": 300, "fuel_level": 40, "odometer_km": 1000}
-    out = _overlay_poll(
-        previous,
-        {"vin": "X", "range_km": None, "fuel_level": None, "odometer_km": None},
-        {"range_km": 310, "fuel_level": 38},
-    )
-    assert out["range_km"] == 310
-    assert out["fuel_level"] == 38
-    # still carried: the official read did not deliver it
-    assert out["odometer_km"] == 1000
-    assert set(out["field_carried_since"]) == {"odometer_km"}
-
-
-def test_the_last_official_overwrite_drops_the_whole_map() -> None:
-    out = _overlay_poll(
-        {"range_km": 300},
-        {"vin": "X", "range_km": None},
-        {"range_km": 310},
-    )
-    assert out["range_km"] == 310
-    assert not out.get("field_carried_since")
-
-
 def test_the_optimistic_hold_does_not_touch_the_carried_marker() -> None:
     import inspect
 
@@ -269,43 +221,3 @@ def test_a_value_imported_from_the_export_is_not_marked_carried() -> None:
     assert merged["odometer_km"] == 1000
     assert "field_carried_since" not in merged
     assert merged["field_sources"]["odometer_km"] == "eu_data_act"
-
-
-def test_a_gap_filled_export_value_is_not_marked_carried_on_the_next_poll() -> None:
-    from custom_components.mycupra_connect.coordinator import _gap_fill_from_export
-
-    car: dict[str, Any] = {"odometer_km": None, "fuel_level": 40}
-    export = {
-        "odometer_km": 1000,
-        "field_sources": {"odometer_km": "eu_data_act"},
-        "field_captured_ts": {"odometer_km": "2026-10-09T02:15:00Z"},
-    }
-    assert _gap_fill_from_export(car, export) == ["odometer_km"]
-    merged, _ = reconcile(car, {"vin": "X", "odometer_km": None, "fuel_level": None})
-    assert merged["odometer_km"] == 1000
-    # the live-feed value that really is carried keeps its mark
-    assert set(merged["field_carried_since"]) == {"fuel_level"}
-    ent = _entity("odometer_km", merged)
-    assert _attrs(ent).get("freshness_source") == "point"
-
-
-def test_the_gap_fill_treats_the_carried_map_as_provenance() -> None:
-    from custom_components.mycupra_connect.coordinator import (
-        _PROVENANCE_MAPS,
-        _gap_fill_from_export,
-        _release_held,
-    )
-
-    assert "field_carried_since" in _PROVENANCE_MAPS
-    # an export snapshot that itself carried a mark must not hand it on
-    car: dict[str, Any] = {"odometer_km": None}
-    export = {
-        "odometer_km": 1000,
-        "field_carried_since": {"odometer_km": "2026-10-01T00:00:00+00:00"},
-    }
-    _gap_fill_from_export(car, export)
-    assert "field_carried_since" not in car
-    # a held value replaced by one of the car's own drops its mark too
-    data: dict[str, Any] = {"field_carried_since": {"odometer_km": "x"}}
-    _release_held(data, ["odometer_km"])
-    assert "odometer_km" not in data["field_carried_since"]

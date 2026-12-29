@@ -71,27 +71,6 @@ class TestBrandGate:
 
 
 class TestCapabilityGate:
-    @pytest.mark.asyncio
-    async def test_explicit_false_blocks_start(self) -> None:
-        coord = _coord(cap=False)
-        with pytest.raises(ServiceValidationError) as err:
-            await coord.async_engine_start(VIN)
-        assert err.value.translation_key == "feature_not_supported"
-        coord._cariad_cmd.assert_not_awaited()
-        coord.command_capability_supported.assert_called_once_with(
-            VIN, "command_engine_start"
-        )
-
-    @pytest.mark.asyncio
-    async def test_explicit_false_blocks_stop(self) -> None:
-        coord = _coord(cap=False)
-        with pytest.raises(ServiceValidationError) as err:
-            await coord.async_engine_stop(VIN)
-        assert err.value.translation_key == "feature_not_supported"
-        coord._cariad_cmd.assert_not_awaited()
-        coord.command_capability_supported.assert_called_once_with(
-            VIN, "command_engine_stop"
-        )
 
     @pytest.mark.parametrize("gate", [True, None])
     @pytest.mark.asyncio

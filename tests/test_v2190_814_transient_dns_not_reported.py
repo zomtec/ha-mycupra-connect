@@ -18,58 +18,11 @@ import pytest
 from aiohttp import ClientConnectorError, ClientPayloadError, ServerDisconnectedError
 
 from custom_components.mycupra_connect.coordinator import _is_selfhealing_poll_error
-from custom_components.mycupra_connect.cariad.exceptions import (
-    APIError,
-    UpstreamUnavailableError,
-)
-
-
-def test_814_dns_timeout_is_self_healing() -> None:
-    err = APIError(
-        0,
-        "https://emea.bff.cariad.digital/vehicle/v1/vehicles/X/selectivestatus",
-        "transient: ClientConnectorDNSError: Cannot connect to host "
-        "emea.bff.cariad.digital:443 ssl:default [Timeout while contacting DNS servers]",
-    )
-    assert _is_selfhealing_poll_error(err) is True
-
-
-def test_5xx_and_upstream_are_self_healing() -> None:
-    assert _is_selfhealing_poll_error(APIError(503, "u", "service unavailable")) is True
-    assert _is_selfhealing_poll_error(APIError(500, "u", "boom")) is True
-    assert _is_selfhealing_poll_error(UpstreamUnavailableError("backend down")) is True
-
-
-def test_real_data_plane_403_still_reported() -> None:
-    # a genuine entitlement/attestation 403 IS our concern → still escalated
-    assert _is_selfhealing_poll_error(APIError(403, "u", "USER_NOT_AUTHORIZED")) is False
-
-
-def test_status0_without_transient_tag_not_blanket_suppressed() -> None:
-    # only the explicit "transient:" tag from base._request self-heals; a bare
-    # status-0 with some other body is not swallowed.
-    assert _is_selfhealing_poll_error(APIError(0, "u", "unexpected empty body")) is False
 
 
 def test_parse_and_other_exceptions_still_reported() -> None:
     assert _is_selfhealing_poll_error(ValueError("bad parse")) is False
     assert _is_selfhealing_poll_error(KeyError("missing")) is False
-
-
-def test_transient_gateway_404_not_reported() -> None:
-    # #1233/#1242/#1244 — the emea.bff.cariad.digital edge intermittently returns
-    # the generic router "404 page not found" for selectivestatus; it clears next
-    # poll, so it must NOT spam the public Error Reporter.
-    body = ('{"error":{"message":"Upstream service responded with 404 Not Found",'
-            '"info":"404 page not found\\n"}}')
-    assert _is_selfhealing_poll_error(APIError(404, "u", body)) is True
-
-
-def test_structured_404_still_reported() -> None:
-    # a real per-vehicle not-found (different body) is our concern → still escalated
-    assert _is_selfhealing_poll_error(
-        APIError(404, "u", '{"error":"vehicle not found"}')
-    ) is False
 
 
 # ── #1959 — the RAW exception, from a client that is not base ────────────────
@@ -129,25 +82,6 @@ def test_1959_a_raw_transient_from_a_standalone_client_is_self_healing(
     assert _is_selfhealing_poll_error(err) is True, (
         f"{what} would be escalated to the public Error Reporter"
     )
-
-
-def test_1959_the_list_is_imported_rather_than_restated() -> None:
-    """One list of what counts as transient, not two that drift apart. If base
-    adds a class, the classifier gains it without being edited — and this test
-    is what makes that claim checkable."""
-    from custom_components.mycupra_connect.cariad.api.base import _TRANSIENT_NET_ERRORS
-
-    for cls in _TRANSIENT_NET_ERRORS:
-        assert _is_selfhealing_poll_error(cls.__new__(cls)) is True, cls.__name__
-
-
-def test_1959_a_genuine_defect_from_the_same_client_is_still_reported() -> None:
-    """The exclusion is by exception CLASS, never by which client raised it. A
-    real failure on the dongle path must still reach the reporter — otherwise
-    this fix would have silenced a whole channel."""
-    assert _is_selfhealing_poll_error(APIError(400, "u", "bad request")) is False
-    assert _is_selfhealing_poll_error(TypeError("mapper got a list")) is False
-    assert _is_selfhealing_poll_error(AttributeError("no attribute 'soc'")) is False
 
 
 def test_1959_an_os_error_is_not_blanket_suppressed() -> None:

@@ -154,16 +154,3 @@ class TestConsentAutoSkip:
         # Important contract: the marker tuple includes terms-and-conditions
         # in Auth0 path but the code branches on it BEFORE attempting skip.
         assert "terms-and-conditions" in _AUTH0_DETECTION_TUPLE
-
-
-class TestConsentExceptionImport:
-    """MarketingConsentError must remain importable from the
-    historical path so external code (Repair-flow translation keys,
-    third-party tools) doesn't break across upgrades."""
-
-    def test_marketing_consent_error_importable(self) -> None:
-        from custom_components.mycupra_connect.cariad.exceptions import (
-            MarketingConsentError,
-        )
-        err = MarketingConsentError()
-        assert isinstance(err, Exception)

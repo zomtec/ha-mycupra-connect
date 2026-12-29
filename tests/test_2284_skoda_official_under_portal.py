@@ -18,7 +18,6 @@ the loop does not return), and no second official request in one poll.
 from __future__ import annotations
 
 import asyncio
-import pathlib
 import threading
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -31,109 +30,6 @@ from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 
 # ── the shared helper ────────────────────────────────────────────────────────
-
-
-def _bare(client: object, mode: str = "auto") -> VagConnectCoordinator:
-    coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
-    coord._cariad_client = client
-    coord.entry = SimpleNamespace(options={}, data={"skoda_official_mode": mode})
-    return coord
-
-
-def test_the_helper_tags_the_official_reading() -> None:
-    client = SimpleNamespace(
-        official_failover_read=AsyncMock(
-            return_value=VehicleData(vin="VIN1", battery_soc=50, no_data=True)
-        )
-    )
-
-    got = asyncio.run(_bare(client)._revive_from_official("VIN1"))
-
-    assert got is not None
-    assert got.battery_soc == 50
-    assert got.no_data is False
-    assert got.source_channel == "skoda_official"
-    assert got.field_sources.get("battery_soc") == "skoda_official"
-
-
-def test_the_helper_stays_off_in_mysmob_only() -> None:
-    read = AsyncMock(return_value=VehicleData(vin="VIN1", battery_soc=50))
-    client = SimpleNamespace(official_failover_read=read)
-
-    assert asyncio.run(_bare(client, "mysmob_only")._revive_from_official("VIN1")) is None
-    read.assert_not_awaited()
-
-
-def test_the_helper_does_not_ask_twice_in_official_only() -> None:
-    """In "official_only" get_status already asked the official API first. A
-    rejected key does not start the pause any more, so without this the no-data
-    fallback would send a second request in the same poll."""
-    read = AsyncMock(return_value=VehicleData(vin="VIN1", battery_soc=50))
-    client = SimpleNamespace(official_failover_read=read)
-
-    assert asyncio.run(_bare(client, "official_only")._revive_from_official("VIN1")) is None
-    read.assert_not_awaited()
-
-
-def test_the_helper_is_a_no_op_for_other_brands_and_fail_soft() -> None:
-    assert asyncio.run(_bare(SimpleNamespace())._revive_from_official("VIN1")) is None
-    client = SimpleNamespace(
-        official_failover_read=AsyncMock(side_effect=RuntimeError("boom"))
-    )
-    assert asyncio.run(_bare(client)._revive_from_official("VIN1")) is None
-    client = SimpleNamespace(official_failover_read=AsyncMock(return_value=None))
-    assert asyncio.run(_bare(client)._revive_from_official("VIN1")) is None
-
-
-def test_no_second_official_request_for_a_payload_it_served() -> None:
-    read = AsyncMock(return_value=VehicleData(vin="VIN1", battery_soc=60))
-    coord = _bare(SimpleNamespace(official_live_read=read))
-    enriched = {"vin": "VIN1", "battery_soc": 50, "source_channel": "skoda_official"}
-
-    asyncio.run(coord._merge_official_live("VIN1", enriched))
-
-    read.assert_not_awaited()
-    assert enriched["battery_soc"] == 50
-
-
-def test_no_second_request_when_a_supplementary_channel_was_merged_in() -> None:
-    read = AsyncMock(return_value=VehicleData(vin="VIN1", battery_soc=60))
-    coord = _bare(SimpleNamespace(official_live_read=read))
-    enriched = {"vin": "VIN1", "source_channel": "skoda_official+eu_data_act"}
-
-    asyncio.run(coord._merge_official_live("VIN1", enriched))
-
-    read.assert_not_awaited()
-
-
-def test_a_failover_reading_keeps_its_channel_through_the_merge() -> None:
-    """The hard-failure path sends the revived snapshot through
-    ``_merge_supplementary``. It used to label it with the primary channel, which
-    booked the official values to the channel that had failed and let
-    ``_merge_official_live`` ask the official API again in the same poll."""
-    from custom_components.mycupra_connect.cariad._channel_merge import annotate_provenance
-
-    coord = _bare(SimpleNamespace(supplementary_readers=lambda vin: []))
-    coord._primary_channel_name = lambda: "skoda"  # type: ignore[method-assign]
-
-    served = annotate_provenance("skoda_official", VehicleData(vin="VIN1", battery_soc=50))
-    got = asyncio.run(coord._merge_supplementary("VIN1", served))
-    assert got.source_channel == "skoda_official"
-    assert got.field_sources["battery_soc"] == "skoda_official"
-
-    plain = VehicleData(vin="VIN1", battery_soc=50)
-    got = asyncio.run(coord._merge_supplementary("VIN1", plain))
-    assert got.source_channel == "skoda"
-
-
-def test_a_portal_payload_still_gets_the_official_merge() -> None:
-    read = AsyncMock(return_value=VehicleData(vin="VIN1", battery_soc=60))
-    coord = _bare(SimpleNamespace(official_live_read=read))
-    enriched = {"vin": "VIN1", "battery_soc": 50, "source_channel": "eu_data_act"}
-
-    asyncio.run(coord._merge_official_live("VIN1", enriched))
-
-    read.assert_awaited_once_with("VIN1")
 
 
 # ── the manual refresh, end to end ───────────────────────────────────────────
@@ -162,17 +58,6 @@ def _refresh_coordinator(mode: str) -> VagConnectCoordinator:
     return coord
 
 
-def test_a_no_data_refresh_is_served_from_the_official_api() -> None:
-    coord = _refresh_coordinator("auto")
-
-    asyncio.run(coord._async_update_data())
-
-    got = coord.vehicles["VIN1"]
-    assert got["battery_soc"] == 50
-    assert got["odometer_km"] == 13781
-    coord._cariad_client.official_failover_read.assert_awaited_once_with("VIN1")
-
-
 def test_mysmob_only_keeps_the_old_snapshot() -> None:
     coord = _refresh_coordinator("mysmob_only")
 
@@ -183,23 +68,3 @@ def test_mysmob_only_keeps_the_old_snapshot() -> None:
 
 
 # ── the poll loop's no-data branch ───────────────────────────────────────────
-
-
-def test_the_poll_loops_no_data_branch_tries_the_official_api() -> None:
-    """``_poll_loop`` never returns, so its branch is pinned by its source: the
-    official helper runs after the supplementary revive and before the old
-    snapshot is republished."""
-    import custom_components.mycupra_connect.coordinator as coord_mod
-
-    lines = pathlib.Path(coord_mod.__file__).read_text(encoding="utf-8").splitlines()
-    anchors = [
-        i for i, line in enumerate(lines)
-        if line.strip() == "fresh[vin] = old"
-        and any("_revive_from_supplementary" in lines[j] for j in range(max(0, i - 20), i))
-    ]
-    assert len(anchors) == 1, anchors
-    window = "\n".join(lines[anchors[0] - 20:anchors[0] + 1])
-    sup = window.index("_revive_from_supplementary(")
-    off = window.index("self._revive_from_official(vin)")
-    old = window.index("old = self._without_stale_held(")
-    assert sup < off < old

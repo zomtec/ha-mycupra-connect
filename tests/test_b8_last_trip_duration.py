@@ -14,31 +14,6 @@ import json
 import os
 
 
-def test_last_trip_duration_descriptor():
-    from homeassistant.components.sensor import (
-        SensorDeviceClass,
-        SensorStateClass,
-    )
-    from homeassistant.const import UnitOfTime
-
-    from custom_components.mycupra_connect.sensor import (
-        SENSOR_DESCRIPTIONS,
-        _TRIP_STATS_BRANDS,
-        _TRIP_STATS_KEYS,
-    )
-
-    d = next(x for x in SENSOR_DESCRIPTIONS if x.key == "last_trip_duration_min")
-    assert d.data_key == "last_trip_duration_min"
-    assert d.device_class == SensorDeviceClass.DURATION
-    assert d.native_unit_of_measurement == UnitOfTime.MINUTES
-    # per-trip value resets each ignition cycle → MEASUREMENT, never TOTAL_INCREASING
-    assert d.state_class == SensorStateClass.MEASUREMENT
-    assert d.entity_category is None  # primary, like its last_trip_* siblings
-    # gated with the other per-trip keys, and audi_acpp added (trip-sweep finding 7)
-    assert "last_trip_duration_min" in _TRIP_STATS_KEYS
-    assert "audi_acpp" in _TRIP_STATS_BRANDS
-
-
 def test_last_trip_duration_i18n_present_in_all_files():
     base = os.path.join(
         os.path.dirname(__file__), "..", "custom_components", "mycupra_connect"

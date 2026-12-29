@@ -146,17 +146,8 @@
       }
     },
     "switch": {
-      "lock_switch": {
-        "default": "mdi:car-door-lock"
-      },
-      "climatisation_switch": {
-        "default": "mdi:thermometer"
-      },
       "charging_switch": {
         "default": "mdi:ev-plug-type2"
-      },
-      "window_heating_switch": {
-        "default": "mdi:car-windshield"
       },
       "departure_timer_1_switch": {
         "default": "mdi:clock-time-eight-outline"
@@ -169,14 +160,8 @@
       }
     },
     "button": {
-      "flash_button": {
-        "default": "mdi:car-light-high"
-      },
       "refresh_button": {
         "default": "mdi:refresh"
-      },
-      "wake_button": {
-        "default": "mdi:car-connected"
       }
     },
     "number": {

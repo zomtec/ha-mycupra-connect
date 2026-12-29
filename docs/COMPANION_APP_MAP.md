@@ -19,9 +19,8 @@ Sources:
   - plainmad: Golf GTE Mk8 on imperial units, 11 screens.
 - String keys come from the 4.3.2 APK's `resources.arsc`.
 
-**Rule for every mapping:** a companion value goes into the field the VW cloud
-parser (`cariad/api/vw_eu.py`) fills for the same value, never into a field only
-the EU Data Act portal fills.
+**Rule for every mapping:** a companion value goes into the field of
+`cariad/models.py` that already has this meaning.
 
 **Reading this table:**
 
@@ -212,7 +211,7 @@ after each read* on, the next poll starts the app fresh and picks it up.
 All these entities are diagnostic and require an electric vehicle. Unread
 fields stay `None`, so unread slots create no entities. A full read clears all
 fields in slots beyond the locations found (never on an empty list, see above). The fixed `none` state has a
-translation; location names are user text. These values never populate cloud
+translation; location names are user text. These values never populate
 charging profiles, charge targets or vehicle-wide settings.
 
 The walk taps only location **name text** and the structural settings icon to
@@ -230,9 +229,7 @@ checked on 4.6.4, none of which carries the values: the slider card's
 `valueText` is never rendered, the info sheet is static text, the settings
 fragment's arguments hold only the location id, the home-screen widget shows
 range and fuel only, release builds log no HTTP bodies, and the app's external
-files hold only a map cache. The EU Data Act catalogue defines
-`profile_state_report.profiles[*].minimum_soc` / `target_soc`, but the Tiguan's
-portal feed does not deliver them. Neither slider is mapped.
+files hold only a map cache. Neither slider is mapped.
 
 One indirect source: the charge sheet's *Target charge level* comes from
 `GetVehicleTargetStateOfChargeUseCase`, which shows the active location's
@@ -280,7 +277,7 @@ units; durations by `duration_hours` / `duration_minutes`.
 | Row | Tiguan | Field → entity | Key | Status |
 |---|---|---|---|---|
 | Charging up to (50–100 %) | `80%` | `target_soc` + Charge Target number | — | Mapped (read and set) |
-| Reduced AC charging current | off | `max_charge_current_ac` (`REDUCED` / `MAXIMUM`, as the portal) → Max AC charge current sensor | `vehiclesettingsscreen_reducedchargingspeed` | Mapped (#2198); on = `maxChargeCurrentAC` `reduced` in the app |
+| Reduced AC charging current | off | `max_charge_current_ac` (`REDUCED` / `MAXIMUM`) → Max AC charge current sensor | `vehiclesettingsscreen_reducedchargingspeed` | Mapped (#2198); on = `maxChargeCurrentAC` `reduced` in the app |
 | Automatically release AC connector | on | `auto_unlock_when_charged` → binary sensor | `vehiclesettingsscreen_automaticplugunlock` | Mapped (gszigethy/vwgroup-connect-ha#9) |
 | Synchronise now | button | `command_sync_vehicle` → App sync interval number, Refresh vehicle data button | — | Mapped (command); the button syncs once, then re-reads the app after 3 minutes |
 | Plug & Charge, users, notifications, contracts | links | — | — | Not mapped (account) |

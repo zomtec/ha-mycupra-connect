@@ -57,10 +57,9 @@ def test_preset_lists_4_3_2_and_tile_is_resource_id_hardened() -> None:
     assert vw.nav_reads[0].tile.resource_id == "rangeTile"
 
 
-def test_read_only_brands_keep_single_or_none_version() -> None:
-    """The unverified brands are unchanged (None) — the set is a VW widening."""
-    for brand in ("audi", "skoda", "seat", "cupra"):
-        assert PRESETS[brand].verified_app_version is None
+def test_the_unverified_brand_names_no_version() -> None:
+    """No My CUPRA version is verified yet, the set belongs to the VW reference."""
+    assert PRESETS["cupra"].verified_app_version is None
 
 
 def test_accepts_4_6_4() -> None:

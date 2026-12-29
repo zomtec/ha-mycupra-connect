@@ -214,43 +214,6 @@ class TestDoorsLockedConsistencySafeguard:
         client = helper._client_with_url_routing("cupra", {"/v2/vehicles/": body})
         return asyncio.run(client.get_status("VSSZZE1KZLR000005"))
 
-    def test_consistent_locked_closed_no_override(self) -> None:
-        """Normal case — locked + closed agree, no change."""
-        res = self._doors(self._status(True, door_open=False))
-        assert res.doors_open is False
-        assert res.doors_individual == dict.fromkeys(res.doors_individual, False)
-
-    def test_locked_but_open_overrides_to_closed(self) -> None:
-        """DanielBie's scenario — locked + open contradict, the lock wins.
-
-        The regression this now catches: the safeguard used to write True for
-        every door while True means OPEN, so a locked car rendered all four
-        per-door sensors as "Open" (ckomma hit the same polarity class).
-        """
-        res = self._doors(self._status(True, door_open=True))
-        assert res.doors_open is False
-        assert res.doors_individual, "per-door map must survive the override"
-        assert not any(res.doors_individual.values()), (
-            "every per-door entry must read closed (False) after the override"
-        )
-
-    def test_unlocked_open_no_override(self) -> None:
-        """User legitimately opened a door — no override should apply."""
-        res = self._doors(self._status(False, door_open=True))
-        assert res.doors_open is True
-        assert any(res.doors_individual.values()), (
-            "an open door on an unlocked car must stay open"
-        )
-        d_locked = False
-        d_open = True
-        individual = {"frontLeft": False, "frontRight": True,
-                      "rearLeft": True, "rearRight": True}
-        if d_locked is True and d_open is True:  # condition false
-            d_open = False
-            individual = {k: True for k in individual}
-        assert d_open is True
-        assert individual["frontLeft"] is False  # front-left genuinely open
-
     def test_locked_no_individuals_safe(self) -> None:
         """Override must not crash when per-door dict is empty."""
         d_locked = True

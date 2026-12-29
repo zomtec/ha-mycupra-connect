@@ -11,109 +11,15 @@ reported as an armed standby source with no live count.
 from __future__ import annotations
 
 from types import SimpleNamespace
-from unittest.mock import MagicMock
 
 from custom_components.mycupra_connect.binary_sensor import VagSourceConnectivitySensor
-from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 VIN = "TMBEL9NEXP1000001"
 
 
-def _coord(entry_data: dict, client) -> VagConnectCoordinator:
-    c = VagConnectCoordinator.__new__(VagConnectCoordinator)
-    c.hass = MagicMock()
-    c.entry = MagicMock()
-    c.entry.data = dict(entry_data)
-    c._cariad_client = client
-    return c
-
-
-def _client(**armed) -> SimpleNamespace:
-    # only the attrs set to a truthy object count as "armed"
-    defaults = dict(
-        _supplementary_authproxy=None, _supplementary_eu_portal=None,
-        _supplementary_tibber=None, _supplementary_official=None, _eu_portal=None,
-    )
-    defaults.update(armed)
-    return SimpleNamespace(**defaults)
-
-
 # ── armed-channel enumeration ───────────────────────────────────────────────
 
-def test_armed_channels_skoda_native_plus_official() -> None:
-    c = _coord({"brand": "skoda"}, _client(_supplementary_official=object()))
-    assert c._armed_data_channels(VIN) == ["skoda", "skoda_official"]
-
-
-def test_armed_channels_vw_portal_plus_vwde() -> None:
-    c = _coord(
-        {"brand": "volkswagen"},
-        _client(_supplementary_eu_portal=object(), _supplementary_authproxy=object()),
-    )
-    got = c._armed_data_channels(VIN)
-    assert got[0] == "volkswagen"  # primary
-    assert set(got) == {"volkswagen", "eu_data_act", "website_authproxy"}
-
-
-def test_armed_channels_deduped_when_primary_is_supplementary_token() -> None:
-    # VW-EU whose PRIMARY is the portal + also a supplementary portal → one entry
-    c = _coord({"brand": "volkswagen", "website_authproxy": True},
-               _client(_supplementary_authproxy=object()))
-    got = c._armed_data_channels(VIN)
-    assert got.count("website_authproxy") == 1  # primary + supp collapse to one
-
-
 # ── channel-status computation ──────────────────────────────────────────────
-
-def test_status_active_counts_from_field_sources() -> None:
-    c = _coord({"brand": "skoda"}, _client())
-    data = {"field_sources": {"battery_soc": "skoda", "odometer": "skoda",
-                              "range_km": "eu_data_act"}}
-    st = c._compute_channel_status(VIN, data)
-    assert st["skoda"]["active"] is True
-    assert st["skoda"]["active_values"] == 2
-    assert st["skoda"]["total_values"] == 3
-    assert st["skoda"]["last_active"] is not None
-
-
-def test_status_official_active_when_contributing_else_standby() -> None:
-    c = _coord({"brand": "skoda"}, _client(_supplementary_official=object()))
-    # idle this cycle: armed + failover, active False, and a REAL zero count now
-    # (the official channel is an active live source, so it reports a live count
-    # like every other channel — not the old sentinel None).
-    st = c._compute_channel_status(VIN, {"field_sources": {"battery_soc": "skoda"}})
-    assert st["skoda_official"]["armed"] is True
-    assert st["skoda_official"]["failover"] is True
-    assert st["skoda_official"]["active"] is False
-    assert st["skoda_official"]["active_values"] == 0
-    # contributing this cycle: its readings wear the skoda_official token → active
-    st2 = c._compute_channel_status(
-        VIN, {"field_sources": {"battery_soc": "skoda", "odometer_km": "skoda_official"}}
-    )
-    assert st2["skoda_official"]["active"] is True
-    assert st2["skoda_official"]["active_values"] == 1
-    assert st2["skoda_official"]["failover"] is True  # still the failover too
-
-
-def test_status_portal_carries_health_attributes() -> None:
-    c = _coord({"brand": "volkswagen"}, _client(_supplementary_eu_portal=object()))
-    data = {"field_sources": {"battery_soc": "eu_data_act"},
-            "portal_health": "ok", "minutes_since_last_snapshot": 7}
-    st = c._compute_channel_status(VIN, data)
-    assert st["eu_data_act"]["portal_health"] == "ok"
-    assert st["eu_data_act"]["minutes_since_last_snapshot"] == 7
-
-
-def test_status_last_active_carries_forward_when_idle() -> None:
-    c = _coord({"brand": "skoda"}, _client())
-    # poll 1: active → records a timestamp
-    c._compute_channel_status(VIN, {"field_sources": {"soc": "skoda"}})
-    ts = c._channel_last_active[VIN]["skoda"]
-    # poll 2: nothing from skoda → still reports the last time it was active
-    st = c._compute_channel_status(VIN, {"field_sources": {"soc": "eu_data_act"}})
-    assert st["skoda"]["active"] is False
-    assert st["skoda"]["last_active"] == ts
-
 
 # ── the sensor ──────────────────────────────────────────────────────────────
 

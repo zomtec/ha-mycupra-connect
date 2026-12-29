@@ -25,12 +25,8 @@ indistinguishable from a current one, and the backend's own
 """
 from __future__ import annotations
 
-import asyncio
-import threading
 from datetime import datetime, timedelta, timezone
-from unittest.mock import AsyncMock, MagicMock, patch
 
-from custom_components.mycupra_connect.cariad.models import VehicleData
 from custom_components.mycupra_connect.cariad.vehicle_cache import (
     CARRY_FORWARD_FIELDS,
     POSITION_FIELDS,
@@ -49,125 +45,6 @@ def _ago(**kw) -> str:
 
 
 # ── 1. the setup path must not destroy the restored snapshot ────────────────
-
-
-class TestSetupPathDataLoss:
-    """#702 — a no-data setup poll must keep last-known-good visible."""
-
-    def _coord(self, restored: dict | None = None):
-        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
-        coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
-        coord.hass = MagicMock()
-        coord.hass.loop = MagicMock()
-        coord.hass.loop.call_soon_threadsafe = MagicMock()
-        coord.entry = MagicMock()
-        coord.entry.entry_id = "test"
-        coord.entry.data = {
-            "brand": "volkswagen", "username": "u@t.de",
-            "password": "pw", "spin": "", "scan_interval": 5,
-        }
-        coord._vehicles_lock = threading.Lock()
-        coord._cariad_client = None
-        coord._started = False
-        coord._was_available = True
-        coord.vehicles = {"VIN123": dict(restored)} if restored else {}
-        coord.data = None
-        coord.async_set_updated_data = MagicMock()
-        coord.async_request_refresh = AsyncMock()
-        coord.logger = MagicMock()
-        return coord
-
-    def _client(self, status):
-        client = MagicMock()
-        client.authenticate = AsyncMock()
-        client.get_vehicles = AsyncMock(return_value=["VIN123"])
-        client.get_status = AsyncMock(return_value=status)
-        return client
-
-    def _run(self, coord, client):
-        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
-        with patch.object(CariadClientFactory, "create", return_value=client), \
-             patch(
-                 "homeassistant.helpers.aiohttp_client.async_get_clientsession",
-                 return_value=MagicMock(),
-             ):
-            return asyncio.run(coord.async_setup())
-
-    def test_no_data_poll_does_not_blank_the_restored_snapshot(self) -> None:
-        """THE regression. Before the fix this asserted-away his data."""
-        restored = {
-            "vin": "VIN123", "battery_soc": 64, "odometer_km": 81234,
-            "fuel_level": 30, "_restored": True, "_poll_failed": False,
-        }
-        coord = self._coord(restored=restored)
-        empty = VehicleData(vin="VIN123")
-        empty.no_data = True
-
-        self._run(coord, self._client(empty))
-
-        kept = coord.vehicles["VIN123"]
-        assert kept["battery_soc"] == 64, "a no-data setup poll wiped stored data"
-        assert kept["odometer_km"] == 81234
-        assert kept["fuel_level"] == 30
-        # ...and it is marked as a failed poll so the stale-cache watchdog engages
-        assert kept["_poll_failed"] is True
-
-    def test_a_brand_new_vin_still_appears_on_no_data(self) -> None:
-        """The guard must not stop a first-ever car from being created."""
-        coord = self._coord(restored=None)
-        empty = VehicleData(vin="VIN123")
-        empty.no_data = True
-
-        self._run(coord, self._client(empty))
-
-        assert "VIN123" in coord.vehicles
-
-    def test_real_data_still_overwrites_normally(self) -> None:
-        coord = self._coord(restored={"vin": "VIN123", "battery_soc": 10})
-        fresh = VehicleData(vin="VIN123", battery_soc=88)
-
-        self._run(coord, self._client(fresh))
-
-        assert coord.vehicles["VIN123"]["battery_soc"] == 88
-
-    def test_partial_setup_payload_carries_recorded_values_forward(self) -> None:
-        """The setup path now reconciles, exactly like the poll loop."""
-        coord = self._coord(restored={
-            "vin": "VIN123", "battery_soc": 64, "odometer_km": 81234,
-        })
-        # fresh poll knows the SoC but omits the odometer entirely
-        partial = VehicleData(vin="VIN123", battery_soc=70)
-
-        self._run(coord, self._client(partial))
-
-        kept = coord.vehicles["VIN123"]
-        assert kept["battery_soc"] == 70, "fresh value must win"
-        assert kept["odometer_km"] == 81234, "omitted value must carry forward"
-
-    def test_prefetch_and_kickoff_are_deferred_to_the_background(self) -> None:
-        """#909 — the best-effort prefetches + Data Act kickoff must no longer be
-        awaited inline (they held config-entry setup open on a slow backend).
-        They run in a background task, and the inline status merge is untouched.
-        """
-        coord = self._coord(restored={"vin": "VIN123", "battery_soc": 50})
-        coord.refresh_capabilities = AsyncMock()
-        coord.refresh_static_info = AsyncMock()
-        coord._refresh_mbb_command_capabilities = AsyncMock()
-        coord._ensure_data_act_custom_request_kickoff = AsyncMock()
-        fresh = VehicleData(vin="VIN123", battery_soc=88)
-
-        self._run(coord, self._client(fresh))
-
-        # the inline status fetch + merge still ran…
-        assert coord.vehicles["VIN123"]["battery_soc"] == 88
-        # …but the tail-only best-effort work was NOT awaited inline. (Note
-        # refresh_static_info is deliberately excluded: _enrich also calls it as
-        # a lazy 24h-cache no-op per vehicle, which is inline and expected.)
-        coord.refresh_capabilities.assert_not_called()
-        coord._refresh_mbb_command_capabilities.assert_not_called()
-        coord._ensure_data_act_custom_request_kickoff.assert_not_called()
-        # a background finish task was scheduled to run them + the poll loop
-        assert coord.hass.async_create_background_task.called
 
 
 # ── 2. position carry-forward is bounded and dated ──────────────────────────
@@ -274,58 +151,6 @@ class TestPositionTTL:
 
 
 # ── 3. is_set is a presence flag, never a state ─────────────────────────────
-
-
-class TestIsSetPrecedence:
-    """A container being populated does not mean the thing is switched on."""
-
-    def _map(self, payload: dict) -> VehicleData:
-        from custom_components.mycupra_connect.cariad.auth._eu_data_act import (
-            map_dataset_to_vehicle_data,
-        )
-        return map_dataset_to_vehicle_data(payload, VehicleData(vin="X"))
-
-    def test_both_lights_off_beats_is_set_true(self) -> None:
-        """The reported symptom: parking lights permanently "on"."""
-        d = self._map({
-            "parkinglightstate.is_set": "true",
-            "parking_light_left": "false",
-            "parking_light_right": "false",
-        })
-        # #2174 (decision of 2026-12-01) - plain true/false per-side booleans
-        # are no longer read, so the container flag is the only source left.
-        assert d.parking_light is True
-
-    def test_one_light_on_still_reads_on(self) -> None:
-        d = self._map({
-            "parkinglightstate.is_set": "true",
-            "parking_light_left": "true",
-            "parking_light_right": "false",
-        })
-        # #2174 - plain booleans are not read; the container flag fills in.
-        assert d.parking_light is True
-
-    def test_is_set_alone_is_still_honoured(self) -> None:
-        """v2.17.5 behaviour for dialects that send nothing else — kept."""
-        assert self._map({"parkinglightstate.is_set": "true"}).parking_light is True
-        assert self._map({"parkinglightstate.is_set": "false"}).parking_light is False
-
-    def test_released_parking_brake_beats_is_set_true(self) -> None:
-        d = self._map({
-            "parking_brake.is_set": "true",
-            "parking_brake.parking_brake": "false",
-        })
-        assert d.parking_brake_engaged is False, "reported a released brake as engaged"
-
-    def test_engaged_parking_brake_still_reads_engaged(self) -> None:
-        d = self._map({
-            "parking_brake.is_set": "true",
-            "parking_brake.parking_brake": "true",
-        })
-        assert d.parking_brake_engaged is True
-
-    def test_parking_brake_is_set_alone_is_still_honoured(self) -> None:
-        assert self._map({"parking_brake.is_set": "true"}).parking_brake_engaged is True
 
 
 # ── 4. the position timestamp is parsed and exposed ────────────────────────

@@ -44,12 +44,10 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 _INIT_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "__init__.py"
 _SERVICES_YAML = _REPO_ROOT / "custom_components" / "mycupra_connect" / "services.yaml"
 _STRINGS_JSON = _REPO_ROOT / "custom_components" / "mycupra_connect" / "strings.json"
-_VW_EU_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_eu.py"
+
+
 _MODELS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "models.py"
 _SENSOR_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "sensor.py"
-_UNEXPECTED_KEYS_PY = (
-    _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "_unexpected_keys.py"
-)
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -139,20 +137,6 @@ class TestEasterEggShowVag:
 class TestScout268ChargingStatusRequests:
     """#268 (VW EU arvcer 2026-05-21): parse + silence chargingStatus.requests."""
 
-    def test_path_in_expected_keys(self) -> None:
-        """The dotted path is registered in EXPECTED_KEYS so Scout stops firing."""
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert '"charging.chargingStatus.requests"' in src, (
-            "Scout #268 silencer-add missing — path must be registered in "
-            "EXPECTED_KEYS for the CARIAD-BFF selectivestatus endpoint"
-        )
-
-    def test_parser_in_vw_eu(self) -> None:
-        """vw_eu.py reads the field via the same ``v()`` walker pattern."""
-        src = _VW_EU_PY.read_text(encoding="utf-8")
-        assert 'd.charging_status_pending = len(' in src
-        assert '"chargingStatus", "requests"' in src
-
     def test_dataclass_field_declared(self) -> None:
         """models.py declares the new ``charging_status_pending`` field."""
         src = _MODELS_PY.read_text(encoding="utf-8")
@@ -172,37 +156,9 @@ class TestScout268ChargingStatusRequests:
         src = _STRINGS_JSON.read_text(encoding="utf-8")
         assert '"charging_status_pending"' in src
 
-    def test_audi_inherits_via_brand_alias(self) -> None:
-        """Audi inherits the silencer-add automatically via brand-vererbung."""
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        # The single-line ``EXPECTED_KEYS["audi"] = EXPECTED_KEYS["volkswagen"]``
-        # at the bottom of the module makes the inheritance unconditional.
-        assert 'EXPECTED_KEYS["audi"] = EXPECTED_KEYS["volkswagen"]' in src
-
-
 # ──────────────────────────────────────────────────────────────────────
 # 3. Scout #263 — chargingSettings.error envelope regression-pin
 # ──────────────────────────────────────────────────────────────────────
-
-
-class TestScout263ChargingSettingsError:
-    """#263 (Audi DnnsJp74 2026-05-19): chargingSettings.error envelope.
-
-    Was already silenced in v2.0.x (defensive-envelope handling per
-    #185/#190/#191 pattern). This test pins it so any future refactor
-    that drops the silencer-entries causes CI to fail loudly.
-    """
-
-    def test_chargingSettings_error_silenced(self) -> None:
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert '"charging.chargingSettings.error"' in src
-        assert '"charging.chargingSettings.error.*"' in src
-
-    def test_chargingStatus_error_silenced(self) -> None:
-        """Sibling envelope on chargingStatus side — also must stay silenced."""
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert '"charging.chargingStatus.error"' in src
-        assert '"charging.chargingStatus.error.*"' in src
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -219,15 +175,6 @@ class TestScout272ClimatisationStatusRequests:
     support remote-climate).
     """
 
-    def test_path_in_expected_keys(self) -> None:
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert '"climatisation.climatisationStatus.requests"' in src
-
-    def test_parser_in_vw_eu(self) -> None:
-        src = _VW_EU_PY.read_text(encoding="utf-8")
-        assert 'd.climatisation_status_pending = len(' in src
-        assert '"climatisationStatus", "requests"' in src
-
     def test_dataclass_field_declared(self) -> None:
         src = _MODELS_PY.read_text(encoding="utf-8")
         assert "climatisation_status_pending: int | None" in src
@@ -241,20 +188,6 @@ class TestScout272ClimatisationStatusRequests:
     def test_strings_json_translation(self) -> None:
         src = _STRINGS_JSON.read_text(encoding="utf-8")
         assert '"climatisation_status_pending"' in src
-
-
-class TestScout273ReadinessErrorEnvelope:
-    """#273 (gudden VW EU 2026-05-23) — readiness.readinessStatus.error.
-
-    Defensive backend-error envelope, same shape as the other ``*.error``
-    siblings already silenced (#185/#190/#191). Parser ignores it
-    cleanly — only silencer-add needed.
-    """
-
-    def test_error_envelope_silenced(self) -> None:
-        src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
-        assert '"readiness.readinessStatus.error"' in src
-        assert '"readiness.readinessStatus.error.*"' in src
 
 
 if __name__ == "__main__":

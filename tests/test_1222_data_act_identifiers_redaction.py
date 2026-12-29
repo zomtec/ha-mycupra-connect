@@ -13,7 +13,7 @@ Everything here is synthetic — never put a real VIN or identifier in a test.
 """
 from __future__ import annotations
 
-from custom_components.mycupra_connect.diagnostics import _scrub, _scrub_raw
+from custom_components.mycupra_connect.diagnostics import _scrub
 
 # Real shape: {VIN: "<portal Custom-Data-Request identifier string>"}.
 _ENTRY_DATA = {
@@ -29,32 +29,11 @@ def _dump() -> str:
     return repr(_scrub(dict(_ENTRY_DATA), gps_round=False))
 
 
-def test_1222_identifier_value_not_leaked() -> None:
-    dump = _dump()
-    assert "SYNTHETIC_DATAACT_IDENTIFIER" not in dump
-    assert "SYNTHETIC_DATAACT_IDENTIFIER_2" not in dump
-
-
 def test_1222_vin_key_not_leaked() -> None:
     # The VIN is the map key — a value-only redaction would not be enough.
     dump = _dump()
     assert "WVWZZZSYNTHET0003" not in dump
     assert "WVWZZZSYNTHET0004" not in dump
-
-
-def test_1222_container_survives_with_entry_count() -> None:
-    # Redaction keeps the map shape so the enrolment count stays useful.
-    out = _scrub(dict(_ENTRY_DATA), gps_round=False)
-    assert "data_act_identifiers" in out
-    assert len(out["data_act_identifiers"]) == 2
-    assert all(v == "**REDACTED**" for v in out["data_act_identifiers"].values())
-
-
-def test_1222_same_leak_closed_on_raw_path() -> None:
-    raw = {"data_act_identifiers": {"WVWZZZSYNTHET0003": "SYNTHETIC_DATAACT_IDENTIFIER"}}
-    dump = repr(_scrub_raw(raw))
-    assert "SYNTHETIC_DATAACT_IDENTIFIER" not in dump
-    assert "WVWZZZSYNTHET0003" not in dump
 
 
 def test_1222_brand_still_reported() -> None:

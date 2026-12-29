@@ -357,9 +357,6 @@
       "climate_heatpump_state": {
         "name": "Climate and heat pump state"
       },
-      "wake_count_today": {
-        "name": "Wake-ups Today"
-      },
       "last_trip_distance_km": {
         "name": "Last Trip Distance"
       },
@@ -480,9 +477,6 @@
       },
       "adblue_range_km": {
         "name": "AdBlue Range"
-      },
-      "api_observer_findings": {
-        "name": "Vehicle Data Scout"
       },
       "raw_api_fields": {
         "name": "Raw API fields"
@@ -2119,29 +2113,8 @@
       }
     },
     "switch": {
-      "lock_switch": {
-        "name": "Central Locking"
-      },
-      "climatisation_switch": {
-        "name": "Climate Control"
-      },
-      "climate_seat_fl": {
-        "name": "Climate Seat Front Left"
-      },
-      "climate_seat_fr": {
-        "name": "Climate Seat Front Right"
-      },
-      "climate_seat_rl": {
-        "name": "Climate Seat Rear Left"
-      },
-      "climate_seat_rr": {
-        "name": "Climate Seat Rear Right"
-      },
       "charging_switch": {
         "name": "Charging"
-      },
-      "window_heating_switch": {
-        "name": "Window Heating"
       },
       "ventilation_switch": {
         "name": "Cabin Ventilation"
@@ -2251,20 +2224,8 @@
       }
     },
     "button": {
-      "flash_button": {
-        "name": "Flash Headlights"
-      },
       "refresh_button": {
         "name": "Refresh Data"
-      },
-      "wake_button": {
-        "name": "Wake Up Car"
-      },
-      "data_act_request_button": {
-        "name": "Create EU Data Act data request"
-      },
-      "historical_export_button": {
-        "name": "Request historical export"
       },
       "companion_refresh_button": {
         "name": "Refresh app screen data"
@@ -2304,13 +2265,6 @@
           "only_own_current": "Own power only",
           "immediate_discharging": "Discharge now",
           "timer_charging_climatization": "Timer charging with climate control"
-        }
-      },
-      "skoda_charge_current_select": {
-        "name": "Max. Charging Current",
-        "state": {
-          "maximum": "Maximum",
-          "reduced": "Reduced"
         }
       },
       "companion_climate_start_mode": {
@@ -2363,26 +2317,6 @@
         "name": "Central Locking"
       }
     },
-    "event": {
-      "push_event": {
-        "name": "Push event",
-        "state_attributes": {
-          "event_type": {
-            "state": {
-              "operation-request": "Operation request",
-              "service-event": "Service event",
-              "account-event": "Account event",
-              "vehicle-event": "Vehicle event",
-              "alarm": "Alarm",
-              "other": "Other",
-              "lock_state": "Lock state",
-              "charging_state": "Charging state",
-              "climate_state": "Climate state"
-            }
-          }
-        }
-      }
-    },
     "update": {
       "software_update": {
         "name": "Software update"
@@ -2398,218 +2332,13 @@
     }
   },
   "issues": {
-    "skoda_official_manual_key": {
-      "title": "Škoda official API — add your API key",
-      "fix_flow": {
-        "step": {
-          "enter_key": {
-            "title": "Add a MyŠkoda API key",
-            "description": "Home Assistant couldn't create an official Škoda API key for this car automatically. Create one in the MyŠkoda app, then choose the vehicle and paste the key here. Automatic creation keeps trying in the background — this is just the manual fallback.",
-            "data": {
-              "vin": "Vehicle",
-              "api_key": "MyŠkoda API key (starts with msk_)"
-            }
-          }
-        },
-        "error": {
-          "key_required": "Please paste your MyŠkoda API key."
-        },
-        "abort": {
-          "entry_gone": "That integration entry no longer exists."
-        }
-      }
-    },
-    "invalid_credentials": {
-      "title": "Sign-in failed — {brand}",
-      "description": "Home Assistant couldn't sign in to your {brand} account — usually a wrong or changed password, though a temporary block can look the same.\n\nSettings → Devices & Services → MyCupra Connect → ⋮ → Reconfigure to re-enter your credentials."
-    },
-    "vweu_twoway_disabled": {
-      "title": "VW EU Two-Way: disabled by Volkswagen",
-      "description": "On 2026-08-18 Volkswagen disabled the login that the VW EU Two-Way (modern CARIAD backend) channel used, so its 1-hour token can no longer be renewed and two-way commands via that channel have stopped. This is a Volkswagen-side change — nothing is misconfigured on your side, and your account is not at risk (the failure happens before any password is sent).\n\n**Your live reads keep working** through the EU Data Act portal, so your sensors are unaffected.\n\n**For two-way commands (lock/unlock, climate, charging):** a durable replacement via the classic Car-Net (MBB) backend — which Volkswagen has NOT disabled — is now in beta. See issue #584 for how to enable and test it.\n\nYou can remove the now-inactive channel any time under the integration's options (VW EU Two-Way → remove). This message is informational; the integration keeps running on your read channels.\n\n**Tip:** enable only ONE two-way integration for a given car at a time. VW rate-limits and can temporarily lock an account that several apps hammer at once — when that happens even the official VW app can't control the car, which is the tell that it's an account lockout, not this integration."
-    },
-    "two_factor_required": {
-      "title": "Two-factor authentication required — {brand}",
-      "description": "Your {brand} account ({username}) requires an email verification code.\n\n**One-time fix:**\n1. Open the **{brand} app** on your phone\n2. Sign in manually\n3. Confirm the code sent by email\n4. Restart Home Assistant\n\nAfter this one-time step, the integration stores the login token — you won't need to repeat this."
-    },
-    "email_two_factor_required": {
-      "title": "Email 2FA — check your inbox",
-      "description": "Your {brand} account ({username}) requires an **email verification code**.\n\n**One-time fix:**\n1. **Check your email inbox** (and spam folder) for a 6-digit code from VAG IDP\n2. Open the **{brand} app** on your phone\n3. Sign in manually and enter the code\n4. Restart Home Assistant\n\nAfter this one-time step, the integration stores the login token — you won't need to repeat this."
-    },
-    "terms_and_conditions": {
-      "title": "Accept terms and conditions ({brand})",
-      "description": "There are terms to accept for {brand} ({username}). They can come from two places, and accepting in one does not cover the other.\n\n1. Open the {brand} app, sign in and accept anything it shows\n2. Open the data portal sign-in in a browser, sign in with the SAME account, and accept there too. The portal asks separately, which is why this can still appear after the app is clear.\n3. Reload the integration"
-    },
-    "marketing_consent": {
-      "title": "Consent required — {brand}",
-      "description": "A new privacy consent is required for {brand} ({username}).\n\nOpen app → Profile → Consents → confirm → restart HA."
-    },
-    "too_many_requests": {
-      "title": "Account temporarily suspended — {brand}",
-      "description": "The {brand} account ({username}) is temporarily suspended due to too many requests.\n\nPlease **wait 15 minutes** and restart Home Assistant.\nTip: Increase the update interval to at least 15 minutes."
-    },
-    "auth_failed": {
-      "title": "Authentication failed — {brand}",
-      "description": "Connection to {brand} ({username}) failed.\n\nSettings → Devices & Services → MyCupra Connect → ⋮ → Reconfigure."
-    },
-    "vehicle_data_scout_findings": {
-      "title": "Vehicle Data Scout — {count} new field(s) on {brand}",
-      "description": "The Vehicle Data Scout found **{count}** new field(s) in the {brand} API response that MyCupra Connect doesn't read yet.\n\nThat usually means your car has a feature or firmware we haven't mapped — and **forwarding this report is exactly what lets us build support for it**, for your car and everyone with the same model.\n\n**1-click report:** click **Learn more** below to open a pre-filled GitHub issue.\n\n**Even more useful:** attach your diagnostics — Settings → Devices & Services → MyCupra Connect → ⋮ → **Download diagnostics**. It now includes the full API response with the new fields in context, which is what we need to turn them into entities.\n\n_5.2.1+: VINs masked, GPS removed, tokens, user-IDs, e-mails and licence plates stripped. Older versions did not strip the volkswagen.de session cookies or the account tokens, so update before you attach a file. Nothing is ever shared unless you attach it yourself._"
-    },
     "error_reporter_findings": {
       "title": "Error Reporter — {count} recent error(s) on {brand}",
       "description": "The Error Reporter captured **{count}** recent integration error(s) for {brand}.\n\nReporting them helps us find bugs that only show up on specific vehicles or firmware versions.\n\n**1-click report:**\n📤 Click **Learn more** below to open a pre-filled GitHub issue.\n\n**For Facebook / forum:** open Settings → Devices → MyCupra Connect → Diagnostics → Download — the report is included with VINs and tokens masked.\n\n_Privacy: VINs masked, Bearer/JWT/UUID/email tokens stripped from messages and tracebacks. No credentials are included._"
     },
-    "quota_low": {
-      "title": "API quota low — {remaining} requests remaining today",
-      "description": "Your VAG account is approaching the daily API request limit ({remaining} of {limit} remaining, {pct}%).\n\nTo protect against quota lockout (the manufacturer backend can soft-suspend the account when the daily cap is reached), consider:\n\n1. **Increase the update interval** — Settings → Devices & Services → MyCupra Connect → Configure → Update Interval (currently typically 5–10 min)\n2. **Reduce other VAG integrations** running on the same account (each counts against the same quota)\n3. **Wait for daily reset** — usually around midnight in the manufacturer's home time zone\n\nThis warning auto-clears when the remaining count recovers."
-    },
-    "quota_critical": {
-      "title": "API quota CRITICAL — {remaining} requests remaining today",
-      "description": "Your VAG account has fewer than 25 API requests remaining today ({remaining} of {limit}, {pct}%). The manufacturer backend may soft-suspend the account if you exhaust the budget.\n\n**Immediate action:**\n1. **Pause polling** — Settings → Devices & Services → MyCupra Connect → Configure → Update Interval → set to 30 min or higher\n2. Avoid manual refreshes / vehicle wake-ups until the budget resets\n\nThis warning auto-clears when the remaining count recovers."
-    },
-    "account_locked": {
-      "title": "{brand} account appears to be temporarily locked",
-      "description": "The brand backend has returned **3 lock-class auth responses** in the last 30 minutes (most recently HTTP {last_status}). This typically means VW has temporarily blocked the underlying brand account after too many failed token-refresh attempts.\n\nThe lock usually lifts within **a few hours up to 24 hours**. The integration has stopped retrying so the lock window does not extend.\n\n**While you wait**:\n\n1. **Do not** sign in / out of the manufacturer app repeatedly — that extends the lock.\n2. Wait at least 1-2 hours, then open the official manufacturer app on your phone. If the app signs you in cleanly, the backend has unlocked your account.\n3. Once unlocked, raise the `scan_interval` in Settings → Devices & Services → MyCupra Connect → Configure to 15-30 minutes to reduce future pressure.\n4. Optional: enable the read-only EU Data Act portal mode via the OptionsFlow to keep some data flowing during future incidents.\n\nThis warning auto-clears the first time the next token refresh succeeds."
-    },
-    "refresh_interval_too_frequent": {
-      "title": "{brand}: update interval too frequent",
-      "description": "{brand} issues short-lived access tokens, so at your current update interval of **{current} minutes** nearly every poll has to refresh the token. That trips the refresh-storm guard — a cap on how often the integration may refresh, there to stop the brand account from being locked — and data stops updating until the guard resets.\n\nThis is a polling-frequency problem, not a login problem: re-authenticating will not fix it.\n\n**The fix:** raise the update interval to **{recommended} minutes** or more in Settings → Devices & Services → MyCupra Connect → Configure. That keeps token refreshes under the limit and the data flowing.\n\nThis warning auto-clears the first time a token refresh succeeds again."
-    },
-    "data_act_no_data": {
-      "title": "EU Data Act portal: no vehicle data yet ({cars})",
-      "description": "The EU Data Act portal signed in for {brand} but isn't returning any vehicle data yet.\n\nThe integration tries to create the continuous data request for you automatically, but on some accounts the portal keeps the browser session anonymous — and then the automatic request (and the in-app \"Create EU Data Act data request\" button) can't complete, so you have to create the request yourself in the portal. The usual causes of an empty feed:\n\n1. **Ownership/usership not confirmed for this car.** The portal must show your vehicle's ownership (or usership) as confirmed. If it isn't, confirm it there first — necessary, though not always sufficient on its own.\n2. **Data-sharing consent not granted for this car.** You grant the EU Data Act data-sharing consent per vehicle, once. Until you do, the request stays empty.\n3. **No continuous request exists yet.** If the automatic creation didn't take, create it yourself: in the portal, add a Custom Data Request with all clusters ticked at a 15-minute frequency. **First delete any older request for this same car** — the portal allows only one active request per vehicle, so an older one (for example a monthly request) for this car blocks the new one. Don't delete another car's request: on a mixed passenger + commercial account each car keeps its own request under its own realm (passenger cars under Volkswagen Personenkraftwagen, vans under Volkswagen Nutzfahrzeuge). The integration picks it up on the next poll — no restart needed.\n4. **The car hasn't sent anything new yet.** A fresh dataset is only published after the car has been driven, charged, or locked/unlocked, so a new request can take 15-60 minutes (or a short drive) to start filling.\n5. **A VW-side outage.** VW reported an all-brands EU Data Act portal outage from late May 2026; while it lasts the portal returns empty data for every tool, recovering brand by brand.\n6. **Or add the volkswagen.de website read channel.** In the integration's options you can add the read-only volkswagen.de website channel as an alternative source: it signs in on the volkswagen.de website (not the app backend that blocks the headless login), and for some cars returns fields the portal feed doesn't. It needs your Volkswagen ID to be the vehicle's confirmed primary user.\n\n**Quickest check:** open `eu-data-act.vwgroup-datahub.com`, sign in, and confirm (a) ownership/usership is confirmed, (b) the data-sharing consent is granted for this car, and (c) there is an active continuous (15-minute) data request with all clusters ticked — creating it yourself if none exists. If you see no data there either, it's the VW side — nothing this integration can do until VW restores it.\n\nThis is the read-only portal beta — the warning clears by itself once data arrives."
-    },
-    "data_act_browser_missing": {
-      "description": "You enabled the headless-browser fallback for the EU Data Act portal but the `playwright` Python package is not installed in your Home Assistant container.\n\n**To install:** open the HA container shell (Add-ons → Terminal & SSH, or `docker exec` for a manual install) and run:\n\n```\npip install playwright\nplaywright install chromium\n```\n\nThe chromium download is large (around 100 MB), which is why this dependency is opt-in instead of bundled with the integration. After installing, restart Home Assistant.\n\nAlternatively, disable the toggle under Settings → Devices & Services → MyCupra Connect → Configure → 'EU Data Act portal: headless-browser fallback'.",
-      "title": "EU Data Act portal: optional 'playwright' package missing"
-    },
-    "data_act_session_expired": {
-      "description": "The {brand} portal at `eu-data-act.vwgroup-datahub.com` returned HTTP 401 to a Custom Data Request API call, which means the session cookies have expired. The portal does not support background token refresh, so Home Assistant cannot recover this automatically.\n\n**What to do:** Settings → Devices & Services → MyCupra Connect → 3-dot menu → Reconfigure → re-enter your credentials. The next setup cycle will reopen the portal session and the integration will resume polling the active Custom Data Request.\n\nThis warning auto-clears as soon as the next portal API call succeeds.",
-      "title": "EU Data Act portal session expired - reauthenticate"
-    },
-    "ola_headers_outdated": {
-      "description": "VW Group's online-services backend (OLA) refused **{count}** requests in a row for {brand} with HTTP 403 Forbidden.\n\nThis is a **server-side lockdown by VW**, not something an update, header change, or re-login can fix. VW now requires a Google-signed device-attestation token (Firebase App Check / Play Integrity) plus a web-application-firewall token on the SEAT/CUPRA backend — the official app mints these from a hardened, Google-signed build, which an open-source client cannot reproduce. So remote **commands** for {brand} (and SEAT) are unlikely to return.\n\nVehicle **data** still flows through the read-only EU Data Act portal where available — that's the path forward for these brands. This is entirely VW-side; nothing to fix on your end. (Tracked: #464.)",
-      "title": "{brand} commands blocked by VW (device attestation) — {count} consecutive 403 errors"
-    },
-    "vw_na_data_forbidden": {
-      "title": "Volkswagen US/CA: vehicle data blocked (HTTP 403)",
-      "description": "Your Volkswagen account signed in and your garage was read, but the per-vehicle data requests (status, charging, climate) are being refused with HTTP 403 Forbidden.\n\nOne common cause is an inactive Car-Net / VW Connect subscription. But it also happens when the subscription is active and the MyVW app shows live data. In that case VW is simply not authorising this third-party client to read the vehicle, and there is nothing to change on your side.\n\n**What to do:**\n\n1. Open the official MyVW app and confirm your Remote Access / Car-Net subscription is active for this car.\n2. If it lapsed, renew it via VW, then wait for the next poll.\n\nThe integration keeps showing the last data it cached. This warning clears by itself the moment a data request succeeds again."
-    },
-    "vw_na_data_forbidden_attestation": {
-      "title": "Volkswagen US/CA: vehicle data blocked by VW (device attestation)",
-      "description": "Your Volkswagen account signed in and your garage was read, but the per-vehicle data requests (status, charging, climate) are being refused with HTTP 403 Forbidden, and the response carries a **device-attestation** marker.\n\nThis is a **server-side lockdown by VW**, not a subscription problem and not something a re-login can fix — so renewing Car-Net will not help. VW now requires a Google-signed device-attestation token (Firebase App Check / Play Integrity) that the official app mints from a hardened build, which an open-source client cannot reproduce.\n\nThe integration keeps showing the last data it cached. This warning clears by itself if VW reopens the data plane."
-    },
-    "supplementary_reauth": {
-      "title": "Volkswagen.de read channel needs re-login — {car}",
-      "fix_flow": {
-        "step": {
-          "confirm": {
-            "title": "Re-connect the Volkswagen.de channel",
-            "description": "The volkswagen.de read channel couldn't resume its session — Volkswagen wants the email one-time code again. Your vehicle's main data is unaffected. Continue and you will be taken straight to the login for this car; you do not need to find the integration's settings yourself."
-          },
-          "credentials": {
-            "title": "Volkswagen.de website (BETA, read-only)",
-            "data": {
-              "username": "Email Address",
-              "password": "Password",
-              "scan_interval": "Update Interval"
-            },
-            "data_description": {
-              "username": "The email of your Volkswagen ID / myVolkswagen account.",
-              "password": "Your Volkswagen ID password.",
-              "scan_interval": "How often data is fetched (minutes). Minimum: 5."
-            }
-          },
-          "otp": {
-            "title": "Email verification code",
-            "description": "A verification code was sent to the email for **{username}**.\n\nEnter the code to finish signing in to the Volkswagen.de website (beta) channel.",
-            "data": {
-              "mfa_code": "Verification Code"
-            },
-            "data_description": {
-              "mfa_code": "Code from your email inbox — valid for a few minutes."
-            }
-          }
-        },
-        "error": {
-          "invalid_credentials": "Email address or password incorrect.",
-          "cannot_connect": "Could not reach Volkswagen. Please try again.",
-          "website_login_failed": "Your email and password are not the problem — the volkswagen.de login got past that and then failed at a later step (for example an expired session, a redirect loop, or a page it did not recognise). The reason is in the Home Assistant log. Changing your password will not help; if it keeps happening, please open an issue and include that log line.",
-          "website_consent_required": "The volkswagen.de sign-in stopped at a consent question on your Volkswagen account. Your email and password are not the problem. Sign in once at volkswagen.de in a normal browser, answer the question shown there, then try again here.",
-          "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
-          "invalid_otp": "That e-mail code was not accepted. Your password is not the problem — it was already checked, which is why a code was sent. Request a new code and try again; if it keeps failing, sign in once on volkswagen.de in a browser, then add the channel again.",
-          "upstream_unavailable": "VW backend temporarily unavailable. This is a server-side issue at VW, NOT a credentials problem. Please wait 5–15 minutes and try again. Do NOT reconfigure the integration."
-        },
-        "abort": {
-          "entry_gone": "That integration entry no longer exists."
-        }
-      }
-    },
-    "meb_commands_unavailable": {
-      "title": "Remote commands aren't available for this car ({brand})",
-      "description": "You enabled MBB remote commands when setting up {brand}, but the durable Car-Net login answered \"Unknown user\" for this car, so lock, climate and charge commands cannot be sent through it.\n\nThat answer means the car is not enrolled in VW's legacy Car-Net system. It is the expected answer for ID and MEB models, which were never enrolled, and it is also what an older car answers once the brand has migrated it off that system. The answer alone does not tell us which of the two your car is.\n\nThe entry was kept **read-only**: vehicle data still flows through the EU Data Act portal, you just will not see command entities. You can dismiss this notice."
-    },
-    "mbb_mint_failed": {
-      "title": "Remote commands aren't available for this car ({brand})",
-      "description": "You enabled MBB remote commands when setting up {brand}, but the durable Car-Net login could not be completed, and the backend did not say why.\n\nUnlike the \"Unknown user\" case, this does **not** mean your car is unenrolled — it may be a temporary backend fault. Retrying the setup later is worth a go.\n\nThe entry was kept **read-only** in the meantime: vehicle data still flows through the EU Data Act portal, you just will not see command entities. You can dismiss this notice."
-    },
-    "mandatory_consent_missing": {
-      "title": "Škoda: mandatory consent not accepted",
-      "description": "Your {brand} account hasn't accepted a mandatory service consent, so some data or features may be unavailable. Open the MyŠkoda app and accept the required consent — this notice clears itself once you do."
-    },
-    "test_cohort_share_request": {
-      "title": "Help confirm a new capability — share your test result?",
-      "description": "Thanks for joining the opt-in test cohort. Your car is included in one or more experiments — for example recovering GPS location or battery State-of-Health for VW EU cars over the volkswagen.de channel, or capturing exactly how your car's backend answers a command. To confirm the result across different models and platforms, it would genuinely help if you shared a diagnostics file: open your car's OWN device (Settings → Devices & Services → MyCupra Connect → the device named after your car — not \"MyCupra Connect Settings\", which holds only config and no vehicle data) → the three-dot menu → Download diagnostics, then attach that file to the tracking issue linked below.\n\nThe export is redacted automatically before you download it — no VIN, GPS, tokens or email are included — so it is safe to post publicly. You are only seeing this because you opted in; you can dismiss it, and turning the test cohort back off in the integration's options stops these notifications entirely. Thank you for helping unlock features for everyone driving your model."
-    },
     "stale_data": {
       "title": "{car}: vehicle data hasn't refreshed in {age}h",
-      "description": "The last data your car reported was captured about **{age} hours ago**, even though the integration is still polling successfully. This age is the capture time of `{field}` (source: {source}). Two things can cause this: the car may simply be parked and asleep (normal — nothing to do), or the source it is read from has stopped delivering fresh readings.\n\nThe values you currently see are the last known ones, not live.\n\n**If this car reads through the EU Data Act portal** (its data-source sensor says so), a feed that has lapsed is the usual cause: open `eu-data-act.vwgroup-datahub.com`, and check that the continuous 15-minute request for *this* car is still there. Create one only if it is gone — a request that is working should be left alone.\n\n**If it reads through a brand channel**, there is nothing to re-add: the car itself has not reported since then.\n\nIf your downloads arrive empty or unchanged, the hold-up is on the portal's side rather than yours, and asking for the data again does not help: it can put you further back in their queue.\n\nThis warning auto-clears the moment a fresher reading arrives."
-    },
-    "stale_data_signin": {
-      "title": "{car}: vehicle data hasn't refreshed in {age}h",
-      "description": "The last data your car reported was captured about **{age} hours ago**, even though the integration is still polling successfully. This age is the capture time of `{field}` (source: {source}).\n\nThe integration last signed in to your account through a fallback sign-in, because the primary sign-in failed (HTTP status: {status}). The values you currently see are the last known ones, not live.\n\nA parked car also reports nothing new, which is normal. What you can try: reload the integration entry, and check in the brand's app whether terms or consents are waiting for your approval. If the sign-in keeps failing, open an issue and attach a debug log.\n\nThis warning auto-clears the moment a fresher reading arrives."
-    },
-    "historical_timeout": {
-      "title": "{vin}: one-time historical export didn't complete",
-      "description": "The one-time historical export requested for this car didn't produce a file within the client deadline. The VW portal gives this request no terminal state, so it may have been silently dropped. The request has been cleared — you can request it again, or check the portal directly."
-    },
-    "skoda_official_enrolled": {
-      "title": "Škoda official API — you're now enrolled automatically",
-      "description": "Good news: we used your existing Škoda login to create an official Škoda API key for your car, so Home Assistant can now read it over Škoda's own official, durable channel. It is read on every regular update alongside your normal connection, and its manufacturer-grade readings fill in and correct what that connection reports — and it steps in on its own if the normal connection ever fails. Because the official channel allows only a small number of requests an hour, the integration paces itself and skips it when that budget runs low, so nothing slows down. Nothing to do on your side; this is just a heads-up, and you can dismiss it."
-    },
-    "skoda_official_quota_full": {
-      "title": "Škoda official API — key limit reached",
-      "description": "We tried to set up Škoda's official API for your car automatically, but your account already has the maximum of 5 API keys for this vehicle. To use it, free a slot in the MyŠkoda app (Settings → API keys → delete an unused one) and reload the integration, or paste an existing key manually in the integration's options. Everything else keeps working as before."
-    },
-    "skoda_official_multi_integration": {
-      "title": "Škoda official API — another integration is using it too",
-      "description": "We found more official-API keys on your Škoda account than this integration created — usually a sign that a second integration or app is also reading Škoda's official API. That's fine to run, but they share the same small per-car request budget, so the combined traffic can hit Škoda's rate limit sooner and, in the worst case, get the account temporarily — or eventually permanently — blocked. If you don't need both, remove the official-API key you're not using in the MyŠkoda app (Settings → API keys). You can dismiss this notice."
-    },
-    "device_login_expired": {
-      "title": "Sign in again to restore {brand}",
-      "description": "The sign-in session for this entry has expired and could not be renewed on its own.\n\nThis entry was set up by scanning the sign-in code, so there are no stored credentials to retry with and nothing to correct. Choose **Reauthenticate** on the integration and scan the code again; the vehicle data returns as soon as the new session is in.\n\nUntil then the entities stay unavailable. This is not a wrong-password problem and it is nothing you did wrong."
-    },
-    "device_login_grant_retired": {
-      "title": "Restore {brand} with email and password",
-      "description": "The sign-in session for this entry has expired and cannot be renewed.\n\nThis entry was set up with the code sign-in, and that route is closed: the manufacturer switched off the app sign-in this brand used, so a new code can no longer be requested. This is not a wrong-password problem and it is nothing you did wrong.\n\nChoose **Repair** and sign in with your email and password. The entry keeps its history, its settings and its entity names, so nothing has to be removed and added again.\n\nUntil then the entities stay unavailable."
-    },
-    "eu_signin_attestation": {
-      "title": "Volkswagen blocks the sign-in for {brand}",
-      "description": "Your email and password are fine — the sign-in itself worked and the authorization code came back. Volkswagen now refuses the final step, trading that code for a token, because it wants a Google-signed device-attestation token (Play Integrity) that only the official app on a genuine phone can produce. Re-entering your password will not help, and neither will retrying. The read-only EU Data Act portal, which normally takes over in this case, did not deliver either — and this notice cannot tell you why. Open the portal in a browser: if it loads, check that data sharing is enabled for your car. If it does not load, the portal itself is down and nothing on your side needs changing. (Tracked: #1712.) Audi: choose Repair and pick the browser sign-in with myAudi — it gets past this wall."
-    },
-    "portal_fallback": {
-      "title": "The EU Data Act portal took over for {brand}",
-      "fix_flow": {
-        "step": {
-          "confirm": {
-            "title": "Allow a standing data request?",
-            "description": "Your {brand} entry was set up with its own sign-in. That sign-in stopped working, so the EU Data Act portal took over as a last resort. The portal is read-only: it gives you vehicle data, but no commands (lock, climate, charging). Data arrives in batches and can be hours old.\n\nThe portal only sends data while a standing data request (a \"Custom Data Request\") exists on your account there. You did not choose the portal for this entry, so Home Assistant has not created one and will not unless you allow it.\n\nHome Assistant will create a continuous data request on your EU Data Act portal account so the portal can send data for this car. Without it the portal delivers nothing. You can delete the request in the portal at any time. Confirm to allow it, or close this window to leave things as they are."
-          }
-        },
-        "abort": {
-          "entry_gone": "That integration entry no longer exists."
-        }
-      }
+      "description": "The last data your car reported was captured about **{age} hours ago**, even though the integration is still polling successfully. This age is the capture time of `{field}` (source: {source}). Two things can cause this: the car may simply be parked and asleep (normal — nothing to do), or the source it is read from has stopped delivering fresh readings.\n\nThe values you currently see are the last known ones, not live.\n\nCheck on the phone whether the app itself shows current values.\n\nThis warning auto-clears the moment a fresher reading arrives."
     }
   },
   "services": {
@@ -2820,7 +2549,7 @@
       "message": "The feature {feature} is not supported by your vehicle or the current API client. The action was not sent."
     },
     "wake_budget_exhausted": {
-      "message": "Daily wake-up budget exhausted ({count}/{budget}). To protect the 12V battery, no further wake-up requests are sent until midnight UTC. See sensor.wake_count_today."
+      "message": "Daily wake-up budget exhausted ({count}/{budget}). To protect the 12V battery, no further wake-up requests are sent until midnight UTC."
     },
     "wake_cooldown_active": {
       "message": "Wake-up cooldown active ({remaining_s}s remaining). To protect the 12V battery, wake-ups are limited to one every {cooldown_min} minutes per vehicle."
@@ -2828,47 +2557,8 @@
     "read_only_mode_active": {
       "message": "Read-only mode is enabled in the integration options. Disable it under Settings → Devices & Services → MyCupra Connect → Configure if you want to send vehicle commands."
     },
-    "read_only_portal_active": {
-      "message": "This vehicle connects through VW's read-only EU Data Act portal, so remote commands (lock, climate, charging) aren't available for it. This isn't a setting you can toggle — the portal channel has no command path."
-    },
-    "read_only_attestation_blocked": {
-      "message": "VW blocks remote commands for SEAT/CUPRA behind a Google device-attestation check (Play Integrity / App Check) that only the official app on a genuine phone can pass, so lock, climate and charging can't be sent from here. This is a permanent VW server-side lockdown, not a setting you can toggle. Vehicle data still updates via the EU Data Act portal."
-    },
-    "departure_timer_enabled_required": {
-      "message": "Set 'enabled' for this vehicle's departure timer: its connection needs it. Only the companion (ADB) channel can leave it out."
-    },
-    "export_file_not_allowed": {
-      "message": "Home Assistant is not allowed to read {path}. Put the export file in the config folder (or a folder listed under allowlist_external_dirs) and pass its path again."
-    },
-    "export_file_not_found": {
-      "message": "No file was found at {path}. Check the path. A relative name is looked up in the config folder."
-    },
-    "export_file_no_data": {
-      "message": "That file did not contain a readable EU Data Act dataset. Make sure it is the .zip you downloaded from the VW data portal for this car."
-    },
-    "portal_request_requires_cookie_login": {
-      "message": "This connection uses device-code sign-in. Create continuous data requests and historical exports directly in the EU Data Act portal; creating them here requires a portal login with cookies."
-    },
-    "historical_portal_not_ready": {
-      "message": "The EU Data Act portal isn't ready yet. Wait until the integration has polled once after setup, then try requesting/importing the historical export again."
-    },
-    "historical_export_empty": {
-      "message": "Nothing was imported: the EU Data Act portal has no one-time historical export for this vehicle right now ({reason}). If this says no_request, the export has not been requested in the portal yet, or the one you requested has since expired. If it says empty or no_content, the portal accepted the request but has not produced the file yet, which can take several hours."
-    },
-    "data_act_request_refused": {
-      "message": "The EU Data Act portal refused to create the data request ({reason}). Nothing was created. Open the portal and check that ownership or usership is confirmed for this vehicle and that the data-sharing consent has been granted; if there is already an active request for this car, the portal allows only one."
-    },
-    "historical_export_refused": {
-      "message": "The EU Data Act portal did not accept the one-time historical export request, so nothing was requested. This is usually the portal refusing a second request while one is still pending for this vehicle — check the portal, and try again once it is gone."
-    },
-    "portal_session_expired": {
-      "message": "The EU Data Act portal rejected the session, so nothing was requested. Sign in again: Settings → Devices & services → MyCupra Connect → 3-dot menu → Reconfigure."
-    },
-    "historical_disabled": {
-      "message": "The one-time historical export is currently disabled."
-    },
-    "historical_wedge_blocked": {
-      "message": "A one-time historical export is already in progress for this car. The portal handles one request of this kind at a time, so wait for the current one to finish (or time out) before requesting another."
+    "read_only_app_unverified": {
+      "message": "Commands through this brand's app are not verified yet, so the integration only reads it. This is not a setting you can change."
     },
     "hvac_mode_not_supported": {
       "message": "The HVAC mode {hvac_mode} is not supported; use one of: {modes}. Nothing was sent."
@@ -2878,6 +2568,9 @@
     },
     "climate_preset_not_supported": {
       "message": "The mode {preset} is not supported; use one of: {presets}. Nothing was sent."
+    },
+    "phone_unreachable": {
+      "message": "The phone could not be reached. Check the log for the reason."
     }
   },
   "selector": {

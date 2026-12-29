@@ -45,18 +45,3 @@ class TestNaLoginThrottleMarker:
         assert (
             "login.error.throttled" in normal or "throttl" in normal
         ) is False
-
-    def test_source_checks_throttle_before_wrong_credentials(self) -> None:
-        from pathlib import Path
-
-        src = Path(
-            "custom_components/mycupra_connect/cariad/auth/idk.py"
-        ).read_text(encoding="utf-8")
-        throttle_pos = src.find("login.error.throttled")
-        wrong_creds_pos = src.find("Unexpected 200 after password POST")
-        assert throttle_pos > 0, "throttle marker check missing in idk.py"
-        assert wrong_creds_pos > 0
-        assert throttle_pos < wrong_creds_pos, (
-            "the throttle→RateLimitError branch must run BEFORE the generic "
-            "wrong-credentials raise"
-        )

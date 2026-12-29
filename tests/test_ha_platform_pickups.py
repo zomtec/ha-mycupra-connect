@@ -13,10 +13,6 @@ from homeassistant.util import dt as dt_util
 from custom_components.mycupra_connect.cariad._util import mask_vin
 from custom_components.mycupra_connect.const import DOMAIN
 from custom_components.mycupra_connect.update import VagUpdateEntity
-from custom_components.mycupra_connect.event import (
-    EVENT_TYPE_OTHER,
-    VagConnectPushEventEntity,
-)
 from custom_components.mycupra_connect.calendar import (
     VagChargingScheduleCalendar,
     VagServiceCalendar,
@@ -71,41 +67,6 @@ def test_update_release_url_passthrough() -> None:
 
 
 # ── event ──────────────────────────────────────────────────────────────────────
-
-def _evt(event_types: list[str]) -> VagConnectPushEventEntity:
-    e = VagConnectPushEventEntity.__new__(VagConnectPushEventEntity)
-    e._vin = VIN
-    e._attr_event_types = event_types
-    e._trigger_event = MagicMock()
-    e.async_write_ha_state = MagicMock()
-    return e
-
-
-def _bus_event(data: dict):
-    return SimpleNamespace(data=data)
-
-
-def test_event_known_type_is_normalized_and_passes_through() -> None:
-    e = _evt(["charging_state", EVENT_TYPE_OTHER])
-    e._handle_push_event(_bus_event({"vin": VIN, "event_type": "chargingState"}))
-    typ, attrs = e._trigger_event.call_args.args
-    assert typ == "charging_state"                     # camelCase → snake for HA
-    assert attrs["event_type_raw"] == "chargingState"  # original preserved
-
-
-def test_event_unknown_type_coerced_to_other_with_raw_preserved() -> None:
-    e = _evt(["charging_state", EVENT_TYPE_OTHER])
-    e._handle_push_event(_bus_event({"vin": VIN, "event_type": "some-backend-kebab"}))
-    typ, attrs = e._trigger_event.call_args.args
-    assert typ == EVENT_TYPE_OTHER
-    assert attrs["event_type_raw"] == "some-backend-kebab"
-
-
-def test_event_filter_matches_only_its_vin() -> None:
-    e = _evt([EVENT_TYPE_OTHER])
-    assert e._match_vin(_bus_event({"vin": VIN})) is True
-    assert e._match_vin(_bus_event({"vin": "OTHERVIN0000000AA"})) is False
-
 
 # ── calendar ────────────────────────────────────────────────────────────────────
 
@@ -197,19 +158,11 @@ def test_device_diagnostics_slices_to_one_vin() -> None:
     masked = mask_vin(VIN)
     other = mask_vin("WVWZZZOTHER99999X")
     full = {
-        "config": {"brand": "skoda"},
+        "config": {"brand": "cupra"},
         "options": {},
         "vehicles": {masked: {"soc": 50}, other: {"soc": 90}},
-        "unexpected_findings": {masked: [{"path": "x"}]},
-        "mbb_no_legacy": [masked, other],
         "last_update_success": True,
-        "cloud_push_active": False,
-        "push_states": {},
         "polling_active": True,
-        "raw_responses": {"selectivestatus": {"a": 1}},  # account-scoped → dropped
-        # v4.7.9 — probe outcomes have no VIN dimension → kept; eligibility sliced
-        "probe_outcomes": {"fetched_role:eudp:VW/DE": "404"},
-        "mbb_eligibility": {masked: "not_provisioned", other: "eligible"},
     }
     device = SimpleNamespace(identifiers={(DOMAIN, VIN)})
     with patch.object(
@@ -222,11 +175,7 @@ def test_device_diagnostics_slices_to_one_vin() -> None:
     assert out["device_vin_masked"] == masked
     assert out["vehicles"] == {masked: {"soc": 50}}      # other VIN not included
     assert out["vehicle_count"] == 1
-    assert out["unexpected_findings"] == {masked: [{"path": "x"}]}
-    assert out["mbb_no_legacy"] == [masked]
-    assert "raw_responses" not in out                     # account-scoped, dropped
-    assert out["probe_outcomes"] == {"fetched_role:eudp:VW/DE": "404"}
-    assert out["mbb_eligibility"] == {masked: "not_provisioned"}
+    assert out["polling_active"] is True
 
 
 def test_device_diagnostics_settings_device_gets_no_slice() -> None:

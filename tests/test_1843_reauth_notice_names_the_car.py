@@ -19,51 +19,7 @@ records and does not belong in text a user may screenshot into an issue.
 """
 from __future__ import annotations
 
-from unittest.mock import patch
 
-from custom_components.mycupra_connect.repairs import raise_issue_supplementary_reauth
-
-
-def _captured(**kwargs) -> dict:
-    """Call the raiser and return the kwargs Home Assistant was handed."""
-    with patch(
-        "custom_components.mycupra_connect.repairs.ir.async_create_issue"
-    ) as created:
-        raise_issue_supplementary_reauth(object(), "entry-1", **kwargs)  # type: ignore[arg-type]
-    assert created.call_count == 1
-    return created.call_args.kwargs
-
-
-def test_the_notice_carries_the_car_it_is_about() -> None:
-    """RED before this change: there was no translation_placeholders at all."""
-    kwargs = _captured(car="***000001")
-    assert kwargs["translation_placeholders"] == {"car": "***000001"}
-
-
-def test_the_placeholder_is_never_empty() -> None:
-    """Home Assistant raises when a declared placeholder is missing, so a caller
-    that cannot name a car must still produce something renderable."""
-    assert _captured()["translation_placeholders"]["car"] == "this entry"
-    assert _captured(car="")["translation_placeholders"]["car"] == "this entry"
-
-
-def test_the_title_in_every_language_has_somewhere_to_put_it() -> None:
-    """A placeholder present in one language and absent in another renders the
-    raw key for everybody else, which is the defect this repository's own
-    parity test exists to catch. Pinned here too, because this is the change
-    that introduced the placeholder."""
-    import glob
-    import io
-    import json
-
-    paths = ["custom_components/mycupra_connect/strings.json"] + sorted(
-        glob.glob("custom_components/mycupra_connect/translations/*.json")
-    )
-    assert len(paths) >= 12, "expected strings.json plus the shipped languages"
-    for p in paths:
-        d = json.loads(io.open(p, encoding="utf-8").read())
-        title = d["issues"]["supplementary_reauth"]["title"]
-        assert "{car}" in title, f"{p} cannot render the car identifier"
 
 
 def test_the_full_vin_is_not_what_gets_shown() -> None:

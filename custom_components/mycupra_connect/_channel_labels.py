@@ -3,33 +3,24 @@
 """Layperson-friendly names for the read channels a car is fed over.
 
 A car can be read over several channels at once (see ``cariad/_channel_merge``).
-Internally each channel is a short token — ``eu_data_act``, ``website_authproxy``,
-``mbb``, a brand slug like ``audi``. Those tokens are the right thing to store and
-to key logic on, but they read like jargon in the UI. This module maps a token to
-the same wording a user already saw when they set the login up, so the
-``data_source_channel`` sensor and each entity's ``source`` attribute say
-"Car-Net" and "vw.de website" instead of ``mbb`` and ``website_authproxy``.
+Internally each channel is a short token such as ``companion_adb``. The tokens
+are the right thing to store and to key logic on, but they read like jargon in
+the UI, so the ``data_source_channel`` sensor and each entity's ``source``
+attribute show the name from here instead.
 
 Pure display helper: the raw tokens in ``source_channel`` / ``field_sources`` are
-never changed, so all provenance logic and tests keep working on the tokens.
+never changed.
 """
 from __future__ import annotations
 
 from .const import BRANDS
 
-# Channel tokens that are not brand slugs. Brand slugs (audi, volkswagen, …) fall
+# Channel tokens that are not brand slugs. Brand slugs (cupra, …) fall
 # through to BRANDS so the name matches the setup dialog exactly.
 _CHANNEL_LABELS: dict[str, str] = {
-    "eu_data_act": "EU Data Act portal",
-    "website_authproxy": "vw.de website",
-    "tibber": "Tibber",
     "drivepulse": "DrivePulse (OBD)",
-    "mbb": "Car-Net",
     "companion_adb": "Companion app (ADB)",
     "companion_relay": "Companion app (relay)",
-    "brand_native": "Brand app",
-    "primary": "Main login",
-    "skoda_official": "Škoda official API",
 }
 
 
