@@ -43,6 +43,10 @@ the actual car or phone.
 - Reply to the user in German. Code, comments, README and release notes are in English.
 - No code change without the user's go-ahead. Present larger changes as a plan first.
 - One pull request per topic with the smallest sensible change. No drive-by refactoring.
+- One thread per pull request. A thread takes care of a single pull request, including its
+  review findings and CI fixes. Once it is merged, the thread reports the result and any
+  open items and is closed. The next pull request starts in a new thread, even if it
+  belongs to the same plan.
 - `main` is the main line. Pull requests come from short-lived feature branches.
 - The original repository is the remote `upstream`. Take over its updates selectively.
 - **Ask the user before** changing the architecture, dependencies, the minimum Home
@@ -52,7 +56,8 @@ the actual car or phone.
   afterwards.
 - Never guess app or device behavior. Sources are the manufacturer's documentation and
   the anonymized UI dumps in this repository. If they do not cover it, ask.
-- Have larger changes reviewed by a second, independent Claude.
+- Have larger or complex changes reviewed by a second, independent Claude in a separate
+  review thread before merging.
 - Before larger releases, do an architecture review with a numbered list and work
   through the items one by one.
 - Back pure refactorings with a before/after comparison of all entities.
