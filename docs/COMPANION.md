@@ -188,6 +188,8 @@ the brand (default *volkswagen*), the phone's address and port (or the add-on's)
 app shows it. The setup form also has an S-PIN field and the add-on and agent options; leave the
 S-PIN empty unless you have read [Lock and unlock](#26-commands). ADB and add-on setup connects to the phone, reads the selected brand's app version and checks that the app is installed; relay setup only validates its token. New add-on setups need a token, and an agent token must be at least 32 characters with enough variety (a generated one is offered). The entry stores any S-PIN entered.
 
+**Changing the connection.** *Reconfigure* in the menu of the entry changes the address, the port and the add-on token, and switches between ADB and the add-on. The new connection is checked the same way before it is saved; an empty token field keeps the stored token. Brand and VIN cannot be changed, and entries that use the agent app have no address to change.
+
 **After setup**
 
 - Only the overview is read. Every deeper read is a switch on the *MyCupra Connect Settings* device

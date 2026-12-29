@@ -62,7 +62,7 @@ rules:
   icon-translations: todo
   reconfiguration-flow:
     status: todo
-    comment: Companion entries cannot change the address of the phone.
+    comment: Companion entries that use the agent app cannot change the agent token.
   repair-issues: done
   stale-devices: todo
 

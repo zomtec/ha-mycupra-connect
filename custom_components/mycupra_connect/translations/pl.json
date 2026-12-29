@@ -71,6 +71,22 @@
           "enable_mbb_commands": "Włącz trwałe polecenia dwukierunkowe (MBB) — Car-Net Volkswagen / starsze Audi"
         }
       },
+      "reconfigure_companion": {
+        "title": "Zmień połączenie z telefonem",
+        "description": "Zmień sposób, w jaki Home Assistant łączy się z telefonem pomocniczym. Połączenie jest sprawdzane przed zapisaniem. Marka i VIN pozostają bez zmian.",
+        "data": {
+          "adb_host": "Adres IP telefonu",
+          "adb_port": "Port ADB",
+          "companion_use_addon": "Połącz przez dodatek ADB Bridge",
+          "companion_addon_token": "Token dodatku"
+        },
+        "data_description": {
+          "adb_host": "Adres telefonu w Twojej sieci, np. 192.168.1.42.",
+          "adb_port": "Zwykle 5555 dla ADB przez Wi-Fi.",
+          "companion_use_addon": "Zaznacz tę opcję dla telefonu z Androidem 11 lub nowszym, który oferuje wyłącznie debugowanie bezprzewodowe. Następnie wpisz powyżej adres DODATKU zamiast adresu telefonu.",
+          "companion_addon_token": "Pozostaw puste, aby zachować zapisany token. Musi być zgodny z api_token w dodatku."
+        }
+      },
       "mfa": {
         "title": "Weryfikacja dwuetapowa",
         "description": "Kod potwierdzający został wysłany do **{username}**.\n\nWprowadź kod z e-maila lub aplikacji uwierzytelniającej.",
@@ -275,7 +291,8 @@
       "porsche_captcha_credentials": "Porsche odrzuciło logowanie na tym etapie, więc captcha jest już zużyta — ale captcha nie była problemem: adres e-mail lub hasło nie zostały zaakceptowane. Sprawdź je i uruchom logowanie Porsche ponownie. Nie powtarzaj w pętli: powtarzające się nieudane próby prowadziły już do blokady kont Porsche. Jeśli dane logowania są pewnie poprawne, zgłoś to, abyśmy mogli to naprawić (dołącz diagnostykę): {report_url}",
       "porsche_captcha_cooldown": "Zbyt wiele prób captchy. Powtarzane próby mogą spowodować, że Porsche tymczasowo zablokuje konto lub oznaczy Twoją sieć, dlatego przerwano działanie, aby chronić Twoje konto. Odczekaj kilka minut przed ponowną próbą. Jeśli możesz, zgłoś to, abyśmy mogli to naprawić (dołącz diagnostykę): {report_url}",
       "reconfigure_failed": "Ponowna konfiguracja nie powiodła się: nie znaleziono wpisu konfiguracji. Spróbuj ponownie.",
-      "reauth_failed": "Ponowne uwierzytelnianie nie powiodło się: nie znaleziono wpisu konfiguracji. Spróbuj ponownie."
+      "reauth_failed": "Ponowne uwierzytelnianie nie powiodło się: nie znaleziono wpisu konfiguracji. Spróbuj ponownie.",
+      "companion_agent_no_address": "Ten wpis używa aplikacji agenta. To telefon łączy się z Home Assistant, więc nie ma adresu telefonu do zmiany."
     },
     "progress": {
       "awaiting_browser_login": "Otwórz {verification_uri} w dowolnej przeglądarce, zaloguj się na konto Brand ID i potwierdź kod {user_code}.",

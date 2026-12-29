@@ -50,6 +50,8 @@ The badge above shows the oldest supported Home Assistant version.
 3. Select **CUPRA** and enter the address of the phone and the VIN of the car shown in the app. With the add-on, tick **Connect through the ADB Bridge add-on** and enter the address and the token of the add-on instead.
 4. Accept the debugging prompt on the phone.
 
+If the address of the phone or the token of the add-on changes later, open the menu of the entry and choose **Reconfigure**.
+
 Leave the S-PIN empty. It is only used for locking, which does not exist for CUPRA.
 
 ## Privacy
