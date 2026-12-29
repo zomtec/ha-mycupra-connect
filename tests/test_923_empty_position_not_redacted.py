@@ -26,7 +26,7 @@ class TestEmptyPositionStaysEmpty:
         # naked-head's exact shape: no position anywhere in the payload.
         veh = {"latitude": None, "longitude": None, "parking_address": None,
                "position_captured_at": None, "parking_city": None}
-        out = _scrub(dict(veh), gps_round=False)
+        out = _scrub(dict(veh))
         assert out["latitude"] is None
         assert out["longitude"] is None
         assert out["parking_address"] is None
@@ -34,7 +34,7 @@ class TestEmptyPositionStaysEmpty:
         assert out["position_captured_at"] is None
 
     def test_empty_string_coordinate_stays_empty(self):
-        out = _scrub({"latitude": "", "parking_address": ""}, gps_round=False)
+        out = _scrub({"latitude": "", "parking_address": ""})
         assert out["latitude"] == ""
         assert out["parking_address"] == ""
 
@@ -42,29 +42,19 @@ class TestEmptyPositionStaysEmpty:
 class TestRealPositionStillRedacted:
     def test_real_coordinate_redacted_by_default(self):
         # privacy-by-default: a real value is still hidden
-        out = _scrub({"latitude": 48.137, "longitude": 11.575}, gps_round=False)
+        out = _scrub({"latitude": 48.137, "longitude": 11.575})
         assert out["latitude"] == "**REDACTED**"
         assert out["longitude"] == "**REDACTED**"
 
-    def test_real_coordinate_rounded_when_opted_in(self):
-        out = _scrub({"latitude": 48.137, "longitude": 11.575}, gps_round=True)
-        assert out["latitude"] == 48.1
-        assert out["longitude"] == 11.6
-
-    def test_real_parking_address_still_redacted(self):
-        out = _scrub({"parking_address": "Somestreet 1, City"}, gps_round=False)
-        assert out["parking_address"] == "**REDACTED**"
-
-
 class TestRedactKeysPreserveEmpties:
     def test_empty_secret_is_visibly_empty_but_present_secret_is_masked(self):
-        out = _scrub({"password": "", "spin": "SYNTHETIC"}, gps_round=False)
-        assert out["password"] == ""          # nothing to hide → truthful
-        assert out["spin"] == "**REDACTED**"  # real value → masked
+        out = _scrub({"access_token": "", "companion_addon_token": "SYNTHETIC"})
+        assert out["access_token"] == ""          # nothing to hide → truthful
+        assert out["companion_addon_token"] == "**REDACTED**"  # real value → masked
 
     def test_empty_container_secret_stays_empty(self):
         # e.g. a stored-tokens dict that was never populated
-        out = _scrub({"vweu_twoway_tokens": {}}, gps_round=False)
+        out = _scrub({"vweu_twoway_tokens": {}})
         assert out["vweu_twoway_tokens"] == {}
 
 

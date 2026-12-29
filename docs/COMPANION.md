@@ -405,7 +405,7 @@ request. Values from the overview are not cached this way; an overview that cann
 last known values visible. After a restart, entities are restored from the last snapshot until the
 first read completes.
 
-**Read-only Mode.** Control platforms (switch, number, button, select, time, climate) are not created
+**Read-only Mode.** Control platforms (switch, number, button, time, climate) are not created
 for controls; sensors, binary sensors, the tracker and the read switches stay (*App request status*, which exists only for writable entries, is omitted).
 
 ### 2.5 Polling and refresh behaviour
@@ -606,7 +606,7 @@ arbitration and was not observed.
 ```mermaid
 flowchart TB
     subgraph HA["Home Assistant"]
-        ent["Entities<br/>sensor, binary_sensor, switch, number, select,<br/>time, button, climate, device_tracker<br/>(entity_twins)"]
+        ent["Entities<br/>sensor, binary_sensor, switch, number,<br/>time, button, climate, device_tracker<br/>(entity_twins)"]
         coord["VagConnectCoordinator<br/>poll loop, app-sync loop, persistence"]
         client["CompanionClient<br/>climate targets, command mapping"]
         chan["CompanionChannel<br/>read pipeline, nav walks, command flows,<br/>gates, cooldown, request-limit pause"]
@@ -648,7 +648,7 @@ device so most of it is tested without hardware.
 Outside the package: `coordinator.py` (poll loop, app-sync loop and its due time from the car's sync time and
 the persisted last tap (`_companion_sync_basis_age_s`), persistence of the pause, force refresh,
 placeholders at startup), `entity_base.py` (availability and `companion_read_at`), `switch.py`, `number.py`,
-`button.py` (the three companion buttons, all Configuration), `select.py`, `time.py`, `climate.py` (platform), `const.py` (options, limits, id helpers),
+`button.py` (the three companion buttons, all Configuration), `time.py`, `climate.py` (platform), `const.py` (options, limits, id helpers),
 `config_flow.py` (setup and options).
 `number.py` makes only Companion Charge Target a Control; `switch.py` puts the four Air Conditioning
 Settings switches in Controls by key. Read switches, intervals and the refresh/reset buttons stay Configuration.

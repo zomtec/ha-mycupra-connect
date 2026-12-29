@@ -2,7 +2,6 @@
   "domain": "mycupra_connect",
   "name": "MyCupra Connect",
   "after_dependencies": [
-    "llm",
     "http"
   ],
   "categories": [

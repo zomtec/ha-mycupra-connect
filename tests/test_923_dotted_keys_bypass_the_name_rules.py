@@ -94,7 +94,7 @@ class TestItDoesNotOverRedact:
 
 def _all_name_keyed() -> list[str]:
     """Every name any name-keyed rule in the module reacts to."""
-    names = set(D._REDACT_KEYS) | set(D._GPS_KEYS) | set(D._HASH_KEYS)
+    names = set(D._REDACT_KEYS) | set(D._GPS_KEYS)
     # keys whose rule is about a CONTAINER at the top level, not a leaf name:
     # a dotted form of these cannot occur, and asserting on them would test
     # the identifier-map branch rather than the leaf matching.
@@ -110,7 +110,7 @@ _NAMES = _all_name_keyed()
 
 def test_positive_control_the_sets_are_not_empty() -> None:
     """Without this, an empty set would make the sweep below pass vacuously."""
-    assert len(_NAMES) >= 40, f"only {len(_NAMES)} name-keyed rules found"
+    assert len(_NAMES) >= 25, f"only {len(_NAMES)} name-keyed rules found"
     for expected in ("access_token", "latitude", "companion_agent_token"):
         assert expected in _NAMES, f"{expected} missing from the swept set"
 

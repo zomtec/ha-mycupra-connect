@@ -1,8 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""v4.7.11 — Blueprint library. Notifications are the #1 requested feature
-across every competitor tracker and we shipped only two blueprints. This branch
-adds seven brand-agnostic automation blueprints. These tests lock the *shape*
+"""Shape of the automation blueprints. These tests lock the *shape*
 of every blueprint in the folder so a careless edit can't ship one that fails to
 import into Home Assistant or that calls a service we don't expose:
 
@@ -19,18 +17,14 @@ from pathlib import Path
 import yaml
 
 _ROOT = Path(__file__).resolve().parent.parent
-_BP_DIR = _ROOT / "blueprints" / "automation" / "mycupra_connect"
 _SERVICES_YAML = _ROOT / "custom_components" / "mycupra_connect" / "services.yaml"
+_BP_DIR = _ROOT / "blueprints" / "automation" / "mycupra_connect"
 
-# The seven brand-agnostic blueprints this library ships (plus the two older
-# ABRP / Live-Activity ones that live in the same folder).
+
+# The notification blueprints this repository ships.
 _EXPECTED = {
-    "charge_complete_notify.yaml",
-    "low_battery_notify.yaml",
-    "left_open_away.yaml",
     "preheat_before_departure.yaml",
     "service_due_notify.yaml",
-    "tyre_pressure_notify.yaml",
     "parked_position_changed.yaml",
 }
 
@@ -60,10 +54,8 @@ def _service_keys() -> set[str]:
 
 
 def test_expected_blueprints_present() -> None:
-    """All seven new blueprints exist on disk."""
-    on_disk = {p.name for p in _yaml_files()}
-    missing = _EXPECTED - on_disk
-    assert not missing, f"missing blueprints: {sorted(missing)}"
+    """Only blueprints whose entities or actions exist are shipped."""
+    assert {p.name for p in _yaml_files()} == _EXPECTED
 
 
 def test_every_blueprint_parses_and_is_automation() -> None:
@@ -96,17 +88,16 @@ def test_every_input_has_a_selector() -> None:
 
 
 def test_referenced_mycupra_connect_services_exist() -> None:
-    """Any mycupra_connect.<service> a blueprint calls must be defined in
-    services.yaml — otherwise the automation errors at runtime."""
+    """An unknown action in a blueprint fails only when the automation runs."""
     known = _service_keys()
-    # Blueprints only ever call our own services (notify.* is user-provided).
-    assert "start_climate_control" in known, "services.yaml sanity check failed"
     pattern = re.compile(r"mycupra_connect\.([a-z0-9_]+)")
-    for path in _yaml_files():
-        for svc in set(pattern.findall(path.read_text(encoding="utf-8"))):
-            assert svc in known, (
-                f"{path.name}: calls mycupra_connect.{svc} which is not in services.yaml"
-            )
+    called = {
+        svc
+        for path in _yaml_files()
+        for svc in pattern.findall(path.read_text(encoding="utf-8"))
+    }
+    assert called == {"start_climate_control"}
+    assert called <= known
 
 
 def test_no_literal_urls_except_the_maps_link() -> None:
@@ -116,7 +107,6 @@ def test_no_literal_urls_except_the_maps_link() -> None:
     for path in _yaml_files():
         for host in url.findall(path.read_text(encoding="utf-8")):
             allowed = host in {
-                "abetterrouteplanner.com",  # ABRP blueprint description
                 "www.google.com",           # maps deep-link in the notification
             }
             assert allowed, f"{path.name}: unexpected literal URL host {host}"

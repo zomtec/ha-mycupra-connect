@@ -35,7 +35,7 @@ for _command, _battery in _TWINS.values():
 def _vehicle(**over):
     v = {"vin": VIN, "has_battery": True, "climatisation_state": "Off",
          "target_soc": 80, "target_temperature": 20.0, "climate_start_mode": "air_conditioning",
-         "window_heating_back": False, "battery_soc": 70}
+         "climate_zone_rear_left": False, "battery_soc": 70}
     for key in BINARY_TWINS:
         v[key] = False
     for slot in (1, 2, 3):
@@ -44,13 +44,10 @@ def _vehicle(**over):
     return v
 
 
-def _coordinator(*, companion=True, read_only=False, writes=True, vehicle=None):
+def _coordinator(*, read_only=False, writes=True, vehicle=None):
     coord = MagicMock()
-    coord.is_companion = MagicMock(return_value=companion)
     coord.is_read_only = MagicMock(return_value=read_only)
-    coord.command_capability_supported = MagicMock(return_value=None)
     coord.command_method_available = MagicMock(return_value=writes)
-    coord.read_capability_hidden = MagicMock(return_value=False)
     coord._cariad_client = _Client()
     coord.vehicles = coord.data = {VIN: vehicle or _vehicle()}
     return coord
@@ -75,7 +72,7 @@ def _added(platform, coord, registry=None):
 def test_the_binary_twins_are_not_created_where_the_control_exists():
     keys = _added(bs, _coordinator())
     assert not keys.keys() & BINARY_TWINS
-    assert "window_heating_back" in keys  # no switch for it: still a sensor
+    assert "climate_zone_rear_left" in keys  # no switch for it: still a sensor
 
 
 def test_the_sensor_twins_are_not_created_where_the_control_exists():
@@ -85,7 +82,7 @@ def test_the_sensor_twins_are_not_created_where_the_control_exists():
 
 
 @pytest.mark.parametrize("coord_kw", [
-    {"companion": False}, {"read_only": True}, {"writes": False},
+    {"read_only": True}, {"writes": False},
 ])
 def test_without_the_control_the_sensor_stays(coord_kw):
     assert BINARY_TWINS <= _added(bs, _coordinator(**coord_kw)).keys()
@@ -105,7 +102,7 @@ def test_an_entry_from_an_earlier_version_is_removed():
     registry.async_get_entity_id = MagicMock(
         side_effect=lambda domain, platform, uid: (
             "binary_sensor.tiguan_adb_climate_at_unlock"
-            if uid == vehicle_unique_id(VIN, "climate_at_unlock", companion=True) else None
+            if uid == vehicle_unique_id(VIN, "climate_at_unlock") else None
         )
     )
     _added(bs, _coordinator(), registry)

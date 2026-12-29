@@ -3,7 +3,6 @@
 from unittest.mock import MagicMock
 
 import pytest
-from homeassistant.const import EntityCategory
 
 from custom_components.mycupra_connect.number import NUMBER_DESCRIPTIONS, VagConnectNumber
 from custom_components.mycupra_connect.switch import (
@@ -18,13 +17,11 @@ def test_charge_target_category() -> None:
     entity = VagConnectNumber(coordinator, "VIN1", description)
 
     assert entity.entity_category is None
-    assert description.entity_category is EntityCategory.CONFIG
 
 
 @pytest.mark.parametrize("key,field,command_id,icon", COMPANION_CLIMATE_SETTINGS)
 def test_climate_setting_category(key: str, field: str, command_id: str, icon: str) -> None:
     coordinator = MagicMock()
-    coordinator.is_companion.return_value = True
     entity = VagCompanionClimateSettingSwitch(
         coordinator, "VIN1", key, field, command_id, icon,
     )

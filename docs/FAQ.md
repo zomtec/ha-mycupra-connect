@@ -38,9 +38,8 @@ that should never actuate), enable Read-only Mode:
 
 In Read-only Mode (since v1.12.0 / v1.13.0):
 
-- **No** lock / unlock / climate / charging / window-heating switches
-- **No** charge-current Number entities
-- **No** flash / wake buttons
+- **No** lock, climate, charging or departure timer controls
+- **No** charge target
 - **The refresh buttons that only read stay**
 - Service-side enforcement (since v1.13.0) — even direct service calls
   (e.g. from automations) raise `read_only_mode_active`
@@ -80,43 +79,12 @@ dedicated phone is the clean route. (#1552)
 
 ---
 
-## 🔌 Can I also read the car through its OBD port?
-
-Yes, as an addition to the phone.
-
-[DrivePulse](https://github.com/davidedrivepulse/drivepulse-home-assistant) is a
-separate Home Assistant integration. It reads a generic OBD2 adapter through a
-phone app and can report fuel level, charge level, range, odometer, 12 V voltage
-and the number of stored trouble codes. It reports around a trip, not while the
-car is parked.
-
-If you run both, you can link a DrivePulse device to one of your cars here:
-**Configure → Link a car to a local OBD source**. The option appears once
-DrivePulse is set up and has a device. MyCupra Connect then uses its last trip
-readings for fields the phone has no value for (fuel level, charge level, range,
-12 V voltage).
-
-A few things to know:
-
-- It is opt-in and stays the lowest source. A value the phone reads or has read
-  before always wins.
-- DrivePulse knows no VIN, so you pick the car yourself. Pick the wrong one and
-  it shows another car's values.
-- A reading is dated by when DrivePulse last heard from the car (`obd_at`, from
-  DrivePulse 0.2.0), otherwise by when its app sent the message.
-- A reading is used for up to seven days, counted from that time. Removing the
-  link removes its values.
-- If the phone does not answer, no new DrivePulse reading is taken
-  over. One that is already shown stays visible for a while, like your other
-  last known values. DrivePulse's own sensors keep working in that case.
-
----
-
 ## 📞 How do I report a bug?
 
 1. **Settings → Devices & Services → MyCupra Connect → ⋮ → Diagnose herunterladen**
-2. The downloaded JSON has VINs masked, GPS rounded, tokens redacted,
-   user_ids SHA-256-hashed (since v1.15.0). Safe to post publicly.
+2. The downloaded JSON has VINs masked and the position, tokens, the address
+   of the phone and the names of charging locations removed. Read it before you
+   post it.
 3. Open an issue at
    [github.com/zomtec/ha-mycupra-connect/issues/new](https://github.com/zomtec/ha-mycupra-connect/issues/new)
 
@@ -149,6 +117,6 @@ Full guide: [`docs/dashboards.md`](dashboards.md).
 
 ## 📚 Where to find more details
 
-- **Dashboard troubleshooting + Lovelace cards:** `docs/dashboards.md`
+- **Dashboard troubleshooting:** `docs/dashboards.md`
 - **Per-release detail of the original project:** https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CHANGELOG.md
 - **GitHub Issues:** https://github.com/zomtec/ha-mycupra-connect/issues

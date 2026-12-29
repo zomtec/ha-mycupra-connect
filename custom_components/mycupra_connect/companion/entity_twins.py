@@ -29,7 +29,10 @@ _TWINS: dict[tuple[str, str], tuple[str, bool]] = {
     ("binary_sensor", "window_heating_front"): ("command_start_window_heating", False),
     ("binary_sensor", "climatisation_active"): ("command_start_climate", False),
     ("sensor", "climatisation_state"): ("command_start_climate", False),
-    # Charging switch and charge target number.
+    # What Start starts: the climate entity's preset shows it.
+    ("sensor", "climate_start_mode"): ("command_start_climate", False),
+    # Battery care, charging switch and charge target number.
+    ("binary_sensor", "battery_care_enabled"): ("command_set_battery_care", True),
     ("binary_sensor", "is_charging"): ("command_start_charging", True),
     ("sensor", "target_soc"): ("command_set_target_soc", True),
     # Departure timer switches and time entities.
@@ -46,25 +49,12 @@ _TWINS: dict[tuple[str, str], tuple[str, bool]] = {
 }
 
 
-# Climate entities the Companion's climate entity replaced: the climate and
-# window heating switches, the start mode select and sensor, and the desired
-# temperature number. Not created on a Companion entry, and an entry left by
-# an earlier version is removed.
-RETIRED_COMPANION_CLIMATE: frozenset[tuple[str, str]] = frozenset({
-    ("switch", "climatisation_switch"),
-    ("switch", "window_heating_switch"),
-    ("select", "companion_climate_start_mode"),
-    ("number", "target_temperature"),
-    ("sensor", "climate_start_mode"),
-})
-
-
 def has_control_twin(
     coordinator: Any, vin: str, vehicle: dict, platform: str, key: str,
 ) -> bool:
     """True when a companion control shows this sensor's field (same gates)."""
     twin = _TWINS.get((platform, key))
-    if twin is None or not coordinator.is_companion() or coordinator.is_read_only():
+    if twin is None or coordinator.is_read_only():
         return False
     command, needs_battery = twin
     if needs_battery and not vehicle.get("has_battery"):
@@ -85,16 +75,8 @@ def remove_twin(hass: HomeAssistant, platform: str, vin: str, key: str) -> None:
 
     registry = er.async_get(hass)
     entity_id = registry.async_get_entity_id(
-        platform, DOMAIN, vehicle_unique_id(vin, key, companion=True),
+        platform, DOMAIN, vehicle_unique_id(vin, key),
     )
     if entity_id is not None:
         registry.async_remove(entity_id)
 
-
-def drop_retired_climate(hass: HomeAssistant, coordinator: Any, platform: str, vin: str) -> None:
-    """Companion: remove the registry entries of the entities the climate entity replaced."""
-    if not coordinator.is_companion():
-        return
-    for plat, key in RETIRED_COMPANION_CLIMATE:
-        if plat == platform:
-            remove_twin(hass, plat, vin, key)

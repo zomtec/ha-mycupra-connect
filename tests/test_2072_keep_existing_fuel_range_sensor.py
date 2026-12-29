@@ -73,12 +73,10 @@ def _built_keys(
     monkeypatch.setattr(er, "async_get", lambda _hass: registry)
     coord = MagicMock()
     coord.is_read_only = MagicMock(return_value=False)
-    coord.is_companion = MagicMock(return_value=False)
     coord.data = {VIN: vehicle}
     coord.vehicles = coord.data
     coord.entry = MagicMock()
     coord.entry.data = {"brand": "volkswagen"}
-    coord.command_capability_supported = MagicMock(return_value=True)
     entry = MagicMock()
     entry.entry_id = ENTRY_ID
     entry.data = entry_data if entry_data is not None else {"brand": "volkswagen"}
@@ -128,17 +126,10 @@ _COMPANION_DATA = {"brand": "volkswagen", CONF_STRATEGY: STRATEGY_COMPANION_ADB}
 def test_companion_entry_looks_up_its_own_unique_id(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    uid = vehicle_unique_id(VIN, "combustion_range_km", companion=True)
+    uid = vehicle_unique_id(VIN, "combustion_range_km")
     reg = _Registry({("sensor", uid): ("sensor.tayron_fuel_range_2", ENTRY_ID)})
     keys = _built_keys(_COMBUSTION, monkeypatch, reg, _COMPANION_DATA)
     assert "combustion_range_km" in keys
-
-
-def test_companion_entry_ignores_the_cloud_unique_id(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    keys = _built_keys(_COMBUSTION, monkeypatch, _registered(), _COMPANION_DATA)
-    assert "combustion_range_km" not in keys
 
 
 def test_an_entity_id_that_is_not_a_string_does_not_count(

@@ -7,6 +7,7 @@ their share of the setup, the services and the clean-up of controls.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
 import logging
 import threading
@@ -20,13 +21,14 @@ import yaml
 from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.mycupra_connect import (
+    PLATFORMS,
     _async_update_listener,
     _register_services,
-    entity_base,
+    switch,
 )
+from custom_components.mycupra_connect.binary_sensor import BINARY_DESCRIPTIONS
 from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
 from custom_components.mycupra_connect.cariad.models import VehicleData
-from custom_components.mycupra_connect.companion import CompanionClient
 from custom_components.mycupra_connect.const import (
     CONF_ADB_HOST,
     CONF_BRAND,
@@ -37,6 +39,7 @@ from custom_components.mycupra_connect.const import (
     STRATEGY_COMPANION_ADB,
 )
 from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
+from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
 ROOT = Path(__file__).resolve().parents[1] / "custom_components" / DOMAIN
 VIN = "VSSZZZTEST0000001"
@@ -72,11 +75,7 @@ def test_only_the_adb_library_is_required() -> None:
 
 def test_no_module_of_a_cloud_client_is_left() -> None:
     packages = {p.parent.name for p in (ROOT / "cariad").rglob("*.py")}
-    assert packages == {"cariad", "api"}
-    assert {p.name for p in (ROOT / "cariad" / "api").glob("*.py")} == {
-        "__init__.py",
-        "graphql.py",
-    }
+    assert packages == {"cariad"}
 
 
 def test_the_export_services_are_gone_everywhere() -> None:
@@ -212,40 +211,121 @@ def test_an_unexpected_error_stays_itself_and_is_logged_by_class(
     assert HOST not in caplog.text
 
 
-# ── held source and controls ────────────────────────────────────────────────
+# ── step 4: extras without a source in the app are gone ─────────────────────
+
+ACTIONS = {
+    "refresh_vehicle",
+    "lock",
+    "unlock",
+    "start_climatisation",
+    "stop_climatisation",
+    "start_climate_control",
+    "start_charging",
+    "stop_charging",
+    "start_window_heating",
+    "stop_window_heating",
+    "set_target_soc",
+    "set_climatisation_temperature",
+    "set_departure_timer",
+    "execute_vehicle_action",
+}
 
 
-def test_a_failing_held_source_keeps_the_reading_of_the_phone() -> None:
-    coordinator = _coordinator()
-    held = MagicMock()
-    coordinator._held_supplier = MagicMock(return_value=("drivepulse", held))
-    primary = VehicleData(vin=VIN, battery_soc=70)
-    with patch(
-        "custom_components.mycupra_connect.cariad._channel_merge.gather_and_merge",
-        AsyncMock(side_effect=RuntimeError),
-    ):
-        merged = asyncio.run(coordinator._merge_supplementary(VIN, primary))
-    assert merged.battery_soc == 70
-    assert merged.source_channel == "companion_adb"
-    held.close.assert_called_once_with()
+def test_exactly_the_actions_the_app_can_do_are_left() -> None:
+    hass = MagicMock()
+    hass.data = {}
+    _register_services(hass)
+    registered = {call.args[1] for call in hass.services.async_register.call_args_list}
+    described = yaml.safe_load((ROOT / "services.yaml").read_text(encoding="utf-8"))
+    icons = json.loads((ROOT / "icons.json").read_text(encoding="utf-8"))
+    texts = [ROOT / "strings.json", *(ROOT / "translations").glob("*.json")]
+    assert registered == set(described) == ACTIONS
+    assert set(icons["services"]) <= ACTIONS
+    for path in texts:
+        translated = json.loads(path.read_text(encoding="utf-8"))["services"]
+        assert set(translated) <= ACTIONS, path.name
 
 
-@pytest.mark.parametrize(("owner", "removed"), [("e1", True), ("other", False)])
-def test_controls_the_phone_cannot_send_are_removed(owner: str, removed: bool) -> None:
+def test_no_platform_without_a_source_is_left() -> None:
+    assert {str(platform) for platform in PLATFORMS} == {
+        "binary_sensor",
+        "button",
+        "climate",
+        "device_tracker",
+        "lock",
+        "number",
+        "sensor",
+        "switch",
+        "time",
+    }
+    for name in ("calendar", "image", "update", "select", "llm"):
+        assert not (ROOT / f"{name}.py").exists()
+
+
+def _described_keys() -> set[str]:
+    return {d.key for d in (*SENSOR_DESCRIPTIONS, *BINARY_DESCRIPTIONS)}
+
+
+def test_every_described_entity_reads_a_field_of_the_vehicle() -> None:
+    fields = {field.name for field in dataclasses.fields(VehicleData)}
+    described = {d.data_key for d in (*SENSOR_DESCRIPTIONS, *BINARY_DESCRIPTIONS)}
+    # The evcc status is derived from other fields, "" has a reader of its own.
+    assert described - fields == {"", "evcc_charge_status"}
+
+
+def test_extras_and_address_lookup_have_no_entity() -> None:
+    gone = ("abrp", "tibber", "drivepulse", "spritmonitor", "address", "monthly")
+    assert not [key for key in _described_keys() if any(word in key for word in gone)]
+
+
+def test_the_battery_care_mode_stays() -> None:
+    assert "battery_care_enabled" in _described_keys()
+    assert callable(VagConnectCoordinator.async_set_battery_care)
+
+
+@pytest.mark.parametrize(
+    ("value", "command", "expected"),
+    [
+        (True, True, True),
+        (False, True, True),
+        (None, True, False),
+        (True, False, False),
+    ],
+)
+def test_the_battery_care_switch_needs_a_value_and_a_command(
+    value: bool | None, command: bool, expected: bool
+) -> None:
     coordinator = _coordinator("volkswagen")
-    coordinator._cariad_client = MagicMock(spec=CompanionClient)
-    coordinator._cariad_client.supports_command = MagicMock(return_value=False)
+    coordinator._cariad_client = MagicMock()
+    coordinator.vehicles = {
+        VIN: {"vin": VIN, "has_battery": True, "battery_care_enabled": value}
+    }
+    coordinator.data = coordinator.vehicles
+    coordinator.command_method_available = lambda name: (
+        command and name == "command_set_battery_care"
+    )
+    coordinator.async_add_listener = MagicMock()
+    entry = MagicMock()
+    entry.runtime_data = coordinator
+    entry.data = coordinator.entry.data
+    added: list[Any] = []
+    asyncio.run(switch.async_setup_entry(MagicMock(), entry, added.extend))
+    found = [e for e in added if isinstance(e, switch.VagBatteryCareSwitch)]
+    assert bool(found) is expected
+
+
+def test_the_climate_control_action_passes_the_temperature_on() -> None:
+    coordinator = _coordinator("volkswagen")
+    coordinator.async_start_climate_control = AsyncMock()
+    device = SimpleNamespace(identifiers={(DOMAIN, VIN)})
     registry = MagicMock()
-    registry.async_get_entity_id = MagicMock(
-        side_effect=lambda _platform, _domain, uid: (
-            "number.car_min_soc" if uid == f"{VIN}_companion_min_soc" else None
-        )
-    )
-    registry.async_get.return_value = SimpleNamespace(config_entry_id=owner)
+    registry.async_get.return_value = device
     with patch(
-        "homeassistant.helpers.entity_registry.async_get", return_value=registry
+        "homeassistant.helpers.device_registry.async_get", return_value=registry
     ):
-        entity_base.drop_unsendable_controls(MagicMock(), coordinator, "number", VIN)
-    assert [c.args[0] for c in registry.async_remove.call_args_list] == (
-        ["number.car_min_soc"] if removed else []
-    )
+        asyncio.run(
+            _handlers(coordinator)["start_climate_control"](
+                SimpleNamespace(data={"device_id": "d1", "temp_c": 21})
+            )
+        )
+    coordinator.async_start_climate_control.assert_awaited_once_with(VIN, temp_c=21.0)

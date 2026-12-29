@@ -153,7 +153,7 @@ def test_the_instrument_finds_the_call_sites_at_all() -> None:
     """Positive control. Without it the two tests below pass on an empty set,
     which is the shape of the mistake they exist to prevent."""
     sites = _push_call_sites()
-    assert len(sites) >= 5, (
+    assert len(sites) >= 4, (
         f"only {len(sites)} push site(s) found — the AST walk no longer matches "
         "the calls, so the completeness checks below are vacuous"
     )

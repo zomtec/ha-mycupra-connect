@@ -5,32 +5,6 @@ import pytest
 from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 
-@pytest.mark.parametrize("model", ["Citigo-e", "CITIGOe iV", "  Citigo-e   iV "])
-def test_citigo_e_does_not_return_cached_combustion_evidence(model):
-    previous = {
-        "fuel_level": 0,
-        "combustion_range_km": 110,
-        "battery_soc": 71,
-        "field_imported_from_export": ["fuel_level", "battery_soc"],
-        "field_sources": {"fuel_level": "eu_data_act", "battery_soc": "eu_data_act"},
-    }
-    fresh = {"model": model, "has_battery": True, "is_electric": True,
-             "has_combustion": False, "is_hybrid": False}
-    out, _ = reconcile(previous, fresh)
-    assert out["is_electric"] is True
-    assert out["has_combustion"] is False
-    assert out["is_hybrid"] is False
-    assert out.get("fuel_level") is None
-    assert out.get("combustion_range_km") is None
-    assert out["battery_soc"] == 71
-    assert "fuel_level" not in out.get("field_sources", {})
-    assert "fuel_level" not in out.get("field_imported_from_export", [])
-    assert previous["fuel_level"] == 0
-    again, _ = reconcile(out, fresh)
-    assert again.get("fuel_level") is None
-    assert again["is_hybrid"] is False
-
-
 @pytest.mark.parametrize(
     "fresh",
     [

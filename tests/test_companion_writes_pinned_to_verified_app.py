@@ -170,7 +170,6 @@ async def test_the_refusal_reaches_the_user_translated() -> None:
     c._cariad_client.command_start_charging = AsyncMock(side_effect=_raise)
     c.record_command_success = MagicMock()
     c.record_command_failure = MagicMock()
-    c.is_companion = MagicMock(return_value=True)
     with pytest.raises(ServiceValidationError) as ei:
         await VagConnectCoordinator._dispatch_cmd_locked(c, VIN, "command_start_charging")
     assert ei.value.translation_key == "companion_app_version_unverified"

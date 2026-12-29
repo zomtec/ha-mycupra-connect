@@ -9,8 +9,6 @@ v1.25.0 PR-C upgrades (per Audit Agent F findings):
 - Defensive (0, 0) lat/lon guard — some backends ship literal zeros
   instead of None for "no fix yet", which placed the car off the
   African coast
-- Richer ``extra_state_attributes`` for Map-tooltip — parking_address,
-  parking_city, last_seen_at, vehicle_state surface in Lovelace
 """
 
 from __future__ import annotations
@@ -22,7 +20,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .cariad._util import json_safe_dict, mask_vin
+from .cariad._util import mask_vin
 from .coordinator import VagConnectCoordinator
 from .entity_base import VagConnectEntity
 
@@ -40,7 +38,7 @@ async def async_setup_entry(
 ) -> None:
     """Set up GPS device-tracker entities — one per vehicle that has GPS data.
 
-    v1.25.0 PR-C: dynamic listener pattern (mirrors image.py since v1.24.0).
+    v1.25.0 PR-C: dynamic listener pattern .
     Vehicles asleep at HA startup (no GPS in coordinator data yet) get
     their tracker spawned the moment GPS data appears in a subsequent
     coordinator update.
@@ -85,9 +83,6 @@ class VagConnectTracker(VagConnectEntity, TrackerEntity):
 
     _attr_icon = "mdi:car"
     _attr_translation_key = "position"
-    # #1229 — the tracker is the one entity that keeps the vehicle render (map
-    # marker + the device page's default picture); all other entities show icons.
-    _show_vehicle_picture = True
 
     def __init__(self, coordinator: VagConnectCoordinator, vin: str) -> None:
         super().__init__(coordinator, vin, "position")
@@ -119,39 +114,11 @@ class VagConnectTracker(VagConnectEntity, TrackerEntity):
         return 10  # metres — typical car-GPS accuracy spec
 
     def _platform_attributes(self) -> dict[str, Any]:
-        """Surface address + state info for richer Map-tooltip.
-
-        v1.25.0 PR-C: was empty pre-fix. Custom Lovelace cards
-        (vehicle-info-card, mushroom-template-card) read these to
-        display "Parked at <address>" labels next to the marker.
-        """
-        v = self._vehicle
+        """The model and the masked VIN, for the map tooltip."""
         attrs: dict[str, Any] = {}
-        for key in (
-            "parking_address",
-            "parking_city",
-            "last_seen_at",
-            # v2.24.1 — when the BACKEND captured this position, which is not
-            # the same as when we last polled. A parked position is carried
-            # through a backend outage on purpose (#923); this is what lets a
-            # user tell a position from a minute ago from one from yesterday
-            # instead of having to trust that the marker is current.
-            "position_captured_at",
-            # b9 — True only when the pin is a last-known position kept past the
-            # 24h freshness window; lets the map/automations flag a day-old fix.
-            "position_is_stale",
-            "vehicle_state",
-            "model",
-            "model_year",
-        ):
-            val = v.get(key)
-            if val is not None:
-                attrs[key] = val
+        model = self._vehicle.get("model")
+        if model is not None:
+            attrs["model"] = model
         # Mask VIN for privacy in any UI that displays attributes
         attrs["vin_masked"] = mask_vin(self._vin)
-        # v2.2.0 PR #3 — ``last_seen_at`` is a ``datetime`` (set by
-        # ``compute_connection_state``) which historically broke MQTT
-        # statestream + REST API + recorder (Skoda PR #1090 bug-class).
-        # ``json_safe`` recursively converts datetime → ISO 8601 string
-        # so every consumer of the attribute gets a JSON-native value.
-        return json_safe_dict(attrs)
+        return attrs

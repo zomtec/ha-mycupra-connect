@@ -43,8 +43,6 @@ def test_its_family_is_gated_the_same_way() -> None:
     outside the set was the inconsistency."""
     for key in (
         "electric_range_km",
-        "battery_available_kwh",
-        "battery_cap_kwh",
     ):
         assert key in sensor_mod._DATA_PRESENT_REQUIRED, key
 
@@ -95,4 +93,4 @@ def test_the_gate_is_not_quietly_widened() -> None:
     assert "battery_soc" in keys
     # a sanity bound: this set is large but finite, and a sudden jump would
     # mean someone added a loop rather than a key
-    assert 300 < len(keys) < 420, f"{len(keys)} keys — unexpected size"
+    assert 50 < len(keys) < 100, f"{len(keys)} keys — unexpected size"

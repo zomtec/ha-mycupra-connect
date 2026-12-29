@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from homeassistant.data_entry_flow import AbortFlow
@@ -19,8 +19,6 @@ from custom_components.mycupra_connect.const import (
     CONF_ADB_HOST,
     CONF_BRAND,
     CONF_COMPANION_USE_ADDON,
-    CONF_DRIVEPULSE_LINKS,
-    CONF_SPIN,
     CONF_STRATEGY,
     CONF_VIN,
     STRATEGY_COMPANION_ADB,
@@ -62,26 +60,20 @@ async def _options_fields() -> set[str]:
             CONF_BRAND: "cupra",
             CONF_STRATEGY: STRATEGY_COMPANION_ADB,
             CONF_COMPANION_USE_ADDON: True,
-            CONF_DRIVEPULSE_LINKS: {_VIN: "device"},
         },
         options={},
         runtime_data=SimpleNamespace(vehicles={_VIN: {}}),
     )
     flow = VagConnectOptionsFlow(entry)
     flow.hass = MagicMock()
-    flow._obd_source_device_ids = lambda: {"device"}
-    with patch(
-        "custom_components.mycupra_connect.config_flow.any_source_sensor_present",
-        return_value=True,
-    ):
-        return _fields(await flow.async_step_init())
+    return _fields(await flow.async_step_init())
 
 
 async def test_adding_the_integration_opens_the_phone_form() -> None:
     result = await _flow().async_step_user()
     assert result["type"] == "form"
     assert result["step_id"] == "companion_adb"
-    assert not {CONF_BRAND, CONF_SPIN} & _fields(result)
+    assert not {CONF_BRAND, "spin"} & _fields(result)
 
 
 async def test_a_new_entry_is_a_cupra() -> None:
@@ -92,7 +84,7 @@ async def test_a_new_entry_is_a_cupra() -> None:
     assert result["type"] == "create_entry"
     assert result["data"][CONF_BRAND] == "cupra"
     assert result["data"][CONF_STRATEGY] == STRATEGY_COMPANION_ADB
-    assert CONF_SPIN not in result["data"]
+    assert "spin" not in result["data"]
     flow.async_set_unique_id.assert_awaited_once_with(f"companion_cupra_{_VIN}")
 
 
@@ -134,6 +126,5 @@ def test_every_error_and_reason_has_a_text(path: Path) -> None:
         "companion_cannot_connect",
         "companion_needs_addon",
         "companion_app_not_found",
-        "abrp_credentials_required",
     ):
         assert known[key]

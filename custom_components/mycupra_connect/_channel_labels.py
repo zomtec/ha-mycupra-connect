@@ -18,7 +18,6 @@ from .const import BRANDS
 # Channel tokens that are not brand slugs. Brand slugs (cupra, …) fall
 # through to BRANDS so the name matches the setup dialog exactly.
 _CHANNEL_LABELS: dict[str, str] = {
-    "drivepulse": "DrivePulse (OBD)",
     "companion_adb": "Companion app (ADB)",
     "companion_relay": "Companion app (relay)",
 }

@@ -37,7 +37,6 @@ def _client() -> CompanionClient:
 
 def _coordinator(client: CompanionClient, vehicle: dict | None = None):
     coord = MagicMock()
-    coord.is_companion = MagicMock(return_value=True)
     coord._cariad_client = client
     coord.data = {VIN: dict(vehicle or {})}
     coord.last_update_success = True
@@ -89,9 +88,7 @@ def test_not_companion_entries_get_no_targets():
     from custom_components.mycupra_connect.companion.client import climate_targets_of
 
     coord = MagicMock()
-    coord.is_companion = MagicMock(return_value=False)
     assert climate_targets_of(coord) is None
-    coord.is_companion = MagicMock(return_value=True)  # a MagicMock client
     assert climate_targets_of(coord) is None
 
 

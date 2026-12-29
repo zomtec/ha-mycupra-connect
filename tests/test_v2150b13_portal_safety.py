@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from custom_components.mycupra_connect.cariad.vehicle_cache import (
     CARRY_FORWARD_FIELDS,
-    MONOTONIC_INCREASING_FIELDS,
     reconcile,
     strip_runtime,
     vehicle_cache_key,
@@ -72,7 +71,6 @@ def test_odometer_carried_when_fresh_is_none() -> None:
 
 def test_monotonic_ignores_bool() -> None:
     # guard must not treat False(0) < True(1) numerically
-    assert "odometer_km" in MONOTONIC_INCREASING_FIELDS
     merged, notes = reconcile({"odometer_km": True}, {"odometer_km": False})
     assert notes == []
 
@@ -94,3 +92,18 @@ def test_strip_runtime_drops_underscore_keys() -> None:
 def test_cache_key_is_entry_scoped() -> None:
     assert vehicle_cache_key("abc123") == "mycupra_connect_vehicles_abc123"
     assert vehicle_cache_key("a") != vehicle_cache_key("b")
+
+
+# ── the position is carried as a pair ─────────────────────────────────────────
+
+def test_a_parked_position_is_carried() -> None:
+    previous = {"latitude": 47.4, "longitude": 8.1}
+    merged, notes = reconcile(previous, {"latitude": None, "longitude": None})
+    assert (merged["latitude"], merged["longitude"]) == (47.4, 8.1)
+    assert notes == []
+
+
+def test_a_fresh_position_wins() -> None:
+    previous = {"latitude": 47.4, "longitude": 8.1}
+    merged, _ = reconcile(previous, {"latitude": 46.2, "longitude": 6.1})
+    assert (merged["latitude"], merged["longitude"]) == (46.2, 6.1)

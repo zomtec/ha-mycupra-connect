@@ -61,61 +61,19 @@
         "title": "MyCupra Connect — Instellingen",
         "data": {
           "scan_interval": "Update-interval",
-          "battery_nominal_kwh": "Nominale accucapaciteit (kWh, voor State of Health)",
           "stale_threshold_hours": "Gegevens verouderd na (uren)",
-          "enable_reverse_geocoding": "Reverse geocoding (parkeeradres)",
           "read_only_mode": "Alleen-lezen modus",
           "companion_wake_sleep": "Companion: scherm wekken om op te halen, daarna weer in slaap",
           "companion_close_app": "Companion: auto-app na elke uitlezing sluiten",
           "hide_empty_entities": "Entiteiten zonder gegevens verbergen",
-          "link_obd_source": "Auto koppelen aan een lokale OBD-bron (DrivePulse)",
-          "remove_obd_source": "Alle koppelingen met lokale OBD-bronnen verwijderen",
-          "abrp_enable": "ABRP-telemetrie verzenden inschakelen",
-          "abrp_api_key": "ABRP-api_key (ontwikkelaarssleutel)",
-          "abrp_user_token": "ABRP-token (per voertuig)",
-          "auto_utility_meters": "Maandelijkse meters automatisch aanmaken (geladen energie, kilometerstand)",
-          "spritmonitor_setup": "Laadlog op Spritmonitor.de instellen",
           "companion_pair": "De reservetelefoon koppelen met de add-on"
         },
         "data_description": {
-          "stale_threshold_hours": "Hoe oud het eigen opnametijdstip van de auto mag worden voordat \"Gegevens verouderd\" en de portaalstatus \"Verouderd\" worden ingeschakeld. Standaard 24 uur, bereik 1 tot 168. Nooit minder dan 8 update-intervallen. De reparatiemelding voor verouderde gegevens houdt een eigen ondergrens van 72 uur aan, dus een lagere waarde activeert die niet eerder.",
+          "stale_threshold_hours": "Hoe lang een waarde uit een eerdere uitlezing mag worden overgenomen voordat deze als verouderd wordt gemarkeerd (attribuut carried_stale). Standaard 24 uur, bereik 1 tot 168. Het is nooit korter dan 8 update-intervallen.",
           "scan_interval": "Hoe vaak de app wordt uitgelezen (minuten, 5–240).",
-          "enable_reverse_geocoding": "Verzendt parkeer-GPS naar OpenStreetMap Nominatim om straat/stad te vinden. Standaard uit (privacy).",
           "read_only_mode": "Indien ingeschakeld worden alleen statussensoren aangemaakt — geen schakelaars, knoppen, sloten, klimaat of schuifregelaars die commando's verzenden. Handig als je voertuigtelemetrie wilt zonder risico op onbedoelde bediening. Herlaad de integratie na inschakelen.",
           "companion_wake_sleep": "Alleen voor Companion (ADB). Wekt het scherm van de telefoon vóór elke opvraging en laat het daarna weer slapen, zodat een vergrendelde of slapende telefoon de app toont tijdens het lezen zonder het scherm permanent aan te laten staan. Standaard uit. Herlaad de integratie na het wijzigen.",
-          "companion_close_app": "Alleen Companion (ADB). Stopt (sluit) de auto-app na elke uitlezing geforceerd, zodat de volgende uitlezing hem vers opstart in plaats van een in cache achtergebleven scherm te lezen. Nuttig op toestellen waar de app zijn waarden tussen uitlezingen bevriest. Standaard uit — een koude herstart is trager. Herlaad na wijziging.",
-          "abrp_enable": "Live telemetrie naar A Better Routeplanner sturen. Vereist een api_key en een token per voertuig. Uit = geen uitgaande oproepen.",
-          "abrp_api_key": "Een ontwikkelaars-/partnersleutel die je bij iternio registreert (wij leveren er geen). Identificeert de integratie. Wordt nooit gelogd.",
-          "abrp_user_token": "Het 'Generic'-token uit de ABRP-app: Instellingen -> je auto -> Live Data. Wordt nooit gelogd.",
-          "auto_utility_meters": "Standaard uit. Wanneer ingeschakeld maakt de integratie Home Assistant utility_meter-helpers aan die je geladen energie en kilometerstand per kalendermaand optellen, één per voertuig. De schakelaar verschijnt alleen als er al een bijpassende bronsensor bestaat. Dit zijn permanente helpers: dit weer uitschakelen stopt het aanmaken van nieuwe, maar verwijdert de reeds gemaakte niet – verwijder die via Instellingen → Apparaten en diensten → Helpers.",
-          "spritmonitor_setup": "Legt elke afgeronde laadsessie vast als invoer in het logboek van je voertuig op Spritmonitor.de. Er wordt niets verzonden tot je in de volgende stappen een Spritmonitor-voertuig voor een auto kiest."
-        }
-      },
-      "link_obd_source": {
-        "title": "Auto koppelen aan een lokale OBD-bron",
-        "description": "Koppel een van je auto's aan een lokaal OBD-apparaat, momenteel via de DrivePulse-integratie. De waarden vullen alleen gaten (brandstofniveau, laadniveau, actieradius, 12V-accu) en kunnen een oudere brandstofwaarde uit het EU Data Act-portaal vervangen. Het apparaat kent je VIN niet, dus je moet zelf de auto kiezen. Kies je de verkeerde auto, dan toont die de waarden van een andere auto.",
-        "data": {
-          "vehicle": "Auto",
-          "obd_device": "OBD-apparaat"
-        }
-      },
-      "spritmonitor": {
-        "title": "Laadlog op Spritmonitor.de",
-        "description": "Voer een API-token van Spritmonitor.de in (Change password → API Access Tokens → Create new token). Laat leeg om het verzenden voor alle auto's te stoppen.\n\nVerzonden per afgeronde laadsessie: datum, kilometerstand, energie in kWh, laadniveau aan het eind, laadduur en AC/DC. Geen locatie en geen VIN.",
-        "data": {
-          "spritmonitor_token": "API-token"
-        }
-      },
-      "spritmonitor_vehicle": {
-        "title": "Laadlog op Spritmonitor.de: voertuig",
-        "description": "Kies een auto en het Spritmonitor-voertuig waarin zijn laadsessies worden vastgelegd. Verzenden begint bij de volgende laadsessie; eerdere worden niet verzonden. Open deze stap opnieuw voor een andere auto.",
-        "data": {
-          "vehicle": "Auto",
-          "spritmonitor_send": "Laadsessies van deze auto verzenden",
-          "spritmonitor_vehicle": "Spritmonitor-voertuig"
-        },
-        "data_description": {
-          "spritmonitor_vehicle": "Alleen voertuigen met een elektriciteitstank worden getoond. Stel de batterijcapaciteit van het voertuig in op Spritmonitor.de (Edit vehicle → Battery capacity), anders worden laadsessies zonder laadniveau opgeslagen."
+          "companion_close_app": "Alleen Companion (ADB). Stopt (sluit) de auto-app na elke uitlezing geforceerd, zodat de volgende uitlezing hem vers opstart in plaats van een in cache achtergebleven scherm te lezen. Nuttig op toestellen waar de app zijn waarden tussen uitlezingen bevriest. Standaard uit — een koude herstart is trager. Herlaad na wijziging."
         }
       },
       "companion_pair": {
@@ -128,13 +86,6 @@
       }
     },
     "error": {
-      "no_obd_source": "Er is geen apparaat van de DrivePulse-integratie gevonden. Stel eerst DrivePulse in en probeer het daarna opnieuw.",
-      "obd_device_in_use": "Dit apparaat is al aan een andere auto gekoppeld. Verwijder eerst die koppeling of kies een ander apparaat.",
-      "abrp_credentials_required": "Om ABRP in te schakelen moet je zowel de api_key als het voertuigtoken invoeren.",
-      "spritmonitor_token_refused": "Spritmonitor.de heeft dit API-token niet geaccepteerd.",
-      "spritmonitor_app_refused": "Spritmonitor.de heeft deze versie van MyCupra Connect geweigerd. Werk de integratie bij.",
-      "spritmonitor_no_tank": "Je Spritmonitor.de-account heeft geen voertuig met een elektriciteitstank. Voeg het voertuig daar eerst toe, met de brandstof Electricity.",
-      "spritmonitor_unreachable": "Spritmonitor.de is niet bereikbaar. Probeer het opnieuw.",
       "companion_pair_code_invalid": "De koppelcode moet precies zes cijfers zijn.",
       "companion_pair_address_invalid": "Het koppeladres moet een IPv4-adres met poort zijn, bijvoorbeeld 192.168.1.9:37215.",
       "companion_pair_failed": "Koppelen is mislukt. Zorg dat het koppelscherm van de telefoon open staat met een nieuwe code, dat er niet al een telefoon verbonden is en dat de ADB Bridge-add-on up-to-date is. De statussensor van de add-on toont meer."
@@ -157,9 +108,6 @@
       "combustion_range_km": {
         "name": "Brandstofbereik"
       },
-      "total_range_km": {
-        "name": "Totaal bereik"
-      },
       "odometer_km": {
         "name": "Kilometerstand"
       },
@@ -173,28 +121,6 @@
           "disconnected": "Losgekoppeld"
         }
       },
-      "portal_health": {
-        "name": "Status portaalfeed",
-        "state": {
-          "ok": "Live",
-          "waiting_for_portal_data": "Wachten op portaalgegevens",
-          "empty_snapshots": "Lege snapshots",
-          "delivery_not_ready": "Levering niet gereed",
-          "portal_error": "Portaalfout",
-          "stale": "Verouderd"
-        }
-      },
-      "minutes_since_last_snapshot": {
-        "name": "Minuten sinds laatste snapshot"
-      },
-      "historical_export_state": {
-        "name": "Historische export",
-        "state": {
-          "pending": "Aangevraagd — wordt voorbereid",
-          "done": "Geleverd",
-          "timed_out": "Time-out"
-        }
-      },
       "target_soc": {
         "name": "Laaddoel"
       },
@@ -203,12 +129,6 @@
       },
       "charging_rate_kmh": {
         "name": "Laadsnelheid"
-      },
-      "charge_complete_eta": {
-        "name": "Laden gereed"
-      },
-      "charging_type": {
-        "name": "Laadtype"
       },
       "climatisation_state": {
         "name": "Airco"
@@ -222,134 +142,14 @@
       "service_km": {
         "name": "Volgende service"
       },
-      "service_due_at": {
-        "name": "Servicedatum"
-      },
       "service_due_in_days": {
         "name": "Service over"
       },
       "oil_service_km": {
         "name": "Volgende olieverversing"
       },
-      "oil_service_at": {
-        "name": "Datum olieverversing"
-      },
       "oil_service_due_in_days": {
         "name": "Olieverversing over"
-      },
-      "lights_count": {
-        "name": "Lichten aan (aantal)"
-      },
-      "max_charge_current_a": {
-        "name": "Max. laadstroom"
-      },
-      "vehicle_state": {
-        "name": "Auto-status"
-      },
-      "connection_state": {
-        "name": "Verbindingsstatus"
-      },
-      "parking_address": {
-        "name": "Geparkeerd bij"
-      },
-      "parking_city": {
-        "name": "Stad"
-      },
-      "battery_temp": {
-        "name": "Accu temperatuur"
-      },
-      "voltage_12v": {
-        "name": "12V-accu"
-      },
-      "battery_12v_soc_pct": {
-        "name": "12V-accu lading"
-      },
-      "battery_12v_temperature_c": {
-        "name": "12V-accu temperatuur"
-      },
-      "battery_12v_health_pct": {
-        "name": "12V-accu gezondheid"
-      },
-      "battery_12v_current_a": {
-        "name": "12V-accu stroom"
-      },
-      "battery_12v_resistance_mohm": {
-        "name": "12V-accu interne weerstand"
-      },
-      "battery_12v_resistance_reference_mohm": {
-        "name": "12V-accu interne weerstand referentiewaarde"
-      },
-      "battery_12v_power_health_pct": {
-        "name": "12V-accu vermogensgezondheid"
-      },
-      "battery_12v_taught_capacity_ah": {
-        "name": "12V-accu aangeleerde capaciteit"
-      },
-      "outside_humidity_pct": {
-        "name": "Luchtvochtigheid buiten"
-      },
-      "outside_dew_point_c": {
-        "name": "Dauwpunt buiten"
-      },
-      "hv_cell_voltage_max_mv": {
-        "name": "Celspanning (max)"
-      },
-      "hv_cell_voltage_min_mv": {
-        "name": "Celspanning (min)"
-      },
-      "hv_battery_coolant_return_temp_c": {
-        "name": "Retourtemperatuur batterijkoelvloeistof"
-      },
-      "hv_battery_capacity_ah": {
-        "name": "Batterijcapaciteit"
-      },
-      "hv_battery_recuperation_kwh": {
-        "name": "Gerecupereerde energie"
-      },
-      "hv_battery_pack_voltage_v": {
-        "name": "Batterijspanning"
-      },
-      "hv_battery_current_a": {
-        "name": "HV-accu stroom"
-      },
-      "hv_battery_consumption_kwh": {
-        "name": "HV-accu energieverbruik"
-      },
-      "hv_battery_coolant_feed_temp_c": {
-        "name": "HV-accu aanvoertemperatuur"
-      },
-      "hv_coolant_temp_c": {
-        "name": "HV-koelvloeistoftemperatuur"
-      },
-      "hv_sac_temperature_c": {
-        "name": "HV-SAC-temperatuur"
-      },
-      "hv_coolant_pump_flow_lpm": {
-        "name": "HV-koelvloeistofpomp debiet"
-      },
-      "climate_blower_target_v": {
-        "name": "Streefspanning klimaatventilator"
-      },
-      "hv_battery_valve_1_state": {
-        "name": "HV-accu koelvloeistofventiel 1"
-      },
-      "hv_battery_valve_2_state": {
-        "name": "HV-accu koelvloeistofventiel 2"
-      },
-      "hv_cell_voltage_max_location": {
-        "name": "Positie hoogste celspanning"
-      },
-      "hv_cell_voltage_min_location": {
-        "name": "Positie laagste celspanning"
-      },
-      "hv_battery_temp_max_location": {
-        "name": "Positie warmste sensor"
-      },
-      "hv_battery_temp_min_location": {
-        "name": "Positie koudste sensor"
-      },
-      "climate_heatpump_state": {
-        "name": "Klimaatregeling en warmtepomp"
       },
       "last_trip_distance_km": {
         "name": "Laatste Rit — Afstand"
@@ -381,60 +181,6 @@
       "companion_long_trip_avg_electric_consumption_kwh_100km": {
         "name": "Laatste Lange Rit — Gem. Elektrisch Verbruik"
       },
-      "software_version": {
-        "name": "Software-Versie"
-      },
-      "total_charged_energy_kwh": {
-        "name": "Totaal Geladen Energie"
-      },
-      "last_charging_session_kwh": {
-        "name": "Laatste Sessie — Energie"
-      },
-      "last_charging_session_duration_min": {
-        "name": "Laatste Sessie — Duur"
-      },
-      "last_charging_session_start": {
-        "name": "Laatste laadsessie, start"
-      },
-      "last_charging_session_current_type": {
-        "name": "Laatste laadsessie, stroomtype"
-      },
-      "last_charging_power_curve_points": {
-        "name": "Laatste laadsessie, vermogenscurvepunten"
-      },
-      "active_charging_profile_name": {
-        "name": "Actief Laadprofiel"
-      },
-      "active_charging_profile_target_soc_pct": {
-        "name": "Actief Profiel — Doel-lading"
-      },
-      "next_charging_time": {
-        "name": "Volgende Laadtijd"
-      },
-      "eu_data_act_profile_current": {
-        "name": "Stroommodi van laadprofielen (EU Data Act)"
-      },
-      "eu_data_act_profiles": {
-        "name": "Laadprofieldetails (EU Data Act)"
-      },
-      "eu_data_act_timer_slots": {
-        "name": "Gerapporteerde timers en laadvensters (EU Data Act)"
-      },
-      "eu_data_act_profile_soc": {
-        "name": "Gerapporteerde laadprofielen (EU Data Act)"
-      },
-      "charging_profiles_count": {
-        "name": "Aantal Laadprofielen"
-      },
-      "battery_care_target_soc_pct": {
-        "name": "Batterij-Zorg — Doel-lading"
-      },
-      "driving_score": {
-        "name": "Rijscore"
-      },
-      "driving_score_class": {
-        "name": "Rijscore-Klasse"
-      },
       "departure_timer_1_time": {
         "name": "Vertrektimer 1"
       },
@@ -456,9 +202,6 @@
       "last_updated_at": {
         "name": "Laatste update"
       },
-      "last_seen_at": {
-        "name": "Voertuig laatst gemeld"
-      },
       "last_vehicle_sync": {
         "name": "Laatste voertuigsynchronisatie"
       },
@@ -472,176 +215,17 @@
       "adblue_range_km": {
         "name": "AdBlue bereik"
       },
-      "raw_api_fields": {
-        "name": "Ruwe API-velden"
-      },
       "data_source_channel": {
         "name": "Gegevensbronkanaal"
       },
       "error_reporter_count": {
         "name": "Foutmelder"
       },
-      "requests_remaining_today": {
-        "name": "Resterende API-verzoeken"
-      },
-      "license_plate": {
-        "name": "Kenteken"
-      },
-      "equipment_count": {
-        "name": "Aantal uitrustingen"
-      },
-      "secondary_engine_range_km": {
-        "name": "Actieradius secundaire motor"
-      },
-      "secondary_engine_type": {
-        "name": "Type secundaire motor"
-      },
-      "secondary_engine_fuel_level_pct": {
-        "name": "Brandstofniveau secundaire motor"
-      },
-      "subscription_expiry_at": {
-        "name": "Abonnement verloopt"
-      },
-      "subscription_days_remaining": {
-        "name": "Abonnement resterende dagen"
-      },
-      "battery_temp_max": {
-        "name": "Accutemperatuur (Max)"
-      },
       "departure_timer_enabled_count": {
         "name": "Vertrektimers ingeschakeld"
       },
-      "fuel_tank_capacity_liters": {
-        "name": "Tankinhoud"
-      },
-      "fuel_level_liters": {
-        "name": "Brandstofniveau (liter)"
-      },
-      "climate_running_requests_count": {
-        "name": "Klimaatverzoeken in behandeling"
-      },
-      "active_warning_lights_count": {
-        "name": "Actieve waarschuwingslampjes"
-      },
-      "last_lock_action": {
-        "name": "Laatste vergrendelingsactie"
-      },
-      "last_lock_action_at": {
-        "name": "Tijd laatste vergrendeling"
-      },
-      "maintenance_report_captured_at": {
-        "name": "Onderhoudsrapport bijgewerkt"
-      },
-      "primary_engine_fuel_level_pct": {
-        "name": "Brandstofniveau (primair)"
-      },
-      "car_type": {
-        "name": "Voertuigtype"
-      },
-      "climate_timer_enabled_count": {
-        "name": "Klimaattimers ingeschakeld"
-      },
-      "primary_engine_type": {
-        "name": "Type primaire motor"
-      },
-      "steering_wheel_position": {
-        "name": "Stuurpositie"
-      },
-      "primary_engine_soc_pct": {
-        "name": "12V-accu lading"
-      },
-      "next_charging_timer_id": {
-        "name": "Volgende timer (ID)"
-      },
-      "next_charging_timer_target_soc_reachable": {
-        "name": "Volgende timer — Doel-lading haalbaar"
-      },
-      "capabilities_count": {
-        "name": "Aantal functies"
-      },
-      "tire_pressure_front_left_bar": {
-        "name": "Bandenspanning Voor Links"
-      },
-      "tire_pressure_front_right_bar": {
-        "name": "Bandenspanning Voor Rechts"
-      },
-      "tire_pressure_rear_left_bar": {
-        "name": "Bandenspanning Achter Links"
-      },
-      "tire_pressure_rear_right_bar": {
-        "name": "Bandenspanning Achter Rechts"
-      },
-      "lifetime_distance_km": {
-        "name": "Totale Afstand"
-      },
-      "lifetime_avg_fuel_consumption_l_100km": {
-        "name": "Gemiddeld Brandstofverbruik (Totaal)"
-      },
-      "lifetime_avg_electric_consumption_kwh_100km": {
-        "name": "Gemiddeld Stroomverbruik (Totaal)"
-      },
-      "last_alarm_at": {
-        "name": "Laatste Alarm"
-      },
-      "heater_source": {
-        "name": "Verwarmingsbron"
-      },
-      "climate_ready_at": {
-        "name": "Klimaat Klaar Om"
-      },
       "warning_messages": {
         "name": "Voertuig waarschuwingen"
-      },
-      "service_campaigns": {
-        "name": "Serviceacties"
-      },
-      "auxiliary_heating_remaining_min": {
-        "name": "Standkachel resterende tijd"
-      },
-      "auxiliary_heating_status": {
-        "name": "Status standkachel"
-      },
-      "brake_fluid_change_due_at": {
-        "name": "Vervanging remvloeistof vereist"
-      },
-      "brake_pads_front_inspection_due_at": {
-        "name": "Inspectie remblokken voor vereist"
-      },
-      "brake_pads_rear_inspection_due_at": {
-        "name": "Inspectie remblokken achter vereist"
-      },
-      "preferred_workshop_address": {
-        "name": "Adres voorkeursgarage"
-      },
-      "preferred_workshop_name": {
-        "name": "Voorkeursgarage"
-      },
-      "preferred_workshop_phone": {
-        "name": "Telefoon voorkeursgarage"
-      },
-      "adblue_level_pct": {
-        "name": "AdBlue-niveau"
-      },
-      "cng_level_pct": {
-        "name": "CNG-tankniveau"
-      },
-      "cng_range_km": {
-        "name": "CNG-actieradius"
-      },
-      "primary_engine_range_km": {
-        "name": "Actieradius primaire motor"
-      },
-      "charging_preferred_mode": {
-        "name": "Voorkeurslaadmodus"
-      },
-      "pending_action_id": {
-        "name": "ID openstaande actie"
-      },
-      "pending_action_type": {
-        "name": "Type openstaande actie"
-      },
-      "pending_action_status": {
-        "name": "Status openstaande actie"
       },
       "refuel_trip_distance_km": {
         "name": "Afstand sinds tanken"
@@ -658,260 +242,14 @@
       "refuel_trip_avg_electric_consumption_kwh_100km": {
         "name": "Gem. energieverbruik sinds tanken"
       },
-      "refuel_trip_total_fuel_consumption_l": {
-        "name": "Totale brandstof sinds tanken"
-      },
-      "refuel_trip_total_electric_consumption_kwh": {
-        "name": "Totale energie sinds laden"
-      },
-      "refuel_trip_recuperation_kwh": {
-        "name": "Recuperatie sinds laden"
-      },
-      "refuel_trip_timestamp": {
-        "name": "Tankcyclus gestart"
-      },
-      "actual_charge_rate_kw": {
-        "name": "Actueel laadvermogen"
-      },
-      "hv_battery_min_temperature_c": {
-        "name": "HV-accutemperatuur (min)"
-      },
-      "hv_battery_max_temperature_c": {
-        "name": "HV-accutemperatuur (max)"
-      },
-      "charge_max_ac_setting": {
-        "name": "Max AC-stroom (instelling)"
-      },
-      "charge_max_ac_ampere": {
-        "name": "Max AC-stroom (leverbaar)"
-      },
-      "auto_release_ac_connector_state": {
-        "name": "Status automatische ontgrendeling connector"
-      },
-      "active_ventilation_state": {
-        "name": "Actieve ventilatie"
-      },
-      "active_ventilation_remaining_time_min": {
-        "name": "Actieve ventilatie resterend"
-      },
-      "battery_support_state": {
-        "name": "12V-accuondersteuning"
-      },
       "evcc_charge_status": {
         "name": "evcc-laadstatus"
-      },
-      "connection_state_battery_power_level": {
-        "name": "12V-accu laadniveau"
-      },
-      "last_trip_total_fuel_consumption_l": {
-        "name": "Laatste rit, totale brandstof"
-      },
-      "last_trip_total_electric_consumption_kwh": {
-        "name": "Laatste rit, totale energie"
-      },
-      "notifications_count": {
-        "name": "Aantal meldingen"
-      },
-      "last_notification_subject": {
-        "name": "Laatste melding, onderwerp"
-      },
-      "last_notification_severity": {
-        "name": "Laatste melding, ernst"
-      },
-      "engine_oil_temperature_c": {
-        "name": "Motorolietemperatuur"
-      },
-      "engine_coolant_temperature_c": {
-        "name": "Koelvloeistoftemperatuur"
-      },
-      "last_trip_reset_at": {
-        "name": "Laatste ritreset"
-      },
-      "battery_temp_c": {
-        "name": "Batterijtemperatuur"
-      },
-      "charging_settings_pending": {
-        "name": "Laadinstellingen in behandeling"
-      },
-      "charging_status_pending": {
-        "name": "Laadopdrachten in behandeling"
-      },
-      "charging_mode_pending": {
-        "name": "Laadmoduswijzigingen in behandeling"
-      },
-      "charging_care_pending": {
-        "name": "Batterij-Zorg wijzigingen in behandeling"
       },
       "climate_remaining_time_min": {
         "name": "Klimaat resterende tijd"
       },
-      "climate_without_external_power": {
-        "name": "Klimaat zonder externe voeding"
-      },
-      "climate_zone_front_left": {
-        "name": "Klimaatzone linksvoor"
-      },
-      "climate_zone_front_right": {
-        "name": "Klimaatzone rechtsvoor"
-      },
-      "climate_zone_rear_left": {
-        "name": "Klimaatzone linksachter"
-      },
-      "climate_zone_rear_right": {
-        "name": "Klimaatzone rechtsachter"
-      },
-      "climatisation_settings_pending": {
-        "name": "Klimaatinstellingen in behandeling"
-      },
-      "climatisation_status_pending": {
-        "name": "Klimaatopdrachten in behandeling"
-      },
-      "connection_active": {
-        "name": "Verbinding actief"
-      },
-      "connection_battery_power_level": {
-        "name": "Batterijniveau (verbinding)"
-      },
-      "daily_power_budget_warning": {
-        "name": "Waarschuwing dagelijks energiebudget"
-      },
-      "insufficient_battery_level_warning": {
-        "name": "Waarschuwing batterijniveau te laag"
-      },
-      "nav_target_soc_pct": {
-        "name": "Doellaadniveau (navigatie)"
-      },
-      "parking_map_url_dark": {
-        "name": "Parkeerkaart-URL (donker)"
-      },
-      "parking_map_url_light": {
-        "name": "Parkeerkaart-URL (licht)"
-      },
-      "charge_power_limitation_reason": {
-        "name": "Reden beperking laadvermogen"
-      },
-      "plug_led_color": {
-        "name": "Kleur laadstekker-LED"
-      },
-      "remaining_charge_time_nav_min": {
-        "name": "Resterende laadtijd (navigatie)"
-      },
-      "vehicle_nickname": {
-        "name": "Voertuigbijnaam"
-      },
-      "lifetime_avg_speed_kmh": {
-        "name": "Gemiddelde snelheid totaal"
-      },
-      "lifetime_travel_time_min": {
-        "name": "Rijtijd totaal"
-      },
-      "monthly_mileage_km": {
-        "name": "Maandelijkse kilometers"
-      },
       "remaining_charge_time_min": {
         "name": "Resterende laadtijd"
-      },
-      "charging_scenario": {
-        "name": "Laadscenario"
-      },
-      "immediate_charge_action_state": {
-        "name": "Directe laadactie"
-      },
-      "profile_charge_reason": {
-        "name": "Laadreden"
-      },
-      "charge_session_energy_kwh": {
-        "name": "Geladen energie"
-      },
-      "remaining_charge_time_bulk_min": {
-        "name": "Resterende tijd tot 80% (snellaad)"
-      },
-      "odometer_state": {
-        "name": "Status kilometerstand"
-      },
-      "instrument_cluster_time": {
-        "name": "Voertuigklok"
-      },
-      "hv_battery_state": {
-        "name": "HV-accustatus"
-      },
-      "data_error_detail": {
-        "name": "Datafout"
-      },
-      "error_reason": {
-        "name": "Foutredencode"
-      },
-      "external_power_supply_state": {
-        "name": "Externe voeding"
-      },
-      "charging_reason": {
-        "name": "Laadreden"
-      },
-      "charging_error_code": {
-        "name": "Laadfoutcode"
-      },
-      "remaining_time_target_soc": {
-        "name": "Resterende-tijd laaddoel"
-      },
-      "charge_led_color": {
-        "name": "Kleur LED laadpoort"
-      },
-      "charge_led_pattern": {
-        "name": "Patroon LED laadpoort"
-      },
-      "last_report_id": {
-        "name": "Rapport-ID"
-      },
-      "climate_energy_consumption_kwh": {
-        "name": "Klimaatverbruik"
-      },
-      "residual_energy_consumption_kwh": {
-        "name": "Verbruik boordnet"
-      },
-      "battery_climatization_energy_kwh": {
-        "name": "Energie accuklimatisering"
-      },
-      "last_trip_avg_recuperation_kwh_100km": {
-        "name": "Recuperatie rit (gem.)"
-      },
-      "lifetime_avg_recuperation_kwh_100km": {
-        "name": "Recuperatie totaal (gem.)"
-      },
-      "last_trip_avg_aux_consumption_kwh_100km": {
-        "name": "Verbruik nevenverbruikers laatste rit (gem.)"
-      },
-      "lifetime_avg_aux_consumption_kwh_100km": {
-        "name": "Verbruik nevenverbruikers totaal (gem.)"
-      },
-      "lifetime_avg_gas_consumption_kg_100km": {
-        "name": "Gasverbruik totaal (gem.)"
-      },
-      "lifetime_range_gain_km": {
-        "name": "Gewonnen actieradius totaal"
-      },
-      "lifetime_zero_emission_km": {
-        "name": "Emissievrije afstand totaal"
-      },
-      "last_trip_avg_gas_consumption_kg_100km": {
-        "name": "Gasverbruik laatste rit (gem.)"
-      },
-      "last_trip_range_gain_km": {
-        "name": "Gewonnen actieradius laatste rit"
-      },
-      "last_trip_zero_emission_km": {
-        "name": "Emissievrije afstand laatste rit"
-      },
-      "charger_update_trigger": {
-        "name": "Trigger lader-update"
-      },
-      "report_trigger": {
-        "name": "Rapport-trigger"
-      },
-      "portal_delivery_trigger": {
-        "name": "Trigger van gegevenslevering"
-      },
-      "climate_mode": {
-        "name": "Klimaatmodus"
       },
       "climate_start_mode": {
         "name": "Startmodus klimaatregeling",
@@ -920,579 +258,8 @@
           "window_heating": "Ruitverwarming"
         }
       },
-      "active_target_soc": {
-        "name": "Actief laaddoel"
-      },
-      "charge_time_display": {
-        "name": "Laadtijd-details"
-      },
-      "eu_data_act_cruising_ranges": {
-        "name": "Gerapporteerde motoractieradiussen (EU Data Act)"
-      },
-      "eu_data_act_plug_details": {
-        "name": "Gerapporteerde laadstekkerdetails (EU Data Act)"
-      },
-      "eu_data_act_consumption_values": {
-        "name": "Gerapporteerde verbruikswaarden (EU Data Act)"
-      },
-      "charging_plug1_flap_lock_state": {
-        "name": "Laadklep 1 vergrendeling"
-      },
-      "charging_plug1_flap_state": {
-        "name": "Laadklep 1"
-      },
-      "charging_plug1_infrastructure_state": {
-        "name": "Laadpunt 1 status"
-      },
-      "charging_plug1_lock_state": {
-        "name": "Laadstekker 1 vergrendeling"
-      },
-      "flap_state": {
-        "name": "Laad-/tankklep"
-      },
-      "flap_lock_state": {
-        "name": "Klepvergrendeling"
-      },
-      "flap_error_state": {
-        "name": "Klepfoutstatus"
-      },
-      "plug_lock_state": {
-        "name": "Laadstekkervergrendeling"
-      },
-      "charging_plug2_connectionstate": {
-        "name": "Laadaansluiting 2 verbinding"
-      },
-      "charging_plug2_flap_lock_state": {
-        "name": "Laadklep 2 vergrendeling"
-      },
-      "charging_plug2_flap_state": {
-        "name": "Laadklep 2"
-      },
-      "charging_plug2_infrastructure_state": {
-        "name": "Laadpunt 2 status"
-      },
-      "charging_plug2_lock_state": {
-        "name": "Laadstekker 2 vergrendeling"
-      },
-      "battery_available_kwh": {
-        "name": "Beschikbare accu-energie"
-      },
-      "battery_cap_kwh": {
-        "name": "Accucapaciteit (energie)"
-      },
-      "battery_soh_pct": {
-        "name": "Accugezondheid (State of Health)"
-      },
-      "trip_total_cost": {
-        "name": "Totale ritkosten"
-      },
-      "trip_fuel_cost": {
-        "name": "Brandstofkosten rit"
-      },
-      "trip_electricity_cost": {
-        "name": "Stroomkosten rit"
-      },
-      "trip_cng_cost": {
-        "name": "CNG-kosten rit"
-      },
-      "oil_level_pct": {
-        "name": "Oliepeil (procent)"
-      },
-      "dataset_key": {
-        "name": "Datasetsleutel"
-      },
-      "charge_mode_selection": {
-        "name": "Geselecteerde laadmodus"
-      },
       "max_charge_current_ac": {
         "name": "Max. AC-laadstroom"
-      },
-      "auto_unlock_charge_port": {
-        "name": "Laadklep automatisch ontgrendelen"
-      },
-      "charge_bulk_threshold_pct": {
-        "name": "Snellaaddrempel"
-      },
-      "charge_rate_unit": {
-        "name": "Eenheid laadsnelheid"
-      },
-      "lifetime_trip_distance_km": {
-        "name": "Langetermijn-ritafstand"
-      },
-      "lifetime_trip_start_odometer_km": {
-        "name": "Kilometerstand bij start (langetermijn)"
-      },
-      "lifetime_trip_total_electric_consumption_kwh": {
-        "name": "Langetermijn-rit, totaal elektriciteitsverbruik"
-      },
-      "lifetime_trip_total_fuel_consumption_l": {
-        "name": "Langetermijn-rit, totaal brandstofverbruik"
-      },
-      "last_trip_start_odometer_km": {
-        "name": "Kilometerstand bij start laatste rit"
-      },
-      "oil_level_liters": {
-        "name": "Oliepeil (liter)"
-      },
-      "oil_level_additional_pct": {
-        "name": "Aanvullend oliepeil"
-      },
-      "tyre_pressure_diff_fl": {
-        "name": "Bandenspanningsafwijking linksvoor"
-      },
-      "tyre_pressure_diff_fr": {
-        "name": "Bandenspanningsafwijking rechtsvoor"
-      },
-      "tyre_pressure_diff_rl": {
-        "name": "Bandenspanningsafwijking linksachter"
-      },
-      "tyre_pressure_diff_rr": {
-        "name": "Bandenspanningsafwijking rechtsachter"
-      },
-      "tyre_pressure_diff_spare": {
-        "name": "Bandenspanningsafwijking reservewiel"
-      },
-      "tyre_pressure_actual_fl": {
-        "name": "Bandenspanning linksvoor"
-      },
-      "tyre_pressure_actual_fr": {
-        "name": "Bandenspanning rechtsvoor"
-      },
-      "tyre_pressure_actual_rl": {
-        "name": "Bandenspanning linksachter (werkelijk)"
-      },
-      "tyre_pressure_actual_rr": {
-        "name": "Bandenspanning rechtsachter (werkelijk)"
-      },
-      "tyre_pressure_actual_spare": {
-        "name": "Bandenspanning reservewiel (werkelijk)"
-      },
-      "tyre_pressure_required_fl": {
-        "name": "Bandenspanning linksvoor (streefwaarde)"
-      },
-      "tyre_pressure_required_fr": {
-        "name": "Bandenspanning rechtsvoor (streefwaarde)"
-      },
-      "tyre_pressure_required_rl": {
-        "name": "Bandenspanning linksachter (streefwaarde)"
-      },
-      "tyre_pressure_required_rr": {
-        "name": "Bandenspanning rechtsachter (streefwaarde)"
-      },
-      "tyre_pressure_required_spare": {
-        "name": "Bandenspanning reservewiel (streefwaarde)"
-      },
-      "parking_lights_state": {
-        "name": "Parkeerlichten"
-      },
-      "aux_battery_energy_pct": {
-        "name": "Niveau hulpaccu"
-      },
-      "aux_battery_bem_alert_at": {
-        "name": "Waarschuwingstijd hulpaccu"
-      },
-      "current_speed_kmh": {
-        "name": "Snelheid"
-      },
-      "ignition_state": {
-        "name": "Contact"
-      },
-      "brake_pressure_indication": {
-        "name": "Remdrukindicatie"
-      },
-      "dashboard_warnings_raw": {
-        "name": "Waarschuwingslampjes (ruw)"
-      },
-      "dashboard_warnings_last_at": {
-        "name": "Waarschuwingslampjes laatst vastgelegd"
-      },
-      "climate_error_code": {
-        "name": "Foutcode klimaatregeling"
-      },
-      "window_heating_error_code": {
-        "name": "Foutcode ruitverwarming"
-      },
-      "lpg_range_km": {
-        "name": "LPG-bereik"
-      },
-      "engine_status": {
-        "name": "Motorstatus"
-      },
-      "trip_avg_aux_consumption_kwh": {
-        "name": "Gem. nevenverbruik"
-      },
-      "departure_charge_kwh": {
-        "name": "Lading tot vertrek"
-      },
-      "tire_pressure_fl_state": {
-        "name": "Bandenstatus linksvoor"
-      },
-      "tire_pressure_fl_errorcode": {
-        "name": "Bandenfoutcode linksvoor"
-      },
-      "tire_pressure_fr_state": {
-        "name": "Bandenstatus rechtsvoor"
-      },
-      "tire_pressure_fr_errorcode": {
-        "name": "Bandenfoutcode rechtsvoor"
-      },
-      "tire_pressure_rl_state": {
-        "name": "Bandenstatus linksachter"
-      },
-      "tire_pressure_rl_errorcode": {
-        "name": "Bandenfoutcode linksachter"
-      },
-      "tire_pressure_rr_state": {
-        "name": "Bandenstatus rechtsachter"
-      },
-      "tire_pressure_rr_errorcode": {
-        "name": "Bandenfoutcode rechtsachter"
-      },
-      "next_charge_timer_start_at": {
-        "name": "Volgende laadstart"
-      },
-      "next_charge_timer_finish_at": {
-        "name": "Volgend laadeinde"
-      },
-      "next_charge_target_reachability": {
-        "name": "Laaddoel haalbaar"
-      },
-      "next_charge_timer_number": {
-        "name": "Volgende laadtimer (nummer)"
-      },
-      "ascent_slope_consumption": {
-        "name": "Hellingverbruik (omhoog)"
-      },
-      "descent_slope_consumption": {
-        "name": "Hellingverbruik (omlaag)"
-      },
-      "report_type": {
-        "name": "Rapporttype"
-      },
-      "result_app": {
-        "name": "Resultaat app-gegevens"
-      },
-      "result_master": {
-        "name": "Resultaat stamgegevens"
-      },
-      "update_reason": {
-        "name": "Reden laatste update"
-      },
-      "start_stop_action": {
-        "name": "Laad start/stop-actie"
-      },
-      "start_stop_modification": {
-        "name": "Start/stop-wijziging"
-      },
-      "bidi_max_charge_level_pct": {
-        "name": "Bidirectioneel laden max. laadniveau"
-      },
-      "bidi_min_charge_level_pct": {
-        "name": "Bidirectioneel laden min. laadniveau"
-      },
-      "bidi_energy_used": {
-        "name": "Bidirectioneel energieverbruik"
-      },
-      "bidi_energy_used_threshold": {
-        "name": "Limiet bidirectioneel energieverbruik"
-      },
-      "bidi_cycles": {
-        "name": "Bidirectionele laadcycli"
-      },
-      "bidi_cycles_threshold": {
-        "name": "Limiet bidirectionele laadcycli"
-      },
-      "bidi_operating_hours": {
-        "name": "Bidirectionele bedrijfsuren"
-      },
-      "bidi_operating_hours_threshold": {
-        "name": "Limiet bidirectionele bedrijfsuren"
-      },
-      "bidi_quota": {
-        "name": "Bidirectioneel laadquotum"
-      },
-      "bidi_quota_threshold": {
-        "name": "Limiet bidirectioneel laadquotum"
-      },
-      "sunroof_position_pct": {
-        "name": "Schuifdakpositie"
-      },
-      "spoiler_position_pct": {
-        "name": "Spoilerpositie"
-      },
-      "battery_care_score": {
-        "name": "Batterijzorg-score"
-      },
-      "battery_care_score_threshold": {
-        "name": "Drempel batterijzorg-score"
-      },
-      "cyclic_trip_distance_km": {
-        "name": "Afstand sinds tanken"
-      },
-      "cyclic_trip_avg_speed_kmh": {
-        "name": "Gem. snelheid sinds tanken"
-      },
-      "cyclic_trip_duration_min": {
-        "name": "Rijtijd sinds tanken"
-      },
-      "cyclic_trip_start_mileage_km": {
-        "name": "Kilometerstand bij tanken"
-      },
-      "cyclic_trip_avg_fuel_consumption_l_100km": {
-        "name": "Gem. brandstofverbruik sinds tanken"
-      },
-      "cyclic_trip_avg_electric_consumption_kwh_100km": {
-        "name": "Gem. elektrisch verbruik sinds tanken"
-      },
-      "cyclic_trip_avg_aux_consumption_kwh_100km": {
-        "name": "Gem. verbruik nevenverbruikers sinds tanken"
-      },
-      "cyclic_trip_avg_gas_consumption_kg_100km": {
-        "name": "Gem. gasverbruik sinds tanken"
-      },
-      "cyclic_trip_avg_recuperation_kwh_100km": {
-        "name": "Gem. recuperatie sinds tanken"
-      },
-      "cyclic_trip_range_gain_km": {
-        "name": "Gewonnen actieradius sinds tanken"
-      },
-      "cyclic_trip_zero_emission_km": {
-        "name": "Emissievrije afstand sinds tanken"
-      },
-      "terminal_state": {
-        "name": "Klemstatus"
-      },
-      "terminal_15_state": {
-        "name": "Klem 15 (contact)"
-      },
-      "terminal_s_state": {
-        "name": "Klem S (accessoires)"
-      },
-      "climatisation_duration_raw": {
-        "name": "Klimaatregelingsduur (ruw)"
-      },
-      "battery_care_notification": {
-        "name": "Accuzorg-melding"
-      },
-      "cabin_temp": {
-        "name": "Interieurtemperatuur"
-      },
-      "charge_target_time": {
-        "name": "Streeftijd laden"
-      },
-      "max_number_users": {
-        "name": "Max. aantal gebruikers"
-      },
-      "charging_profiles_pending": {
-        "name": "Laadprofiel wijzigingen in behandeling"
-      },
-      "climatisation_timers_pending": {
-        "name": "Klimaattimer wijzigingen in behandeling"
-      },
-      "calibration_need_detected": {
-        "name": "Accukalibratie nodig"
-      },
-      "calibration_request_initial": {
-        "name": "Kalibratieverzoek"
-      },
-      "calibration_request_escalation_1": {
-        "name": "Kalibratieherinnering"
-      },
-      "calibration_request_escalation_2": {
-        "name": "Laatste kalibratieherinnering"
-      },
-      "calibration_request_method": {
-        "name": "Kalibratiemethode"
-      },
-      "calibration_failure": {
-        "name": "Kalibratiefout"
-      },
-      "calibration_failure_reason": {
-        "name": "Reden kalibratiefout"
-      },
-      "preferred_charge_mode": {
-        "name": "Voorkeurslaadmodus"
-      },
-      "last_refuel_quantity": {
-        "name": "Laatste tankbeurt hoeveelheid"
-      },
-      "last_refuel_cost": {
-        "name": "Laatste tankbeurt kosten"
-      },
-      "last_refuel_currency": {
-        "name": "Valuta laatste tankbeurt"
-      },
-      "last_refuel_fuel_type": {
-        "name": "Laatste brandstof"
-      },
-      "last_refuel_station": {
-        "name": "Laatste tankstation"
-      },
-      "last_refuel_at": {
-        "name": "Tijd laatste tankbeurt"
-      },
-      "parking_location": {
-        "name": "Parkeerlocatie"
-      },
-      "parking_cost": {
-        "name": "Parkeerkosten"
-      },
-      "parking_currency": {
-        "name": "Parkeervaluta"
-      },
-      "parking_started_at": {
-        "name": "Parkeren gestart"
-      },
-      "parking_ended_at": {
-        "name": "Parkeren beëindigd"
-      },
-      "reminder_technical_inspection": {
-        "name": "Inspectieherinnering"
-      },
-      "reminder_seasonal_tyre_change": {
-        "name": "Bandenwissel-herinnering"
-      },
-      "reminder_first_aid_kit": {
-        "name": "EHBO-kit herinnering"
-      },
-      "reminder_tyre_repair_kit": {
-        "name": "Bandenreparatieset-herinnering"
-      },
-      "brake_pads_prediction": {
-        "name": "Voorspelling remblokslijtage"
-      },
-      "exterior_color": {
-        "name": "Exterieurkleur"
-      },
-      "engine_power": {
-        "name": "Motorvermogen"
-      },
-      "engine_torque_nm": {
-        "name": "Koppel"
-      },
-      "engine_cylinders": {
-        "name": "Cilinders"
-      },
-      "engine_displacement_ccm": {
-        "name": "Cilinderinhoud"
-      },
-      "engine_code": {
-        "name": "Motorcode"
-      },
-      "fuel_type": {
-        "name": "Brandstoftype"
-      },
-      "data_captured_at": {
-        "name": "Gegevensstand"
-      },
-      "window_position_front_left": {
-        "name": "Raampositie linksvoor"
-      },
-      "window_position_front_right": {
-        "name": "Raampositie rechtsvoor"
-      },
-      "window_position_rear_left": {
-        "name": "Raampositie linksachter"
-      },
-      "window_position_rear_right": {
-        "name": "Raampositie rechtsachter"
-      },
-      "transmission": {
-        "name": "Transmissie"
-      },
-      "interior_color": {
-        "name": "Interieurkleur"
-      },
-      "drive_train": {
-        "name": "Aandrijving"
-      },
-      "csid": {
-        "name": "Klantenservice-ID"
-      },
-      "parked_since": {
-        "name": "Geparkeerd sinds"
-      },
-      "cloud_service_end_date": {
-        "name": "Einddatum clouddienst"
-      },
-      "last_trip_eco_score": {
-        "name": "Eco-score laatste rit"
-      },
-      "last_trip_intake_air_temp_c": {
-        "name": "Aanzuigluchttemperatuur laatste rit"
-      },
-      "trip_count": {
-        "name": "Geregistreerde ritten"
-      },
-      "score_points_total": {
-        "name": "Bestuurdersscorepunten"
-      },
-      "last_refuel_liters_added": {
-        "name": "Getankte hoeveelheid"
-      },
-      "last_refuel_tank_before_l": {
-        "name": "Tank vóór tanken"
-      },
-      "last_refuel_tank_after_l": {
-        "name": "Tank ná tanken"
-      },
-      "last_refuel_odometer_km": {
-        "name": "Kilometerstand bij tanken"
-      },
-      "data_request_created_at": {
-        "name": "Gegevensverzoek aangemaakt"
-      },
-      "last_snapshot_at": {
-        "name": "Laatste momentopname ontvangen"
-      },
-      "last_dataset_created_at": {
-        "name": "Portaalbestand aangemaakt"
-      },
-      "newer_empty_portal_files": {
-        "name": "Nieuwere lege portaalbestanden"
-      },
-      "last_no_data_at": {
-        "name": "Laatste polling zonder gegevens"
-      },
-      "no_data_count": {
-        "name": "Pollingen zonder gegevens"
-      },
-      "tpms_status": {
-        "name": "Bandenspanningscontrole",
-        "state": {
-          "measured": "Gemeten (per wiel)",
-          "indirect": "Indirect (geen drukwaarden)"
-        }
-      },
-      "readiness_software_update_status": {
-        "name": "Status software-update"
-      },
-      "connectivity_sunset_impact": {
-        "name": "Gevolg van de 2G/3G-uitschakeling"
-      },
-      "battery_capacity_spec_kwh": {
-        "name": "Accucapaciteit (specificatie)"
-      },
-      "max_charging_power_kw": {
-        "name": "Maximaal laadvermogen"
-      },
-      "short_term_avg_electric_consumption_kwh_100km": {
-        "name": "Kortetermijn gemiddeld elektriciteitsverbruik"
-      },
-      "engine_starts_count": {
-        "name": "Motorstarts"
-      },
-      "short_term_avg_fuel_consumption_l_100km": {
-        "name": "Gemiddeld brandstofverbruik (korte termijn)"
-      },
-      "heading": {
-        "name": "Rijrichting"
-      },
-      "battery_soc_charge_report": {
-        "name": "Accuniveau (laatste laadrapport)"
-      },
-      "alarm_reason": {
-        "name": "Alarmreden"
       },
       "companion_charge_mode": {
         "name": "Laadmodus",
@@ -1634,36 +401,6 @@
       "charging_location_5_timer_3_weekdays": {
         "name": "Laadlocatie 5 timer 3 weekdagen"
       },
-      "tyre_sensor_life_fl": {
-        "name": "Levensduur druksensor linksvoor"
-      },
-      "tyre_sensor_life_fr": {
-        "name": "Levensduur druksensor rechtsvoor"
-      },
-      "tyre_sensor_life_rl": {
-        "name": "Levensduur druksensor linksachter"
-      },
-      "tyre_sensor_life_rr": {
-        "name": "Levensduur druksensor rechtsachter"
-      },
-      "climate_humidity_pct": {
-        "name": "Luchtvochtigheid klimaatsensor"
-      },
-      "climate_power_w": {
-        "name": "Klimaatvermogen"
-      },
-      "hv_dc_charging_profile": {
-        "name": "DC-laadprofiel"
-      },
-      "hv_battery_warning": {
-        "name": "Waarschuwing HV-accu"
-      },
-      "hv_charging_signal_active": {
-        "name": "HV-laadsignaal"
-      },
-      "outside_temp_sensor_status": {
-        "name": "Status buitentemperatuursensor"
-      },
       "companion_addon_status": {
         "name": "Status van de ADB Bridge-add-on",
         "state": {
@@ -1679,20 +416,8 @@
       }
     },
     "binary_sensor": {
-      "mbb_two_way_available": {
-        "name": "MBB tweerichting beschikbaar"
-      },
       "doors_locked": {
         "name": "Deuren vergrendeld"
-      },
-      "doors_open": {
-        "name": "Deuren open"
-      },
-      "driver_braking_active": {
-        "name": "Bestuurder remt"
-      },
-      "windows_open": {
-        "name": "Ramen open"
       },
       "plug_connected": {
         "name": "Laadkabel aangesloten"
@@ -1703,50 +428,11 @@
       "climatisation_active": {
         "name": "Klimaatregeling actief"
       },
-      "is_driving": {
-        "name": "Onderweg"
-      },
-      "is_online": {
-        "name": "Voertuig bereikbaar"
-      },
-      "connector_locked": {
-        "name": "Laadstekker vergrendeld"
-      },
-      "trunk_locked": {
-        "name": "Kofferruimte vergrendeld"
-      },
-      "sunroof_open": {
-        "name": "Schuifdak"
-      },
       "window_heating_front": {
         "name": "Voorruit verwarming"
       },
-      "window_heating_back": {
-        "name": "Achterruit verwarming"
-      },
-      "lights_on": {
-        "name": "Lichten aan"
-      },
       "warning_active": {
         "name": "Voertuigwaarschuwing actief"
-      },
-      "warning_engine": {
-        "name": "Motorwaarschuwing"
-      },
-      "warning_oil": {
-        "name": "Oliepeilwaarschuwing"
-      },
-      "warning_tyre": {
-        "name": "Bandenspanning waarschuwing"
-      },
-      "warning_brakes": {
-        "name": "Remwaarschuwing"
-      },
-      "warning_12v_low": {
-        "name": "12V-accu zwak"
-      },
-      "ota_update_available": {
-        "name": "Software-update beschikbaar"
       },
       "battery_care_enabled": {
         "name": "Batterij-Zorg Actief"
@@ -1760,26 +446,8 @@
       "window_heating_enabled": {
         "name": "Ruitverwarming ingeschakeld"
       },
-      "air_conditioning_without_external_power": {
-        "name": "Airco zonder externe voeding"
-      },
-      "subscription_active": {
-        "name": "Abonnement actief"
-      },
       "ignition_on": {
         "name": "Contact"
-      },
-      "daily_power_budget_available": {
-        "name": "Dagelijks energiebudget beschikbaar"
-      },
-      "vehicle_at_saved_location": {
-        "name": "Op opgeslagen locatie"
-      },
-      "battery_protection_limit_on": {
-        "name": "12V-accubeveiliging"
-      },
-      "tire_pressure_warning": {
-        "name": "Bandenspanning-Waarschuwing"
       },
       "departure_timer_1_enabled": {
         "name": "Vertrektimer 1 Actief"
@@ -1799,183 +467,6 @@
       "departure_timer_3_repeat": {
         "name": "Vertrektimer 3 herhalen"
       },
-      "alarm_active": {
-        "name": "Alarm Actief"
-      },
-      "siren_active": {
-        "name": "Sirene Actief"
-      },
-      "camping_mode": {
-        "name": "Kampeermodus"
-      },
-      "oil_level_warning": {
-        "name": "Oliepeil"
-      },
-      "brake_fluid_warning": {
-        "name": "Remvloeistof"
-      },
-      "hibernation_mode": {
-        "name": "Slaapstand"
-      },
-      "hv_battery_consumption_overflow": {
-        "name": "Verbruiksteller omgelopen"
-      },
-      "safelock_active": {
-        "name": "Safelock actief"
-      },
-      "hv_battery_recuperation_overflow": {
-        "name": "Recuperatieteller omgelopen"
-      },
-      "seat_heating": {
-        "name": "Stoelverwarming"
-      },
-      "parking_light": {
-        "name": "Parkeerlicht"
-      },
-      "external_power": {
-        "name": "Externe voeding beschikbaar"
-      },
-      "battery_care": {
-        "name": "Batterijbeschermingsmodus"
-      },
-      "energy_flow": {
-        "name": "Energiestroom actief"
-      },
-      "area_alarm": {
-        "name": "Geofence-alarm"
-      },
-      "auto_release_ac_connector": {
-        "name": "Automatische ontgrendeling AC-connector"
-      },
-      "optimised_battery_use": {
-        "name": "Geoptimaliseerd batterijgebruik"
-      },
-      "sunroof_rear_closed": {
-        "name": "Schuifdak achter"
-      },
-      "roof_cover_closed": {
-        "name": "Cabriokap"
-      },
-      "permission_is_owner": {
-        "name": "Account is hoofdeigenaar"
-      },
-      "permission_can_command": {
-        "name": "Account kan opdrachten verzenden"
-      },
-      "external_power_available": {
-        "name": "Externe voeding beschikbaar"
-      },
-      "hood_open": {
-        "name": "Motorkap open"
-      },
-      "trunk_open": {
-        "name": "Kofferbak open"
-      },
-      "warning_inspection": {
-        "name": "Inspectie nodig"
-      },
-      "parking_brake_engaged": {
-        "name": "Parkeerrem"
-      },
-      "parking_light_left": {
-        "name": "Parkeerlicht (links)"
-      },
-      "parking_light_right": {
-        "name": "Parkeerlicht (rechts)"
-      },
-      "energy_flow_active": {
-        "name": "Energiestroom"
-      },
-      "battery_care_mode_active": {
-        "name": "Accuspaarmodus"
-      },
-      "bonnet_locked": {
-        "name": "Motorkap vergrendeld"
-      },
-      "closures_secured": {
-        "name": "Alle openingen beveiligd"
-      },
-      "service_hatch_open": {
-        "name": "Serviceluik open"
-      },
-      "spoiler_open": {
-        "name": "Spoiler uitgeklapt"
-      },
-      "oil_dipstick_active": {
-        "name": "Oliepeilstok actief"
-      },
-      "fuel_level_estimated": {
-        "name": "Brandstofniveau geschat"
-      },
-      "climatisation_at_unlock": {
-        "name": "Klimaatregeling bij ontgrendelen"
-      },
-      "mirror_heating_enabled": {
-        "name": "Spiegelverwarming"
-      },
-      "climate_zone_front_left_enabled": {
-        "name": "Klimaatzone linksvoor"
-      },
-      "climate_zone_front_right_enabled": {
-        "name": "Klimaatzone rechtsvoor"
-      },
-      "mirror_heating_active": {
-        "name": "Spiegelverwarming actief"
-      },
-      "climate_zone_active_front_left": {
-        "name": "Klimaatzone linksvoor actief"
-      },
-      "climate_zone_active_front_right": {
-        "name": "Klimaatzone rechtsvoor actief"
-      },
-      "climate_zone_active_rear_left": {
-        "name": "Klimaatzone linksachter actief"
-      },
-      "climate_zone_active_rear_right": {
-        "name": "Klimaatzone rechtsachter actief"
-      },
-      "abrp_data_changed": {
-        "name": "ABRP-gegevens gewijzigd"
-      },
-      "climatisation_without_hv_power": {
-        "name": "Klimaatregeling zonder externe stroom"
-      },
-      "door_front_left": {
-        "name": "Portier linksvoor"
-      },
-      "door_front_right": {
-        "name": "Portier rechtsvoor"
-      },
-      "door_rear_left": {
-        "name": "Portier linksachter"
-      },
-      "door_rear_right": {
-        "name": "Portier rechtsachter"
-      },
-      "door_trunk": {
-        "name": "Kofferbak"
-      },
-      "door_bonnet": {
-        "name": "Motorkap"
-      },
-      "light_left": {
-        "name": "Licht links"
-      },
-      "light_right": {
-        "name": "Licht rechts"
-      },
-      "window_front_left": {
-        "name": "Raam linksvoor"
-      },
-      "window_front_right": {
-        "name": "Raam rechtsvoor"
-      },
-      "window_rear_left": {
-        "name": "Raam linksachter"
-      },
-      "window_rear_right": {
-        "name": "Raam rechtsachter"
-      },
       "climate_zone_front_left": {
         "name": "Klimaatzone linksvoor"
       },
@@ -1991,32 +482,8 @@
       "climate_without_external_power": {
         "name": "Klimaat zonder externe voeding"
       },
-      "connection_active": {
-        "name": "Verbinding actief"
-      },
-      "daily_power_budget_warning": {
-        "name": "Waarschuwing dagelijks energiebudget"
-      },
-      "insufficient_battery_level_warning": {
-        "name": "Waarschuwing batterijniveau te laag"
-      },
-      "mandatory_consent_given": {
-        "name": "Verplichte toestemming gegeven"
-      },
-      "marketing_consent_given": {
-        "name": "Marketingtoestemming gegeven"
-      },
-      "workshop_mode": {
-        "name": "Werkplaatsmodus"
-      },
       "data_source": {
         "name": "Bron: {source}"
-      },
-      "data_stale": {
-        "name": "Gegevens verouderd"
-      },
-      "connect_contract_active": {
-        "name": "Connect-contract actief"
       },
       "charging_location_1_active": {
         "name": "Laadlocatie 1 actief"
@@ -2107,20 +574,11 @@
       },
       "charging_location_5_timer_3_enabled": {
         "name": "Laadlocatie 5 timer 3 ingeschakeld"
-      },
-      "trailer_connected": {
-        "name": "Aanhanger aangekoppeld"
       }
     },
     "switch": {
       "charging_switch": {
         "name": "Laden"
-      },
-      "ventilation_switch": {
-        "name": "Cabine-Ventilatie"
-      },
-      "aux_heating_switch": {
-        "name": "Standkachel (Webasto)"
       },
       "departure_timer_1_switch": {
         "name": "Vertrektimer 1"
@@ -2134,12 +592,6 @@
       "battery_care_switch": {
         "name": "Batterijbehoud"
       },
-      "camping_switch": {
-        "name": "Kampeermodus"
-      },
-      "auto_unlock_plug_switch": {
-        "name": "Laadstekker automatisch ontgrendelen"
-      },
       "climate_at_unlock_switch": {
         "name": "Klimaat bij ontgrendelen"
       },
@@ -2151,9 +603,6 @@
       },
       "climate_zone_front_right_switch": {
         "name": "Klimaatzone rechtsvoor"
-      },
-      "active_ventilation_switch": {
-        "name": "Actieve ventilatie"
       },
       "companion_read_charge_detail": {
         "name": "Laaddetails lezen"
@@ -2181,32 +630,8 @@
       }
     },
     "number": {
-      "target_soc_number": {
-        "name": "Laaddoel"
-      },
-      "climate_temp_number": {
-        "name": "Klimaat temperatuur"
-      },
       "target_soc": {
         "name": "Laaddoel"
-      },
-      "target_temperature": {
-        "name": "Klimaattemperatuur"
-      },
-      "min_soc": {
-        "name": "Minimum lading (PHEV)"
-      },
-      "max_charge_current": {
-        "name": "Max. laadstroom"
-      },
-      "auxheat_duration": {
-        "name": "Duur standkachel"
-      },
-      "auxheat_target_temp": {
-        "name": "Doeltemperatuur standkachel"
-      },
-      "battery_care_target": {
-        "name": "Doel batterijbehoud"
       },
       "scan_interval": {
         "name": "Pollinterval"
@@ -2255,26 +680,6 @@
         "name": "Locatie"
       }
     },
-    "select": {
-      "charge_mode_select": {
-        "name": "Laadmodus",
-        "state": {
-          "manual": "Handmatig",
-          "timer": "Timer",
-          "preferred_charging_times": "Voorkeurslaadtijden",
-          "only_own_current": "Alleen eigen stroom",
-          "immediate_discharging": "Nu ontladen",
-          "timer_charging_climatization": "Getimed laden met klimaatregeling"
-        }
-      },
-      "companion_climate_start_mode": {
-        "name": "Gewenste startmodus klimaatregeling",
-        "state": {
-          "air_conditioning": "Airconditioning",
-          "window_heating": "Alleen ruitverwarming"
-        }
-      }
-    },
     "time": {
       "departure_timer_1_time_set": {
         "name": "Vertrek-Timer 1 — Tijd"
@@ -2286,48 +691,9 @@
         "name": "Vertrek-Timer 3 — Tijd"
       }
     },
-    "image": {
-      "render_icon": {
-        "name": "3/4-aanzicht (icoon)"
-      },
-      "render_small": {
-        "name": "3/4-aanzicht (klein)"
-      },
-      "render_medium": {
-        "name": "3/4-aanzicht (middel)"
-      },
-      "render_side_sm": {
-        "name": "Zijaanzicht (klein)"
-      },
-      "render_side_lg": {
-        "name": "Zijaanzicht (groot)"
-      },
-      "render_angle_hd": {
-        "name": "3/4-aanzicht (HD)"
-      },
-      "render_angle_lg": {
-        "name": "3/4-aanzicht (groot)"
-      },
-      "vehicle_render": {
-        "name": "Voertuigrender"
-      }
-    },
     "lock": {
       "door_lock": {
         "name": "Deurslot"
-      }
-    },
-    "update": {
-      "software_update": {
-        "name": "Software-update"
-      }
-    },
-    "calendar": {
-      "charging_schedule": {
-        "name": "Laadschema"
-      },
-      "service": {
-        "name": "Serviceschema"
       }
     }
   },
@@ -2335,26 +701,12 @@
     "error_reporter_findings": {
       "title": "Foutmelder — {count} recente fout(en) bij {brand}",
       "description": "De Foutmelder heeft **{count}** recente integratiefout(en) voor {brand} vastgelegd.\n\nMelden helpt ons bugs te vinden die alleen op specifieke voertuigen of firmwareversies optreden.\n\n**1-klik rapport:**\n📤 Klik hieronder op **Meer info** om een vooraf ingevulde GitHub-issue te openen.\n\n**Voor Facebook / forum:** Instellingen → Apparaten → MyCupra Connect → Diagnose → Downloaden — het rapport is bijgevoegd, VINs en tokens gemaskeerd.\n\n_Privacy: VINs gemaskeerd, Bearer/JWT/UUID/e-mail-tokens uit berichten en tracebacks verwijderd. Geen referenties opgenomen._"
-    },
-    "stale_data": {
-      "title": "{car}: voertuiggegevens al {age} uur niet ververst",
-      "description": "De laatste gegevens die je auto doorgaf, zijn ongeveer **{age} uur geleden** vastgelegd, ook al blijft de integratie succesvol opvragen. Deze leeftijd is het vastleggingstijdstip van `{field}` (bron: {source}). Dat kan twee oorzaken hebben: misschien staat de auto gewoon geparkeerd en in slaapstand (normaal — je hoeft niets te doen), of de bron waaruit hij wordt uitgelezen levert geen verse metingen meer.\n\nDe waarden die je nu ziet zijn de laatst bekende, niet de actuele.\n\nControleer op de telefoon of de app zelf actuele waarden toont.\n\nDeze waarschuwing verdwijnt vanzelf zodra er een verse meting binnenkomt."
     }
   },
   "services": {
-    "unlock_trunk": {
-      "name": "Kofferbak ontgrendelen (Porsche, experimenteel)",
-      "description": "Ontgrendelt alleen de achterklep van de opgegeven Porsche — de deuren blijven vergrendeld. Alleen Porsche; andere merken weigeren de aanroep. Vereist de S-PIN. Experimenteel: afgeleid uit de My Porsche-app en nog niet geverifieerd op een echte auto.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN van het voertuig."
-        }
-      }
-    },
     "start_climate_control": {
-      "name": "Klimaatregeling starten (uitgebreid)",
-      "description": "Start het voorklimatiseren met individuele stoelverwarming, ruitverwarming, klimaatmodus en gedrag bij ontgrendeling. Alleen van toepassing op Audi en VW EU (CARIAD BFF). Andere merken vallen terug op de basisservice `start_climatisation`. Alle payload-velden behalve `device_id` zijn optioneel — weggelaten velden behouden de standaardwaarde van het merk.",
+      "name": "Klimaatregeling starten met temperatuur",
+      "description": "Start de voorklimatisering, eventueel met een doeltemperatuur.",
       "fields": {
         "device_id": {
           "name": "Voertuig",
@@ -2363,56 +715,6 @@
         "temp_c": {
           "name": "Doeltemperatuur (C)",
           "description": "Doeltemperatuur van de cabine in graden Celsius (15 tot 30, stap 0,5)."
-        },
-        "glass_heating": {
-          "name": "Ruitverwarming",
-          "description": "Schakel voorruit- en achterruitverwarming in naast het voorklimatiseren van de cabine."
-        },
-        "seat_fl": {
-          "name": "Stoelverwarming linksvoor",
-          "description": "Schakel stoelverwarming in op de linkervoorstoel."
-        },
-        "seat_fr": {
-          "name": "Stoelverwarming rechtsvoor",
-          "description": "Schakel stoelverwarming in op de rechtervoorstoel."
-        },
-        "seat_rl": {
-          "name": "Stoelverwarming linksachter",
-          "description": "Schakel stoelverwarming in op de linkerachterstoel."
-        },
-        "seat_rr": {
-          "name": "Stoelverwarming rechtsachter",
-          "description": "Schakel stoelverwarming in op de rechterachterstoel."
-        },
-        "climatisation_at_unlock": {
-          "name": "Klimaatregeling voortzetten na ontgrendelen",
-          "description": "Houd het voorklimatiseren actief nadat het voertuig is ontgrendeld."
-        },
-        "climatisation_mode": {
-          "name": "Klimatiseermodus",
-          "description": "Comfort (vol vermogen) of economy (verminderd vermogen, langere looptijd)."
-        }
-      }
-    },
-    "update_charging_settings": {
-      "name": "Laadinstellingen bijwerken (SEAT/CUPRA)",
-      "description": "Werk het SEAT/CUPRA-laadschema in één aanroep bij. Stelt een willekeurige combinatie in van doellaadtoestand, maximale AC-laadstroom en de vlag voor automatisch ontgrendelen wanneer opgeladen. Andere merken worden op het dispatch-niveau van de coördinator geweigerd.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN van het bij te werken voertuig."
-        },
-        "target_soc": {
-          "name": "Doellaadtoestand (%)",
-          "description": "Doellaadtoestand tussen 20 en 100 procent."
-        },
-        "max_charge_current": {
-          "name": "Maximale AC-laadstroom",
-          "description": "Backend-enum, maximum of gereduceerd."
-        },
-        "auto_unlock_charge": {
-          "name": "Stekker automatisch ontgrendelen wanneer volledig opgeladen",
-          "description": "Indien waar ontgrendelt de connector zichzelf zodra het opladen is voltooid."
         }
       }
     },
@@ -2427,104 +729,6 @@
         "action": {
           "name": "Actie",
           "description": "Welke actie moet worden verstuurd."
-        }
-      }
-    },
-    "open_app": {
-      "description": "Activeert het event `mycupra_connect_open_app` op de HA-eventbus met de payloadvelden `vin`, `brand`, `deeplink_url` en `action`, zodat een Lovelace-kaart de native mobiele app van het merk (myAudi, WeConnect, MyŠkoda, MySEAT, MyCUPRA, My Porsche of VW US) op het aanroepende apparaat kan openen. De integratie kan zelf geen URL's op een telefoon openen; de dashboardkaart is verantwoordelijk voor het navigeren naar `window.location.href = deeplink_url` op iOS / Android.",
-      "fields": {
-        "action": {
-          "description": "Optioneel padsegment dat aan de deeplink wordt toegevoegd zodat de merk-app direct naar een sectie navigeert. Standaard `open` opent de app op het startscherm.",
-          "name": "App-actie"
-        },
-        "vin": {
-          "description": "VIN van het voertuig waarvan de merk-app moet worden geopend.",
-          "name": "VIN"
-        }
-      },
-      "name": "Native merk-app openen (deeplink)"
-    },
-    "abrp_send": {
-      "name": "Telemetrie naar ABRP sturen",
-      "description": "Bouwt en stuurt de huidige telemetrie van het voertuig naar A Better Routeplanner.",
-      "fields": {
-        "device_id": {
-          "name": "Voertuig",
-          "description": "Het te uploaden voertuig (of gebruik VIN)."
-        },
-        "vin": {
-          "name": "VIN",
-          "description": "VIN van het voertuig (alternatief voor apparaat)."
-        },
-        "api_key": {
-          "name": "api_key overschrijven",
-          "description": "Optioneel. Vervangt de opgeslagen ontwikkelaarssleutel. Wordt nooit gelogd."
-        },
-        "token": {
-          "name": "token overschrijven",
-          "description": "Optioneel. Vervangt het opgeslagen voertuigtoken. Wordt nooit gelogd."
-        }
-      }
-    },
-    "set_location_target_soc": {
-      "name": "Laaddoel per locatie instellen",
-      "description": "Stelt het laaddoel van een specifiek laadprofiel in (Škoda, locatiegebonden).",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN van het voertuig."
-        },
-        "profile_id": {
-          "name": "Profiel-ID",
-          "description": "ID van het laadprofiel (uit de laadprofielen-sensor)."
-        },
-        "target": {
-          "name": "Laaddoel (%)",
-          "description": "Laaddoel tussen 20 en 100 procent."
-        }
-      }
-    },
-    "set_seat_heating": {
-      "name": "Stoelverwarming instellen",
-      "description": "Schakelt de stoelverwarming per stoel (Škoda). Alleen de opgegeven stoelen veranderen.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN van het voertuig."
-        },
-        "front_left": {
-          "name": "Linksvoor"
-        },
-        "front_right": {
-          "name": "Rechtsvoor"
-        },
-        "rear_left": {
-          "name": "Linksachter"
-        },
-        "rear_right": {
-          "name": "Rechtsachter"
-        }
-      }
-    },
-    "ask_assistant": {
-      "name": "De Škoda AI-assistent vragen (Laura)",
-      "description": "Stuur een vrije-tekstprompt naar de MyŠkoda AI-assistent \"Laura\" (alleen Škoda) en krijg het antwoord via response_variable (summary = antwoordtekst, session_id voor vervolgvragen). Alleen adviserend — routeplanning + productvragen, geen voertuigbesturing.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN van het account."
-        },
-        "prompt": {
-          "name": "Vraag / prompt",
-          "description": "Vrije tekst voor de assistent."
-        },
-        "timezone": {
-          "name": "Tijdzone",
-          "description": "Optioneel (IANA, bijv. Europe/Zurich). Standaard de HA-systeemtijdzone."
-        },
-        "session_id": {
-          "name": "Sessie-ID",
-          "description": "Optioneel. Uit een vorig antwoord, om dezelfde context voort te zetten."
         }
       }
     }
@@ -2544,15 +748,6 @@
     },
     "spin_required": {
       "message": "S-PIN is vereist voor deze actie. Configureer het onder Instellingen → Apparaten en diensten → MyCupra Connect → Configureren."
-    },
-    "feature_not_supported": {
-      "message": "De functie {feature} wordt niet ondersteund door uw voertuig of de huidige API-client. De actie is niet verzonden."
-    },
-    "wake_budget_exhausted": {
-      "message": "Dagelijkse wake-up budget op ({count}/{budget}). Om de 12V-accu te beschermen worden er geen verdere wake-ups verzonden tot middernacht UTC."
-    },
-    "wake_cooldown_active": {
-      "message": "Wake-up cooldown actief ({remaining_s}s resterend). Om de 12V-accu te beschermen zijn wake-ups beperkt tot één elke {cooldown_min} minuten per voertuig."
     },
     "read_only_mode_active": {
       "message": "Alleen-lezen modus is ingeschakeld in de integratie-opties. Schakel het uit onder Instellingen → Apparaten en diensten → MyCupra Connect → Configureren om voertuigcommando's te verzenden."
@@ -2582,14 +777,8 @@
         "stop_climatisation": "Klimatisering stoppen",
         "start_charging": "Opladen starten",
         "stop_charging": "Opladen stoppen",
-        "flash_lights": "Lichten laten knipperen",
         "start_window_heating": "Ruitverwarming starten",
-        "stop_window_heating": "Ruitverwarming stoppen",
-        "wake_vehicle": "Voertuig wekken",
-        "start_aux_heating": "Standkachel starten",
-        "stop_aux_heating": "Standkachel stoppen",
-        "start_ventilation": "Ventilatie starten",
-        "stop_ventilation": "Ventilatie stoppen"
+        "stop_window_heating": "Ruitverwarming stoppen"
       }
     }
   },

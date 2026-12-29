@@ -8,20 +8,17 @@ import pytest
 
 from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 from custom_components.mycupra_connect.const import (
-    CONF_BRAND, CONF_USERNAME, CONF_PASSWORD, CONF_SPIN, CONF_SCAN_INTERVAL,
+    CONF_BRAND, CONF_SCAN_INTERVAL,
 )
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
-def _make_entry(brand="audi", username="test@test.de", password="pw", spin="1234"):
+def _make_entry(brand="cupra"):
     entry = MagicMock()
     entry.entry_id = "test_entry_1"
     entry.data = {
         CONF_BRAND: brand,
-        CONF_USERNAME: username,
-        CONF_PASSWORD: password,
-        CONF_SPIN: spin,
         CONF_SCAN_INTERVAL: 15,
     }
     return entry
@@ -136,8 +133,7 @@ class TestEnrich:
         coord.hass = MagicMock()
         coord.hass.async_add_executor_job = AsyncMock(return_value=None)
         coord.entry = MagicMock()
-        coord.entry.data = {"brand": "audi", "username": "t@t.com",
-                            "password": "x", "spin": "", "update_interval": 300}
+        coord.entry.data = {"brand": "cupra"}
         coord._vehicles_lock = __import__("threading").Lock()
         coord._cariad_client = MagicMock()
         coord._was_available = True
@@ -154,30 +150,6 @@ class TestEnrich:
         assert isinstance(result["last_updated_at"], datetime)
         assert result["last_updated_at"].tzinfo == timezone.utc
 
-    def test_vehicle_state_parked_default(self):
-        import asyncio
-        coord = self._make_coord()
-        data = {"is_online": True, "is_driving": False, "is_charging": False,
-                "latitude": None, "longitude": None}
-        result = asyncio.run(coord._enrich(data))
-        assert result["vehicle_state"] == "PARKED"
-
-    def test_vehicle_state_offline(self):
-        import asyncio
-        coord = self._make_coord()
-        data = {"is_online": False, "latitude": None, "longitude": None}
-        result = asyncio.run(coord._enrich(data))
-        assert result["vehicle_state"] == "OFFLINE"
-
-    def test_vehicle_state_charging(self):
-        import asyncio
-        coord = self._make_coord()
-        data = {"is_online": True, "is_driving": False, "is_charging": True,
-                "plug_connected": True,  # must be True for is_charging to hold
-                "latitude": None, "longitude": None}
-        result = asyncio.run(coord._enrich(data))
-        assert result["vehicle_state"] == "CHARGING"
-
     def test_unknown_plug_does_not_cancel_a_companion_charging_session(self):
         """Fix #32 resets is_charging only on a KNOWN disconnect on a companion
         entry. The companion (ADB) channel never sees the plug, so
@@ -192,34 +164,6 @@ class TestEnrich:
         data = {"is_online": True, "is_driving": False, "is_charging": True,
                 "plug_connected": False, "latitude": None, "longitude": None}
         assert asyncio.run(coord._enrich(data))["is_charging"] is False
-
-    def test_vehicle_state_unknown_online_is_not_offline(self):
-        """#923: is_online=None means UNKNOWN, not offline. The vw.de authproxy
-        and EU-Data-Act channels never set is_online, and to_dict()/asdict keeps
-        the key present as None — the old `not is_online` test read that as falsy
-        and stamped OFFLINE on cars that were answering reads. Unknown online
-        must NOT become OFFLINE.
-
-        Amended for discussion #1415. The second assertion used to be
-        ``is None  # unknown, not fabricated``, with this same fixture — but the
-        fixture says ``is_driving: False, is_charging: False``, and the portal
-        sends both of those AFFIRMATIVELY (measured: it writes is_driving
-        True/False and is_charging from the charging state, and never writes
-        is_online at all). So the data here is not "no driving/charging signal";
-        it is the feed stating that the car is doing neither. Reading that as
-        "unknown" left the Vehicle Status sensor permanently blank on every
-        portal-fed car of every brand.
-
-        The #923 guarantee is unchanged and still asserted: unknown online is
-        not OFFLINE. The genuine no-signal case moved to its own test below,
-        where it keeps the never-fabricate rule."""
-        import asyncio
-        coord = self._make_coord()
-        data = {"is_online": None, "is_driving": False, "is_charging": False,
-                "latitude": None, "longitude": None}
-        result = asyncio.run(coord._enrich(data))
-        assert result.get("vehicle_state") != "OFFLINE"
-        assert result.get("vehicle_state") == "PARKED"
 
     def test_vehicle_state_stays_unknown_when_nothing_is_known(self):
         """The never-fabricate rule, in the case it is actually about.
@@ -253,17 +197,6 @@ class TestEnrich:
                 f"{result.get('vehicle_state')!r}"
             )
 
-    def test_vehicle_state_unknown_online_still_derives_charging(self):
-        """An active charging signal wins even when is_online is unknown, so an
-        EV on the authproxy channel still reads CHARGING rather than unknown."""
-        import asyncio
-        coord = self._make_coord()
-        data = {"is_online": None, "is_driving": False, "is_charging": True,
-                "plug_connected": True,
-                "latitude": None, "longitude": None}
-        result = asyncio.run(coord._enrich(data))
-        assert result["vehicle_state"] == "CHARGING"
-
     def test_existing_vehicle_state_preserved(self):
         """Client-set vehicle_state must not be overwritten."""
         import asyncio
@@ -271,68 +204,6 @@ class TestEnrich:
         data = {"vehicle_state": "DRIVING", "latitude": None, "longitude": None}
         result = asyncio.run(coord._enrich(data))
         assert result["vehicle_state"] == "DRIVING"
-
-    def test_geocoding_off_by_default(self):
-        """v1.8.0: reverse geocoding is opt-in. Without explicit opt-in,
-        the geocoder must NOT be called even when GPS is available (#60)."""
-        import asyncio
-        from unittest.mock import AsyncMock, patch
-        coord = self._make_coord()
-        # Real dict so opt-in flag check returns False (MagicMock truthiness off).
-        coord.entry.options = {}
-        coord.entry.data = {"brand": "audi"}
-        with patch.object(coord, "_reverse_geocode", new=AsyncMock()) as mock_geo:
-            data = {"latitude": 48.1351, "longitude": 11.5820, "parking_address": None}
-            asyncio.run(coord._enrich(data))
-            mock_geo.assert_not_called()
-
-    def test_geocoding_skipped_when_address_already_set(self):
-        """If client already set parking_address, don't call geocoder
-        even when opt-in is enabled."""
-        import asyncio
-        from unittest.mock import AsyncMock, patch
-        coord = self._make_coord()
-        coord.entry.options = {"enable_reverse_geocoding": True}
-        coord.entry.data = {"brand": "audi"}
-        with patch.object(coord, "_reverse_geocode", new=AsyncMock()) as mock_geo:
-            data = {"latitude": 48.1, "longitude": 11.5,
-                    "parking_address": "Existierende Straße 1, München"}
-            asyncio.run(coord._enrich(data))
-            mock_geo.assert_not_called()
-
-    def test_geocoding_called_when_opted_in_and_gps_available(self):
-        """When user opts in and lat/lon present, _reverse_geocode is called."""
-        import asyncio
-        from unittest.mock import AsyncMock, patch
-        coord = self._make_coord()
-        coord.entry.options = {"enable_reverse_geocoding": True}
-        coord.entry.data = {"brand": "audi"}
-        mock_geo = AsyncMock(
-            return_value={"address": "Teststraße 1, München", "city": "München"}
-        )
-        with patch.object(coord, "_reverse_geocode", new=mock_geo):
-            data = {"latitude": 48.1351, "longitude": 11.5820, "parking_address": None}
-            result = asyncio.run(coord._enrich(data))
-            mock_geo.assert_called_once()
-            assert result["parking_address"] == "Teststraße 1, München"
-            assert result["parking_city"] == "München"
-
-    def test_geocoding_failure_does_not_crash(self):
-        """Geocoding exception → silently ignored, address stays None."""
-        import asyncio
-        from unittest.mock import AsyncMock, patch
-        coord = self._make_coord()
-        coord.entry.options = {"enable_reverse_geocoding": True}
-        coord.entry.data = {"brand": "audi"}
-        with patch.object(
-            coord,
-            "_reverse_geocode",
-            new=AsyncMock(side_effect=Exception("Network error")),
-        ):
-            data = {"latitude": 48.1, "longitude": 11.5, "parking_address": None}
-            result = asyncio.run(coord._enrich(data))
-            assert result.get("parking_address") is None  # no crash, address stays None
-
 
 # ── Fix #917: charging sensors return 0 when plugged but not charging ───────
 
@@ -405,10 +276,10 @@ class TestChargingRateZeroFix:
         })
         assert sensor.native_value == 0
 
-    def test_actual_charge_rate_zeroed_when_stale_after_stop(self):
-        """#1090 also covers the CARIAD-BFF actual_charge_rate_kw sensor."""
-        sensor = self._make_sensor("actual_charge_rate_kw", {
-            "actual_charge_rate_kw": 11.0,  # stale
+    def test_charging_rate_kept_during_conservation(self):
+        """#1090 — conservation charging is real charging, so the rate stays."""
+        sensor = self._make_sensor("charging_rate_kmh", {
+            "charging_rate_kmh": 11.0,  # stale
             "plug_connected": True,
             "is_charging": False,
             "charging_state": "chargePurposeReachedAndConservation",

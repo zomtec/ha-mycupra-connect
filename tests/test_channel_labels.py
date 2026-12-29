@@ -18,7 +18,7 @@ from custom_components.mycupra_connect.const import BRANDS
 class TestDisplayName:
     def test_channel_tokens_are_friendly(self) -> None:
         assert channel_display_name("companion_adb") == "Companion app (ADB)"
-        assert channel_display_name("drivepulse") == "DrivePulse (OBD)"
+        assert channel_display_name("companion_relay") == "Companion app (relay)"
 
     def test_brand_tokens_reuse_setup_labels(self) -> None:
         # a brand slug shows exactly the name from the setup dialog
@@ -35,9 +35,9 @@ class TestDisplayName:
 
 class TestOverview:
     def test_multi_channel_join_is_friendly(self) -> None:
-        display, labels = channels_overview("companion_adb+drivepulse")
-        assert display == "Companion app (ADB) + DrivePulse (OBD)"
-        assert labels == ["Companion app (ADB)", "DrivePulse (OBD)"]
+        display, labels = channels_overview("companion_adb+companion_relay")
+        assert display == "Companion app (ADB) + Companion app (relay)"
+        assert labels == ["Companion app (ADB)", "Companion app (relay)"]
 
     def test_dedup_on_mapped_label(self) -> None:
         # two tokens that map to the same friendly label collapse to one entry
@@ -53,6 +53,6 @@ class TestOverview:
         assert channels_overview("") == (None, [])
 
     def test_order_follows_sorted_raw_join(self) -> None:
-        # merge_channels emits a sorted token join; the display preserves it
-        display, _ = channels_overview("companion_adb+cupra+drivepulse")
-        assert display == f"Companion app (ADB) + {BRANDS['cupra']} + DrivePulse (OBD)"
+        # the display preserves the order of the tokens
+        display, _ = channels_overview("companion_adb+companion_relay+cupra")
+        assert display == f"Companion app (ADB) + Companion app (relay) + {BRANDS['cupra']}"

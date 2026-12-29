@@ -19,14 +19,9 @@ VEH = {
 }
 
 
-def test_csid_is_redacted() -> None:
-    assert _scrub(VEH)["csid"] == "**REDACTED**"
-
-
 def test_field_meta_maps_keep_their_channel_and_time() -> None:
     out = _scrub(VEH)
     assert out["field_sources"] == VEH["field_sources"]
-    assert out["field_captured_ts"] == VEH["field_captured_ts"]
 
 
 def test_the_coordinates_themselves_stay_redacted() -> None:

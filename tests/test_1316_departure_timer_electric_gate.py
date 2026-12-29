@@ -42,8 +42,6 @@ def _coord(vehicle: dict) -> Any:
     c.vehicles = {VIN: vehicle}
     c.data = c.vehicles
     c.is_read_only = MagicMock(return_value=False)
-    c.read_capability_hidden = MagicMock(return_value=False)
-    c.command_capability_supported = MagicMock(return_value=None)
     c.command_method_available = MagicMock(return_value=False)
     c.async_add_listener = MagicMock(return_value=lambda: None)
     return c

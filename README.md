@@ -16,7 +16,7 @@ This is an independent community project. It is not affiliated with, endorsed by
 
 Based on **VW Group Connect** (`vag_connect`) by **@its-me-prash** — https://github.com/its-me-prash/vwgroup-connect-ha
 
-This repository is a modified version, forked at 5.18.0b3 and changed since December 2026. The cloud channels of the original and its other brands are removed. The [changelog](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CHANGELOG.md) and the [contributors](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CONTRIBUTORS.md) of the original are in its repository.
+This repository is a modified version, forked at 5.18.0b3 and changed since December 2026. The cloud channels of the original, its other brands and its links to third-party services are removed. The [changelog](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CHANGELOG.md) and the [contributors](https://github.com/its-me-prash/vwgroup-connect-ha/blob/main/CONTRIBUTORS.md) of the original are in its repository.
 
 Please report problems with this version [here](https://github.com/zomtec/ha-mycupra-connect/issues), not to the original project.
 

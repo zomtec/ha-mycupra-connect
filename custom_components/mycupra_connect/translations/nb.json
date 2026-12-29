@@ -61,61 +61,19 @@
         "title": "MyCupra Connect — innstillinger",
         "data": {
           "scan_interval": "Oppdateringsintervall",
-          "battery_nominal_kwh": "Nominell batterikapasitet (kWh, for helsetilstand)",
           "stale_threshold_hours": "Data utdatert etter (timer)",
-          "enable_reverse_geocoding": "Omvendt geokoding (parkeringsadresse)",
           "read_only_mode": "Skrivebeskyttet modus",
           "companion_wake_sleep": "Companion: vekk skjermen ved henting, sov etterpå",
           "companion_close_app": "Companion: lukk bil-appen etter hver avlesning",
           "hide_empty_entities": "Skjul entiteter uten data",
-          "link_obd_source": "Koble en bil til en lokal OBD-kilde (DrivePulse)",
-          "remove_obd_source": "Fjern alle koblinger til lokale OBD-kilder",
-          "abrp_enable": "Aktiver ABRP-telemetripush",
-          "abrp_api_key": "ABRP api_key (utviklernøkkel)",
-          "abrp_user_token": "ABRP-token (per kjøretøy)",
-          "auto_utility_meters": "Opprett månedlige målere automatisk (ladet energi, kilometerstand)",
-          "spritmonitor_setup": "Sett opp ladelogg på Spritmonitor.de",
           "companion_pair": "Par den ekstra telefonen med tillegget"
         },
         "data_description": {
-          "stale_threshold_hours": "Hvor gammelt bilens eget registreringstidspunkt kan bli før «Data utdatert» og portalstatusen «Utdatert» slår inn. Standard er 24 timer, område 1 til 168. Aldri under 8 oppdateringsintervaller. Reparasjonsmeldingen om utdaterte data beholder sin egen nedre grense på 72 timer, så en lavere verdi utløser den ikke tidligere.",
+          "stale_threshold_hours": "Hvor lenge en verdi kan beholdes fra en tidligere avlesning før den merkes som utdatert (attributtet carried_stale). Standard 24 timer, område 1 til 168. Den er aldri kortere enn 8 oppdateringsintervaller.",
           "scan_interval": "Hvor ofte appen leses av (minutter, 5–240).",
-          "enable_reverse_geocoding": "Sender parkerings-GPS til OpenStreetMap Nominatim for å finne gate/by. Av som standard av personvernhensyn.",
           "read_only_mode": "Når aktivert opprettes kun statussensorer — ingen brytere, knapper, låser, klima eller glidebrytere som sender kommandoer. Nyttig hvis du vil ha kjøretøytelemetri uten risiko for utilsiktet utløsing. Last inn integrasjonen på nytt etter endring.",
           "companion_wake_sleep": "Kun for Companion (ADB). Vekker telefonskjermen før hver henting og lar den sovne igjen etterpå, slik at en låst eller sovende telefon viser appen under avlesningen uten at skjermen står på hele tiden. Av som standard. Last inn på nytt etter endring.",
-          "companion_close_app": "Kun Companion (ADB). Tvangsstopper (lukker) bil-appen etter hver avspørring, slik at neste avlesning starter den på nytt i stedet for å lese en skjerm appen har latt bli liggende i buffer. Hjelper på enheter der appen fryser verdiene sine mellom avlesninger. Av som standard — en kald omstart er tregere. Last inn på nytt etter endring.",
-          "abrp_enable": "Send sanntidstelemetri til A Better Routeplanner. Trenger både en api_key og et token per kjøretøy nedenfor. Av = ingen utgående kall.",
-          "abrp_api_key": "En utvikler-/partnernøkkel du registrerer hos iternio (vi leverer ingen). Identifiserer integrasjonen. Logges aldri.",
-          "abrp_user_token": "«Generic»-tokenet fra ABRP-appen: Innstillinger -> bilen din -> Live Data. Logges aldri.",
-          "auto_utility_meters": "Av som standard. Når den er på, oppretter integrasjonen Home Assistant utility_meter-hjelpere som summerer ladet energi og kilometerstand per kalendermåned, én per kjøretøy. Bryteren vises bare når en matchende kildesensor allerede finnes. Dette er permanente hjelpere: å slå det av igjen stopper at nye opprettes, men sletter ikke de som allerede er laget – fjern dem under Innstillinger → Enheter og tjenester → Hjelpere.",
-          "spritmonitor_setup": "Fører hver avsluttede lading inn som en oppføring i loggboken til kjøretøyet ditt på Spritmonitor.de. Ingenting sendes før du i de neste trinnene velger et Spritmonitor-kjøretøy for en bil."
-        }
-      },
-      "link_obd_source": {
-        "title": "Koble en bil til en lokal OBD-kilde",
-        "description": "Koble en av bilene dine til en lokal OBD-enhet, foreløpig fra DrivePulse-integrasjonen. Verdiene fyller bare hull (drivstoffnivå, ladenivå, rekkevidde, 12 V-batteri) og kan erstatte en eldre drivstoffverdi fra dataportalen. Enheten kjenner ikke VIN-en din, så du må velge bilen selv. Velger du feil bil, vises verdiene til en annen bil.",
-        "data": {
-          "vehicle": "Bil",
-          "obd_device": "OBD-enhet"
-        }
-      },
-      "spritmonitor": {
-        "title": "Ladelogg på Spritmonitor.de",
-        "description": "Skriv inn et API-token fra Spritmonitor.de (Change password → API Access Tokens → Create new token). La feltet stå tomt for å stoppe sendingen for alle biler.\n\nSendes for hver avsluttede lading: dato, kilometerstand, energi i kWh, ladenivå ved slutten, ladetid og AC/DC. Ingen posisjon og intet VIN.",
-        "data": {
-          "spritmonitor_token": "API-token"
-        }
-      },
-      "spritmonitor_vehicle": {
-        "title": "Ladelogg på Spritmonitor.de: kjøretøy",
-        "description": "Velg en bil og Spritmonitor-kjøretøyet som ladingene føres inn i. Sendingen starter med neste lading; tidligere ladinger sendes ikke. Åpne dette trinnet igjen for en annen bil.",
-        "data": {
-          "vehicle": "Bil",
-          "spritmonitor_send": "Send ladingene til denne bilen",
-          "spritmonitor_vehicle": "Spritmonitor-kjøretøy"
-        },
-        "data_description": {
-          "spritmonitor_vehicle": "Bare kjøretøy med en strømtank vises. Angi kjøretøyets batterikapasitet på Spritmonitor.de (Edit vehicle → Battery capacity), ellers lagres ladinger uten ladenivå."
+          "companion_close_app": "Kun Companion (ADB). Tvangsstopper (lukker) bil-appen etter hver avspørring, slik at neste avlesning starter den på nytt i stedet for å lese en skjerm appen har latt bli liggende i buffer. Hjelper på enheter der appen fryser verdiene sine mellom avlesninger. Av som standard — en kald omstart er tregere. Last inn på nytt etter endring."
         }
       },
       "companion_pair": {
@@ -128,13 +86,6 @@
       }
     },
     "error": {
-      "no_obd_source": "Fant ingen enhet fra DrivePulse-integrasjonen. Sett opp DrivePulse først, og prøv igjen.",
-      "obd_device_in_use": "Denne enheten er allerede koblet til en annen bil. Fjern den koblingen først, eller velg en annen enhet.",
-      "abrp_credentials_required": "For å aktivere ABRP må du skrive inn både api_key og token per kjøretøy.",
-      "spritmonitor_token_refused": "Spritmonitor.de godtok ikke dette API-tokenet.",
-      "spritmonitor_app_refused": "Spritmonitor.de avviste denne versjonen av MyCupra Connect. Oppdater integrasjonen.",
-      "spritmonitor_no_tank": "Spritmonitor.de-kontoen din har ikke noe kjøretøy med strømtank. Legg til kjøretøyet der først, med drivstoffet Electricity.",
-      "spritmonitor_unreachable": "Kunne ikke nå Spritmonitor.de. Prøv igjen.",
       "companion_pair_code_invalid": "Paringskoden må være nøyaktig seks sifre.",
       "companion_pair_address_invalid": "Paringsadressen må være en IPv4-adresse med port, for eksempel 192.168.1.9:37215.",
       "companion_pair_failed": "Paringen mislyktes. Kontroller at telefonens paringsskjerm er åpen med en ny kode, at det ikke allerede er koblet til en telefon, og at ADB Bridge-tillegget er oppdatert. Statussensoren for tillegget viser mer."
@@ -157,9 +108,6 @@
       "combustion_range_km": {
         "name": "Drivstoffrekkevidde"
       },
-      "total_range_km": {
-        "name": "Total rekkevidde"
-      },
       "odometer_km": {
         "name": "Kilometerstand"
       },
@@ -173,28 +121,6 @@
           "disconnected": "Frakoblet"
         }
       },
-      "portal_health": {
-        "name": "Portalfeed-tilstand",
-        "state": {
-          "ok": "Live",
-          "waiting_for_portal_data": "Venter på portaldata",
-          "empty_snapshots": "Tomme øyeblikksbilder",
-          "delivery_not_ready": "Levering ikke klar",
-          "portal_error": "Portalfeil",
-          "stale": "Foreldet"
-        }
-      },
-      "minutes_since_last_snapshot": {
-        "name": "Minutter siden siste øyeblikksbilde"
-      },
-      "historical_export_state": {
-        "name": "Historisk eksport",
-        "state": {
-          "pending": "Forespurt — forberedes",
-          "done": "Levert",
-          "timed_out": "Tidsavbrudd"
-        }
-      },
       "target_soc": {
         "name": "Lademål"
       },
@@ -204,20 +130,8 @@
       "charging_rate_kmh": {
         "name": "Ladehastighet"
       },
-      "charge_complete_eta": {
-        "name": "Lading ferdig innen"
-      },
-      "charging_type": {
-        "name": "Ladetype"
-      },
       "climatisation_state": {
         "name": "Klimaanlegg"
-      },
-      "auxiliary_heating_status": {
-        "name": "Status for tilleggsvarme"
-      },
-      "auxiliary_heating_remaining_min": {
-        "name": "Tilleggsvarme gjenstår"
       },
       "target_temperature": {
         "name": "Måltemperatur"
@@ -228,134 +142,14 @@
       "service_km": {
         "name": "Neste service"
       },
-      "service_due_at": {
-        "name": "Servicedato"
-      },
       "service_due_in_days": {
         "name": "Service om"
       },
       "oil_service_km": {
         "name": "Neste oljeskift"
       },
-      "oil_service_at": {
-        "name": "Oljeskiftdato"
-      },
       "oil_service_due_in_days": {
         "name": "Oljeskift om"
-      },
-      "lights_count": {
-        "name": "Lys på (antall)"
-      },
-      "max_charge_current_a": {
-        "name": "Maks. ladestrøm"
-      },
-      "vehicle_state": {
-        "name": "Kjøretøystatus"
-      },
-      "connection_state": {
-        "name": "Tilkoblingsstatus"
-      },
-      "parking_address": {
-        "name": "Parkert ved"
-      },
-      "parking_city": {
-        "name": "Parkert i"
-      },
-      "battery_temp": {
-        "name": "Batteritemperatur"
-      },
-      "voltage_12v": {
-        "name": "12V-batteri"
-      },
-      "battery_12v_soc_pct": {
-        "name": "12V-batteriets ladning"
-      },
-      "battery_12v_temperature_c": {
-        "name": "12V-batteriets temperatur"
-      },
-      "battery_12v_health_pct": {
-        "name": "12V-batteriets tilstand"
-      },
-      "battery_12v_current_a": {
-        "name": "12V-batteriets strøm"
-      },
-      "battery_12v_resistance_mohm": {
-        "name": "12V-batteriets indre motstand"
-      },
-      "battery_12v_resistance_reference_mohm": {
-        "name": "12V-batteriets indre motstand (referanseverdi)"
-      },
-      "battery_12v_power_health_pct": {
-        "name": "12V-batteriets effekttilstand"
-      },
-      "battery_12v_taught_capacity_ah": {
-        "name": "12V-batteriets innlærte kapasitet"
-      },
-      "outside_humidity_pct": {
-        "name": "Luftfuktighet ute"
-      },
-      "outside_dew_point_c": {
-        "name": "Duggpunkt ute"
-      },
-      "hv_cell_voltage_max_mv": {
-        "name": "Cellespenning (maks.)"
-      },
-      "hv_cell_voltage_min_mv": {
-        "name": "Cellespenning (min.)"
-      },
-      "hv_battery_coolant_return_temp_c": {
-        "name": "Returtemperatur batterikjølevæske"
-      },
-      "hv_battery_capacity_ah": {
-        "name": "Batterikapasitet"
-      },
-      "hv_battery_recuperation_kwh": {
-        "name": "Gjenvunnet energi"
-      },
-      "hv_battery_pack_voltage_v": {
-        "name": "Batterispenning"
-      },
-      "hv_battery_current_a": {
-        "name": "HV-batteriets strøm"
-      },
-      "hv_battery_consumption_kwh": {
-        "name": "HV-batteriets energiforbruk"
-      },
-      "hv_battery_coolant_feed_temp_c": {
-        "name": "HV-batteriets turtemperatur"
-      },
-      "hv_coolant_temp_c": {
-        "name": "HV-kjølevæsketemperatur"
-      },
-      "hv_sac_temperature_c": {
-        "name": "HV SAC-temperatur"
-      },
-      "hv_coolant_pump_flow_lpm": {
-        "name": "HV-kjølevæskepumpens strømning"
-      },
-      "climate_blower_target_v": {
-        "name": "Klimaviftens målspenning"
-      },
-      "hv_battery_valve_1_state": {
-        "name": "HV-batteriets kjølevæskeventil 1"
-      },
-      "hv_battery_valve_2_state": {
-        "name": "HV-batteriets kjølevæskeventil 2"
-      },
-      "hv_cell_voltage_max_location": {
-        "name": "Plassering av høyeste celle"
-      },
-      "hv_cell_voltage_min_location": {
-        "name": "Plassering av laveste celle"
-      },
-      "hv_battery_temp_max_location": {
-        "name": "Plassering av varmeste sensor"
-      },
-      "hv_battery_temp_min_location": {
-        "name": "Plassering av kaldeste sensor"
-      },
-      "climate_heatpump_state": {
-        "name": "Klima og varmepumpe"
       },
       "last_trip_distance_km": {
         "name": "Siste tur, distanse"
@@ -387,60 +181,6 @@
       "companion_long_trip_avg_electric_consumption_kwh_100km": {
         "name": "Siste langtur, gjennomsnittlig strømforbruk"
       },
-      "software_version": {
-        "name": "Programvareversjon"
-      },
-      "total_charged_energy_kwh": {
-        "name": "Total ladet energi"
-      },
-      "last_charging_session_kwh": {
-        "name": "Siste ladeøkt, energi"
-      },
-      "last_charging_session_duration_min": {
-        "name": "Siste ladeøkt, varighet"
-      },
-      "last_charging_session_start": {
-        "name": "Siste ladeøkt, start"
-      },
-      "last_charging_session_current_type": {
-        "name": "Siste ladeøkt, strømtype"
-      },
-      "last_charging_power_curve_points": {
-        "name": "Siste ladeøkt, effektkurvepunkter"
-      },
-      "active_charging_profile_name": {
-        "name": "Aktiv ladeprofil"
-      },
-      "active_charging_profile_target_soc_pct": {
-        "name": "Aktiv profil — lademål"
-      },
-      "next_charging_time": {
-        "name": "Neste ladetid"
-      },
-      "eu_data_act_profile_current": {
-        "name": "Ladeprofilenes strømmoduser (EU Data Act)"
-      },
-      "eu_data_act_profiles": {
-        "name": "Ladeprofildetaljer (EU Data Act)"
-      },
-      "eu_data_act_timer_slots": {
-        "name": "Rapporterte tidsur og ladeperioder (EU Data Act)"
-      },
-      "eu_data_act_profile_soc": {
-        "name": "Rapporterte ladeprofiler (EU Data Act)"
-      },
-      "charging_profiles_count": {
-        "name": "Antall ladeprofiler"
-      },
-      "battery_care_target_soc_pct": {
-        "name": "Batteripleie — lademål"
-      },
-      "driving_score": {
-        "name": "Kjørescore"
-      },
-      "driving_score_class": {
-        "name": "Kjørescore-klasse"
-      },
       "departure_timer_1_time": {
         "name": "Avgangstimer 1"
       },
@@ -462,9 +202,6 @@
       "last_updated_at": {
         "name": "Siste oppdatering"
       },
-      "last_seen_at": {
-        "name": "Kjøretøy sist rapportert"
-      },
       "last_vehicle_sync": {
         "name": "Siste synkronisering av bil"
       },
@@ -478,170 +215,17 @@
       "adblue_range_km": {
         "name": "AdBlue-rekkevidde"
       },
-      "raw_api_fields": {
-        "name": "Rå API-felter"
-      },
       "data_source_channel": {
         "name": "Datakildekanal"
       },
       "error_reporter_count": {
         "name": "Feilrapportør"
       },
-      "requests_remaining_today": {
-        "name": "Gjenstående API-forespørsler"
-      },
-      "license_plate": {
-        "name": "Registreringsnummer"
-      },
-      "equipment_count": {
-        "name": "Antall utstyr"
-      },
-      "secondary_engine_range_km": {
-        "name": "Rekkevidde sekundærmotor"
-      },
-      "secondary_engine_type": {
-        "name": "Type sekundærmotor"
-      },
-      "secondary_engine_fuel_level_pct": {
-        "name": "Drivstoffnivå sekundærmotor"
-      },
-      "subscription_expiry_at": {
-        "name": "Abonnement utløper"
-      },
-      "subscription_days_remaining": {
-        "name": "Abonnement, dager igjen"
-      },
-      "battery_temp_max": {
-        "name": "Batteritemperatur (maks.)"
-      },
       "departure_timer_enabled_count": {
         "name": "Avreisetimere aktivert"
       },
-      "fuel_tank_capacity_liters": {
-        "name": "Drivstofftankkapasitet"
-      },
-      "fuel_level_liters": {
-        "name": "Drivstoffnivå (liter)"
-      },
-      "climate_running_requests_count": {
-        "name": "Klimaforespørsler ventende"
-      },
-      "active_warning_lights_count": {
-        "name": "Aktive varsellamper"
-      },
-      "last_lock_action": {
-        "name": "Siste låsehandling"
-      },
-      "last_lock_action_at": {
-        "name": "Tidspunkt for siste låsehandling"
-      },
-      "maintenance_report_captured_at": {
-        "name": "Vedlikeholdsrapport oppdatert"
-      },
-      "brake_fluid_change_due_at": {
-        "name": "Bremsevæskeskift forfaller"
-      },
-      "brake_pads_front_inspection_due_at": {
-        "name": "Bremseklosser foran, inspeksjon forfaller"
-      },
-      "brake_pads_rear_inspection_due_at": {
-        "name": "Bremseklosser bak, inspeksjon forfaller"
-      },
-      "preferred_workshop_name": {
-        "name": "Foretrukket verksted"
-      },
-      "preferred_workshop_address": {
-        "name": "Adresse til foretrukket verksted"
-      },
-      "preferred_workshop_phone": {
-        "name": "Telefon til foretrukket verksted"
-      },
-      "primary_engine_fuel_level_pct": {
-        "name": "Drivstoffnivå primærmotor"
-      },
-      "car_type": {
-        "name": "Biltype"
-      },
-      "climate_timer_enabled_count": {
-        "name": "Klimatimere aktivert"
-      },
-      "primary_engine_type": {
-        "name": "Type primærmotor"
-      },
-      "steering_wheel_position": {
-        "name": "Rattposisjon"
-      },
-      "primary_engine_soc_pct": {
-        "name": "12V-batteriets ladenivå"
-      },
-      "next_charging_timer_id": {
-        "name": "Neste timer (ID)"
-      },
-      "next_charging_timer_target_soc_reachable": {
-        "name": "Neste timer — lademål oppnåelig"
-      },
-      "capabilities_count": {
-        "name": "Antall funksjoner"
-      },
-      "tire_pressure_front_left_bar": {
-        "name": "Dekktrykk foran venstre"
-      },
-      "tire_pressure_front_right_bar": {
-        "name": "Dekktrykk foran høyre"
-      },
-      "tire_pressure_rear_left_bar": {
-        "name": "Dekktrykk bak venstre"
-      },
-      "tire_pressure_rear_right_bar": {
-        "name": "Dekktrykk bak høyre"
-      },
-      "lifetime_distance_km": {
-        "name": "Total distanse"
-      },
-      "lifetime_avg_fuel_consumption_l_100km": {
-        "name": "Gjennomsnittlig drivstofforbruk (totalt)"
-      },
-      "lifetime_avg_electric_consumption_kwh_100km": {
-        "name": "Gjennomsnittlig strømforbruk (totalt)"
-      },
-      "last_alarm_at": {
-        "name": "Siste alarm"
-      },
-      "heater_source": {
-        "name": "Varmekilde"
-      },
-      "climate_ready_at": {
-        "name": "Klima klart innen"
-      },
       "warning_messages": {
         "name": "Kjøretøyvarsler"
-      },
-      "service_campaigns": {
-        "name": "Servicekampanjer"
-      },
-      "adblue_level_pct": {
-        "name": "AdBlue-nivå"
-      },
-      "cng_level_pct": {
-        "name": "CNG-tanknivå"
-      },
-      "cng_range_km": {
-        "name": "CNG-rekkevidde"
-      },
-      "primary_engine_range_km": {
-        "name": "Rekkevidde primærmotor"
-      },
-      "charging_preferred_mode": {
-        "name": "Foretrukket lademodus"
-      },
-      "pending_action_id": {
-        "name": "Ventende handling, ID"
-      },
-      "pending_action_type": {
-        "name": "Ventende handling, type"
-      },
-      "pending_action_status": {
-        "name": "Ventende handling, status"
       },
       "refuel_trip_distance_km": {
         "name": "Distanse siden fylling"
@@ -658,260 +242,14 @@
       "refuel_trip_avg_electric_consumption_kwh_100km": {
         "name": "Gjennomsnittlig strømforbruk siden fylling"
       },
-      "refuel_trip_total_fuel_consumption_l": {
-        "name": "Totalt drivstofforbruk siden fylling"
-      },
-      "refuel_trip_total_electric_consumption_kwh": {
-        "name": "Totalt strømforbruk siden lading"
-      },
-      "refuel_trip_recuperation_kwh": {
-        "name": "Regenerering siden lading"
-      },
-      "refuel_trip_timestamp": {
-        "name": "Fyllesyklus startet"
-      },
-      "actual_charge_rate_kw": {
-        "name": "Faktisk ladehastighet"
-      },
-      "hv_battery_min_temperature_c": {
-        "name": "HV-batteritemperatur (min.)"
-      },
-      "hv_battery_max_temperature_c": {
-        "name": "HV-batteritemperatur (maks.)"
-      },
-      "charge_max_ac_setting": {
-        "name": "Maks. AC-strøm (innstilling)"
-      },
-      "charge_max_ac_ampere": {
-        "name": "Maks. AC-strøm (leverbar)"
-      },
-      "auto_release_ac_connector_state": {
-        "name": "Status for automatisk frigjøring av kontakt"
-      },
-      "active_ventilation_state": {
-        "name": "Aktiv ventilasjon"
-      },
-      "active_ventilation_remaining_time_min": {
-        "name": "Aktiv ventilasjon gjenstår"
-      },
-      "battery_support_state": {
-        "name": "12V-batteristøtte"
-      },
       "evcc_charge_status": {
         "name": "evcc-ladestatus"
-      },
-      "connection_state_battery_power_level": {
-        "name": "12V-batteriets effektnivå"
-      },
-      "last_trip_total_fuel_consumption_l": {
-        "name": "Siste tur, totalt drivstoff"
-      },
-      "last_trip_total_electric_consumption_kwh": {
-        "name": "Siste tur, total energi"
-      },
-      "notifications_count": {
-        "name": "Antall varsler"
-      },
-      "last_notification_subject": {
-        "name": "Emne for siste varsel"
-      },
-      "last_notification_severity": {
-        "name": "Alvorsgrad for siste varsel"
-      },
-      "engine_oil_temperature_c": {
-        "name": "Motoroljetemperatur"
-      },
-      "engine_coolant_temperature_c": {
-        "name": "Kjølevæsketemperatur"
-      },
-      "last_trip_reset_at": {
-        "name": "Siste turnullstilling"
-      },
-      "battery_temp_c": {
-        "name": "Batteritemperatur"
-      },
-      "charging_settings_pending": {
-        "name": "Ladeinnstillinger ventende"
-      },
-      "charging_status_pending": {
-        "name": "Ladekommandoer ventende"
-      },
-      "charging_mode_pending": {
-        "name": "Endringer av lademodus ventende"
-      },
-      "charging_care_pending": {
-        "name": "Endringer av batteripleie ventende"
       },
       "climate_remaining_time_min": {
         "name": "Klima gjenstår"
       },
-      "climate_without_external_power": {
-        "name": "Klima uten ekstern strøm"
-      },
-      "climate_zone_front_left": {
-        "name": "Klimasone foran venstre"
-      },
-      "climate_zone_front_right": {
-        "name": "Klimasone foran høyre"
-      },
-      "climate_zone_rear_left": {
-        "name": "Klimasone bak venstre"
-      },
-      "climate_zone_rear_right": {
-        "name": "Klimasone bak høyre"
-      },
-      "climatisation_settings_pending": {
-        "name": "Klimainnstillinger ventende"
-      },
-      "climatisation_status_pending": {
-        "name": "Klimakommandoer ventende"
-      },
-      "connection_active": {
-        "name": "Tilkobling aktiv"
-      },
-      "connection_battery_power_level": {
-        "name": "Batteriets effektnivå (tilkobling)"
-      },
-      "daily_power_budget_warning": {
-        "name": "Advarsel om daglig strømbudsjett"
-      },
-      "insufficient_battery_level_warning": {
-        "name": "Advarsel om for lavt batterinivå"
-      },
-      "nav_target_soc_pct": {
-        "name": "Lademål (navigasjon)"
-      },
-      "parking_map_url_dark": {
-        "name": "Parkeringskart-URL (mørk)"
-      },
-      "parking_map_url_light": {
-        "name": "Parkeringskart-URL (lys)"
-      },
-      "charge_power_limitation_reason": {
-        "name": "Årsak til begrenset ladeeffekt"
-      },
-      "plug_led_color": {
-        "name": "Ladekontakt-LED-farge"
-      },
-      "remaining_charge_time_nav_min": {
-        "name": "Gjenstående ladetid (navigasjon)"
-      },
-      "vehicle_nickname": {
-        "name": "Kjøretøyets kallenavn"
-      },
-      "lifetime_avg_speed_kmh": {
-        "name": "Gjennomsnittsfart (totalt)"
-      },
-      "lifetime_travel_time_min": {
-        "name": "Total kjøretid"
-      },
-      "monthly_mileage_km": {
-        "name": "Månedlig kjørelengde"
-      },
       "remaining_charge_time_min": {
         "name": "Gjenstående ladetid"
-      },
-      "charging_scenario": {
-        "name": "Ladescenario"
-      },
-      "immediate_charge_action_state": {
-        "name": "Umiddelbar ladehandling"
-      },
-      "profile_charge_reason": {
-        "name": "Ladeårsak"
-      },
-      "charge_session_energy_kwh": {
-        "name": "Ladet energi"
-      },
-      "remaining_charge_time_bulk_min": {
-        "name": "Gjenstående tid til 80 % (bulk)"
-      },
-      "odometer_state": {
-        "name": "Kilometerstandstatus"
-      },
-      "instrument_cluster_time": {
-        "name": "Kjøretøyklokke"
-      },
-      "hv_battery_state": {
-        "name": "HV-batteristatus"
-      },
-      "data_error_detail": {
-        "name": "Datafeil"
-      },
-      "error_reason": {
-        "name": "Feilårsakskode"
-      },
-      "external_power_supply_state": {
-        "name": "Ekstern strømforsyning"
-      },
-      "charging_reason": {
-        "name": "Ladeårsak"
-      },
-      "charging_error_code": {
-        "name": "Ladefeilkode"
-      },
-      "remaining_time_target_soc": {
-        "name": "Gjenstående-tid-lademål"
-      },
-      "charge_led_color": {
-        "name": "Ladeport-LED-farge"
-      },
-      "charge_led_pattern": {
-        "name": "Ladeport-LED-mønster"
-      },
-      "last_report_id": {
-        "name": "Rapport-ID"
-      },
-      "climate_energy_consumption_kwh": {
-        "name": "Energibruk til klima"
-      },
-      "residual_energy_consumption_kwh": {
-        "name": "Forbruk fra kjøretøyelektronikk"
-      },
-      "battery_climatization_energy_kwh": {
-        "name": "Energibruk til batteriklima"
-      },
-      "last_trip_avg_recuperation_kwh_100km": {
-        "name": "Turregenerering (gj.snitt)"
-      },
-      "lifetime_avg_recuperation_kwh_100km": {
-        "name": "Total regenerering (gj.snitt)"
-      },
-      "last_trip_avg_aux_consumption_kwh_100km": {
-        "name": "Siste tur, tilleggsforbruk (gj.snitt)"
-      },
-      "lifetime_avg_aux_consumption_kwh_100km": {
-        "name": "Totalt tilleggsforbruk (gj.snitt)"
-      },
-      "lifetime_avg_gas_consumption_kg_100km": {
-        "name": "Totalt gassforbruk (gj.snitt)"
-      },
-      "lifetime_range_gain_km": {
-        "name": "Total rekkevidde vunnet"
-      },
-      "lifetime_zero_emission_km": {
-        "name": "Total nullutslippsdistanse"
-      },
-      "last_trip_avg_gas_consumption_kg_100km": {
-        "name": "Siste tur, gassforbruk (gj.snitt)"
-      },
-      "last_trip_range_gain_km": {
-        "name": "Siste tur, rekkevidde vunnet"
-      },
-      "last_trip_zero_emission_km": {
-        "name": "Siste tur, nullutslippsdistanse"
-      },
-      "charger_update_trigger": {
-        "name": "Utløser for laderoppdatering"
-      },
-      "report_trigger": {
-        "name": "Rapportutløser"
-      },
-      "portal_delivery_trigger": {
-        "name": "Utløser for datalevering"
-      },
-      "climate_mode": {
-        "name": "Klimamodus"
       },
       "climate_start_mode": {
         "name": "Klima startmodus",
@@ -920,579 +258,8 @@
           "window_heating": "Vindusoppvarming"
         }
       },
-      "active_target_soc": {
-        "name": "Aktivt lademål"
-      },
-      "charge_time_display": {
-        "name": "Ladetiddetaljer"
-      },
-      "eu_data_act_cruising_ranges": {
-        "name": "Rapporterte motorrekkevidder (EU Data Act)"
-      },
-      "eu_data_act_plug_details": {
-        "name": "Rapporterte ladekontaktdetaljer (EU Data Act)"
-      },
-      "eu_data_act_consumption_values": {
-        "name": "Rapporterte forbruksverdier (EU Data Act)"
-      },
-      "charging_plug1_flap_lock_state": {
-        "name": "Ladeport 1, lukelås"
-      },
-      "charging_plug1_flap_state": {
-        "name": "Ladeport 1, luke"
-      },
-      "charging_plug1_infrastructure_state": {
-        "name": "Ladeport 1, stasjonsstatus"
-      },
-      "charging_plug1_lock_state": {
-        "name": "Ladeport 1, kontaktlås"
-      },
-      "flap_state": {
-        "name": "Lade-/tanklokk"
-      },
-      "flap_lock_state": {
-        "name": "Lokklås"
-      },
-      "flap_error_state": {
-        "name": "Feilstatus for lokk"
-      },
-      "plug_lock_state": {
-        "name": "Ladepluggslås"
-      },
-      "charging_plug2_connectionstate": {
-        "name": "Ladeport 2, tilkobling"
-      },
-      "charging_plug2_flap_lock_state": {
-        "name": "Ladeport 2, lukelås"
-      },
-      "charging_plug2_flap_state": {
-        "name": "Ladeport 2, luke"
-      },
-      "charging_plug2_infrastructure_state": {
-        "name": "Ladeport 2, stasjonsstatus"
-      },
-      "charging_plug2_lock_state": {
-        "name": "Ladeport 2, kontaktlås"
-      },
-      "battery_available_kwh": {
-        "name": "Tilgjengelig batterienergi"
-      },
-      "battery_cap_kwh": {
-        "name": "Batterikapasitet (energi)"
-      },
-      "battery_soh_pct": {
-        "name": "Batterihelse (helsetilstand)"
-      },
-      "trip_total_cost": {
-        "name": "Total turkostnad"
-      },
-      "trip_fuel_cost": {
-        "name": "Drivstoffkostnad for tur"
-      },
-      "trip_electricity_cost": {
-        "name": "Strømkostnad for tur"
-      },
-      "trip_cng_cost": {
-        "name": "CNG-kostnad for tur"
-      },
-      "oil_level_pct": {
-        "name": "Oljenivå (prosent)"
-      },
-      "dataset_key": {
-        "name": "Datasettnøkkel"
-      },
-      "charge_mode_selection": {
-        "name": "Valgt lademodus"
-      },
       "max_charge_current_ac": {
         "name": "Maks. AC-ladestrøm"
-      },
-      "auto_unlock_charge_port": {
-        "name": "Lås opp ladeport automatisk"
-      },
-      "charge_bulk_threshold_pct": {
-        "name": "Terskel for hurtiglading"
-      },
-      "charge_rate_unit": {
-        "name": "Enhet for ladehastighet"
-      },
-      "lifetime_trip_distance_km": {
-        "name": "Langtidsturdistanse"
-      },
-      "lifetime_trip_start_odometer_km": {
-        "name": "Langtidstur, startkilometerstand"
-      },
-      "lifetime_trip_total_electric_consumption_kwh": {
-        "name": "Langtidstur, totalt strømforbruk"
-      },
-      "lifetime_trip_total_fuel_consumption_l": {
-        "name": "Langtidstur, totalt drivstofforbruk"
-      },
-      "last_trip_start_odometer_km": {
-        "name": "Siste tur, startkilometerstand"
-      },
-      "oil_level_liters": {
-        "name": "Oljenivå (liter)"
-      },
-      "oil_level_additional_pct": {
-        "name": "Ekstra oljenivå"
-      },
-      "tyre_pressure_diff_fl": {
-        "name": "Dekktrykkavvik foran venstre"
-      },
-      "tyre_pressure_diff_fr": {
-        "name": "Dekktrykkavvik foran høyre"
-      },
-      "tyre_pressure_diff_rl": {
-        "name": "Dekktrykkavvik bak venstre"
-      },
-      "tyre_pressure_diff_rr": {
-        "name": "Dekktrykkavvik bak høyre"
-      },
-      "tyre_pressure_diff_spare": {
-        "name": "Dekktrykkavvik reservehjul"
-      },
-      "tyre_pressure_actual_fl": {
-        "name": "Dekktrykk foran venstre"
-      },
-      "tyre_pressure_actual_fr": {
-        "name": "Dekktrykk foran høyre"
-      },
-      "tyre_pressure_actual_rl": {
-        "name": "Dekktrykk bak venstre (faktisk)"
-      },
-      "tyre_pressure_actual_rr": {
-        "name": "Dekktrykk bak høyre (faktisk)"
-      },
-      "tyre_pressure_actual_spare": {
-        "name": "Dekktrykk reservehjul (faktisk)"
-      },
-      "tyre_pressure_required_fl": {
-        "name": "Dekktrykk foran venstre (mål)"
-      },
-      "tyre_pressure_required_fr": {
-        "name": "Dekktrykk foran høyre (mål)"
-      },
-      "tyre_pressure_required_rl": {
-        "name": "Dekktrykk bak venstre (mål)"
-      },
-      "tyre_pressure_required_rr": {
-        "name": "Dekktrykk bak høyre (mål)"
-      },
-      "tyre_pressure_required_spare": {
-        "name": "Dekktrykk reservehjul (mål)"
-      },
-      "parking_lights_state": {
-        "name": "Parkeringslys"
-      },
-      "aux_battery_energy_pct": {
-        "name": "Tilleggsbatterinivå"
-      },
-      "aux_battery_bem_alert_at": {
-        "name": "Varseltid tilleggsbatteri"
-      },
-      "current_speed_kmh": {
-        "name": "Hastighet"
-      },
-      "ignition_state": {
-        "name": "Tenning"
-      },
-      "brake_pressure_indication": {
-        "name": "Bremsetrykkindikasjon"
-      },
-      "dashboard_warnings_raw": {
-        "name": "Dashbordvarsler (rå)"
-      },
-      "dashboard_warnings_last_at": {
-        "name": "Varsellamper sist registrert"
-      },
-      "climate_error_code": {
-        "name": "Klimafeilkode"
-      },
-      "window_heating_error_code": {
-        "name": "Feilkode for rutevarme"
-      },
-      "lpg_range_km": {
-        "name": "LPG-rekkevidde"
-      },
-      "engine_status": {
-        "name": "Motorstatus"
-      },
-      "trip_avg_aux_consumption_kwh": {
-        "name": "Gjennomsnittlig tilleggsforbruk"
-      },
-      "departure_charge_kwh": {
-        "name": "Ladning ved avreise"
-      },
-      "tire_pressure_fl_state": {
-        "name": "Dekkstatus foran venstre"
-      },
-      "tire_pressure_fl_errorcode": {
-        "name": "Dekkfeilkode foran venstre"
-      },
-      "tire_pressure_fr_state": {
-        "name": "Dekkstatus foran høyre"
-      },
-      "tire_pressure_fr_errorcode": {
-        "name": "Dekkfeilkode foran høyre"
-      },
-      "tire_pressure_rl_state": {
-        "name": "Dekkstatus bak venstre"
-      },
-      "tire_pressure_rl_errorcode": {
-        "name": "Dekkfeilkode bak venstre"
-      },
-      "tire_pressure_rr_state": {
-        "name": "Dekkstatus bak høyre"
-      },
-      "tire_pressure_rr_errorcode": {
-        "name": "Dekkfeilkode bak høyre"
-      },
-      "next_charge_timer_start_at": {
-        "name": "Neste ladestart"
-      },
-      "next_charge_timer_finish_at": {
-        "name": "Neste ladeslutt"
-      },
-      "next_charge_target_reachability": {
-        "name": "Lademål oppnåelig"
-      },
-      "next_charge_timer_number": {
-        "name": "Neste ladetimernummer"
-      },
-      "ascent_slope_consumption": {
-        "name": "Bakkeforbruk (oppover)"
-      },
-      "descent_slope_consumption": {
-        "name": "Bakkeforbruk (nedover)"
-      },
-      "report_type": {
-        "name": "Rapporttype"
-      },
-      "result_app": {
-        "name": "Resultat for appdata"
-      },
-      "result_master": {
-        "name": "Resultat for masterdata"
-      },
-      "update_reason": {
-        "name": "Årsak til siste oppdatering"
-      },
-      "start_stop_action": {
-        "name": "Handling for ladestart/-stopp"
-      },
-      "start_stop_modification": {
-        "name": "Endring av start/stopp"
-      },
-      "bidi_max_charge_level_pct": {
-        "name": "Bidireksjonell lading, maks. ladenivå"
-      },
-      "bidi_min_charge_level_pct": {
-        "name": "Bidireksjonell lading, min. ladenivå"
-      },
-      "bidi_energy_used": {
-        "name": "Brukt toveisenergi"
-      },
-      "bidi_energy_used_threshold": {
-        "name": "Grense for brukt toveisenergi"
-      },
-      "bidi_cycles": {
-        "name": "Toveis ladesykluser"
-      },
-      "bidi_cycles_threshold": {
-        "name": "Grense for toveis ladesykluser"
-      },
-      "bidi_operating_hours": {
-        "name": "Toveis driftstimer"
-      },
-      "bidi_operating_hours_threshold": {
-        "name": "Grense for toveis driftstimer"
-      },
-      "bidi_quota": {
-        "name": "Toveis ladekvote"
-      },
-      "bidi_quota_threshold": {
-        "name": "Grense for toveis ladekvote"
-      },
-      "sunroof_position_pct": {
-        "name": "Soltakposisjon"
-      },
-      "spoiler_position_pct": {
-        "name": "Spoilerposisjon"
-      },
-      "battery_care_score": {
-        "name": "Poengsum for batterisparing"
-      },
-      "battery_care_score_threshold": {
-        "name": "Terskel for batterisparing-poengsum"
-      },
-      "cyclic_trip_distance_km": {
-        "name": "Avstand siden siste fylling"
-      },
-      "cyclic_trip_avg_speed_kmh": {
-        "name": "Gjennomsnittsfart siden siste fylling"
-      },
-      "cyclic_trip_duration_min": {
-        "name": "Kjøretid siden siste fylling"
-      },
-      "cyclic_trip_start_mileage_km": {
-        "name": "Kilometerstand ved fylling"
-      },
-      "cyclic_trip_avg_fuel_consumption_l_100km": {
-        "name": "Gjennomsnittlig drivstofforbruk siden siste fylling"
-      },
-      "cyclic_trip_avg_electric_consumption_kwh_100km": {
-        "name": "Gjennomsnittlig strømforbruk siden siste fylling"
-      },
-      "cyclic_trip_avg_aux_consumption_kwh_100km": {
-        "name": "Gjennomsnittlig tilleggsforbruk siden siste fylling"
-      },
-      "cyclic_trip_avg_gas_consumption_kg_100km": {
-        "name": "Gjennomsnittlig gassforbruk siden siste fylling"
-      },
-      "cyclic_trip_avg_recuperation_kwh_100km": {
-        "name": "Gjennomsnittlig regenerering siden siste fylling"
-      },
-      "cyclic_trip_range_gain_km": {
-        "name": "Rekkevidde vunnet siden siste fylling"
-      },
-      "cyclic_trip_zero_emission_km": {
-        "name": "Nullutslippsdistanse siden siste fylling"
-      },
-      "terminal_state": {
-        "name": "Klemmestatus"
-      },
-      "terminal_15_state": {
-        "name": "Klemme 15 (tenning)"
-      },
-      "terminal_s_state": {
-        "name": "Klemme S (tilbehør)"
-      },
-      "climatisation_duration_raw": {
-        "name": "Klimatiseringsvarighet (rå)"
-      },
-      "battery_care_notification": {
-        "name": "Batteripleie-varsel"
-      },
-      "cabin_temp": {
-        "name": "Kupétemperatur"
-      },
-      "charge_target_time": {
-        "name": "Lademåltidspunkt"
-      },
-      "max_number_users": {
-        "name": "Maks. antall brukere"
-      },
-      "charging_profiles_pending": {
-        "name": "Endringer av ladeprofil ventende"
-      },
-      "climatisation_timers_pending": {
-        "name": "Endringer av klimatimer ventende"
-      },
-      "calibration_need_detected": {
-        "name": "Batterikalibrering nødvendig"
-      },
-      "calibration_request_initial": {
-        "name": "Kalibreringsforespørsel"
-      },
-      "calibration_request_escalation_1": {
-        "name": "Påminnelse om kalibrering"
-      },
-      "calibration_request_escalation_2": {
-        "name": "Siste påminnelse om kalibrering"
-      },
-      "calibration_request_method": {
-        "name": "Kalibreringsmetode"
-      },
-      "calibration_failure": {
-        "name": "Kalibreringsfeil"
-      },
-      "calibration_failure_reason": {
-        "name": "Årsak til kalibreringsfeil"
-      },
-      "preferred_charge_mode": {
-        "name": "Foretrukket lademodus"
-      },
-      "last_refuel_quantity": {
-        "name": "Siste fylling – mengde"
-      },
-      "last_refuel_cost": {
-        "name": "Siste fylling – kostnad"
-      },
-      "last_refuel_currency": {
-        "name": "Valuta for siste fylling"
-      },
-      "last_refuel_fuel_type": {
-        "name": "Siste drivstoff"
-      },
-      "last_refuel_station": {
-        "name": "Siste bensinstasjon"
-      },
-      "last_refuel_at": {
-        "name": "Tidspunkt for siste fylling"
-      },
-      "parking_location": {
-        "name": "Parkeringssted"
-      },
-      "parking_cost": {
-        "name": "Parkeringskostnad"
-      },
-      "parking_currency": {
-        "name": "Parkeringsvaluta"
-      },
-      "parking_started_at": {
-        "name": "Parkering startet"
-      },
-      "parking_ended_at": {
-        "name": "Parkering avsluttet"
-      },
-      "reminder_technical_inspection": {
-        "name": "Påminnelse om kontroll"
-      },
-      "reminder_seasonal_tyre_change": {
-        "name": "Påminnelse om dekkskift"
-      },
-      "reminder_first_aid_kit": {
-        "name": "Påminnelse om førstehjelpsutstyr"
-      },
-      "reminder_tyre_repair_kit": {
-        "name": "Påminnelse om dekkreparasjonssett"
-      },
-      "brake_pads_prediction": {
-        "name": "Prognose for bremseklosslitasje"
-      },
-      "exterior_color": {
-        "name": "Utvendig farge"
-      },
-      "engine_power": {
-        "name": "Motoreffekt"
-      },
-      "engine_torque_nm": {
-        "name": "Dreiemoment"
-      },
-      "engine_cylinders": {
-        "name": "Sylindre"
-      },
-      "engine_displacement_ccm": {
-        "name": "Slagvolum"
-      },
-      "engine_code": {
-        "name": "Motorkode"
-      },
-      "fuel_type": {
-        "name": "Drivstofftype"
-      },
-      "data_captured_at": {
-        "name": "Datastatus"
-      },
-      "window_position_front_left": {
-        "name": "Vindusposisjon foran venstre"
-      },
-      "window_position_front_right": {
-        "name": "Vindusposisjon foran høyre"
-      },
-      "window_position_rear_left": {
-        "name": "Vindusposisjon bak venstre"
-      },
-      "window_position_rear_right": {
-        "name": "Vindusposisjon bak høyre"
-      },
-      "transmission": {
-        "name": "Girkasse"
-      },
-      "interior_color": {
-        "name": "Interiørfarge"
-      },
-      "drive_train": {
-        "name": "Drivlinje"
-      },
-      "csid": {
-        "name": "Kundeservice-ID"
-      },
-      "parked_since": {
-        "name": "Parkert siden"
-      },
-      "cloud_service_end_date": {
-        "name": "Sluttdato for skytjenesten"
-      },
-      "last_trip_eco_score": {
-        "name": "Øko-score for siste tur"
-      },
-      "last_trip_intake_air_temp_c": {
-        "name": "Innsugslufttemperatur siste tur"
-      },
-      "trip_count": {
-        "name": "Registrerte turer"
-      },
-      "score_points_total": {
-        "name": "Førerscorepoeng"
-      },
-      "last_refuel_liters_added": {
-        "name": "Fylt drivstoff"
-      },
-      "last_refuel_tank_before_l": {
-        "name": "Tank før fylling"
-      },
-      "last_refuel_tank_after_l": {
-        "name": "Tank etter fylling"
-      },
-      "last_refuel_odometer_km": {
-        "name": "Kilometerstand ved fylling"
-      },
-      "data_request_created_at": {
-        "name": "Dataforespørsel opprettet"
-      },
-      "last_snapshot_at": {
-        "name": "Siste øyeblikksbilde mottatt"
-      },
-      "last_dataset_created_at": {
-        "name": "Portalfil opprettet"
-      },
-      "newer_empty_portal_files": {
-        "name": "Nyere tomme portalfiler"
-      },
-      "last_no_data_at": {
-        "name": "Siste spørring uten data"
-      },
-      "no_data_count": {
-        "name": "Spørringer uten data"
-      },
-      "tpms_status": {
-        "name": "Dekktrykkovervåking",
-        "state": {
-          "measured": "Målt (per hjul)",
-          "indirect": "Indirekte (ingen trykkverdier)"
-        }
-      },
-      "readiness_software_update_status": {
-        "name": "Status for programvareoppdatering"
-      },
-      "connectivity_sunset_impact": {
-        "name": "Påvirkning av 2G/3G-nedleggelsen"
-      },
-      "battery_capacity_spec_kwh": {
-        "name": "Batterikapasitet (spesifikasjon)"
-      },
-      "max_charging_power_kw": {
-        "name": "Maksimal ladeeffekt"
-      },
-      "short_term_avg_electric_consumption_kwh_100km": {
-        "name": "Kortsiktig gjennomsnittlig strømforbruk"
-      },
-      "engine_starts_count": {
-        "name": "Motorstarter"
-      },
-      "short_term_avg_fuel_consumption_l_100km": {
-        "name": "Gjennomsnittlig drivstofforbruk (kort sikt)"
-      },
-      "heading": {
-        "name": "Kjøreretning"
-      },
-      "battery_soc_charge_report": {
-        "name": "Batterinivå (siste laderapport)"
-      },
-      "alarm_reason": {
-        "name": "Alarmårsak"
       },
       "companion_charge_mode": {
         "name": "Lademodus",
@@ -1634,36 +401,6 @@
       "charging_location_5_timer_3_weekdays": {
         "name": "Ladested 5 tidsur 3 ukedager"
       },
-      "tyre_sensor_life_fl": {
-        "name": "Trykksensor levetid foran venstre"
-      },
-      "tyre_sensor_life_fr": {
-        "name": "Trykksensor levetid foran høyre"
-      },
-      "tyre_sensor_life_rl": {
-        "name": "Trykksensor levetid bak venstre"
-      },
-      "tyre_sensor_life_rr": {
-        "name": "Trykksensor levetid bak høyre"
-      },
-      "climate_humidity_pct": {
-        "name": "Luftfuktighet klimasensor"
-      },
-      "climate_power_w": {
-        "name": "Klimaeffekt"
-      },
-      "hv_dc_charging_profile": {
-        "name": "DC-ladeprofil"
-      },
-      "hv_battery_warning": {
-        "name": "Advarsel HV-batteri"
-      },
-      "hv_charging_signal_active": {
-        "name": "HV-ladesignal"
-      },
-      "outside_temp_sensor_status": {
-        "name": "Status utetemperaturføler"
-      },
       "companion_addon_status": {
         "name": "Status for ADB Bridge-tillegget",
         "state": {
@@ -1679,20 +416,8 @@
       }
     },
     "binary_sensor": {
-      "mbb_two_way_available": {
-        "name": "MBB toveis tilgjengelig"
-      },
       "doors_locked": {
         "name": "Dører låst"
-      },
-      "doors_open": {
-        "name": "Dører åpne"
-      },
-      "driver_braking_active": {
-        "name": "Fører bremser"
-      },
-      "windows_open": {
-        "name": "Vinduer åpne"
       },
       "plug_connected": {
         "name": "Ladekabel tilkoblet"
@@ -1703,68 +428,11 @@
       "climatisation_active": {
         "name": "Klimaanlegg aktivt"
       },
-      "is_driving": {
-        "name": "På veien"
-      },
-      "is_online": {
-        "name": "Kjøretøy tilgjengelig"
-      },
-      "connector_locked": {
-        "name": "Ladekabel låst"
-      },
-      "trunk_locked": {
-        "name": "Bagasjerom låst"
-      },
-      "sunroof_open": {
-        "name": "Soltak åpent"
-      },
       "window_heating_front": {
         "name": "Frontrutevarme"
       },
-      "window_heating_back": {
-        "name": "Bakrutevarme"
-      },
-      "lights_on": {
-        "name": "Lys på"
-      },
       "warning_active": {
         "name": "Advarsel aktiv"
-      },
-      "warning_engine": {
-        "name": "Motoradvarsel"
-      },
-      "warning_oil": {
-        "name": "Advarsel om oljenivå"
-      },
-      "warning_tyre": {
-        "name": "Advarsel om dekktrykk"
-      },
-      "warning_brakes": {
-        "name": "Bremseadvarsel"
-      },
-      "oil_level_warning": {
-        "name": "Oljenivå"
-      },
-      "brake_fluid_warning": {
-        "name": "Bremsevæske"
-      },
-      "hibernation_mode": {
-        "name": "Dvalemodus"
-      },
-      "hv_battery_consumption_overflow": {
-        "name": "Forbrukstelleren har rullet over"
-      },
-      "safelock_active": {
-        "name": "Safelock aktiv"
-      },
-      "hv_battery_recuperation_overflow": {
-        "name": "Regenereringstelleren har rullet over"
-      },
-      "warning_12v_low": {
-        "name": "12V-batteri lavt"
-      },
-      "ota_update_available": {
-        "name": "Programvareoppdatering tilgjengelig"
       },
       "battery_care_enabled": {
         "name": "Batteripleie aktiv"
@@ -1778,26 +446,8 @@
       "window_heating_enabled": {
         "name": "Rutevarme aktivert"
       },
-      "air_conditioning_without_external_power": {
-        "name": "AC uten ekstern strøm"
-      },
-      "subscription_active": {
-        "name": "Abonnement aktivt"
-      },
       "ignition_on": {
         "name": "Tenning"
-      },
-      "daily_power_budget_available": {
-        "name": "Daglig strømbudsjett tilgjengelig"
-      },
-      "vehicle_at_saved_location": {
-        "name": "På lagret sted"
-      },
-      "battery_protection_limit_on": {
-        "name": "12V-batteribeskyttelse"
-      },
-      "tire_pressure_warning": {
-        "name": "Advarsel om dekktrykk"
       },
       "departure_timer_1_enabled": {
         "name": "Avreisetimer 1 aktivert"
@@ -1817,165 +467,6 @@
       "departure_timer_3_repeat": {
         "name": "Avgangstidtaker 3 gjenta"
       },
-      "alarm_active": {
-        "name": "Alarm aktiv"
-      },
-      "siren_active": {
-        "name": "Sirene aktiv"
-      },
-      "camping_mode": {
-        "name": "Campingmodus"
-      },
-      "seat_heating": {
-        "name": "Setevarme"
-      },
-      "parking_light": {
-        "name": "Parkeringslys"
-      },
-      "external_power": {
-        "name": "Ekstern strøm tilgjengelig"
-      },
-      "battery_care": {
-        "name": "Batteripleiemodus"
-      },
-      "energy_flow": {
-        "name": "Energiflyt aktiv"
-      },
-      "area_alarm": {
-        "name": "Geofence-alarm"
-      },
-      "auto_release_ac_connector": {
-        "name": "Automatisk frigjøring av AC-kontakt"
-      },
-      "optimised_battery_use": {
-        "name": "Optimalisert batteribruk"
-      },
-      "sunroof_rear_closed": {
-        "name": "Bakre soltak"
-      },
-      "roof_cover_closed": {
-        "name": "Taktrekk"
-      },
-      "permission_is_owner": {
-        "name": "Kontoen er primæreier"
-      },
-      "permission_can_command": {
-        "name": "Kontoen kan sende kommandoer"
-      },
-      "external_power_available": {
-        "name": "Ekstern strøm tilgjengelig"
-      },
-      "hood_open": {
-        "name": "Panser åpent"
-      },
-      "trunk_open": {
-        "name": "Bagasjerom åpent"
-      },
-      "warning_inspection": {
-        "name": "Inspeksjon forfaller"
-      },
-      "parking_brake_engaged": {
-        "name": "Parkeringsbrems"
-      },
-      "parking_light_left": {
-        "name": "Parkeringslys (venstre)"
-      },
-      "parking_light_right": {
-        "name": "Parkeringslys (høyre)"
-      },
-      "energy_flow_active": {
-        "name": "Energiflyt"
-      },
-      "battery_care_mode_active": {
-        "name": "Batteripleiemodus"
-      },
-      "bonnet_locked": {
-        "name": "Panser låst"
-      },
-      "closures_secured": {
-        "name": "Alle åpninger sikret"
-      },
-      "service_hatch_open": {
-        "name": "Serviceluke åpen"
-      },
-      "spoiler_open": {
-        "name": "Spoiler utfelt"
-      },
-      "oil_dipstick_active": {
-        "name": "Oljepeilepinne aktiv"
-      },
-      "fuel_level_estimated": {
-        "name": "Drivstoffnivå estimert"
-      },
-      "climatisation_at_unlock": {
-        "name": "Klimatisering ved opplåsing"
-      },
-      "mirror_heating_enabled": {
-        "name": "Speilvarme"
-      },
-      "climate_zone_front_left_enabled": {
-        "name": "Klimasone foran venstre"
-      },
-      "climate_zone_front_right_enabled": {
-        "name": "Klimasone foran høyre"
-      },
-      "mirror_heating_active": {
-        "name": "Speilvarme aktiv"
-      },
-      "climate_zone_active_front_left": {
-        "name": "Klimasone foran venstre aktiv"
-      },
-      "climate_zone_active_front_right": {
-        "name": "Klimasone foran høyre aktiv"
-      },
-      "climate_zone_active_rear_left": {
-        "name": "Klimasone bak venstre aktiv"
-      },
-      "climate_zone_active_rear_right": {
-        "name": "Klimasone bak høyre aktiv"
-      },
-      "abrp_data_changed": {
-        "name": "ABRP-data endret"
-      },
-      "climatisation_without_hv_power": {
-        "name": "Klimaanlegg uten ekstern strøm"
-      },
-      "door_front_left": {
-        "name": "Dør foran venstre"
-      },
-      "door_front_right": {
-        "name": "Dør foran høyre"
-      },
-      "door_rear_left": {
-        "name": "Dør bak venstre"
-      },
-      "door_rear_right": {
-        "name": "Dør bak høyre"
-      },
-      "door_trunk": {
-        "name": "Bagasjerom"
-      },
-      "door_bonnet": {
-        "name": "Panser"
-      },
-      "light_left": {
-        "name": "Lys venstre"
-      },
-      "light_right": {
-        "name": "Lys høyre"
-      },
-      "window_front_left": {
-        "name": "Vindu foran venstre"
-      },
-      "window_front_right": {
-        "name": "Vindu foran høyre"
-      },
-      "window_rear_left": {
-        "name": "Vindu bak venstre"
-      },
-      "window_rear_right": {
-        "name": "Vindu bak høyre"
-      },
       "climate_zone_front_left": {
         "name": "Klimasone foran venstre"
       },
@@ -1991,32 +482,8 @@
       "climate_without_external_power": {
         "name": "Klima uten ekstern strøm"
       },
-      "connection_active": {
-        "name": "Tilkobling aktiv"
-      },
-      "daily_power_budget_warning": {
-        "name": "Advarsel om daglig strømbudsjett"
-      },
-      "insufficient_battery_level_warning": {
-        "name": "Advarsel om for lavt batterinivå"
-      },
-      "mandatory_consent_given": {
-        "name": "Obligatorisk samtykke gitt"
-      },
-      "marketing_consent_given": {
-        "name": "Markedsføringssamtykke gitt"
-      },
-      "workshop_mode": {
-        "name": "Verkstedmodus"
-      },
       "data_source": {
         "name": "Kilde: {source}"
-      },
-      "data_stale": {
-        "name": "Data er utdatert"
-      },
-      "connect_contract_active": {
-        "name": "Connect-kontrakt aktiv"
       },
       "charging_location_1_active": {
         "name": "Ladested 1 aktivt"
@@ -2107,20 +574,11 @@
       },
       "charging_location_5_timer_3_enabled": {
         "name": "Ladested 5 tidsur 3 aktivert"
-      },
-      "trailer_connected": {
-        "name": "Tilhenger tilkoblet"
       }
     },
     "switch": {
       "charging_switch": {
         "name": "Lading"
-      },
-      "ventilation_switch": {
-        "name": "Kupéventilasjon"
-      },
-      "aux_heating_switch": {
-        "name": "Tilleggsvarme"
       },
       "departure_timer_1_switch": {
         "name": "Avreisetimer 1"
@@ -2134,12 +592,6 @@
       "battery_care_switch": {
         "name": "Batteripleie"
       },
-      "camping_switch": {
-        "name": "Campingmodus"
-      },
-      "auto_unlock_plug_switch": {
-        "name": "Lås opp ladepluggen automatisk"
-      },
       "climate_at_unlock_switch": {
         "name": "Klima ved opplåsing"
       },
@@ -2151,9 +603,6 @@
       },
       "climate_zone_front_right_switch": {
         "name": "Klimasone foran høyre"
-      },
-      "active_ventilation_switch": {
-        "name": "Aktiv ventilasjon"
       },
       "companion_read_charge_detail": {
         "name": "Les ladedetaljer"
@@ -2181,32 +630,8 @@
       }
     },
     "number": {
-      "target_soc_number": {
-        "name": "Lademål"
-      },
-      "climate_temp_number": {
-        "name": "Ønsket temperatur"
-      },
       "target_soc": {
         "name": "Lademål"
-      },
-      "target_temperature": {
-        "name": "Ønsket temperatur"
-      },
-      "min_soc": {
-        "name": "Minimum ladenivå (hybrid)"
-      },
-      "max_charge_current": {
-        "name": "Maks. ladestrøm"
-      },
-      "auxheat_duration": {
-        "name": "Varighet for tilleggsvarme"
-      },
-      "auxheat_target_temp": {
-        "name": "Måltemperatur for tilleggsvarme"
-      },
-      "battery_care_target": {
-        "name": "Mål for batteripleie"
       },
       "scan_interval": {
         "name": "Spørreintervall"
@@ -2255,26 +680,6 @@
         "name": "Plassering"
       }
     },
-    "select": {
-      "charge_mode_select": {
-        "name": "Lademodus",
-        "state": {
-          "manual": "Manuell",
-          "timer": "Tidsur",
-          "preferred_charging_times": "Foretrukne ladetider",
-          "only_own_current": "Kun egen strøm",
-          "immediate_discharging": "Lad ut nå",
-          "timer_charging_climatization": "Timerlading med klimaanlegg"
-        }
-      },
-      "companion_climate_start_mode": {
-        "name": "Ønsket startmodus for klima",
-        "state": {
-          "air_conditioning": "Klimaanlegg",
-          "window_heating": "Kun vindusoppvarming"
-        }
-      }
-    },
     "time": {
       "departure_timer_1_time_set": {
         "name": "Avreisetimer 1 — tid"
@@ -2286,48 +691,9 @@
         "name": "Avreisetimer 3 — tid"
       }
     },
-    "image": {
-      "render_icon": {
-        "name": "3/4-visning (ikon)"
-      },
-      "render_small": {
-        "name": "3/4-visning (liten)"
-      },
-      "render_medium": {
-        "name": "3/4-visning (middels)"
-      },
-      "render_side_sm": {
-        "name": "Sidevisning (liten)"
-      },
-      "render_side_lg": {
-        "name": "Sidevisning (stor)"
-      },
-      "render_angle_hd": {
-        "name": "3/4-visning (HD)"
-      },
-      "render_angle_lg": {
-        "name": "3/4-visning (stor)"
-      },
-      "vehicle_render": {
-        "name": "Kjøretøybilde"
-      }
-    },
     "lock": {
       "door_lock": {
         "name": "Sentrallås"
-      }
-    },
-    "update": {
-      "software_update": {
-        "name": "Programvareoppdatering"
-      }
-    },
-    "calendar": {
-      "charging_schedule": {
-        "name": "Ladeplan"
-      },
-      "service": {
-        "name": "Serviceplan"
       }
     }
   },
@@ -2335,26 +701,12 @@
     "error_reporter_findings": {
       "title": "Feilrapportør — {count} nylige feil på {brand}",
       "description": "Feilrapportøren fanget opp **{count}** nylige integrasjonsfeil for {brand}.\n\nÅ rapportere dem hjelper oss å finne feil som bare dukker opp på bestemte kjøretøy eller fastvareversjoner.\n\n**1-klikks rapport:**\n📤 Klikk **Les mer** nedenfor for å åpne en forhåndsutfylt GitHub-sak.\n\n**For Facebook / forum:** åpne Innstillinger → Enheter → MyCupra Connect → Diagnostikk → Last ned — rapporten er inkludert med VIN-er og token maskert.\n\n_Personvern: VIN-er maskert, Bearer-/JWT-/UUID-/e-posttoken fjernet fra meldinger og tilbakesporinger. Ingen påloggingsinformasjon inkludert._"
-    },
-    "stale_data": {
-      "title": "{car}: kjøretøydata er ikke oppdatert på {age} timer",
-      "description": "De siste dataene bilen din rapporterte inn, ble registrert for omtrent **{age} timer siden** – selv om integrasjonen fortsatt henter inn data uten problemer. Denne alderen er registreringstidspunktet for `{field}` (kilde: {source}). To ting kan være årsaken: bilen står kanskje bare parkert og i dvale (helt normalt – ingenting å gjøre), eller kilden den leses fra har sluttet å levere ferske avlesninger.\n\nVerdiene du ser nå, er de sist kjente — ikke de nåværende.\n\nSjekk på telefonen om appen selv viser oppdaterte verdier.\n\nDenne advarselen forsvinner av seg selv så snart en ferskere avlesning kommer inn."
     }
   },
   "services": {
-    "unlock_trunk": {
-      "name": "Lås opp bagasjerommet (Porsche, eksperimentell)",
-      "description": "Låser bare opp bakluken på den angitte Porschen — dørene forblir låst. Kun Porsche; andre merker avviser kallet. Krever S-PIN. Eksperimentell: utledet fra My Porsche-appen og ennå ikke verifisert på en ekte bil.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "Bilens VIN."
-        }
-      }
-    },
     "start_climate_control": {
-      "name": "Start klimaanlegg (utvidet)",
-      "description": "Start forhåndsklimatisering med individuelle setevarmere, glassvarme, klimamodus og oppførsel ved opplåsing. Gjelder kun Audi og VW EU (CARIAD BFF). Andre merker faller gjennom til den enkle tjenesten `start_climatisation`. Alle payload-felter unntatt `device_id` er valgfrie – utelatte felter beholder merkets standard.",
+      "name": "Start klimaanlegg med temperatur",
+      "description": "Starter forhåndsklimatiseringen, eventuelt med en måltemperatur.",
       "fields": {
         "device_id": {
           "name": "Kjøretøy",
@@ -2363,56 +715,6 @@
         "temp_c": {
           "name": "Måltemperatur (C)",
           "description": "Måltemperatur for kupé i grader Celsius (15 til 30, trinn 0,5)."
-        },
-        "glass_heating": {
-          "name": "Glassvarme",
-          "description": "Aktiver front- og bakrutevarme sammen med forhåndsklimatiseringen av kupéen."
-        },
-        "seat_fl": {
-          "name": "Setevarme foran venstre",
-          "description": "Aktiver setevarme på setet foran til venstre."
-        },
-        "seat_fr": {
-          "name": "Setevarme foran høyre",
-          "description": "Aktiver setevarme på setet foran til høyre."
-        },
-        "seat_rl": {
-          "name": "Setevarme bak venstre",
-          "description": "Aktiver setevarme på setet bak til venstre."
-        },
-        "seat_rr": {
-          "name": "Setevarme bak høyre",
-          "description": "Aktiver setevarme på setet bak til høyre."
-        },
-        "climatisation_at_unlock": {
-          "name": "Fortsett klima når opplåst",
-          "description": "Hold forhåndsklimatiseringen i gang etter at kjøretøyet er låst opp."
-        },
-        "climatisation_mode": {
-          "name": "Klimatiseringsmodus",
-          "description": "Comfort (full effekt) eller economy (redusert effekt, lengre driftstid)."
-        }
-      }
-    },
-    "update_charging_settings": {
-      "name": "Oppdater ladeinnstillinger (SEAT/CUPRA)",
-      "description": "Oppdater SEAT/CUPRA-ladeplanen i ett kall. Setter enhver kombinasjon av mållademål, maksimal AC-ladestrøm og flagget for automatisk opplåsing når fulladet. Andre merker avvises på koordinatordispatch-nivå.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN til kjøretøyet som skal oppdateres."
-        },
-        "target_soc": {
-          "name": "Mållademål (%)",
-          "description": "Mållademål mellom 20 og 100 prosent."
-        },
-        "max_charge_current": {
-          "name": "Maksimal AC-ladestrøm",
-          "description": "Backend-enum, maximum eller reduced."
-        },
-        "auto_unlock_charge": {
-          "name": "Lås opp kontakt automatisk når fulladet",
-          "description": "Når sann låser kontakten seg opp av seg selv når ladingen er fullført."
         }
       }
     },
@@ -2427,104 +729,6 @@
         "action": {
           "name": "Handling",
           "description": "Hvilken handling som skal sendes."
-        }
-      }
-    },
-    "open_app": {
-      "description": "Sender hendelsen `mycupra_connect_open_app` på HAs hendelsesbuss med payload-feltene `vin`, `brand`, `deeplink_url` og `action` slik at et Lovelace-kort kan åpne merkets native mobilapp (myAudi, WeConnect, MyŠkoda, MySEAT, MyCUPRA, My Porsche eller VW US) på den kallende enheten. Integrasjonen kan ikke åpne URL-er på en telefon på egen hånd; dashbordkortet er ansvarlig for å navigere `window.location.href = deeplink_url` på iOS / Android.",
-      "fields": {
-        "action": {
-          "description": "Valgfritt banesegment som legges til deeplinken slik at merkeappen ruter direkte til en seksjon. Standard `open` åpner appen på startskjermen.",
-          "name": "App-handling"
-        },
-        "vin": {
-          "description": "VIN til kjøretøyet hvis merkeapp skal åpnes.",
-          "name": "VIN"
-        }
-      },
-      "name": "Åpne native merkeapp (deeplink)"
-    },
-    "abrp_send": {
-      "name": "Send telemetri til ABRP",
-      "description": "Bygg og send kjøretøyets nåværende telemetri til A Better Routeplanner.",
-      "fields": {
-        "device_id": {
-          "name": "Kjøretøy",
-          "description": "Kjøretøyet som skal lastes opp (eller bruk vin)."
-        },
-        "vin": {
-          "name": "VIN",
-          "description": "VIN til kjøretøyet (alternativ til enhet)."
-        },
-        "api_key": {
-          "name": "overstyring av api_key",
-          "description": "Valgfritt. Overstyrer den lagrede utviklernøkkelen. Logges aldri."
-        },
-        "token": {
-          "name": "overstyring av token",
-          "description": "Valgfritt. Overstyrer det lagrede tokenet per kjøretøy. Logges aldri."
-        }
-      }
-    },
-    "set_location_target_soc": {
-      "name": "Angi lademål etter sted",
-      "description": "Angir lademålet for en bestemt ladeprofil (Škoda, stedsbasert).",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "Kjøretøyets VIN."
-        },
-        "profile_id": {
-          "name": "Profil-ID",
-          "description": "ID for ladeprofilen (fra ladeprofil-sensoren)."
-        },
-        "target": {
-          "name": "Lademål (%)",
-          "description": "Lademål mellom 20 og 100 prosent."
-        }
-      }
-    },
-    "set_seat_heating": {
-      "name": "Angi setevarme",
-      "description": "Slår på setevarme per sete (Škoda). Bare de angitte setene endres.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "Kjøretøyets VIN."
-        },
-        "front_left": {
-          "name": "Foran venstre"
-        },
-        "front_right": {
-          "name": "Foran høyre"
-        },
-        "rear_left": {
-          "name": "Bak venstre"
-        },
-        "rear_right": {
-          "name": "Bak høyre"
-        }
-      }
-    },
-    "ask_assistant": {
-      "name": "Spør Škodas AI-assistent (Laura)",
-      "description": "Sender en fritekst-forespørsel til MyŠkoda AI-assistenten «Laura» (kun Škoda) og returnerer svaret via response_variable (summary = svartekst, session_id for oppfølging). Kun rådgivende — ruteplanlegging + produktspørsmål, ingen kjøretøystyring.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN fra kontoen."
-        },
-        "prompt": {
-          "name": "Spørsmål / forespørsel",
-          "description": "Fritekst til assistenten."
-        },
-        "timezone": {
-          "name": "Tidssone",
-          "description": "Valgfritt (IANA, f.eks. Europe/Zurich). Standard er HA-systemets tidssone."
-        },
-        "session_id": {
-          "name": "Økt-ID",
-          "description": "Valgfritt. Fra et tidligere svar, for å fortsette samme kontekst."
         }
       }
     }
@@ -2544,15 +748,6 @@
     },
     "spin_required": {
       "message": "S-PIN kreves for denne handlingen. Konfigurer den under Innstillinger → Enheter og tjenester → MyCupra Connect → Konfigurer."
-    },
-    "feature_not_supported": {
-      "message": "Funksjonen {feature} støttes ikke av kjøretøyet ditt eller den nåværende API-klienten. Handlingen ble ikke sendt."
-    },
-    "wake_budget_exhausted": {
-      "message": "Daglig vekkebudsjett oppbrukt ({count}/{budget}). For å beskytte 12V-batteriet sendes ingen flere vekkeforespørsler før midnatt UTC."
-    },
-    "wake_cooldown_active": {
-      "message": "Vekkeavkjøling aktiv ({remaining_s}s gjenstår). For å beskytte 12V-batteriet er vekkinger begrenset til én hver {cooldown_min} minutt per kjøretøy."
     },
     "read_only_mode_active": {
       "message": "Skrivebeskyttet modus er aktivert i integrasjonsalternativene. Deaktiver den under Innstillinger → Enheter og tjenester → MyCupra Connect → Konfigurer hvis du vil sende kjøretøykommandoer."
@@ -2582,14 +777,8 @@
         "stop_climatisation": "Stopp klimatisering",
         "start_charging": "Start lading",
         "stop_charging": "Stopp lading",
-        "flash_lights": "Blink med lysene",
         "start_window_heating": "Start rutevarme",
-        "stop_window_heating": "Stopp rutevarme",
-        "wake_vehicle": "Vekk kjøretøy",
-        "start_aux_heating": "Start tilleggsvarme",
-        "stop_aux_heating": "Stopp tilleggsvarme",
-        "start_ventilation": "Start ventilasjon",
-        "stop_ventilation": "Stopp ventilasjon"
+        "stop_window_heating": "Stopp rutevarme"
       }
     }
   },

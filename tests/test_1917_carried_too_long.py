@@ -67,15 +67,6 @@ def test_fields_that_do_not_change_on_their_own_are_never_listed():
     assert carried_too_long(vehicle, 72 * _H, _NOW) == []
 
 
-def test_an_older_own_capture_time_counts():
-    """Stopped arriving 10 h ago, but captured 100 h ago: it is 100 h old."""
-    vehicle = {
-        "field_carried_since": {"battery_soc": _ago(10)},
-        "field_captured_ts": {"battery_soc": _ago(100)},
-    }
-    assert carried_too_long(vehicle, 72 * _H, _NOW) == ["battery_soc"]
-
-
 def test_a_borrowed_capture_time_does_not_count():
     vehicle = {
         "field_carried_since": {"battery_soc": _ago(10)},
@@ -180,18 +171,6 @@ def test_a_fresh_value_has_no_carried_attributes():
     assert attrs.get("freshness_source") != "carried"
 
 
-def test_a_field_that_does_not_change_on_its_own_gets_no_verdict():
-    since = (datetime.now(tz=timezone.utc) - timedelta(days=60)).isoformat()
-    vehicle = {"fuel_tank_capacity_liters": 50,
-               "field_carried_since": {"fuel_tank_capacity_liters": since}}
-    from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
-    if not any(d.key == "fuel_tank_capacity_liters" for d in SENSOR_DESCRIPTIONS):
-        pytest.skip("no shipped sensor for the tank size")
-    attrs = _attrs(_sensor("fuel_tank_capacity_liters", _coordinator(vehicle)))
-    assert attrs["freshness_source"] == "carried"
-    assert "carried_stale" not in attrs
-
-
 def test_without_a_usable_threshold_there_is_no_verdict():
     """A coordinator stand-in without the method (as many tests use)."""
     since = (datetime.now(tz=timezone.utc) - timedelta(hours=80)).isoformat()
@@ -213,40 +192,6 @@ def test_the_value_itself_is_untouched():
 # ---------------------------------------------------------------------------
 # On the "Data stale" sensor.
 # ---------------------------------------------------------------------------
-
-
-def _stale_sensor(coordinator: Any):
-    from custom_components.mycupra_connect.binary_sensor import VagDataStaleSensor
-    ent = VagDataStaleSensor.__new__(VagDataStaleSensor)
-    ent.coordinator = coordinator
-    ent._vin = "V"
-    ent._key = "data_stale"
-    return ent
-
-
-def test_the_data_stale_sensor_lists_values_kept_too_long():
-    now = datetime.now(tz=timezone.utc)
-    vehicle = {
-        "data_stale": False,
-        "target_soc": 80, "battery_soc": 61, "fuel_tank_capacity_liters": 50,
-        "field_carried_since": {
-            "target_soc": (now - timedelta(hours=200)).isoformat(),
-            "battery_soc": (now - timedelta(hours=2)).isoformat(),
-            "fuel_tank_capacity_liters": (now - timedelta(days=90)).isoformat(),
-        },
-    }
-    ent = _stale_sensor(_coordinator(vehicle))
-    assert ent.is_on is False
-    assert ent._platform_attributes()["stale_carried_fields"] == ["target_soc"]
-
-
-def test_the_data_stale_sensor_adds_nothing_when_nothing_is_old():
-    now = datetime.now(tz=timezone.utc)
-    vehicle = {"data_stale": False, "portal_health": "ok",
-               "field_carried_since": {
-                   "target_soc": (now - timedelta(hours=2)).isoformat()}}
-    attrs = _stale_sensor(_coordinator(vehicle))._platform_attributes()
-    assert attrs == {"portal_health": "ok"}
 
 
 @pytest.mark.parametrize("bad", [True, False, "72", 72.0, None])

@@ -65,7 +65,7 @@ _LANGS = sorted(
 def test_there_are_translations_to_check() -> None:
     """Guard against the whole file passing because a glob found nothing."""
     assert len(_LANGS) >= 10, _LANGS
-    assert len(_ENGLISH) > 500, len(_ENGLISH)
+    assert len(_ENGLISH) > 300, len(_ENGLISH)
 
 
 @pytest.mark.parametrize("lang", _LANGS)

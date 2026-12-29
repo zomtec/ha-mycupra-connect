@@ -61,61 +61,19 @@
         "title": "MyCupra Connect — Nastavení",
         "data": {
           "scan_interval": "Interval aktualizace",
-          "battery_nominal_kwh": "Jmenovitá kapacita baterie (kWh, pro State of Health)",
           "stale_threshold_hours": "Data zastarala po (hodinách)",
-          "enable_reverse_geocoding": "Reverzní geokódování (adresa parkování)",
           "read_only_mode": "Režim jen pro čtení",
           "companion_wake_sleep": "Companion: probudit displej k dotazu, poté uspat",
           "companion_close_app": "Companion: zavřít aplikaci auta po každém čtení",
           "hide_empty_entities": "Skrýt entity bez dat",
-          "link_obd_source": "Propojit vůz s místním zdrojem OBD (DrivePulse)",
-          "remove_obd_source": "Odebrat všechna propojení s místním zdrojem OBD",
-          "abrp_enable": "Povolit odesílání telemetrie ABRP",
-          "abrp_api_key": "api_key ABRP (vývojářský klíč)",
-          "abrp_user_token": "Token ABRP (pro vozidlo)",
-          "auto_utility_meters": "Automaticky vytvářet měsíční měřidla (nabitá energie, kilometry)",
-          "spritmonitor_setup": "Nastavit deník nabíjení na Spritmonitor.de",
           "companion_pair": "Spárovat doprovodný telefon s doplňkem"
         },
         "data_description": {
-          "stale_threshold_hours": "Jak staré smí být vlastní časové razítko záznamu vozidla, než se zapne \"Data zastarala\" a stav portálu \"Zastaralé\". Výchozí hodnota je 24 hodin, rozsah 1 až 168. Nikdy méně než 8 intervalů aktualizace. Oprava pro zastaralá data si ponechává vlastní spodní mez 72 hodin, nižší hodnota ji tedy nespustí dříve.",
+          "stale_threshold_hours": "Jak dlouho smí být hodnota převzata z dřívějšího čtení, než je označena jako zastaralá (atribut carried_stale). Výchozí 24 hodin, rozsah 1 až 168. Nikdy neklesne pod 8 intervalů aktualizace.",
           "scan_interval": "Jak často se čte aplikace (minuty, 5–240).",
-          "enable_reverse_geocoding": "Odesílá GPS parkování do OpenStreetMap Nominatim pro získání ulice/města. Výchozí: vypnuto (soukromí).",
           "read_only_mode": "Když je povoleno, vytváří se pouze stavové senzory — žádné spínače, tlačítka, zámky, klima ani posuvníky odesílající příkazy. Užitečné, pokud chcete telemetrii vozidla bez rizika náhodného spuštění. Po přepnutí znovu načtěte integraci.",
           "companion_wake_sleep": "Pouze companion (ADB). Před každým dotazem probudí displej telefonu a poté ho zase uspí, takže zamčený nebo spící telefon během čtení zobrazí aplikaci, aniž by displej svítil trvale. Výchozí: vypnuto. Po přepnutí znovu načtěte integraci.",
-          "companion_close_app": "Pouze Companion (ADB). Po každém dotazu vynuceně ukončí (zavře) aplikaci auta, takže další čtení ji spustí znovu načisto místo čtení obrazovky ponechané v mezipaměti. Pomáhá na zařízeních, kde aplikace mezi čteními zamrzne své hodnoty. Výchozí: vypnuto — studený start je pomalejší. Po přepnutí znovu načtěte.",
-          "abrp_enable": "Odesílat živou telemetrii do A Better Routeplanner. Vyžaduje api_key a token pro každé vozidlo. Vypnuto = žádná odchozí volání.",
-          "abrp_api_key": "Vývojářský/partnerský klíč, který si zaregistrujete u iternio (žádný nedodáváme). Identifikuje integraci. Nikdy se neloguje.",
-          "abrp_user_token": "Token 'Generic' z aplikace ABRP: Nastavení -> vaše auto -> Live Data. Nikdy se neloguje.",
-          "auto_utility_meters": "Ve výchozím nastavení vypnuto. Když je zapnuto, integrace vytvoří pomocníky Home Assistant utility_meter, kteří sčítají nabitou energii a ujeté kilometry za kalendářní měsíc, jednoho na vozidlo. Přepínač se objeví pouze tehdy, když už existuje odpovídající zdrojový senzor. Jsou to trvalí pomocníci: opětovným vypnutím se přestanou vytvářet noví, ale již vytvoření zůstanou – ty odstraňte v Nastavení → Zařízení a služby → Pomocníci.",
-          "spritmonitor_setup": "Zapíše každé dokončené nabíjení jako záznam v deníku vašeho vozidla na Spritmonitor.de. Nic se neodesílá, dokud v dalších krocích nevyberete pro auto vozidlo ve Spritmonitoru."
-        }
-      },
-      "link_obd_source": {
-        "title": "Propojení vozu s místním zdrojem OBD",
-        "description": "Propojte jeden ze svých vozů s místním zařízením OBD, aktuálně z integrace DrivePulse. Jeho hodnoty jen doplňují chybějící údaje (hladina paliva, stav baterie, dojezd, baterie 12V) a mohou nahradit starší hodnotu paliva z portálu EU Data Act. Zařízení nezná váš VIN, proto vůz musíte vybrat sami. Pokud vyberete špatný vůz, zobrazí hodnoty jiného auta.",
-        "data": {
-          "vehicle": "Vůz",
-          "obd_device": "Zařízení OBD"
-        }
-      },
-      "spritmonitor": {
-        "title": "Deník nabíjení na Spritmonitor.de",
-        "description": "Zadejte API token ze Spritmonitor.de (Change password → API Access Tokens → Create new token). Ponechte prázdné, chcete-li odesílání ukončit pro všechna auta.\n\nOdesílá se za každé dokončené nabíjení: datum, stav tachometru, energie v kWh, stav nabití na konci, doba nabíjení a AC/DC. Žádná poloha a žádný VIN.",
-        "data": {
-          "spritmonitor_token": "API token"
-        }
-      },
-      "spritmonitor_vehicle": {
-        "title": "Deník nabíjení na Spritmonitor.de: vozidlo",
-        "description": "Vyberte auto a vozidlo ve Spritmonitoru, do kterého se zapisuje jeho nabíjení. Odesílání začne dalším nabíjením; dřívější se neodesílají. Pro další auto otevřete tento krok znovu.",
-        "data": {
-          "vehicle": "Auto",
-          "spritmonitor_send": "Odesílat nabíjení tohoto auta",
-          "spritmonitor_vehicle": "Vozidlo ve Spritmonitoru"
-        },
-        "data_description": {
-          "spritmonitor_vehicle": "Zobrazují se jen vozidla s elektrickou nádrží. Nastavte kapacitu baterie vozidla na Spritmonitor.de (Edit vehicle → Battery capacity), jinak se nabíjení uloží bez stavu nabití."
+          "companion_close_app": "Pouze Companion (ADB). Po každém dotazu vynuceně ukončí (zavře) aplikaci auta, takže další čtení ji spustí znovu načisto místo čtení obrazovky ponechané v mezipaměti. Pomáhá na zařízeních, kde aplikace mezi čteními zamrzne své hodnoty. Výchozí: vypnuto — studený start je pomalejší. Po přepnutí znovu načtěte."
         }
       },
       "companion_pair": {
@@ -128,13 +86,6 @@
       }
     },
     "error": {
-      "no_obd_source": "Nebylo nalezeno žádné zařízení z integrace DrivePulse. Nejprve nastavte DrivePulse a zkuste to znovu.",
-      "obd_device_in_use": "Toto zařízení je už propojené s jiným vozem. Nejprve to propojení odeberte, nebo vyberte jiné zařízení.",
-      "abrp_credentials_required": "Pro povolení ABRP musíte zadat jak api_key, tak token vozidla.",
-      "spritmonitor_token_refused": "Spritmonitor.de tento API token nepřijal.",
-      "spritmonitor_app_refused": "Spritmonitor.de tuto verzi MyCupra Connect odmítl. Aktualizujte prosím integraci.",
-      "spritmonitor_no_tank": "Váš účet na Spritmonitor.de nemá žádné vozidlo s elektrickou nádrží. Nejprve tam vozidlo přidejte s palivem Electricity.",
-      "spritmonitor_unreachable": "Spritmonitor.de není dostupný. Zkuste to prosím znovu.",
       "companion_pair_code_invalid": "Párovací kód musí mít přesně šest číslic.",
       "companion_pair_address_invalid": "Párovací adresa musí být adresa IPv4 s portem, například 192.168.1.9:37215.",
       "companion_pair_failed": "Párování se nezdařilo. Zkontrolujte, že je na telefonu otevřená obrazovka párování s novým kódem, že není již připojen žádný telefon a že je doplněk ADB Bridge aktuální. Více ukazuje senzor stavu doplňku."
@@ -157,9 +108,6 @@
       "combustion_range_km": {
         "name": "Dojezd na palivo"
       },
-      "total_range_km": {
-        "name": "Celkový dojezd"
-      },
       "odometer_km": {
         "name": "Nájezd"
       },
@@ -173,28 +121,6 @@
           "disconnected": "Odpojeno"
         }
       },
-      "portal_health": {
-        "name": "Stav kanálu portálu",
-        "state": {
-          "ok": "Živě",
-          "waiting_for_portal_data": "Čekání na data z portálu",
-          "empty_snapshots": "Prázdné snímky",
-          "delivery_not_ready": "Doručení není připraveno",
-          "portal_error": "Chyba portálu",
-          "stale": "Zastaralé"
-        }
-      },
-      "minutes_since_last_snapshot": {
-        "name": "Minuty od posledního snímku"
-      },
-      "historical_export_state": {
-        "name": "Historický export",
-        "state": {
-          "pending": "Vyžádáno — připravuje se",
-          "done": "Doručeno",
-          "timed_out": "Vypršel časový limit"
-        }
-      },
       "target_soc": {
         "name": "Cíl nabíjení"
       },
@@ -203,12 +129,6 @@
       },
       "charging_rate_kmh": {
         "name": "Rychlost nabíjení"
-      },
-      "charge_complete_eta": {
-        "name": "Konec nabíjení"
-      },
-      "charging_type": {
-        "name": "Typ nabíjení"
       },
       "climatisation_state": {
         "name": "Klimatizace"
@@ -222,134 +142,14 @@
       "service_km": {
         "name": "Příští servisní prohlídka"
       },
-      "service_due_at": {
-        "name": "Datum servisní prohlídky"
-      },
       "service_due_in_days": {
         "name": "Servis za"
       },
       "oil_service_km": {
         "name": "Příští výměna oleje"
       },
-      "oil_service_at": {
-        "name": "Datum výměny oleje"
-      },
       "oil_service_due_in_days": {
         "name": "Výměna oleje za"
-      },
-      "lights_count": {
-        "name": "Rozsvícená světla (počet)"
-      },
-      "max_charge_current_a": {
-        "name": "Max. nabíjecí proud"
-      },
-      "vehicle_state": {
-        "name": "Stav vozu"
-      },
-      "connection_state": {
-        "name": "Stav připojení"
-      },
-      "parking_address": {
-        "name": "Zaparkováno"
-      },
-      "parking_city": {
-        "name": "Město"
-      },
-      "battery_temp": {
-        "name": "Teplota baterie"
-      },
-      "voltage_12v": {
-        "name": "Baterie 12V"
-      },
-      "battery_12v_soc_pct": {
-        "name": "Nabití 12V baterie"
-      },
-      "battery_12v_temperature_c": {
-        "name": "Teplota 12V baterie"
-      },
-      "battery_12v_health_pct": {
-        "name": "Stav 12V baterie"
-      },
-      "battery_12v_current_a": {
-        "name": "Proud 12V baterie"
-      },
-      "battery_12v_resistance_mohm": {
-        "name": "Vnitřní odpor 12V baterie"
-      },
-      "battery_12v_resistance_reference_mohm": {
-        "name": "Referenční vnitřní odpor 12V baterie"
-      },
-      "battery_12v_power_health_pct": {
-        "name": "Výkonové zdraví 12V baterie"
-      },
-      "battery_12v_taught_capacity_ah": {
-        "name": "Naučená kapacita 12V baterie"
-      },
-      "outside_humidity_pct": {
-        "name": "Vnější vlhkost"
-      },
-      "outside_dew_point_c": {
-        "name": "Vnější rosný bod"
-      },
-      "hv_cell_voltage_max_mv": {
-        "name": "Napětí článku (max)"
-      },
-      "hv_cell_voltage_min_mv": {
-        "name": "Napětí článku (min)"
-      },
-      "hv_battery_coolant_return_temp_c": {
-        "name": "Teplota zpátečky chladiva baterie"
-      },
-      "hv_battery_capacity_ah": {
-        "name": "Kapacita baterie"
-      },
-      "hv_battery_recuperation_kwh": {
-        "name": "Rekuperovaná energie"
-      },
-      "hv_battery_pack_voltage_v": {
-        "name": "Napětí baterie"
-      },
-      "hv_battery_current_a": {
-        "name": "Proud HV baterie"
-      },
-      "hv_battery_consumption_kwh": {
-        "name": "Odebraná energie HV baterie"
-      },
-      "hv_battery_coolant_feed_temp_c": {
-        "name": "Teplota přívodu chladiva HV baterie"
-      },
-      "hv_coolant_temp_c": {
-        "name": "Teplota chladiva HV"
-      },
-      "hv_sac_temperature_c": {
-        "name": "Teplota SAC HV"
-      },
-      "hv_coolant_pump_flow_lpm": {
-        "name": "Průtok pumpy chladiva HV"
-      },
-      "climate_blower_target_v": {
-        "name": "Cílové napětí ventilátoru klimatizace"
-      },
-      "hv_battery_valve_1_state": {
-        "name": "Ventil chladiva HV baterie 1"
-      },
-      "hv_battery_valve_2_state": {
-        "name": "Ventil chladiva HV baterie 2"
-      },
-      "hv_cell_voltage_max_location": {
-        "name": "Pozice článku s nejvyšším napětím"
-      },
-      "hv_cell_voltage_min_location": {
-        "name": "Pozice článku s nejnižším napětím"
-      },
-      "hv_battery_temp_max_location": {
-        "name": "Pozice nejteplejšího snímače"
-      },
-      "hv_battery_temp_min_location": {
-        "name": "Pozice nejchladnějšího snímače"
-      },
-      "climate_heatpump_state": {
-        "name": "Stav klimatizace a tepelného čerpadla"
       },
       "last_trip_distance_km": {
         "name": "Poslední Jízda — Vzdálenost"
@@ -381,60 +181,6 @@
       "companion_long_trip_avg_electric_consumption_kwh_100km": {
         "name": "Poslední Dlouhá Jízda — Prům. Spotřeba Elektřiny"
       },
-      "software_version": {
-        "name": "Verze Softwaru"
-      },
-      "total_charged_energy_kwh": {
-        "name": "Celkem Nabitá Energie"
-      },
-      "last_charging_session_kwh": {
-        "name": "Poslední Relace — Energie"
-      },
-      "last_charging_session_duration_min": {
-        "name": "Poslední Relace — Doba"
-      },
-      "last_charging_session_start": {
-        "name": "Poslední nabíjení, začátek"
-      },
-      "last_charging_session_current_type": {
-        "name": "Poslední nabíjení, typ proudu"
-      },
-      "last_charging_power_curve_points": {
-        "name": "Poslední nabíjení, body křivky výkonu"
-      },
-      "active_charging_profile_name": {
-        "name": "Aktivní Profil Nabíjení"
-      },
-      "active_charging_profile_target_soc_pct": {
-        "name": "Aktivní Profil — Cílové Nabití"
-      },
-      "next_charging_time": {
-        "name": "Další Nabíjení"
-      },
-      "eu_data_act_profile_current": {
-        "name": "Nabíjecí proud profilů (EU Data Act)"
-      },
-      "eu_data_act_profiles": {
-        "name": "Podrobnosti nabíjecích profilů (EU Data Act)"
-      },
-      "eu_data_act_timer_slots": {
-        "name": "Hlášené časovače a nabíjecí okna (EU Data Act)"
-      },
-      "eu_data_act_profile_soc": {
-        "name": "Hlášené nabíjecí profily (EU Data Act)"
-      },
-      "charging_profiles_count": {
-        "name": "Počet Profilů"
-      },
-      "battery_care_target_soc_pct": {
-        "name": "Péče o Baterii — Cílové Nabití"
-      },
-      "driving_score": {
-        "name": "Skóre Jízdy"
-      },
-      "driving_score_class": {
-        "name": "Třída Skóre Jízdy"
-      },
       "departure_timer_1_time": {
         "name": "Časovač odjezdu 1"
       },
@@ -456,9 +202,6 @@
       "last_updated_at": {
         "name": "Naposledy aktualizováno"
       },
-      "last_seen_at": {
-        "name": "Vozidlo naposledy nahlášeno"
-      },
       "last_vehicle_sync": {
         "name": "Poslední synchronizace vozidla"
       },
@@ -472,176 +215,17 @@
       "adblue_range_km": {
         "name": "Dojezd AdBlue"
       },
-      "raw_api_fields": {
-        "name": "Nezpracovaná pole API"
-      },
       "data_source_channel": {
         "name": "Kanál zdroje dat"
       },
       "error_reporter_count": {
         "name": "Hlásič chyb"
       },
-      "requests_remaining_today": {
-        "name": "Zbývající API požadavky"
-      },
-      "license_plate": {
-        "name": "Registrační značka"
-      },
-      "equipment_count": {
-        "name": "Počet výbavy"
-      },
-      "secondary_engine_range_km": {
-        "name": "Dojezd sekundárního motoru"
-      },
-      "secondary_engine_type": {
-        "name": "Typ sekundárního motoru"
-      },
-      "secondary_engine_fuel_level_pct": {
-        "name": "Hladina paliva sekundárního motoru"
-      },
-      "subscription_expiry_at": {
-        "name": "Předplatné vyprší"
-      },
-      "subscription_days_remaining": {
-        "name": "Předplatné zbývá dní"
-      },
-      "battery_temp_max": {
-        "name": "Teplota baterie (Max)"
-      },
       "departure_timer_enabled_count": {
         "name": "Aktivované odjezdové časovače"
       },
-      "fuel_tank_capacity_liters": {
-        "name": "Objem nádrže"
-      },
-      "fuel_level_liters": {
-        "name": "Množství paliva (l)"
-      },
-      "climate_running_requests_count": {
-        "name": "Čekající klima-požadavky"
-      },
-      "active_warning_lights_count": {
-        "name": "Aktivní výstražné kontrolky"
-      },
-      "last_lock_action": {
-        "name": "Poslední akce zamčení"
-      },
-      "last_lock_action_at": {
-        "name": "Čas poslední akce zamčení"
-      },
-      "maintenance_report_captured_at": {
-        "name": "Servisní zpráva aktualizována"
-      },
-      "primary_engine_fuel_level_pct": {
-        "name": "Hladina paliva (primární)"
-      },
-      "car_type": {
-        "name": "Typ vozidla"
-      },
-      "climate_timer_enabled_count": {
-        "name": "Aktivované klima-časovače"
-      },
-      "primary_engine_type": {
-        "name": "Typ primárního motoru"
-      },
-      "steering_wheel_position": {
-        "name": "Pozice volantu"
-      },
-      "primary_engine_soc_pct": {
-        "name": "Nabití baterie 12V"
-      },
-      "next_charging_timer_id": {
-        "name": "Další časovač (ID)"
-      },
-      "next_charging_timer_target_soc_reachable": {
-        "name": "Další časovač — Cílové nabití dosažitelné"
-      },
-      "capabilities_count": {
-        "name": "Počet funkcí"
-      },
-      "tire_pressure_front_left_bar": {
-        "name": "Tlak Pneumatik Přední Levá"
-      },
-      "tire_pressure_front_right_bar": {
-        "name": "Tlak Pneumatik Přední Pravá"
-      },
-      "tire_pressure_rear_left_bar": {
-        "name": "Tlak Pneumatik Zadní Levá"
-      },
-      "tire_pressure_rear_right_bar": {
-        "name": "Tlak Pneumatik Zadní Pravá"
-      },
-      "lifetime_distance_km": {
-        "name": "Celková Vzdálenost"
-      },
-      "lifetime_avg_fuel_consumption_l_100km": {
-        "name": "Průměrná Spotřeba Paliva (Celkem)"
-      },
-      "lifetime_avg_electric_consumption_kwh_100km": {
-        "name": "Průměrná Spotřeba Energie (Celkem)"
-      },
-      "last_alarm_at": {
-        "name": "Poslední Alarm"
-      },
-      "heater_source": {
-        "name": "Zdroj Topení"
-      },
-      "climate_ready_at": {
-        "name": "Klima Připravená Do"
-      },
       "warning_messages": {
         "name": "Varování vozidla"
-      },
-      "service_campaigns": {
-        "name": "Servisní akce"
-      },
-      "auxiliary_heating_remaining_min": {
-        "name": "Nezávislé topení, zbývající čas"
-      },
-      "auxiliary_heating_status": {
-        "name": "Stav nezávislého topení"
-      },
-      "brake_fluid_change_due_at": {
-        "name": "Výměna brzdové kapaliny"
-      },
-      "brake_pads_front_inspection_due_at": {
-        "name": "Kontrola předních brzdových destiček"
-      },
-      "brake_pads_rear_inspection_due_at": {
-        "name": "Kontrola zadních brzdových destiček"
-      },
-      "preferred_workshop_address": {
-        "name": "Adresa preferovaného servisu"
-      },
-      "preferred_workshop_name": {
-        "name": "Preferovaný servis"
-      },
-      "preferred_workshop_phone": {
-        "name": "Telefon preferovaného servisu"
-      },
-      "adblue_level_pct": {
-        "name": "Hladina AdBlue"
-      },
-      "cng_level_pct": {
-        "name": "Hladina nádrže CNG"
-      },
-      "cng_range_km": {
-        "name": "Dojezd na CNG"
-      },
-      "primary_engine_range_km": {
-        "name": "Dojezd hlavního motoru"
-      },
-      "charging_preferred_mode": {
-        "name": "Preferovaný režim nabíjení"
-      },
-      "pending_action_id": {
-        "name": "ID čekající akce"
-      },
-      "pending_action_type": {
-        "name": "Typ čekající akce"
-      },
-      "pending_action_status": {
-        "name": "Stav čekající akce"
       },
       "refuel_trip_distance_km": {
         "name": "Vzdálenost od tankování"
@@ -658,260 +242,14 @@
       "refuel_trip_avg_electric_consumption_kwh_100km": {
         "name": "Prům. spotřeba energie od tankování"
       },
-      "refuel_trip_total_fuel_consumption_l": {
-        "name": "Celkové palivo od tankování"
-      },
-      "refuel_trip_total_electric_consumption_kwh": {
-        "name": "Celková energie od nabíjení"
-      },
-      "refuel_trip_recuperation_kwh": {
-        "name": "Rekuperace od nabíjení"
-      },
-      "refuel_trip_timestamp": {
-        "name": "Začátek cyklu tankování"
-      },
-      "actual_charge_rate_kw": {
-        "name": "Aktuální nabíjecí výkon"
-      },
-      "hv_battery_min_temperature_c": {
-        "name": "Teplota HV baterie (min.)"
-      },
-      "hv_battery_max_temperature_c": {
-        "name": "Teplota HV baterie (max.)"
-      },
-      "charge_max_ac_setting": {
-        "name": "Max. AC proud (nastavení)"
-      },
-      "charge_max_ac_ampere": {
-        "name": "Max. AC proud (dodávaný)"
-      },
-      "auto_release_ac_connector_state": {
-        "name": "Stav automatického uvolnění konektoru"
-      },
-      "active_ventilation_state": {
-        "name": "Aktivní větrání"
-      },
-      "active_ventilation_remaining_time_min": {
-        "name": "Zbývající aktivní větrání"
-      },
-      "battery_support_state": {
-        "name": "Podpora 12V baterie"
-      },
       "evcc_charge_status": {
         "name": "evcc stav nabíjení"
-      },
-      "connection_state_battery_power_level": {
-        "name": "Úroveň nabití baterie 12V"
-      },
-      "last_trip_total_fuel_consumption_l": {
-        "name": "Poslední jízda, celkové palivo"
-      },
-      "last_trip_total_electric_consumption_kwh": {
-        "name": "Poslední jízda, celková energie"
-      },
-      "notifications_count": {
-        "name": "Počet oznámení"
-      },
-      "last_notification_subject": {
-        "name": "Poslední oznámení, předmět"
-      },
-      "last_notification_severity": {
-        "name": "Poslední oznámení, závažnost"
-      },
-      "engine_oil_temperature_c": {
-        "name": "Teplota motorového oleje"
-      },
-      "engine_coolant_temperature_c": {
-        "name": "Teplota chladicí kapaliny"
-      },
-      "last_trip_reset_at": {
-        "name": "Poslední vynulování jízdy"
-      },
-      "battery_temp_c": {
-        "name": "Teplota baterie"
-      },
-      "charging_settings_pending": {
-        "name": "Nastavení nabíjení čeká"
-      },
-      "charging_status_pending": {
-        "name": "Příkazy nabíjení čekají"
-      },
-      "charging_mode_pending": {
-        "name": "Změny režimu nabíjení čekají"
-      },
-      "charging_care_pending": {
-        "name": "Změny péče o baterii čekají"
       },
       "climate_remaining_time_min": {
         "name": "Klimatizace – zbývající čas"
       },
-      "climate_without_external_power": {
-        "name": "Klimatizace bez externího napájení"
-      },
-      "climate_zone_front_left": {
-        "name": "Klimatická zóna vpředu vlevo"
-      },
-      "climate_zone_front_right": {
-        "name": "Klimatická zóna vpředu vpravo"
-      },
-      "climate_zone_rear_left": {
-        "name": "Klimatická zóna vzadu vlevo"
-      },
-      "climate_zone_rear_right": {
-        "name": "Klimatická zóna vzadu vpravo"
-      },
-      "climatisation_settings_pending": {
-        "name": "Nastavení klimatizace čeká"
-      },
-      "climatisation_status_pending": {
-        "name": "Příkazy klimatizace čekají"
-      },
-      "connection_active": {
-        "name": "Připojení aktivní"
-      },
-      "connection_battery_power_level": {
-        "name": "Úroveň baterie (připojení)"
-      },
-      "daily_power_budget_warning": {
-        "name": "Varování denního energetického limitu"
-      },
-      "insufficient_battery_level_warning": {
-        "name": "Varování nedostatečné úrovně baterie"
-      },
-      "nav_target_soc_pct": {
-        "name": "Cílová úroveň nabití (navigace)"
-      },
-      "parking_map_url_dark": {
-        "name": "URL mapy parkování (tmavá)"
-      },
-      "parking_map_url_light": {
-        "name": "URL mapy parkování (světlá)"
-      },
-      "charge_power_limitation_reason": {
-        "name": "Důvod omezení nabíjecího výkonu"
-      },
-      "plug_led_color": {
-        "name": "Barva LED konektoru"
-      },
-      "remaining_charge_time_nav_min": {
-        "name": "Zbývající čas nabíjení (navigace)"
-      },
-      "vehicle_nickname": {
-        "name": "Přezdívka vozidla"
-      },
-      "lifetime_avg_speed_kmh": {
-        "name": "Průměrná rychlost (celkem)"
-      },
-      "lifetime_travel_time_min": {
-        "name": "Doba jízdy (celkem)"
-      },
-      "monthly_mileage_km": {
-        "name": "Měsíční nájezd"
-      },
       "remaining_charge_time_min": {
         "name": "Zbývající čas nabíjení"
-      },
-      "charging_scenario": {
-        "name": "Scénář nabíjení"
-      },
-      "immediate_charge_action_state": {
-        "name": "Stav okamžitého nabíjení"
-      },
-      "profile_charge_reason": {
-        "name": "Důvod nabíjení"
-      },
-      "charge_session_energy_kwh": {
-        "name": "Nabitá energie"
-      },
-      "remaining_charge_time_bulk_min": {
-        "name": "Zbývající čas do 80 % (rychlé nabíjení)"
-      },
-      "odometer_state": {
-        "name": "Stav tachometru"
-      },
-      "instrument_cluster_time": {
-        "name": "Hodiny vozidla"
-      },
-      "hv_battery_state": {
-        "name": "Stav VN baterie"
-      },
-      "data_error_detail": {
-        "name": "Chyba dat"
-      },
-      "error_reason": {
-        "name": "Kód důvodu chyby"
-      },
-      "external_power_supply_state": {
-        "name": "Externí napájení"
-      },
-      "charging_reason": {
-        "name": "Důvod nabíjení"
-      },
-      "charging_error_code": {
-        "name": "Kód chyby nabíjení"
-      },
-      "remaining_time_target_soc": {
-        "name": "Cíl nabití (zbývající čas)"
-      },
-      "charge_led_color": {
-        "name": "Barva LED nabíjecího portu"
-      },
-      "charge_led_pattern": {
-        "name": "Vzor LED nabíjecího portu"
-      },
-      "last_report_id": {
-        "name": "ID hlášení"
-      },
-      "climate_energy_consumption_kwh": {
-        "name": "Spotřeba klimatizace"
-      },
-      "residual_energy_consumption_kwh": {
-        "name": "Spotřeba palubní sítě"
-      },
-      "battery_climatization_energy_kwh": {
-        "name": "Energie klimatizace baterie"
-      },
-      "last_trip_avg_recuperation_kwh_100km": {
-        "name": "Rekuperace jízdy (prům.)"
-      },
-      "lifetime_avg_recuperation_kwh_100km": {
-        "name": "Rekuperace celkem (prům.)"
-      },
-      "last_trip_avg_aux_consumption_kwh_100km": {
-        "name": "Spotřeba pomocných spotřebičů poslední jízda (prům.)"
-      },
-      "lifetime_avg_aux_consumption_kwh_100km": {
-        "name": "Spotřeba pomocných spotřebičů celkem (prům.)"
-      },
-      "lifetime_avg_gas_consumption_kg_100km": {
-        "name": "Spotřeba plynu celkem (prům.)"
-      },
-      "lifetime_range_gain_km": {
-        "name": "Získaný dojezd celkem"
-      },
-      "lifetime_zero_emission_km": {
-        "name": "Bezemisní vzdálenost celkem"
-      },
-      "last_trip_avg_gas_consumption_kg_100km": {
-        "name": "Spotřeba plynu poslední jízda (prům.)"
-      },
-      "last_trip_range_gain_km": {
-        "name": "Získaný dojezd poslední jízda"
-      },
-      "last_trip_zero_emission_km": {
-        "name": "Bezemisní vzdálenost poslední jízda"
-      },
-      "charger_update_trigger": {
-        "name": "Spouštěč aktualizace nabíječky"
-      },
-      "report_trigger": {
-        "name": "Spouštěč hlášení"
-      },
-      "portal_delivery_trigger": {
-        "name": "Spouštěč doručení dat"
-      },
-      "climate_mode": {
-        "name": "Režim klimatizace"
       },
       "climate_start_mode": {
         "name": "Režim spuštění klimatizace",
@@ -920,579 +258,8 @@
           "window_heating": "Vyhřívání oken"
         }
       },
-      "active_target_soc": {
-        "name": "Aktivní cíl nabíjení"
-      },
-      "charge_time_display": {
-        "name": "Detaily doby nabíjení"
-      },
-      "eu_data_act_cruising_ranges": {
-        "name": "Hlášené dojezdy motorů (EU Data Act)"
-      },
-      "eu_data_act_plug_details": {
-        "name": "Hlášené stavy nabíjecích konektorů (EU Data Act)"
-      },
-      "eu_data_act_consumption_values": {
-        "name": "Hlášené hodnoty spotřeby (EU Data Act)"
-      },
-      "charging_plug1_flap_lock_state": {
-        "name": "Zámek dvířek nabíjení 1"
-      },
-      "charging_plug1_flap_state": {
-        "name": "Dvířka nabíjení 1"
-      },
-      "charging_plug1_infrastructure_state": {
-        "name": "Stav nabíjecího bodu 1"
-      },
-      "charging_plug1_lock_state": {
-        "name": "Zámek konektoru nabíjení 1"
-      },
-      "flap_state": {
-        "name": "Klapka nádrže/nabíjení"
-      },
-      "flap_lock_state": {
-        "name": "Zámek klapky"
-      },
-      "flap_error_state": {
-        "name": "Chybový stav klapky"
-      },
-      "plug_lock_state": {
-        "name": "Zámek nabíjecí zástrčky"
-      },
-      "charging_plug2_connectionstate": {
-        "name": "Připojení nabíjecího portu 2"
-      },
-      "charging_plug2_flap_lock_state": {
-        "name": "Zámek dvířek nabíjení 2"
-      },
-      "charging_plug2_flap_state": {
-        "name": "Dvířka nabíjení 2"
-      },
-      "charging_plug2_infrastructure_state": {
-        "name": "Stav nabíjecího bodu 2"
-      },
-      "charging_plug2_lock_state": {
-        "name": "Zámek konektoru nabíjení 2"
-      },
-      "battery_available_kwh": {
-        "name": "Dostupná energie baterie"
-      },
-      "battery_cap_kwh": {
-        "name": "Kapacita baterie (energie)"
-      },
-      "battery_soh_pct": {
-        "name": "Kondice baterie (State of Health)"
-      },
-      "trip_total_cost": {
-        "name": "Celkové náklady jízdy"
-      },
-      "trip_fuel_cost": {
-        "name": "Náklady na palivo jízdy"
-      },
-      "trip_electricity_cost": {
-        "name": "Náklady na elektřinu jízdy"
-      },
-      "trip_cng_cost": {
-        "name": "Náklady na CNG jízdy"
-      },
-      "oil_level_pct": {
-        "name": "Stav oleje (procenta)"
-      },
-      "dataset_key": {
-        "name": "Klíč datové sady"
-      },
-      "charge_mode_selection": {
-        "name": "Zvolený režim nabíjení"
-      },
       "max_charge_current_ac": {
         "name": "Max. nabíjecí proud AC"
-      },
-      "auto_unlock_charge_port": {
-        "name": "Auto-odemknutí nabíjecího portu"
-      },
-      "charge_bulk_threshold_pct": {
-        "name": "Práh rychlonabíjení"
-      },
-      "charge_rate_unit": {
-        "name": "Jednotka rychlosti nabíjení"
-      },
-      "lifetime_trip_distance_km": {
-        "name": "Vzdálenost dlouhodobé jízdy"
-      },
-      "lifetime_trip_start_odometer_km": {
-        "name": "Stav tachometru na začátku (dlouhodobě)"
-      },
-      "lifetime_trip_total_electric_consumption_kwh": {
-        "name": "Celková spotřeba elektřiny (dlouhodobá jízda)"
-      },
-      "lifetime_trip_total_fuel_consumption_l": {
-        "name": "Celková spotřeba paliva (dlouhodobá jízda)"
-      },
-      "last_trip_start_odometer_km": {
-        "name": "Stav tachometru na začátku poslední jízdy"
-      },
-      "oil_level_liters": {
-        "name": "Hladina oleje (litry)"
-      },
-      "oil_level_additional_pct": {
-        "name": "Dodatečná hladina oleje"
-      },
-      "tyre_pressure_diff_fl": {
-        "name": "Odchylka tlaku pneu přední levá"
-      },
-      "tyre_pressure_diff_fr": {
-        "name": "Odchylka tlaku pneu přední pravá"
-      },
-      "tyre_pressure_diff_rl": {
-        "name": "Odchylka tlaku pneu zadní levá"
-      },
-      "tyre_pressure_diff_rr": {
-        "name": "Odchylka tlaku pneu zadní pravá"
-      },
-      "tyre_pressure_diff_spare": {
-        "name": "Odchylka tlaku rezervního kola"
-      },
-      "tyre_pressure_actual_fl": {
-        "name": "Tlak v pneumatice vpředu vlevo"
-      },
-      "tyre_pressure_actual_fr": {
-        "name": "Tlak v pneumatice vpředu vpravo"
-      },
-      "tyre_pressure_actual_rl": {
-        "name": "Tlak v pneumatice vzadu vlevo (skutečný)"
-      },
-      "tyre_pressure_actual_rr": {
-        "name": "Tlak v pneumatice vzadu vpravo (skutečný)"
-      },
-      "tyre_pressure_actual_spare": {
-        "name": "Tlak v rezervním kole (skutečný)"
-      },
-      "tyre_pressure_required_fl": {
-        "name": "Tlak v pneumatice vpředu vlevo (cílový)"
-      },
-      "tyre_pressure_required_fr": {
-        "name": "Tlak v pneumatice vpředu vpravo (cílový)"
-      },
-      "tyre_pressure_required_rl": {
-        "name": "Tlak v pneumatice vzadu vlevo (cílový)"
-      },
-      "tyre_pressure_required_rr": {
-        "name": "Tlak v pneumatice vzadu vpravo (cílový)"
-      },
-      "tyre_pressure_required_spare": {
-        "name": "Tlak v rezervním kole (cílový)"
-      },
-      "parking_lights_state": {
-        "name": "Parkovací světla"
-      },
-      "aux_battery_energy_pct": {
-        "name": "Úroveň pomocné baterie"
-      },
-      "aux_battery_bem_alert_at": {
-        "name": "Čas výstrahy pomocné baterie"
-      },
-      "current_speed_kmh": {
-        "name": "Rychlost"
-      },
-      "ignition_state": {
-        "name": "Zapalování"
-      },
-      "brake_pressure_indication": {
-        "name": "Indikace tlaku brzd"
-      },
-      "dashboard_warnings_raw": {
-        "name": "Výstražné kontrolky (surová data)"
-      },
-      "dashboard_warnings_last_at": {
-        "name": "Kontrolky naposledy zaznamenány"
-      },
-      "climate_error_code": {
-        "name": "Chybový kód klimatizace"
-      },
-      "window_heating_error_code": {
-        "name": "Chybový kód vyhřívání oken"
-      },
-      "lpg_range_km": {
-        "name": "Dojezd LPG"
-      },
-      "engine_status": {
-        "name": "Stav motoru"
-      },
-      "trip_avg_aux_consumption_kwh": {
-        "name": "Prům. vedlejší spotřeba"
-      },
-      "departure_charge_kwh": {
-        "name": "Nabití do odjezdu"
-      },
-      "tire_pressure_fl_state": {
-        "name": "Stav pneumatiky vlevo vpředu"
-      },
-      "tire_pressure_fl_errorcode": {
-        "name": "Chybový kód pneumatiky vlevo vpředu"
-      },
-      "tire_pressure_fr_state": {
-        "name": "Stav pneumatiky vpravo vpředu"
-      },
-      "tire_pressure_fr_errorcode": {
-        "name": "Chybový kód pneumatiky vpravo vpředu"
-      },
-      "tire_pressure_rl_state": {
-        "name": "Stav pneumatiky vlevo vzadu"
-      },
-      "tire_pressure_rl_errorcode": {
-        "name": "Chybový kód pneumatiky vlevo vzadu"
-      },
-      "tire_pressure_rr_state": {
-        "name": "Stav pneumatiky vpravo vzadu"
-      },
-      "tire_pressure_rr_errorcode": {
-        "name": "Chybový kód pneumatiky vpravo vzadu"
-      },
-      "next_charge_timer_start_at": {
-        "name": "Příští začátek nabíjení"
-      },
-      "next_charge_timer_finish_at": {
-        "name": "Příští konec nabíjení"
-      },
-      "next_charge_target_reachability": {
-        "name": "Dosažitelnost cíle nabíjení"
-      },
-      "next_charge_timer_number": {
-        "name": "Číslo dalšího časovače nabíjení"
-      },
-      "ascent_slope_consumption": {
-        "name": "Spotřeba ve stoupání (do kopce)"
-      },
-      "descent_slope_consumption": {
-        "name": "Spotřeba ve stoupání (z kopce)"
-      },
-      "report_type": {
-        "name": "Typ zprávy"
-      },
-      "result_app": {
-        "name": "Výsledek dat aplikace"
-      },
-      "result_master": {
-        "name": "Výsledek kmenových dat"
-      },
-      "update_reason": {
-        "name": "Důvod poslední aktualizace"
-      },
-      "start_stop_action": {
-        "name": "Akce spuštění/zastavení nabíjení"
-      },
-      "start_stop_modification": {
-        "name": "Úprava start/stop"
-      },
-      "bidi_max_charge_level_pct": {
-        "name": "Obousměrné nabíjení max. úroveň nabití"
-      },
-      "bidi_min_charge_level_pct": {
-        "name": "Obousměrné nabíjení min. úroveň nabití"
-      },
-      "bidi_energy_used": {
-        "name": "Spotřebovaná energie obousměrného nabíjení"
-      },
-      "bidi_energy_used_threshold": {
-        "name": "Limit spotřebované energie obousměrného nabíjení"
-      },
-      "bidi_cycles": {
-        "name": "Cykly obousměrného nabíjení"
-      },
-      "bidi_cycles_threshold": {
-        "name": "Limit cyklů obousměrného nabíjení"
-      },
-      "bidi_operating_hours": {
-        "name": "Provozní hodiny obousměrného nabíjení"
-      },
-      "bidi_operating_hours_threshold": {
-        "name": "Limit provozních hodin obousměrného nabíjení"
-      },
-      "bidi_quota": {
-        "name": "Kvóta obousměrného nabíjení"
-      },
-      "bidi_quota_threshold": {
-        "name": "Limit kvóty obousměrného nabíjení"
-      },
-      "sunroof_position_pct": {
-        "name": "Poloha střešního okna"
-      },
-      "spoiler_position_pct": {
-        "name": "Poloha spoileru"
-      },
-      "battery_care_score": {
-        "name": "Skóre šetření baterie"
-      },
-      "battery_care_score_threshold": {
-        "name": "Prahové skóre šetření baterie"
-      },
-      "cyclic_trip_distance_km": {
-        "name": "Vzdálenost od posledního tankování"
-      },
-      "cyclic_trip_avg_speed_kmh": {
-        "name": "Prům. rychlost od posledního tankování"
-      },
-      "cyclic_trip_duration_min": {
-        "name": "Doba jízdy od posledního tankování"
-      },
-      "cyclic_trip_start_mileage_km": {
-        "name": "Stav tachometru při tankování"
-      },
-      "cyclic_trip_avg_fuel_consumption_l_100km": {
-        "name": "Prům. spotřeba paliva od posledního tankování"
-      },
-      "cyclic_trip_avg_electric_consumption_kwh_100km": {
-        "name": "Prům. spotřeba elektřiny od posledního tankování"
-      },
-      "cyclic_trip_avg_aux_consumption_kwh_100km": {
-        "name": "Prům. spotřeba pomocných spotřebičů od posledního tankování"
-      },
-      "cyclic_trip_avg_gas_consumption_kg_100km": {
-        "name": "Prům. spotřeba plynu od posledního tankování"
-      },
-      "cyclic_trip_avg_recuperation_kwh_100km": {
-        "name": "Prům. rekuperace od posledního tankování"
-      },
-      "cyclic_trip_range_gain_km": {
-        "name": "Získaný dojezd od posledního tankování"
-      },
-      "cyclic_trip_zero_emission_km": {
-        "name": "Bezemisní vzdálenost od posledního tankování"
-      },
-      "terminal_state": {
-        "name": "Stav svorek"
-      },
-      "terminal_15_state": {
-        "name": "Svorka 15 (zapalování)"
-      },
-      "terminal_s_state": {
-        "name": "Svorka S (příslušenství)"
-      },
-      "climatisation_duration_raw": {
-        "name": "Doba klimatizace (nezpracovaná)"
-      },
-      "battery_care_notification": {
-        "name": "Upozornění péče o baterii"
-      },
-      "cabin_temp": {
-        "name": "Teplota v kabině"
-      },
-      "charge_target_time": {
-        "name": "Čas dosažení cíle nabíjení"
-      },
-      "max_number_users": {
-        "name": "Maximální počet uživatelů"
-      },
-      "charging_profiles_pending": {
-        "name": "Změny profilu nabíjení čekají"
-      },
-      "climatisation_timers_pending": {
-        "name": "Změny časovače klimatizace čekají"
-      },
-      "calibration_need_detected": {
-        "name": "Nutná kalibrace baterie"
-      },
-      "calibration_request_initial": {
-        "name": "Žádost o kalibraci"
-      },
-      "calibration_request_escalation_1": {
-        "name": "Připomenutí kalibrace"
-      },
-      "calibration_request_escalation_2": {
-        "name": "Poslední připomenutí kalibrace"
-      },
-      "calibration_request_method": {
-        "name": "Metoda kalibrace"
-      },
-      "calibration_failure": {
-        "name": "Chyba kalibrace"
-      },
-      "calibration_failure_reason": {
-        "name": "Důvod chyby kalibrace"
-      },
-      "preferred_charge_mode": {
-        "name": "Preferovaný režim nabíjení"
-      },
-      "last_refuel_quantity": {
-        "name": "Množství posledního tankování"
-      },
-      "last_refuel_cost": {
-        "name": "Cena posledního tankování"
-      },
-      "last_refuel_currency": {
-        "name": "Měna posledního tankování"
-      },
-      "last_refuel_fuel_type": {
-        "name": "Poslední palivo"
-      },
-      "last_refuel_station": {
-        "name": "Poslední čerpací stanice"
-      },
-      "last_refuel_at": {
-        "name": "Čas posledního tankování"
-      },
-      "parking_location": {
-        "name": "Místo parkování"
-      },
-      "parking_cost": {
-        "name": "Cena parkování"
-      },
-      "parking_currency": {
-        "name": "Měna parkování"
-      },
-      "parking_started_at": {
-        "name": "Začátek parkování"
-      },
-      "parking_ended_at": {
-        "name": "Konec parkování"
-      },
-      "reminder_technical_inspection": {
-        "name": "Připomínka technické prohlídky"
-      },
-      "reminder_seasonal_tyre_change": {
-        "name": "Připomínka přezutí pneumatik"
-      },
-      "reminder_first_aid_kit": {
-        "name": "Připomínka lékárničky"
-      },
-      "reminder_tyre_repair_kit": {
-        "name": "Připomínka opravné sady"
-      },
-      "brake_pads_prediction": {
-        "name": "Předpověď opotřebení brzdových destiček"
-      },
-      "exterior_color": {
-        "name": "Barva karoserie"
-      },
-      "engine_power": {
-        "name": "Výkon motoru"
-      },
-      "engine_torque_nm": {
-        "name": "Točivý moment"
-      },
-      "engine_cylinders": {
-        "name": "Válce"
-      },
-      "engine_displacement_ccm": {
-        "name": "Zdvihový objem"
-      },
-      "engine_code": {
-        "name": "Kód motoru"
-      },
-      "fuel_type": {
-        "name": "Typ paliva"
-      },
-      "data_captured_at": {
-        "name": "Stav dat"
-      },
-      "window_position_front_left": {
-        "name": "Poloha okna vlevo vpředu"
-      },
-      "window_position_front_right": {
-        "name": "Poloha okna vpravo vpředu"
-      },
-      "window_position_rear_left": {
-        "name": "Poloha okna vlevo vzadu"
-      },
-      "window_position_rear_right": {
-        "name": "Poloha okna vpravo vzadu"
-      },
-      "transmission": {
-        "name": "Převodovka"
-      },
-      "interior_color": {
-        "name": "Barva interiéru"
-      },
-      "drive_train": {
-        "name": "Pohon"
-      },
-      "csid": {
-        "name": "ID zákaznického servisu"
-      },
-      "parked_since": {
-        "name": "Zaparkováno od"
-      },
-      "cloud_service_end_date": {
-        "name": "Datum ukončení cloudové služby"
-      },
-      "last_trip_eco_score": {
-        "name": "EcoSkóre poslední jízdy"
-      },
-      "last_trip_intake_air_temp_c": {
-        "name": "Teplota nasávaného vzduchu poslední jízdy"
-      },
-      "trip_count": {
-        "name": "Zaznamenané jízdy"
-      },
-      "score_points_total": {
-        "name": "Body skóre řidiče"
-      },
-      "last_refuel_liters_added": {
-        "name": "Natankováno"
-      },
-      "last_refuel_tank_before_l": {
-        "name": "Nádrž před tankováním"
-      },
-      "last_refuel_tank_after_l": {
-        "name": "Nádrž po tankování"
-      },
-      "last_refuel_odometer_km": {
-        "name": "Stav tachometru při tankování"
-      },
-      "data_request_created_at": {
-        "name": "Datový požadavek vytvořen"
-      },
-      "last_snapshot_at": {
-        "name": "Poslední snímek přijat"
-      },
-      "last_dataset_created_at": {
-        "name": "Soubor portálu vytvořen"
-      },
-      "newer_empty_portal_files": {
-        "name": "Novější prázdné soubory portálu"
-      },
-      "last_no_data_at": {
-        "name": "Poslední dotaz bez dat"
-      },
-      "no_data_count": {
-        "name": "Dotazy bez dat"
-      },
-      "tpms_status": {
-        "name": "Kontrola tlaku v pneumatikách",
-        "state": {
-          "measured": "Měřeno (na kolo)",
-          "indirect": "Nepřímé (bez hodnot tlaku)"
-        }
-      },
-      "readiness_software_update_status": {
-        "name": "Stav aktualizace softwaru"
-      },
-      "connectivity_sunset_impact": {
-        "name": "Dopad vypnutí sítí 2G/3G"
-      },
-      "battery_capacity_spec_kwh": {
-        "name": "Kapacita baterie (specifikace)"
-      },
-      "max_charging_power_kw": {
-        "name": "Maximální nabíjecí výkon"
-      },
-      "short_term_avg_electric_consumption_kwh_100km": {
-        "name": "Krátkodobá průměrná spotřeba elektřiny"
-      },
-      "engine_starts_count": {
-        "name": "Starty motoru"
-      },
-      "short_term_avg_fuel_consumption_l_100km": {
-        "name": "Krátkodobá průměrná spotřeba paliva"
-      },
-      "heading": {
-        "name": "Směr jízdy"
-      },
-      "battery_soc_charge_report": {
-        "name": "Stav baterie (poslední zpráva o nabíjení)"
-      },
-      "alarm_reason": {
-        "name": "Důvod alarmu"
       },
       "companion_charge_mode": {
         "name": "Režim nabíjení",
@@ -1634,36 +401,6 @@
       "charging_location_5_timer_3_weekdays": {
         "name": "Nabíjecí místo 5 časovač 3 dny v týdnu"
       },
-      "tyre_sensor_life_fl": {
-        "name": "Životnost snímače tlaku vpředu vlevo"
-      },
-      "tyre_sensor_life_fr": {
-        "name": "Životnost snímače tlaku vpředu vpravo"
-      },
-      "tyre_sensor_life_rl": {
-        "name": "Životnost snímače tlaku vzadu vlevo"
-      },
-      "tyre_sensor_life_rr": {
-        "name": "Životnost snímače tlaku vzadu vpravo"
-      },
-      "climate_humidity_pct": {
-        "name": "Vlhkost snímače klimatizace"
-      },
-      "climate_power_w": {
-        "name": "Výkon klimatizace"
-      },
-      "hv_dc_charging_profile": {
-        "name": "Profil nabíjení DC"
-      },
-      "hv_battery_warning": {
-        "name": "Výstraha HV baterie"
-      },
-      "hv_charging_signal_active": {
-        "name": "Signál nabíjení HV"
-      },
-      "outside_temp_sensor_status": {
-        "name": "Stav snímače venkovní teploty"
-      },
       "companion_addon_status": {
         "name": "Stav doplňku ADB Bridge",
         "state": {
@@ -1679,20 +416,8 @@
       }
     },
     "binary_sensor": {
-      "mbb_two_way_available": {
-        "name": "MBB obousměrný dostupný"
-      },
       "doors_locked": {
         "name": "Dveře zamčeny"
-      },
-      "doors_open": {
-        "name": "Dveře otevřeny"
-      },
-      "driver_braking_active": {
-        "name": "Řidič brzdí"
-      },
-      "windows_open": {
-        "name": "Okna otevřena"
       },
       "plug_connected": {
         "name": "Nabíjecí kabel připojen"
@@ -1703,50 +428,11 @@
       "climatisation_active": {
         "name": "Klimatizace aktivní"
       },
-      "is_driving": {
-        "name": "Na cestě"
-      },
-      "is_online": {
-        "name": "Vůz dostupný"
-      },
-      "connector_locked": {
-        "name": "Konektor uzamčen"
-      },
-      "trunk_locked": {
-        "name": "Zavazadlový prostor zamčen"
-      },
-      "sunroof_open": {
-        "name": "Střešní okno"
-      },
       "window_heating_front": {
         "name": "Vyhřívání čelního skla"
       },
-      "window_heating_back": {
-        "name": "Vyhřívání zadního skla"
-      },
-      "lights_on": {
-        "name": "Světla rozsvícena"
-      },
       "warning_active": {
         "name": "Aktivní varování vozidla"
-      },
-      "warning_engine": {
-        "name": "Varování motoru"
-      },
-      "warning_oil": {
-        "name": "Varování hladiny oleje"
-      },
-      "warning_tyre": {
-        "name": "Varování tlaku pneumatik"
-      },
-      "warning_brakes": {
-        "name": "Varování brzd"
-      },
-      "warning_12v_low": {
-        "name": "Slabá baterie 12V"
-      },
-      "ota_update_available": {
-        "name": "Dostupná aktualizace softwaru"
       },
       "battery_care_enabled": {
         "name": "Péče o Baterii Aktivní"
@@ -1760,26 +446,8 @@
       "window_heating_enabled": {
         "name": "Vyhřívání oken zapnuto"
       },
-      "air_conditioning_without_external_power": {
-        "name": "Klimatizace bez externího napájení"
-      },
-      "subscription_active": {
-        "name": "Předplatné aktivní"
-      },
       "ignition_on": {
         "name": "Zapalování"
-      },
-      "daily_power_budget_available": {
-        "name": "Denní rozpočet energie dostupný"
-      },
-      "vehicle_at_saved_location": {
-        "name": "Na uloženém místě"
-      },
-      "battery_protection_limit_on": {
-        "name": "Ochrana 12V baterie"
-      },
-      "tire_pressure_warning": {
-        "name": "Varování Tlaku Pneumatik"
       },
       "departure_timer_1_enabled": {
         "name": "Časovač Odjezdu 1 Aktivní"
@@ -1799,183 +467,6 @@
       "departure_timer_3_repeat": {
         "name": "Časovač odjezdu 3 opakovat"
       },
-      "alarm_active": {
-        "name": "Alarm Aktivní"
-      },
-      "siren_active": {
-        "name": "Siréna Aktivní"
-      },
-      "camping_mode": {
-        "name": "Režim kempování"
-      },
-      "oil_level_warning": {
-        "name": "Stav oleje"
-      },
-      "brake_fluid_warning": {
-        "name": "Brzdová kapalina"
-      },
-      "hibernation_mode": {
-        "name": "Režim hibernace"
-      },
-      "hv_battery_consumption_overflow": {
-        "name": "Čítač spotřeby přetekl"
-      },
-      "safelock_active": {
-        "name": "Safelock aktivní"
-      },
-      "hv_battery_recuperation_overflow": {
-        "name": "Čítač rekuperace přetekl"
-      },
-      "seat_heating": {
-        "name": "Vyhřívání sedadel"
-      },
-      "parking_light": {
-        "name": "Parkovací světlo"
-      },
-      "external_power": {
-        "name": "Externí napájení dostupné"
-      },
-      "battery_care": {
-        "name": "Režim šetření baterie"
-      },
-      "energy_flow": {
-        "name": "Tok energie aktivní"
-      },
-      "area_alarm": {
-        "name": "Alarm geofence"
-      },
-      "auto_release_ac_connector": {
-        "name": "Automatické uvolnění AC konektoru"
-      },
-      "optimised_battery_use": {
-        "name": "Optimalizované využití baterie"
-      },
-      "sunroof_rear_closed": {
-        "name": "Zadní střešní okno"
-      },
-      "roof_cover_closed": {
-        "name": "Střecha kabrioletu"
-      },
-      "permission_is_owner": {
-        "name": "Účet je hlavní vlastník"
-      },
-      "permission_can_command": {
-        "name": "Účet může odesílat příkazy"
-      },
-      "external_power_available": {
-        "name": "Externí napájení k dispozici"
-      },
-      "hood_open": {
-        "name": "Kapota otevřená"
-      },
-      "trunk_open": {
-        "name": "Kufr otevřený"
-      },
-      "warning_inspection": {
-        "name": "Nutná prohlídka"
-      },
-      "parking_brake_engaged": {
-        "name": "Parkovací brzda"
-      },
-      "parking_light_left": {
-        "name": "Parkovací světlo (levé)"
-      },
-      "parking_light_right": {
-        "name": "Parkovací světlo (pravé)"
-      },
-      "energy_flow_active": {
-        "name": "Tok energie"
-      },
-      "battery_care_mode_active": {
-        "name": "Režim šetření baterie"
-      },
-      "bonnet_locked": {
-        "name": "Kapota zamčena"
-      },
-      "closures_secured": {
-        "name": "Všechny otvory zajištěny"
-      },
-      "service_hatch_open": {
-        "name": "Servisní dvířka otevřena"
-      },
-      "spoiler_open": {
-        "name": "Spoiler vysunut"
-      },
-      "oil_dipstick_active": {
-        "name": "Olejová měrka aktivní"
-      },
-      "fuel_level_estimated": {
-        "name": "Hladina paliva odhadnuta"
-      },
-      "climatisation_at_unlock": {
-        "name": "Klimatizace při odemknutí"
-      },
-      "mirror_heating_enabled": {
-        "name": "Vyhřívání zrcátek"
-      },
-      "climate_zone_front_left_enabled": {
-        "name": "Klimatická zóna vpředu vlevo"
-      },
-      "climate_zone_front_right_enabled": {
-        "name": "Klimatická zóna vpředu vpravo"
-      },
-      "mirror_heating_active": {
-        "name": "Vyhřívání zrcátek aktivní"
-      },
-      "climate_zone_active_front_left": {
-        "name": "Klimatická zóna vpředu vlevo aktivní"
-      },
-      "climate_zone_active_front_right": {
-        "name": "Klimatická zóna vpředu vpravo aktivní"
-      },
-      "climate_zone_active_rear_left": {
-        "name": "Klimatická zóna vzadu vlevo aktivní"
-      },
-      "climate_zone_active_rear_right": {
-        "name": "Klimatická zóna vzadu vpravo aktivní"
-      },
-      "abrp_data_changed": {
-        "name": "Data ABRP změněna"
-      },
-      "climatisation_without_hv_power": {
-        "name": "Klimatizace bez externího napájení"
-      },
-      "door_front_left": {
-        "name": "Dveře přední levé"
-      },
-      "door_front_right": {
-        "name": "Dveře přední pravé"
-      },
-      "door_rear_left": {
-        "name": "Dveře zadní levé"
-      },
-      "door_rear_right": {
-        "name": "Dveře zadní pravé"
-      },
-      "door_trunk": {
-        "name": "Kufr"
-      },
-      "door_bonnet": {
-        "name": "Kapota"
-      },
-      "light_left": {
-        "name": "Světlo vlevo"
-      },
-      "light_right": {
-        "name": "Světlo vpravo"
-      },
-      "window_front_left": {
-        "name": "Okno přední levé"
-      },
-      "window_front_right": {
-        "name": "Okno přední pravé"
-      },
-      "window_rear_left": {
-        "name": "Okno zadní levé"
-      },
-      "window_rear_right": {
-        "name": "Okno zadní pravé"
-      },
       "climate_zone_front_left": {
         "name": "Klimatická zóna vpředu vlevo"
       },
@@ -1991,32 +482,8 @@
       "climate_without_external_power": {
         "name": "Klimatizace bez externího napájení"
       },
-      "connection_active": {
-        "name": "Připojení aktivní"
-      },
-      "daily_power_budget_warning": {
-        "name": "Varování denního energetického limitu"
-      },
-      "insufficient_battery_level_warning": {
-        "name": "Varování nedostatečné úrovně baterie"
-      },
-      "mandatory_consent_given": {
-        "name": "Povinný souhlas udělen"
-      },
-      "marketing_consent_given": {
-        "name": "Marketingový souhlas udělen"
-      },
-      "workshop_mode": {
-        "name": "Servisní režim"
-      },
       "data_source": {
         "name": "Zdroj: {source}"
-      },
-      "data_stale": {
-        "name": "Data zastaralá"
-      },
-      "connect_contract_active": {
-        "name": "Smlouva Connect aktivní"
       },
       "charging_location_1_active": {
         "name": "Nabíjecí místo 1 aktivní"
@@ -2107,20 +574,11 @@
       },
       "charging_location_5_timer_3_enabled": {
         "name": "Nabíjecí místo 5 časovač 3 zapnutý"
-      },
-      "trailer_connected": {
-        "name": "Přívěs připojen"
       }
     },
     "switch": {
       "charging_switch": {
         "name": "Nabíjení"
-      },
-      "ventilation_switch": {
-        "name": "Ventilace Kabiny"
-      },
-      "aux_heating_switch": {
-        "name": "Nezávislé Topení (Webasto)"
       },
       "departure_timer_1_switch": {
         "name": "Časovač odjezdu 1"
@@ -2134,12 +592,6 @@
       "battery_care_switch": {
         "name": "Ochrana baterie"
       },
-      "camping_switch": {
-        "name": "Režim kempování"
-      },
-      "auto_unlock_plug_switch": {
-        "name": "Automatické odemknutí nabíjecí zástrčky"
-      },
       "climate_at_unlock_switch": {
         "name": "Klimatizace při odemknutí"
       },
@@ -2151,9 +603,6 @@
       },
       "climate_zone_front_right_switch": {
         "name": "Klimatická zóna vpředu vpravo"
-      },
-      "active_ventilation_switch": {
-        "name": "Aktivní větrání"
       },
       "companion_read_charge_detail": {
         "name": "Číst detail nabíjení"
@@ -2181,32 +630,8 @@
       }
     },
     "number": {
-      "target_soc_number": {
-        "name": "Cíl nabíjení"
-      },
-      "climate_temp_number": {
-        "name": "Teplota klimatizace"
-      },
       "target_soc": {
         "name": "Cíl nabíjení"
-      },
-      "target_temperature": {
-        "name": "Teplota klimatizace"
-      },
-      "min_soc": {
-        "name": "Minimální nabití (PHEV)"
-      },
-      "max_charge_current": {
-        "name": "Max. nabíjecí proud"
-      },
-      "auxheat_duration": {
-        "name": "Doba nezávislého topení"
-      },
-      "auxheat_target_temp": {
-        "name": "Cílová teplota nezávislého topení"
-      },
-      "battery_care_target": {
-        "name": "Cíl ochrany baterie"
       },
       "scan_interval": {
         "name": "Interval dotazování"
@@ -2255,26 +680,6 @@
         "name": "Poloha"
       }
     },
-    "select": {
-      "charge_mode_select": {
-        "name": "Režim nabíjení",
-        "state": {
-          "manual": "Ruční",
-          "timer": "Časovač",
-          "preferred_charging_times": "Preferované časy nabíjení",
-          "only_own_current": "Pouze vlastní energie",
-          "immediate_discharging": "Vybít nyní",
-          "timer_charging_climatization": "Časované nabíjení s klimatizací"
-        }
-      },
-      "companion_climate_start_mode": {
-        "name": "Požadovaný režim spuštění klimatizace",
-        "state": {
-          "air_conditioning": "Klimatizace",
-          "window_heating": "Pouze vyhřívání oken"
-        }
-      }
-    },
     "time": {
       "departure_timer_1_time_set": {
         "name": "Časovač Odjezdu 1 — Čas"
@@ -2286,48 +691,9 @@
         "name": "Časovač Odjezdu 3 — Čas"
       }
     },
-    "image": {
-      "render_icon": {
-        "name": "Pohled 3/4 (ikona)"
-      },
-      "render_small": {
-        "name": "Pohled 3/4 (malý)"
-      },
-      "render_medium": {
-        "name": "Pohled 3/4 (střední)"
-      },
-      "render_side_sm": {
-        "name": "Boční pohled (malý)"
-      },
-      "render_side_lg": {
-        "name": "Boční pohled (velký)"
-      },
-      "render_angle_hd": {
-        "name": "Pohled 3/4 (HD)"
-      },
-      "render_angle_lg": {
-        "name": "Pohled 3/4 (velký)"
-      },
-      "vehicle_render": {
-        "name": "Vyobrazení vozidla"
-      }
-    },
     "lock": {
       "door_lock": {
         "name": "Zámek dveří"
-      }
-    },
-    "update": {
-      "software_update": {
-        "name": "Aktualizace softwaru"
-      }
-    },
-    "calendar": {
-      "charging_schedule": {
-        "name": "Plán nabíjení"
-      },
-      "service": {
-        "name": "Plán servisu"
       }
     }
   },
@@ -2335,26 +701,12 @@
     "error_reporter_findings": {
       "title": "Hlásič chyb — {count} nedávných chyb v {brand}",
       "description": "Hlásič chyb zachytil **{count}** nedávných chyb integrace s {brand}.\n\nNahlášení nám pomáhá najít chyby, které se objevují pouze u konkrétních vozidel nebo verzí firmwaru.\n\n**Hlášení jedním kliknutím:**\n📤 Klikněte níže na **Více informací** a otevřete předvyplněný GitHub issue.\n\n**Pro Facebook / fórum:** Nastavení → Zařízení → MyCupra Connect → Diagnostika → Stáhnout — zpráva je obsažena, VINy a tokeny maskované.\n\n_Soukromí: VINy maskované, tokeny Bearer/JWT/UUID/e-mail odstraněny ze zpráv a tracebacků. Žádná přihlašovací data._"
-    },
-    "stale_data": {
-      "title": "{car}: data vozidla se neaktualizovala {age} h",
-      "description": "Poslední data, která vaše auto nahlásilo, byla zaznamenána zhruba **před {age} hodinami**, přestože samotné dotazování stále probíhá úspěšně. Toto stáří vychází z času zaznamenání údaje `{field}` (zdroj: {source}). Můžou za tím být dvě věci: auto je nejspíš jen zaparkované a spí (normální stav — není třeba nic dělat), nebo zdroj, ze kterého se čte, přestal dodávat čerstvé hodnoty.\n\nHodnoty, které teď vidíš, jsou poslední známé, ne aktuální.\n\nZkontroluj na telefonu, jestli samotná aplikace ukazuje aktuální hodnoty.\n\nToto upozornění zmizí samo ve chvíli, kdy dorazí čerstvější údaj."
     }
   },
   "services": {
-    "unlock_trunk": {
-      "name": "Odemknout kufr (Porsche, experimentální)",
-      "description": "Odemkne pouze páté dveře uvedeného Porsche — dveře zůstanou zamčené. Pouze Porsche; ostatní značky volání odmítnou. Vyžaduje S-PIN. Experimentální: odvozeno z aplikace My Porsche a zatím neověřeno na skutečném voze.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN vozidla."
-        }
-      }
-    },
     "start_climate_control": {
-      "name": "Spustit klimatizaci (rozšířené)",
-      "description": "Spustí předtemperování s jednotlivými vyhříváními sedadel, vyhříváním skel, režimem klimatizace a chováním při odemčení. Platí pouze pro Audi a VW EU (CARIAD BFF). U ostatních značek se použije základní služba `start_climatisation`. Všechna pole payloadu kromě `device_id` jsou volitelná – vynechaná pole zachovají výchozí nastavení značky.",
+      "name": "Spustit klimatizaci s teplotou",
+      "description": "Spustí předklimatizaci, volitelně s cílovou teplotou.",
       "fields": {
         "device_id": {
           "name": "Vozidlo",
@@ -2363,56 +715,6 @@
         "temp_c": {
           "name": "Cílová teplota (°C)",
           "description": "Cílová teplota kabiny ve stupních Celsia (15 až 30, krok 0,5)."
-        },
-        "glass_heating": {
-          "name": "Vyhřívání skel",
-          "description": "Zapne vyhřívání čelního a zadního skla spolu s předtemperováním kabiny."
-        },
-        "seat_fl": {
-          "name": "Vyhřívání levého předního sedadla",
-          "description": "Zapne vyhřívání levého předního sedadla."
-        },
-        "seat_fr": {
-          "name": "Vyhřívání pravého předního sedadla",
-          "description": "Zapne vyhřívání pravého předního sedadla."
-        },
-        "seat_rl": {
-          "name": "Vyhřívání levého zadního sedadla",
-          "description": "Zapne vyhřívání levého zadního sedadla."
-        },
-        "seat_rr": {
-          "name": "Vyhřívání pravého zadního sedadla",
-          "description": "Zapne vyhřívání pravého zadního sedadla."
-        },
-        "climatisation_at_unlock": {
-          "name": "Pokračovat v klimatizaci po odemčení",
-          "description": "Ponechá předtemperování zapnuté i po odemčení vozidla."
-        },
-        "climatisation_mode": {
-          "name": "Režim klimatizace",
-          "description": "Komfortní (plný výkon) nebo úsporný (snížený výkon, delší doba běhu)."
-        }
-      }
-    },
-    "update_charging_settings": {
-      "name": "Aktualizovat nastavení nabíjení (SEAT/CUPRA)",
-      "description": "Aktualizuje plán nabíjení SEAT/CUPRA v jednom volání. Nastaví libovolnou kombinaci cílového stavu nabití, maximálního nabíjecího proudu AC a příznaku automatického odemčení po nabití. Ostatní značky jsou odmítnuty na úrovni dispečinku koordinátoru.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN vozidla, které se má aktualizovat."
-        },
-        "target_soc": {
-          "name": "Cílový stav nabití (%)",
-          "description": "Cílový stav nabití mezi 20 a 100 procenty."
-        },
-        "max_charge_current": {
-          "name": "Maximální nabíjecí proud AC",
-          "description": "Enum backendu, maximum nebo snížený."
-        },
-        "auto_unlock_charge": {
-          "name": "Automatické odemčení konektoru po plném nabití",
-          "description": "Pokud je zapnuto, konektor se po dokončení nabíjení sám odemkne."
         }
       }
     },
@@ -2427,104 +729,6 @@
         "action": {
           "name": "Akce",
           "description": "Kterou akci odeslat."
-        }
-      }
-    },
-    "open_app": {
-      "description": "Spustí událost `mycupra_connect_open_app` na sběrnici událostí HA s poli payloadu `vin`, `brand`, `deeplink_url` a `action`, aby karta Lovelace mohla otevřít nativní mobilní aplikaci značky (myAudi, WeConnect, MyŠkoda, MySEAT, MyCUPRA, My Porsche nebo VW US) na zařízení, které ji volá. Integrace sama o sobě nedokáže otevřít URL na telefonu; za navigaci `window.location.href = deeplink_url` v iOS / Android odpovídá karta dashboardu.",
-      "fields": {
-        "action": {
-          "description": "Volitelný segment cesty připojený k deeplinku, aby aplikace značky přešla přímo do sekce. Výchozí `open` otevře aplikaci na domovské obrazovce.",
-          "name": "Akce aplikace"
-        },
-        "vin": {
-          "description": "VIN vozidla, jehož aplikace značky se má otevřít.",
-          "name": "VIN"
-        }
-      },
-      "name": "Otevřít nativní aplikaci značky (deeplink)"
-    },
-    "abrp_send": {
-      "name": "Odeslat telemetrii do ABRP",
-      "description": "Sestaví a odešle aktuální telemetrii vozidla do A Better Routeplanner.",
-      "fields": {
-        "device_id": {
-          "name": "Vozidlo",
-          "description": "Vozidlo k odeslání (nebo použijte VIN)."
-        },
-        "vin": {
-          "name": "VIN",
-          "description": "VIN vozidla (alternativa k zařízení)."
-        },
-        "api_key": {
-          "name": "Přepsat api_key",
-          "description": "Volitelné. Přepíše uložený vývojářský klíč. Nikdy se neloguje."
-        },
-        "token": {
-          "name": "Přepsat token",
-          "description": "Volitelné. Přepíše uložený token vozidla. Nikdy se neloguje."
-        }
-      }
-    },
-    "set_location_target_soc": {
-      "name": "Nastavit cílové nabití podle polohy",
-      "description": "Nastaví cílové nabití konkrétního nabíjecího profilu (Škoda, podle polohy).",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN vozidla."
-        },
-        "profile_id": {
-          "name": "ID profilu",
-          "description": "ID nabíjecího profilu (ze senzoru nabíjecích profilů)."
-        },
-        "target": {
-          "name": "Cílové nabití (%)",
-          "description": "Cílové nabití mezi 20 a 100 procenty."
-        }
-      }
-    },
-    "set_seat_heating": {
-      "name": "Nastavit vyhřívání sedadel",
-      "description": "Zapne vyhřívání jednotlivých sedadel (Škoda). Změní se jen zadaná sedadla.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN vozidla."
-        },
-        "front_left": {
-          "name": "Přední levé"
-        },
-        "front_right": {
-          "name": "Přední pravé"
-        },
-        "rear_left": {
-          "name": "Zadní levé"
-        },
-        "rear_right": {
-          "name": "Zadní pravé"
-        }
-      }
-    },
-    "ask_assistant": {
-      "name": "Zeptat se AI asistenta Škoda (Laura)",
-      "description": "Odešle textový prompt AI asistentovi MyŠkoda „Laura\" (jen Škoda) a vrátí odpověď přes response_variable (summary = text odpovědi, session_id pro navazující dotazy). Pouze poradní — plánování tras + dotazy na produkt, žádné ovládání vozidla.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN z účtu."
-        },
-        "prompt": {
-          "name": "Dotaz / prompt",
-          "description": "Volný text pro asistenta."
-        },
-        "timezone": {
-          "name": "Časové pásmo",
-          "description": "Volitelné (IANA, např. Europe/Zurich). Výchozí = časové pásmo systému HA."
-        },
-        "session_id": {
-          "name": "ID relace",
-          "description": "Volitelné. Z předchozí odpovědi, pro pokračování ve stejném kontextu."
         }
       }
     }
@@ -2544,15 +748,6 @@
     },
     "spin_required": {
       "message": "Pro tuto akci je vyžadován S-PIN. Nastavte ho v Nastavení → Zařízení a služby → MyCupra Connect → Konfigurovat."
-    },
-    "feature_not_supported": {
-      "message": "Funkce {feature} není podporována vaším vozidlem nebo aktuálním API klientem. Akce nebyla odeslána."
-    },
-    "wake_budget_exhausted": {
-      "message": "Vyčerpán denní limit probuzení ({count}/{budget}). K ochraně 12V baterie nebudou do půlnoci UTC odesílána žádná další probuzení."
-    },
-    "wake_cooldown_active": {
-      "message": "Cooldown probuzení aktivní (zbývá {remaining_s}s). K ochraně 12V baterie jsou probuzení omezena na jedno každých {cooldown_min} minut na vozidlo."
     },
     "read_only_mode_active": {
       "message": "Režim jen pro čtení je povolen v možnostech integrace. Vypněte jej v Nastavení → Zařízení a služby → MyCupra Connect → Konfigurovat, abyste mohli odesílat příkazy do vozidla."
@@ -2582,14 +777,8 @@
         "stop_climatisation": "Zastavit klimatizaci",
         "start_charging": "Spustit nabíjení",
         "stop_charging": "Zastavit nabíjení",
-        "flash_lights": "Bliknout světly",
         "start_window_heating": "Spustit vyhřívání oken",
-        "stop_window_heating": "Zastavit vyhřívání oken",
-        "wake_vehicle": "Probudit vozidlo",
-        "start_aux_heating": "Spustit nezávislé topení",
-        "stop_aux_heating": "Zastavit nezávislé topení",
-        "start_ventilation": "Spustit větrání",
-        "stop_ventilation": "Zastavit větrání"
+        "stop_window_heating": "Zastavit vyhřívání oken"
       }
     }
   },

@@ -145,22 +145,14 @@ def is_sensitive_coordinate_value(value: Any, path_hint: str | None) -> bool:
     return bool(num and num[1])
 
 
-def mask_coordinate_pairs(text: str, *, mode: str = "round") -> str:
-    """Round or redact every coordinate pair in ``text``.
+def mask_coordinate_pairs(text: str) -> str:
+    """Redact every coordinate pair in ``text``.
 
     Only the two number substrings are swapped, so ``"[50.1, 4.4]"`` keeps its
     brackets and ``50.1N 4.4E`` keeps its letters — a reader can still tell WHAT
     the field was, just not where the car stood. Out-of-bounds matches are left
     alone: they are not a position, and a sample that happens to hold two
-    decimals is worth more unrounded.
-
-    ``mode="round"`` keeps one decimal (~11 km), which is what the Scout report
-    promises its readers. ``mode="redact"`` replaces both numbers, for the
-    diagnostics export, whose rule is removal by default.
-
-    This lives here, next to the pattern, because the diagnostics scrubber needs
-    the same rule under a different policy and a second copy of it would be the
-    one that goes stale.
+    decimals is worth more unredacted.
     """
     def _replace(m: re.Match[str]) -> str:
         lat_s, _ns, lon_s, _ew = m.groups()
@@ -170,13 +162,8 @@ def mask_coordinate_pairs(text: str, *, mode: str = "round") -> str:
             return m.group(0)
         if abs(lat) > 90 or abs(lon) > 180:
             return m.group(0)
-        new_lat = f"{lat:.1f}" if mode == "round" else "REDACTED"
-        new_lon = f"{lon:.1f}" if mode == "round" else "REDACTED"
-        out = m.group(0).replace(lat_s, new_lat, 1)
+        out = m.group(0).replace(lat_s, "REDACTED", 1)
         head, _, tail = out.rpartition(lon_s)
-        return f"{head}{new_lon}{tail}"
+        return f"{head}REDACTED{tail}"
 
     return _COORD_PAIR_RE.sub(_replace, text)
-
-
-# SEAT and CUPRA share the OLA backend — same expected-keys table

@@ -1,37 +1,18 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Tests for v1.13.0 — Production Hardening Bundle.
+"""Hardening of commands and diagnostics.
 
-Four feature groups:
-
-A) Capability-Filter Phase 3 (#56 P3) — `command_capability_supported`
-   helper + per-brand `CAPABILITY_MAP` lookup + tri-state semantics
-   (True/False/None).
-B) Per-VIN Command-Lock + 5-min Wake-Cooldown (#63 P2/P3) —
-   `_get_command_lock`, `is_command_in_flight`, wake-cooldown raises
-   `wake_cooldown_active` ServiceValidationError.
-C) Read-only mode service-side enforcement (#63 P2) —
-   `_coord_writeable` raises when read-only enabled.
-D) Diagnostics polish (#62) — token redaction expanded, email partial-
-   mask, GPS rounding opt-in, reverse-geocoding-aware.
-
-Plus E) — Skoda capabilities endpoint (`/api/v1/vehicle-access/{vin}/capabilities`)
-hits the right URL.
+- Per-vehicle command lock: ``_get_command_lock``.
+- Read-only mode is enforced for actions: ``_coord_writeable`` raises.
+- Diagnostics redact tokens, mask email addresses and hide the position.
 """
 
 from __future__ import annotations
 
-import asyncio
 import threading
-from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# A) Capability-Filter Phase 3
-# ─────────────────────────────────────────────────────────────────────────────
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -69,34 +50,6 @@ class TestCommandLock:
         lock_lock = coord._get_command_lock("VINX", "lock")
         lock_climate = coord._get_command_lock("VINX", "climate")
         assert lock_lock is not lock_climate
-
-class TestWakeCooldown:
-    def test_first_wake_no_cooldown(self):
-        coord = _make_coord_for_lock_tests()
-        # No prior wake → no cooldown raise
-        asyncio.run(coord.async_wake_vehicle("VINX"))
-        coord._cariad_client.command_wake.assert_awaited()
-
-    def test_second_wake_within_cooldown_raises(self):
-        from homeassistant.exceptions import ServiceValidationError
-
-        coord = _make_coord_for_lock_tests()
-        # First wake — succeeds
-        asyncio.run(coord.async_wake_vehicle("VINX"))
-        coord._cariad_client.command_wake.reset_mock()
-        # Second wake immediately → cooldown raises
-        with pytest.raises(ServiceValidationError):
-            asyncio.run(coord.async_wake_vehicle("VINX"))
-        # API was NOT called
-        coord._cariad_client.command_wake.assert_not_awaited()
-
-    def test_wake_after_cooldown_passes(self):
-        coord = _make_coord_for_lock_tests()
-        coord._wake_last_at = {"VINX": datetime.now(tz=timezone.utc) - timedelta(minutes=10)}
-        # 10 min ago > 5-min cooldown → passes
-        asyncio.run(coord.async_wake_vehicle("VINX"))
-        coord._cariad_client.command_wake.assert_awaited()
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # C) Read-only mode service-side enforcement
@@ -186,19 +139,3 @@ class TestDiagnosticsPolish:
         out = _scrub({"latitude": 48.137154, "longitude": 11.575401})
         assert out["latitude"] == "**REDACTED**"
         assert out["longitude"] == "**REDACTED**"
-
-    def test_scrub_gps_rounded_opt_in(self):
-        from custom_components.mycupra_connect.diagnostics import _scrub
-
-        out = _scrub(
-            {"latitude": 48.137154, "longitude": 11.575401},
-            gps_round=True,
-        )
-        # Rounded to 1 decimal (~11 km bucket)
-        assert out["latitude"] == 48.1
-        assert out["longitude"] == 11.6
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# E) Skoda capabilities endpoint
-# ─────────────────────────────────────────────────────────────────────────────

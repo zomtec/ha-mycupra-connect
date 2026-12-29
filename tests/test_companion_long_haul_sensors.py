@@ -54,6 +54,5 @@ def test_live_481_card_reaches_vehicle_data_and_nav_targets():
     assert data.companion_long_trip_distance_km == 499
     assert data.companion_long_trip_duration_min == 1317
     assert data.companion_long_trip_avg_electric_consumption_kwh_100km == 19.0
-    assert data.lifetime_distance_km is None  # the cloud's own field stays untouched
     nav = next(n for n in PRESETS["volkswagen"].nav_reads if n.name == "driving_data")
     assert {"companion_long_trip_distance_km", "companion_long_trip_duration_min"} <= set(nav.resource_targets)

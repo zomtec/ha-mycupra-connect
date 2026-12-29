@@ -61,14 +61,11 @@ def test_the_name_filter_finds_the_keys_it_is_supposed_to() -> None:
     pass for ever and guard nothing."""
     found = _secret_conf_keys()
     for expected in (
-        "CONF_PASSWORD",
-        "CONF_SPIN",
         "CONF_COMPANION_AGENT_TOKEN",
         "CONF_COMPANION_ADDON_TOKEN",
-        "CONF_ABRP_USER_TOKEN",
     ):
         assert expected in found, f"the filter no longer finds {expected}"
-    assert len(found) >= 6, f"only {len(found)} credential keys found"
+    assert len(found) >= 2, f"only {len(found)} credential keys found"
 
 
 def test_every_credential_key_is_redacted_or_explicitly_handled() -> None:

@@ -77,8 +77,8 @@ def test_settings_device_is_never_removable() -> None:
 
 def test_foreign_domain_device_is_kept() -> None:
     e = _entry({VIN_LIVE: {}})
-    assert _run(e, _dev({("drivepulse", VIN_GONE)})) is False
-    assert _run(e, _dev({("drivepulse", VIN_GONE)}, disabled_by="user")) is False
+    assert _run(e, _dev({("other_domain", VIN_GONE)})) is False
+    assert _run(e, _dev({("other_domain", VIN_GONE)}, disabled_by="user")) is False
 
 
 def test_unloaded_entry_cannot_be_judged() -> None:

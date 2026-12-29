@@ -14,7 +14,6 @@ from __future__ import annotations
 import asyncio
 import json
 import threading
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -23,14 +22,8 @@ import pytest
 from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
-VIN = "WVWZZZ0000000345"
 OPT = "stale_threshold_hours"
 INTEGRATION = Path(__file__).resolve().parent.parent / "custom_components" / "mycupra_connect"
-
-
-def _iso(hours_ago: float) -> str:
-    dt = datetime.now(tz=timezone.utc) - timedelta(hours=hours_ago)
-    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _coord(options: dict | None = None, interval_min: int = 10) -> VagConnectCoordinator:
@@ -51,14 +44,6 @@ def _coord(options: dict | None = None, interval_min: int = 10) -> VagConnectCoo
     c.data = None
     c.vehicles = {}
     return c
-
-
-def _enrich(c: VagConnectCoordinator, age_h: float):
-    data = {"vin": VIN, "latitude": None, "longitude": None, "last_seen_at": _iso(age_h)}
-    with patch("custom_components.mycupra_connect.stale_data_issue.raise_issue_stale_data") as raise_m, \
-            patch("custom_components.mycupra_connect.stale_data_issue.clear_stale_data_issue") as clear_m:
-        out = asyncio.run(c._enrich(data))
-    return out, raise_m, clear_m
 
 
 # ── the helper ─────────────────────────────────────────────────────────────
@@ -95,58 +80,6 @@ def test_a_value_outside_the_range_is_clamped_or_ignored(raw, hours) -> None:
     # a 1 h floor sits under the 8 x 10 min interval rule (80 min), which wins
     expected = max(hours * 3600, 8 * 10 * 60)
     assert _coord({OPT: raw})._stale_threshold_s() == expected
-
-
-# ── the "Data stale" verdict ───────────────────────────────────────────────
-
-
-def test_a_lower_option_flags_a_30_hour_old_capture() -> None:
-    # #1917: the default is 24 h now, so pin the old 72 h explicitly
-    assert _enrich(_coord({OPT: 72}), 30)[0]["data_stale"] is False
-    assert _enrich(_coord({OPT: 24}), 30)[0]["data_stale"] is True
-
-
-def test_a_higher_option_holds_a_100_hour_old_capture() -> None:
-    assert _enrich(_coord(), 100)[0]["data_stale"] is True
-    assert _enrich(_coord({OPT: 168}), 100)[0]["data_stale"] is False
-
-
-def test_a_republished_snapshot_follows_the_option() -> None:
-    snap = {"vin": VIN, "last_seen_at": _iso(30)}
-    _coord({OPT: 24})._redecide_stale(snap)
-    assert snap["data_stale"] is True
-    snap = {"vin": VIN, "last_seen_at": _iso(30)}
-    _coord({OPT: 72})._redecide_stale(snap)
-    assert snap["data_stale"] is False
-
-
-# ── the portal health state ────────────────────────────────────────────────
-
-
-# ── the Repair keeps its own 72 h floor ────────────────────────────────────
-
-
-def test_lowering_the_option_does_not_raise_the_repair_earlier() -> None:
-    out, raise_m, clear_m = _enrich(_coord({OPT: 24}), 30)
-    assert out["data_stale"] is True
-    raise_m.assert_not_called()
-    clear_m.assert_called_once()
-
-
-def test_the_repair_still_fires_at_72_hours_with_a_low_option() -> None:
-    _out, raise_m, _clear = _enrich(_coord({OPT: 24}), 80)
-    raise_m.assert_called_once()
-
-
-def test_the_repair_still_fires_at_72_hours_by_default() -> None:
-    _out, raise_m, _clear = _enrich(_coord(), 80)
-    raise_m.assert_called_once()
-
-
-def test_a_higher_option_holds_the_repair_back_with_the_verdict() -> None:
-    out, raise_m, _clear = _enrich(_coord({OPT: 168}), 80)
-    assert out["data_stale"] is False
-    raise_m.assert_not_called()
 
 
 # ── the options flow ───────────────────────────────────────────────────────
@@ -200,8 +133,8 @@ def test_label_and_description_exist_in_every_language(path: Path) -> None:
     init = _init(path)
     assert init["data"].get(OPT, "").strip()
     desc = init["data_description"].get(OPT, "")
-    assert "24" in desc  # #1917: the default; the repair floor still names 72
-    assert "72" in desc
+    assert "24" in desc  # #1917: the default
+    assert "168" in desc
 
 
 def test_all_twelve_translations_are_there() -> None:

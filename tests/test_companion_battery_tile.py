@@ -379,13 +379,13 @@ def test_charge_mode_uses_the_installed_language():
 
 
 @pytest.mark.parametrize(("label", "wire"), [
-    ("Charge at preferred times", "preferredChargingTimes"),
+    ("Charge at preferred times", "preferred_charging_times"),
     ("Charge for departure time", "timer"),
-    ("Charge/air condition for departure", "timerChargingWithClimatisation"),
-    ("Charge using solar power", "onlyOwnCurrent"),
+    ("Charge/air condition for departure", "timer_charging_climatization"),
+    ("Charge using solar power", "only_own_current"),
     ("Something new", None),
 ])
-def test_charge_mode_labels_map_to_the_cloud_values(label, wire):
+def test_charge_mode_labels_map_to_the_states_of_the_sensor(label, wire):
     from custom_components.mycupra_connect.companion.resources import read_charge_mode
 
     xml = (
@@ -396,10 +396,10 @@ def test_charge_mode_labels_map_to_the_cloud_values(label, wire):
 
 
 @pytest.mark.parametrize(("raw", "shown"), [
-    ("manual", "manual"), ("preferredChargingTimes", "preferred_charging_times"),
-    ("timerChargingWithClimatisation", "timer_charging_climatization"), (None, None),
+    ("manual", "manual"), ("preferred_charging_times", "preferred_charging_times"),
+    ("timer_charging_climatization", "timer_charging_climatization"), (None, None),
 ])
-def test_companion_charge_mode_sensor_shows_the_select_options(raw, shown):
+def test_companion_charge_mode_sensor_shows_the_mode(raw, shown):
     from unittest.mock import MagicMock
 
     from custom_components.mycupra_connect.sensor import VagCompanionChargeModeSensor
