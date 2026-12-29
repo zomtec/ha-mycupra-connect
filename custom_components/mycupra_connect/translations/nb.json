@@ -79,7 +79,7 @@
         },
         "data_description": {
           "stale_threshold_hours": "Hvor gammelt bilens eget registreringstidspunkt kan bli før «Data utdatert» og portalstatusen «Utdatert» slår inn. Standard er 24 timer, område 1 til 168. Aldri under 8 oppdateringsintervaller. Reparasjonsmeldingen om utdaterte data beholder sin egen nedre grense på 72 timer, så en lavere verdi utløser den ikke tidligere.",
-          "scan_interval": "Hvor ofte appen leses av (minutter, 5–60).",
+          "scan_interval": "Hvor ofte appen leses av (minutter, 5–240).",
           "enable_reverse_geocoding": "Sender parkerings-GPS til OpenStreetMap Nominatim for å finne gate/by. Av som standard av personvernhensyn.",
           "read_only_mode": "Når aktivert opprettes kun statussensorer — ingen brytere, knapper, låser, klima eller glidebrytere som sender kommandoer. Nyttig hvis du vil ha kjøretøytelemetri uten risiko for utilsiktet utløsing. Last inn integrasjonen på nytt etter endring.",
           "companion_wake_sleep": "Kun for Companion (ADB). Vekker telefonskjermen før hver henting og lar den sovne igjen etterpå, slik at en låst eller sovende telefon viser appen under avlesningen uten at skjermen står på hele tiden. Av som standard. Last inn på nytt etter endring.",

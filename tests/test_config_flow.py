@@ -56,7 +56,10 @@ class TestOptionsFlow:
             asyncio.run(
                 flow.async_step_init({CONF_SCAN_INTERVAL: 15, CONF_SPIN: "9999"})
             )
-        mock_save.assert_called_once_with(title="", data={CONF_SCAN_INTERVAL: 15, CONF_SPIN: "9999"})
+        saved = mock_save.call_args.kwargs["data"]
+        assert saved == {
+            CONF_SCAN_INTERVAL: 15, CONF_SPIN: "9999", "abrp_api_key": "", "abrp_user_token": "",
+        }
 
 
 # ── Validate credentials ──────────────────────────────────────────────────────

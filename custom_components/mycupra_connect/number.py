@@ -35,6 +35,7 @@ from .const import (
     MAX_COMPANION_APP_SYNC_INTERVAL,
     MIN_COMPANION_APP_SYNC_INTERVAL,
     MIN_SCAN_INTERVAL,
+    SCAN_INTERVAL_LIMIT,
 )
 from .companion.entity_twins import drop_retired_climate
 from .coordinator import VagConnectCoordinator
@@ -408,7 +409,7 @@ class VagConnectScanIntervalNumber(NumberEntity):
     _attr_entity_category = EntityCategory.CONFIG
     _attr_native_unit_of_measurement = UnitOfTime.MINUTES
     _attr_native_min_value = MIN_SCAN_INTERVAL
-    _attr_native_max_value = 240
+    _attr_native_max_value = SCAN_INTERVAL_LIMIT
     _attr_native_step = 5
     _attr_mode = NumberMode.SLIDER
     _attr_icon = "mdi:timer-cog-outline"

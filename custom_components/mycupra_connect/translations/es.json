@@ -79,7 +79,7 @@
         },
         "data_description": {
           "stale_threshold_hours": "Antigüedad máxima de la hora de captura del propio vehículo antes de que se active \"Datos obsoletos\" y el estado del portal \"Obsoleto\". Por defecto 24 horas, de 1 a 168. Nunca menos de 8 intervalos de actualización. La reparación de datos obsoletos mantiene su propio mínimo de 72 horas, así que un valor menor no la adelanta.",
-          "scan_interval": "Con qué frecuencia se lee la aplicación (minutos, 5–60).",
+          "scan_interval": "Con qué frecuencia se lee la aplicación (minutos, 5–240).",
           "enable_reverse_geocoding": "Envía GPS de aparcamiento a OpenStreetMap Nominatim para resolver calle/ciudad. Desactivado por defecto (privacidad).",
           "read_only_mode": "Cuando está activado, solo se crean sensores de estado — sin interruptores, botones, cerraduras, clima o deslizadores que envíen comandos. Útil si quieres telemetría del vehículo sin riesgo de actuación accidental. Recarga la integración tras activar.",
           "companion_wake_sleep": "Solo para Companion (ADB). Despierta la pantalla del teléfono antes de cada consulta y la vuelve a apagar después, para que un teléfono bloqueado o en reposo muestre la app durante la lectura sin dejar la pantalla encendida de forma permanente. Desactivado por defecto. Recarga tras cambiarlo.",
