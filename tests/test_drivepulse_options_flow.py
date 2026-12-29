@@ -17,9 +17,11 @@ import pytest
 
 from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 from custom_components.mycupra_connect.const import (
+    CONF_COMPANION_USE_ADDON,
     CONF_DRIVEPULSE_LINKS,
     CONF_SCAN_INTERVAL,
-    CONF_SUPPLEMENTARY_TIBBER,
+    CONF_STRATEGY,
+    STRATEGY_COMPANION_ADB,
 )
 
 VIN_A = "WVWZZZTESTFAKE001"
@@ -308,20 +310,23 @@ def test_control_another_entry_with_a_different_device_does_not_block() -> None:
 def test_remove_survives_a_sub_flow_ticked_in_the_same_submit() -> None:
     """The sub-flow returns early; the removal must not be lost with it, and
     neither switch may ride along in the options that wait for the sub-flow."""
-    flow = _flow({CONF_SCAN_INTERVAL: 5, CONF_DRIVEPULSE_LINKS: {VIN_A: "d1"}})
-    sub = AsyncMock(return_value={"type": "form", "step_id": "add_tibber"})
-    with patch.object(flow, "async_step_add_tibber", sub):
+    flow = _flow({
+        CONF_SCAN_INTERVAL: 5, CONF_DRIVEPULSE_LINKS: {VIN_A: "d1"},
+        CONF_STRATEGY: STRATEGY_COMPANION_ADB, CONF_COMPANION_USE_ADDON: True,
+    })
+    sub = AsyncMock(return_value={"type": "form", "step_id": "companion_pair"})
+    with patch.object(flow, "async_step_companion_pair", sub):
         result = _run(flow, flow.async_step_init({
             CONF_SCAN_INTERVAL: 5,
-            CONF_SUPPLEMENTARY_TIBBER: True,
+            "companion_pair": True,
             "remove_obd_source": True,
             "link_obd_source": True,
         }))
-    assert result["step_id"] == "add_tibber"
+    assert result["step_id"] == "companion_pair"
     assert CONF_DRIVEPULSE_LINKS not in flow._config_entry.data
     flow.hass.async_create_task.assert_called_once()
-    assert "remove_obd_source" not in flow._otib_pending_options
-    assert "link_obd_source" not in flow._otib_pending_options
+    assert "remove_obd_source" not in flow._ocp_pending_options
+    assert "link_obd_source" not in flow._ocp_pending_options
 
 
 def test_remove_and_link_together_start_from_an_empty_map() -> None:
@@ -340,25 +345,6 @@ def test_remove_and_link_together_start_from_an_empty_map() -> None:
             {"vehicle": VIN_B, "obd_device": "d1"}
         ))
     assert flow._config_entry.data[CONF_DRIVEPULSE_LINKS] == {VIN_B: "d1"}
-
-
-def test_link_with_a_channel_remove_switch_applies_the_removal_first() -> None:
-    flow = _flow(
-        {CONF_SCAN_INTERVAL: 5, CONF_SUPPLEMENTARY_TIBBER: True},
-        [_device("d1")],
-    )
-    result = _run(flow, flow.async_step_init({
-        CONF_SCAN_INTERVAL: 5,
-        "remove_supplementary_tibber": True,
-        "link_obd_source": True,
-    }))
-    assert result["step_id"] == "link_obd_source"
-    assert CONF_SUPPLEMENTARY_TIBBER not in flow._config_entry.data
-    assert flow._oobd_pending_options[CONF_SCAN_INTERVAL] == 5
-    assert not [
-        key for key in flow._oobd_pending_options
-        if str(key).startswith("remove_") or key == "link_obd_source"
-    ], "no switch may wait in the options that are saved after the step"
 
 
 def test_remove_without_a_map_changes_nothing() -> None:

@@ -218,47 +218,6 @@ class TestFailFast:
         assert len(posts) > 1, "the client_id × qmauth chain stopped being walked"
 
 
-class TestConfigFlowMapping:
-    def test_map_error_keeps_the_key(self) -> None:
-        from custom_components.mycupra_connect.config_flow import _map_error
-
-        # Unlisted keys silently become "cannot_connect", which is how a new
-        # error reaches the user as a generic one.
-        assert _map_error("eu_signin_attestation") == "eu_signin_attestation"
-
-    def test_the_na_twin_still_maps(self) -> None:
-        from custom_components.mycupra_connect.config_flow import _map_error
-
-        assert _map_error("na_signin_attestation") == "na_signin_attestation"
-
-    def test_it_is_caught_before_the_generic_authentication_error(self) -> None:
-        # EuropeAttestationError is a subclass, so order decides whether the
-        # user is told the truth or told their password is wrong. Compare the
-        # source positions of the two except-branches.
-        src = (_ROOT / "config_flow.py").read_text(encoding="utf-8")
-        specific = src.index("except EuropeAttestationError")
-        generic = src.index("except AuthenticationError")
-        assert specific < generic
-
-
-class TestTranslations:
-    def test_every_shipped_language_declares_the_key(self) -> None:
-        files = [_ROOT / "strings.json", *sorted((_ROOT / "translations").glob("*.json"))]
-        assert len(files) >= 13  # strings.json + 12 languages
-        for path in files:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            text = data["config"]["error"]["eu_signin_attestation"]
-            assert text.strip(), path.name
-
-    def test_the_text_does_not_blame_the_password(self) -> None:
-        # The whole point: the credentials are fine. A translation that tells
-        # the user to check them would undo the fix for that language.
-        data = json.loads((_ROOT / "strings.json").read_text(encoding="utf-8"))
-        text = data["config"]["error"]["eu_signin_attestation"].lower()
-        assert "1712" in text
-        assert "play integrity" in text
-
-
 class TestRuntimePath:
     """The config flow was not the only place that read this as a bad password."""
 
@@ -291,21 +250,6 @@ class TestRuntimePath:
 
         assert "eu_signin_attestation" in _SETUP_ERRORS
         assert "eu_signin_attestation" in _HARD_AUTH_SETUP_ERRORS
-
-    def test_no_text_promises_portal_data(self) -> None:
-        # The reason only surfaces once the portal fallback has failed too, so
-        # no text may claim the data is still flowing through it.
-        files = [_ROOT / "strings.json", *sorted((_ROOT / "translations").glob("*.json"))]
-        for path in files:
-            if path.name not in ("strings.json", "en.json"):
-                continue
-            data = json.loads(path.read_text(encoding="utf-8"))
-            for text in (
-                data["config"]["error"]["eu_signin_attestation"],
-                data["issues"]["eu_signin_attestation"]["description"],
-            ):
-                assert "still flows" not in text, path.name
-                assert "data sharing" in text, path.name
 
     def test_the_repair_has_its_own_copy_in_every_language(self) -> None:
         files = [_ROOT / "strings.json", *sorted((_ROOT / "translations").glob("*.json"))]

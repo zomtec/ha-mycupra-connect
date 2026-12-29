@@ -200,30 +200,6 @@ def test_options_code_step_names_the_consent_page(
     assert "SECRETSTATE" not in caplog.text
 
 
-def test_setup_code_step_names_the_consent_page() -> None:
-    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
-
-    stub = MagicMock()
-    stub._wap_connector = _connector(IDENTITY_CONSENT)
-    stub._wap_capture_cookies = MagicMock(return_value=[])
-    stub._wap_close_session = AsyncMock()
-    bound = VagConnectConfigFlow._wap_submit_otp.__get__(stub)
-    with pytest.raises(ValueError, match="^website_consent_required$"):
-        _run(bound("123456"))
-
-
-def test_setup_code_step_keeps_the_general_message_for_another_stop() -> None:
-    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
-
-    stub = MagicMock()
-    stub._wap_connector = _connector(OTHER_STOP)
-    stub._wap_capture_cookies = MagicMock(return_value=[])
-    stub._wap_close_session = AsyncMock()
-    bound = VagConnectConfigFlow._wap_submit_otp.__get__(stub)
-    with pytest.raises(ValueError, match="^website_login_failed$"):
-        _run(bound("123456"))
-
-
 def test_repair_code_step_names_the_consent_page() -> None:
     from custom_components.mycupra_connect.repairs import (
         _SupplementaryReauthRepairFlow,
@@ -270,17 +246,6 @@ def _no_network(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.usefixtures("_no_network")
-def test_setup_password_step_names_the_consent_page() -> None:
-    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
-
-    stub = MagicMock()
-    stub._wap_close_session = AsyncMock()
-    bound = VagConnectConfigFlow._wap_begin_login.__get__(stub)
-    with pytest.raises(ValueError, match="^website_consent_required$"):
-        _run(bound("user@example.com", "pw"))
-
-
-@pytest.mark.usefixtures("_no_network")
 def test_options_password_step_names_the_consent_page() -> None:
     flow = _Options()
     flow._ovw_close_session = AsyncMock()  # type: ignore[method-assign]
@@ -289,12 +254,6 @@ def test_options_password_step_names_the_consent_page() -> None:
 
 
 # ── the key reaches a text ───────────────────────────────────────────────────
-
-
-def test_the_key_passes_the_setup_allowlist() -> None:
-    from custom_components.mycupra_connect.config_flow import _map_error
-
-    assert _map_error("website_consent_required") == "website_consent_required"
 
 
 def _paths_with(obj: Any, key: str, path: tuple[str, ...] = ()) -> set[tuple[str, ...]]:

@@ -134,15 +134,6 @@ def _key(flow: VagConnectOptionsFlow):
     return keys[OPT]
 
 
-def test_the_option_defaults_to_off_in_the_form() -> None:
-    assert _key(_flow()).default() is False
-
-
-def test_the_form_shows_the_stored_value() -> None:
-    assert _key(_flow(data={OPT: True})).default() is True
-    assert _key(_flow(options={OPT: True})).default() is True
-
-
 def test_the_flow_stores_the_value() -> None:
     flow = _flow()
     with patch.object(flow, "async_create_entry", return_value={"type": "create_entry"}) as create:
@@ -467,19 +458,6 @@ async def test_setup_hands_the_switch_to_a_brand_native_viewpoint_entity(tmp_pat
 
 def _init(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))["options"]["step"]["init"]
-
-
-@pytest.mark.parametrize(
-    "path",
-    [INTEGRATION / "strings.json", *sorted((INTEGRATION / "translations").glob("*.json"))],
-    ids=lambda p: p.name,
-)
-def test_label_and_description_exist_in_every_language(path: Path) -> None:
-    init = _init(path)
-    assert init["data"].get(OPT, "").strip()
-    desc = init["data_description"].get(OPT, "")
-    assert "/local/vehicles" in desc
-    assert "www/vehicles" in desc
 
 
 def test_all_twelve_translations_are_there() -> None:

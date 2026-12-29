@@ -24,7 +24,6 @@ from __future__ import annotations
 import json
 import pathlib
 
-import pytest
 
 _PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
 _SOURCE = _PKG / "strings.json"
@@ -57,26 +56,6 @@ def _at(obj: dict, spot: tuple[str, ...]) -> object:
 # ── the English source, which is the one text these tests can judge ────────
 
 
-@pytest.mark.parametrize("spot", _SPOTS, ids=["config-error", "repair-description"])
-def test_the_english_source_no_longer_blames_the_account(spot) -> None:
-    text = _at(_load(_SOURCE), spot)
-    assert isinstance(text, str) and text
-    assert _BLAME not in text, (
-        "the notice again asserts the portal refused THIS ACCOUNT, which the "
-        "code cannot know — during a VW outage it is simply false"
-    )
-
-
-@pytest.mark.parametrize("spot", _SPOTS, ids=["config-error", "repair-description"])
-def test_the_english_source_gives_the_check_that_separates_the_causes(spot) -> None:
-    """Removing the false claim is only half of it. Without the browser check
-    the user is left with "it didn't work" and no way forward."""
-    text = _at(_load(_SOURCE), spot)
-    assert isinstance(text, str)
-    assert _THE_CHECK in text
-    assert _NOT_YOUR_FAULT in text
-
-
 def test_the_setup_error_text_matches() -> None:
     """``__init__.py`` carries its own shorter copy for the setup path, which is
     the text both reporters actually saw. It is a separate literal from
@@ -99,30 +78,8 @@ def test_every_locale_is_present() -> None:
     assert len(_LOCALES) == 12, [p.name for p in _LOCALES]
 
 
-@pytest.mark.parametrize("path", _LOCALES, ids=lambda p: p.stem)
-@pytest.mark.parametrize("spot", _SPOTS, ids=["config-error", "repair-description"])
-def test_no_locale_was_left_carrying_the_old_claim(path, spot) -> None:
-    text = _at(_load(path), spot)
-    assert isinstance(text, str) and text, f"{path.name}: {'/'.join(spot)} missing"
-    assert _BLAME not in text, (
-        f"{path.name} still carries the English claim this change removed — "
-        "either it was not mirrored, or it was reset to the source text"
-    )
-
-
 def test_the_english_locale_mirrors_the_source_exactly() -> None:
     """en.json is not a translation; a divergence there is a mistake."""
     src, en = _load(_SOURCE), _load(_PKG / "translations/en.json")
     for spot in _SPOTS:
         assert _at(src, spot) == _at(en, spot), f"en.json diverges at {'/'.join(spot)}"
-
-
-@pytest.mark.parametrize("path", _LOCALES, ids=lambda p: p.stem)
-def test_both_spots_say_the_same_thing_in_every_locale(path) -> None:
-    """The two texts are the same sentence shown in two places (config error and
-    repair card). They were identical in all 13 files before this change and
-    must not drift apart now — a user who sees both would get two answers."""
-    obj = _load(path)
-    assert _at(obj, _SPOTS[0]) == _at(obj, _SPOTS[1]), (
-        f"{path.name}: the config error and the repair description disagree"
-    )

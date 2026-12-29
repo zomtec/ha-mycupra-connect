@@ -40,20 +40,15 @@ never was.
 from __future__ import annotations
 
 import asyncio
-import json
-import pathlib
-import unicodedata
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
-import pytest
 
 from custom_components.mycupra_connect._vwde_reauth import VwDeReauthMixin
 from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     AuthProxyUnavailableError,
 )
-from custom_components.mycupra_connect.config_flow import _map_error
 
 
 class _Flow(VwDeReauthMixin):
@@ -126,85 +121,7 @@ def test_the_session_is_closed_on_every_path() -> None:
 # ── both routes through the flow ───────────────────────────────────────────
 
 
-def test_the_error_code_survives_the_flow_mapper() -> None:
-    """``_map_error`` drops anything not on its allowlist to ``cannot_connect``,
-    which would have silently undone this."""
-    assert _map_error("invalid_otp") == "invalid_otp"
-    assert _map_error("upstream_unavailable") == "upstream_unavailable"
-
-
-def test_the_not_completed_route_no_longer_blames_the_password() -> None:
-    """The second route: ``submit_otp`` returned False rather than raising."""
-    import inspect
-
-    from custom_components.mycupra_connect import config_flow
-
-    src = inspect.getsource(config_flow.VagConnectOptionsFlow.async_step_add_vwde_otp)
-    assert "invalid_otp" in src
-    assert "invalid_credentials" not in src, (
-        "the ok-is-False branch still reports a password problem"
-    )
-
-
 # ── the setup flow, which is the path a first-time user takes ──
-
-
-def _wap_submit(err: BaseException | None = None, ok: bool = True) -> Any:
-    """Drive the setup-time twin with the same stub treatment.
-
-    Bound to a stub rather than a real flow: ``_wap_submit_otp`` touches only
-    the connector, the cookie export and the session close, and a real
-    ConfigFlow would drag in a HomeAssistant instance for nothing.
-    """
-    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
-
-    stub = MagicMock()
-    connector = MagicMock()
-    connector.submit_otp = AsyncMock(return_value=ok, side_effect=err)
-    stub._wap_connector = connector
-    stub._wap_capture_cookies = MagicMock(return_value=[{"name": "sso"}])
-    stub._wap_close_session = AsyncMock()
-    bound = VagConnectConfigFlow._wap_submit_otp.__get__(stub)
-    try:
-        return asyncio.run(bound("123456")), stub
-    except ValueError as raised:
-        return raised, stub
-
-
-def test_the_setup_flow_also_stops_blaming_the_password() -> None:
-    got, _stub = _wap_submit(AuthenticationError("OTP rejected"))
-    assert isinstance(got, ValueError)
-    assert str(got) == "invalid_otp"
-
-
-def test_the_setup_flow_tells_a_failing_site_apart_too() -> None:
-    got, _stub = _wap_submit(AuthProxyUnavailableError("the site answered 502"))
-    assert isinstance(got, ValueError)
-    assert str(got) == "upstream_unavailable"
-
-
-def test_the_setup_flow_still_closes_its_session() -> None:
-    for err in (None, AuthenticationError("x"), AuthProxyUnavailableError("x"),
-                RuntimeError("x")):
-        _got, stub = _wap_submit(err)
-        assert stub._wap_close_session.await_count == 1, (
-            f"session not closed after {type(err).__name__}"
-        )
-
-
-def test_the_setup_not_completed_route_no_longer_blames_the_password() -> None:
-    """The setup twin of the ``ok is False`` branch."""
-    import inspect
-
-    from custom_components.mycupra_connect import config_flow
-
-    src = inspect.getsource(
-        config_flow.VagConnectConfigFlow.async_step_website_authproxy_otp
-    )
-    assert "invalid_otp" in src
-    assert "invalid_credentials" not in src, (
-        "the setup ok-is-False branch still reports a password problem"
-    )
 
 
 # ── the two outcomes really are raised apart ───────────────────────────────
@@ -225,54 +142,3 @@ def test_submit_otp_raises_the_site_failure_as_its_own_class() -> None:
 
 
 # ── every language has the message ─────────────────────────────────────────
-
-
-def _files() -> list[pathlib.Path]:
-    from custom_components.mycupra_connect import const
-
-    root = pathlib.Path(const.__file__).parent
-    return [root / "strings.json", *sorted((root / "translations").glob("*.json"))]
-
-
-def test_invalid_otp_exists_in_every_language() -> None:
-    files = _files()
-    assert len(files) == 13, "the language set changed; check this test"
-    for path in files:
-        errs = json.loads(path.read_text(encoding="utf-8"))["config"]["error"]
-        assert "invalid_otp" in errs, f"missing from {path.name}"
-        msg = errs["invalid_otp"]
-        assert msg.strip(), path.name
-
-
-@pytest.mark.parametrize("path", _files(), ids=lambda p: p.name)
-def test_no_language_tells_them_the_password_is_wrong(path: pathlib.Path) -> None:
-    """The message must say the opposite of what he was told, in every
-    language: the password is explicitly *not* the problem."""
-    errs = json.loads(path.read_text(encoding="utf-8"))["config"]["error"]
-    # Fold accents away before matching. Without this the check misses Czech
-    # "kód" and Spanish "código" and fails two languages whose text is
-    # perfectly correct -- which is what the first version of this test did.
-    # NFD strips accents, but not letters it does not decompose at all --
-    # Polish "hasła" keeps its ł and the check missed it. Map those few
-    # first, then fold.
-    _plain = errs["invalid_otp"].lower()
-    for _src, _dst in (("ł", "l"), ("ø", "o"), ("ß", "ss"),
-                       ("đ", "d")):
-        _plain = _plain.replace(_src, _dst)
-    msg = "".join(
-        c for c in unicodedata.normalize("NFD", _plain)
-        if not unicodedata.combining(c)
-    )
-    # it has to mention the code, and it has to mention the password only to
-    # rule it out — a message that simply omits the password would leave him
-    # guessing again.
-    # Stems, not whole words: Italian "codice", Spanish "código" and Czech
-    # "heslem" are all inflections my first version of this test did not match,
-    # and it failed three languages whose text was perfectly correct. The test
-    # was the thing that was wrong.
-    assert any(w in msg for w in ("cod", "kod", "koodi")), path.name
-    assert any(
-        w in msg for w in
-        ("passw", "wachtwoord", "mot de passe", "contrase", "hesl",
-         "hasl", "adgangskode", "passord", "losenord", "salasana")
-    ), f"{path.name} does not rule the password out"

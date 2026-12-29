@@ -36,28 +36,6 @@ def _raised_by_vwde_login() -> set[str]:
     return set(re.findall(r'raise ValueError\("([a-z_]+)"\)', src))
 
 
-def test_the_instruments_find_what_they_check() -> None:
-    """Positive control: an empty key set would pass every check below."""
-    from custom_components.mycupra_connect.config_flow import _MAPPED_ERROR_KEYS
-
-    assert {"authproxy_refused", "invalid_otp", "upstream_unavailable"} <= _MAPPED_ERROR_KEYS
-    assert {"authproxy_refused", "invalid_otp", "upstream_unavailable", "invalid_credentials"} <= (
-        _raised_by_vwde_login())
-    assert len(_FILES) == 13
-
-
-@pytest.mark.parametrize("path", _FILES, ids=lambda p: p.name)
-def test_mapped_errors_have_a_text_in_setup_and_options(path: Path) -> None:
-    from custom_components.mycupra_connect.config_flow import _MAPPED_ERROR_KEYS
-
-    data = json.loads(path.read_text(encoding="utf-8"))
-    need = set(_MAPPED_ERROR_KEYS) | {"cannot_connect", "invalid_otp"}
-    for block in ("config", "options"):
-        have = data[block]["error"]
-        missing = sorted(k for k in need if not (isinstance(have.get(k), str) and have[k].strip()))
-        assert not missing, f"{path.name} {block}.error has no text for {missing}"
-
-
 @pytest.mark.parametrize("path", _FILES, ids=lambda p: p.name)
 def test_the_vwde_repair_has_a_text_for_every_login_error(path: Path) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -65,14 +43,3 @@ def test_the_vwde_repair_has_a_text_for_every_login_error(path: Path) -> None:
     need = _raised_by_vwde_login() | {"invalid_otp"}
     missing = sorted(k for k in need if not (isinstance(have.get(k), str) and have[k].strip()))
     assert not missing, f"{path.name} supplementary_reauth error has no text for {missing}"
-
-
-@pytest.mark.parametrize("path", _FILES, ids=lambda p: p.name)
-def test_the_copied_texts_match_the_setup_dialog(path: Path) -> None:
-    """The texts were taken from the same language's setup dialog, so a reader
-    sees the same explanation wherever the error lands."""
-    data = json.loads(path.read_text(encoding="utf-8"))
-    setup = data["config"]["error"]
-    for block in (data["options"]["error"], data["issues"]["supplementary_reauth"]["fix_flow"]["error"]):
-        for key in ("authproxy_refused", "invalid_otp", "upstream_unavailable"):
-            assert block[key] == setup[key], f"{path.name}: {key} differs from config.error"

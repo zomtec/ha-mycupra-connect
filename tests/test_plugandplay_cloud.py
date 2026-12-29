@@ -818,12 +818,3 @@ def test_factory_creates_acpp_client():
     client = CariadClientFactory.create("audi_acpp", MagicMock(), "u@e.com", "pw")
     assert isinstance(client, PlugAndPlayCloudClient)
     assert client._brand.name == "audi_acpp"
-
-
-def test_audi_acpp_registered_across_wiring():
-    from custom_components.mycupra_connect.const import BRANDS as CONST_BRANDS
-    from custom_components.mycupra_connect.cariad.models import BRANDS as MODEL_BRANDS
-    from custom_components.mycupra_connect.config_flow import _BRAND_OPTIONS
-    assert "audi_acpp" in CONST_BRANDS
-    assert "audi_acpp" in MODEL_BRANDS
-    assert any(o["value"] == "audi_acpp" for o in _BRAND_OPTIONS)

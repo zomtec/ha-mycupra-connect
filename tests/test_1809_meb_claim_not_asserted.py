@@ -84,34 +84,8 @@ def test_the_repair_keeps_what_it_always_said(rel: str) -> None:
     assert text.count("\n\n") == 2
 
 
-@pytest.mark.parametrize("rel", _CORRECTED)
-def test_the_setup_abort_no_longer_asserts_it_either(rel: str) -> None:
-    text = _load(rel)["config"]["abort"]["mbb_not_eligible"]
-    assert "This means it's a newer ID / MEB model" not in text
-    assert "Unknown user" in text
-
-
 def test_the_persisted_key_name_is_unchanged() -> None:
     """Renaming it would drop the flag for entries already set up."""
     from custom_components.mycupra_connect.const import CONF_MEB_COMMANDS_UNAVAILABLE
 
     assert CONF_MEB_COMMANDS_UNAVAILABLE == "meb_commands_unavailable"
-
-
-def test_neither_flag_site_checks_the_platform() -> None:
-    """Pin the actual cause, so a future reader does not re-add the claim.
-
-    If someone ever makes the flag depend on a real platform check, this test
-    fails and the texts can be made specific again. Until then they must not
-    pretend to know the model class.
-    """
-    src = (_ROOT / "config_flow.py").read_text(encoding="utf-8")
-    # #1809 follow-up — one write site left: the approve step now routes every
-    # mint failure on the portal + command path through finish, which writes
-    # the flag only for the backend's own "Unknown user" verdict.
-    assert src.count("CONF_MEB_COMMANDS_UNAVAILABLE: True") == 0
-    assert src.count("entry_data[CONF_MEB_COMMANDS_UNAVAILABLE] = True") == 1
-    site = src.index("entry_data[CONF_MEB_COMMANDS_UNAVAILABLE] = True")
-    assert 'if reason == "not_enrolled":' in src[site - 200:site]
-    # and both sites carry the note explaining what the flag does NOT mean
-    assert src.count("#1809") >= 2

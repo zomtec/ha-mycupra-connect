@@ -8,12 +8,9 @@ auth-code+PKCE helpers. Network is faked — no live calls.
 """
 from __future__ import annotations
 
-import base64
-import hashlib
 
 import pytest
 
-from custom_components.mycupra_connect import config_flow as cf
 from custom_components.mycupra_connect.cariad._tibber_source import TibberDataSource
 from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
 from custom_components.mycupra_connect.cariad.models import VehicleData
@@ -202,57 +199,3 @@ async def test_refresh_fires_on_tokens_changed_with_rotated_bundle() -> None:
 
 
 # ── config-flow OAuth2 (auth-code + PKCE) helpers ───────────────────────────
-
-def test_pkce_challenge_is_s256_base64url_no_pad() -> None:
-    verifier = "abc123-_verifier-string-of-sufficient-length-000"
-    expected = base64.urlsafe_b64encode(
-        hashlib.sha256(verifier.encode("ascii")).digest()
-    ).rstrip(b"=").decode("ascii")
-    assert cf._tibber_pkce_challenge(verifier) == expected
-    assert "=" not in cf._tibber_pkce_challenge(verifier)
-
-
-def _mk_flow() -> cf.VagConnectOptionsFlow:
-    f = cf.VagConnectOptionsFlow.__new__(cf.VagConnectOptionsFlow)
-    f._otib_client_id = "my-client"
-    f._otib_client_secret = "my-secret"
-    f._otib_verifier = "verifier-000000000000000000000000000000000000"
-    f._otib_state = "state-xyz"
-    return f
-
-
-def test_authorize_url_has_pkce_and_state() -> None:
-    url = _mk_flow()._otib_authorize_url()
-    assert url.startswith("https://thewall.tibber.com/connect/authorize?")
-    assert "response_type=code" in url
-    assert "client_id=my-client" in url
-    assert "code_challenge_method=S256" in url
-    assert "code_challenge=" in url
-    assert "state=state-xyz" in url
-    assert "data-api-vehicles-read" in url
-
-
-def test_extract_code_from_redirect_url_verifies_state() -> None:
-    f = _mk_flow()
-    code = f._otib_extract_code(
-        "https://my.home-assistant.io/redirect/oauth?code=THECODE&state=state-xyz"
-    )
-    assert code == "THECODE"
-
-
-def test_extract_code_accepts_bare_code() -> None:
-    assert _mk_flow()._otib_extract_code("BARECODE123") == "BARECODE123"
-
-
-def test_extract_code_rejects_state_mismatch() -> None:
-    with pytest.raises(ValueError):
-        _mk_flow()._otib_extract_code(
-            "https://x/redirect?code=C&state=WRONG"
-        )
-
-
-def test_extract_code_rejects_empty() -> None:
-    with pytest.raises(ValueError):
-        _mk_flow()._otib_extract_code("")
-    with pytest.raises(ValueError):
-        _mk_flow()._otib_extract_code("https://x/redirect?state=state-xyz")

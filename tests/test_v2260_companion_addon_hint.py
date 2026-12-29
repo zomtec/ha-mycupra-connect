@@ -28,10 +28,10 @@ async def _probe_with(err: Exception) -> str:
     fake.connect = AsyncMock(side_effect=err)
     fake.close = AsyncMock()
     with patch(
-        "custom_components.mycupra_connect.companion.transport.NetworkAdbTransport",
+        "custom_components.mycupra_connect.config_flow.NetworkAdbTransport",
         return_value=fake,
     ):
-        _ok, reason = await _flow()._companion_probe("volkswagen", "1.2.3.4", 44559)
+        _ok, reason = await _flow()._companion_probe("1.2.3.4", 44559)
     return reason
 
 

@@ -319,20 +319,6 @@ class TestConfigFlowOption:
         from custom_components.mycupra_connect.const import CONF_ENABLE_PUSH_MQTT
         assert CONF_ENABLE_PUSH_MQTT == "enable_push_mqtt"
 
-    def test_options_flow_includes_push_toggle(self):
-        """OptionsFlow schema should include the push-mqtt toggle so
-        users can enable it from HA UI."""
-        # Smoke test — config_flow.py imports CONF_ENABLE_PUSH_MQTT
-        # and uses it in the schema. We verify the import works
-        # and the option name is referenced.
-        from custom_components.mycupra_connect import config_flow
-        from custom_components.mycupra_connect.const import CONF_ENABLE_PUSH_MQTT
-        # Check the option is exported in the config_flow module's
-        # imports (proxy for being used in the schema)
-        assert hasattr(config_flow, "CONF_ENABLE_PUSH_MQTT")
-        assert config_flow.CONF_ENABLE_PUSH_MQTT == CONF_ENABLE_PUSH_MQTT
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # F) Package exports
 # ─────────────────────────────────────────────────────────────────────────────

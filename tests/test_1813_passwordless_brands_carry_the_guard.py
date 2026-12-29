@@ -59,8 +59,6 @@ an account, not by a brand client from the factory.
 """
 from __future__ import annotations
 
-import ast
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -95,12 +93,6 @@ _PASSWORDLESS_BRANDS = sorted(
 
 # The brands whose client signs in on its own, outside the base class.
 _OWN_SIGN_IN = ["volkswagen_na", "porsche"]
-
-_CONFIG_FLOW = (
-    Path(__file__).resolve().parents[1]
-    / "custom_components" / "mycupra_connect" / "config_flow.py"
-)
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # The HTTP layer: the one thing these tests replace
@@ -216,59 +208,6 @@ async def _outcome(awaitable: Any) -> BaseException | None:
     return None
 
 
-class _EntryBuilderCalls(ast.NodeVisitor):
-    """Every call of ``_build_entry_data`` in a module, with the function it
-    sits in and whether the password it passes is the literal ``""``."""
-
-    def __init__(self) -> None:
-        self._inside: list[str] = []
-        self.calls: list[tuple[str, bool]] = []
-
-    def _function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
-        self._inside.append(node.name)
-        self.generic_visit(node)
-        self._inside.pop()
-
-    visit_FunctionDef = _function
-    visit_AsyncFunctionDef = _function
-
-    def visit_Call(self, node: ast.Call) -> None:
-        func = node.func
-        if isinstance(func, ast.Attribute) and func.attr == "_build_entry_data":
-            # def _build_entry_data(brand, username, password, user_input)
-            password: ast.expr | None = None
-            if len(node.args) > 2:
-                password = node.args[2]
-            for keyword in node.keywords:
-                if keyword.arg == "password":
-                    password = keyword.value
-            empty = isinstance(password, ast.Constant) and password.value == ""
-            self.calls.append((self._inside[-1] if self._inside else "", empty))
-        self.generic_visit(node)
-
-
-def _pinned_sign_in_brands(tree: ast.AST) -> set[str]:
-    """Every string literal assigned to ``self._dag_brand`` or
-    ``self._auth0_brand``: the brand a code or browser sign-in runs for when
-    the step sets it itself instead of taking it from the form."""
-    pinned: set[str] = set()
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Assign):
-            continue
-        value = node.value
-        if not (isinstance(value, ast.Constant) and isinstance(value.value, str)):
-            continue
-        for target in node.targets:
-            if (
-                isinstance(target, ast.Attribute)
-                and target.attr in ("_dag_brand", "_auth0_brand")
-                and isinstance(target.value, ast.Name)
-                and target.value.id == "self"
-            ):
-                pinned.add(value.value)
-    return pinned
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # The check can fire
 # ─────────────────────────────────────────────────────────────────────────────
@@ -326,45 +265,6 @@ async def test_a_passwordless_brand_starts_no_login_without_a_password(
     )
     assert wire.requests == [], "nothing should have left the machine"
     assert isinstance(outcome, DeviceLoginExpiredError), repr(outcome)
-
-
-def test_the_entry_builder_gets_an_empty_password_in_two_finish_steps_only() -> None:
-    """``_PASSWORDLESS_BRANDS`` is complete only as long as these two steps are
-    the only ones that create a passwordless entry. The code sign-in step
-    checks the brand from its form against ``DAG_ENABLED_BRANDS``, the browser
-    sign-in against ``AUTH0_BRANDS``. A new step with a brand list of its own
-    has to be added to that union."""
-    finder = _EntryBuilderCalls()
-    finder.visit(ast.parse(_CONFIG_FLOW.read_text(encoding="utf-8")))
-
-    with_password = [where for where, empty in finder.calls if not empty]
-    without_password = sorted(where for where, empty in finder.calls if empty)
-
-    # The finder sees the ordinary call sites too. Without this, a rename of
-    # the builder would leave both lists empty and the check below would then
-    # fail for a reason that has nothing to do with what it is about.
-    assert "async_step_email_password" in with_password
-    assert without_password == ["_finish_auth0", "async_step_browser_login_finish"]
-
-
-def test_a_brand_pinned_for_a_sign_in_is_one_of_the_passwordless_brands() -> None:
-    """The e-Remote sign-in has no brand field: its steps set the brand
-    themselves and then share the finish step of the code sign-in. A brand
-    pinned like that is never compared with a brand set, so it is read from
-    the source here. What this cannot see is a brand that reaches the same
-    attribute through a variable no set was asked about."""
-    pinned = _pinned_sign_in_brands(
-        ast.parse(_CONFIG_FLOW.read_text(encoding="utf-8"))
-    )
-
-    # Not vacuous: the two steps that pin a brand today are found.
-    assert {"volkswagen", "audi"} <= pinned
-    stray = sorted(pinned - set(_PASSWORDLESS_BRANDS))
-    assert stray == [], (
-        f"{stray} is pinned for a code or browser sign-in but is in none of "
-        "the brand sets this file reads. If its client signs in on its own, "
-        "it has no check for a missing password (#1813)."
-    )
 
 
 # ─────────────────────────────────────────────────────────────────────────────

@@ -41,77 +41,11 @@ asking only for a password cannot work.
 """
 from __future__ import annotations
 
-import inspect
 
 import pytest
 
 from custom_components.mycupra_connect import config_flow as cf
 from custom_components.mycupra_connect.cariad.auth._device_grant import qr_signin_live
-
-
-class TestTheRoutingGateConsultsTheClassifier:
-    """The gate currently sends every passwordless entry to the QR step."""
-
-    def _src(self) -> str:
-        return inspect.getsource(cf.VagConnectConfigFlow.async_step_reauth_confirm)
-
-    def test_the_gate_calls_qr_signin_live(self):
-        assert "qr_signin_live" in self._src()
-
-    def test_the_gate_reads_the_stored_strategy(self):
-        """Brand alone cannot decide it: the same brand is live on one strategy
-        and dead on the other."""
-        assert "dag_initial_tokens" in self._src()
-
-    def test_a_dead_grant_does_not_reach_the_qr_step(self):
-        """Structural: the QR hand-off must sit behind the classifier, not before
-        it. Asserted on ordering because the two appear in the same function."""
-        src = self._src()
-        assert src.index("qr_signin_live") < src.index("async_step_reauth_qr")
-
-
-class TestTheFormAsksForWhatItNeeds:
-    """A form that asks only for a password cannot fix an entry whose stored
-    username is an account UUID."""
-
-    def _src(self) -> str:
-        return inspect.getsource(cf.VagConnectConfigFlow.async_step_reauth_confirm)
-
-    def test_the_username_can_be_supplied(self):
-        assert "CONF_USERNAME" in self._src()
-
-    def test_the_update_writes_the_supplied_username(self):
-        """Otherwise the entry keeps the UUID and the next login fails the same
-        way, which would make the whole exercise pointless.
-
-        Asserted over the whole function rather than over the 600 characters
-        after the update call. The first version measured adjacency, and
-        adjacency is not the property: building the dict in a variable above
-        the call — which #1813's token-store cleanup needed — broke the test
-        while changing nothing about what gets written. What actually pins the
-        behaviour is
-        ``test_1813d_reauth_clears_the_dead_token_store.py::
-        TestAPasswordlessEntryLosesItsDeadTokens::test_the_new_credentials_are_stored``,
-        which drives the step and reads the entry afterwards.
-        """
-        src = self._src()
-        assert "CONF_USERNAME: username" in src
-
-    def test_the_update_still_merges_rather_than_rebuilds(self):
-        """The property that makes reauth the right destination. If this ever
-        becomes a plain dict the entry silently loses its other channels.
-
-        Over the whole function, for the reason given above: the dict is now
-        built in a variable before the call, so measuring the characters after
-        the call measured the refactor rather than the merge. The behavioural
-        counterpart is
-        ``test_1813d_reauth_clears_the_dead_token_store.py::
-        TestAPasswordlessEntryLosesItsDeadTokens::
-        test_everything_else_on_the_entry_survives``, which checks that an
-        unrelated key on the entry is still there afterwards.
-        """
-        src = self._src()
-        assert "**reauth_entry.data" in src
 
 
 class TestTheClassifierStillSaysWhatItSaid:

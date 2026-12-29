@@ -8,7 +8,6 @@ and the Scout/merge corrections shipped in the same release.
 from __future__ import annotations
 
 import asyncio
-import json
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -27,7 +26,6 @@ from custom_components.mycupra_connect.const import CONF_BRAND
 from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
 
 _CC = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
-_LANGS = ("cs", "da", "de", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "sv")
 
 
 class _Resp:
@@ -423,36 +421,6 @@ def test_binary_sensor_source_has_connect_contract_diagnostic() -> None:
     src = (_CC / "binary_sensor.py").read_text(encoding="utf-8")
     i = src.index('key="connect_contract_active"')
     assert "EntityCategory.DIAGNOSTIC" in src[i:i + 600]
-
-
-@pytest.mark.parametrize("lang", _LANGS)
-def test_new_entity_names_exist_in_every_language(lang: str) -> None:
-    d = json.loads((_CC / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
-    assert d["entity"]["sensor"]["short_term_avg_fuel_consumption_l_100km"]["name"]
-    assert d["entity"]["sensor"]["battery_soc_charge_report"]["name"]
-    assert d["entity"]["sensor"]["alarm_reason"]["name"]
-    assert d["entity"]["binary_sensor"]["connect_contract_active"]["name"]
-    assert d["options"]["error"]["terms_and_conditions"]
-
-
-@pytest.mark.parametrize("lang", _LANGS)
-def test_captcha_copy_is_honest_about_where_the_answer_goes(lang: str) -> None:
-    d = json.loads((_CC / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
-    desc = d["config"]["step"]["porsche_captcha"]["description"]
-    assert "{captcha_img}" in desc and "{report_url}" in desc
-    assert "never leaves" not in desc.lower()
-    assert "Porsche" in desc
-
-
-def test_strings_json_matches_en_translation() -> None:
-    s = json.loads((_CC / "strings.json").read_text(encoding="utf-8"))
-    en = json.loads((_CC / "translations" / "en.json").read_text(encoding="utf-8"))
-    for kind, key in (("sensor", "short_term_avg_fuel_consumption_l_100km"),
-                      ("sensor", "battery_soc_charge_report"),
-                      ("binary_sensor", "connect_contract_active")):
-        assert s["entity"][kind][key] == en["entity"][kind][key]
-    assert (s["config"]["step"]["porsche_captcha"]["description"]
-            == en["config"]["step"]["porsche_captcha"]["description"])
 
 
 # ── pre-push review fixes ─────────────────────────────────────────────────────

@@ -65,7 +65,7 @@ def _run(coro: Any) -> Any:
 def _patch_transport(
     monkeypatch: pytest.MonkeyPatch, *, raises: Exception | None = None
 ) -> dict[str, Any]:
-    """Replace AddOnAdbTransport (lazily imported in the step) with a recorder."""
+    """Replace AddOnAdbTransport with a recorder."""
     rec: dict[str, Any] = {"closed": False}
 
     class _Fake:
@@ -81,7 +81,7 @@ def _patch_transport(
             rec["closed"] = True
 
     monkeypatch.setattr(
-        "custom_components.mycupra_connect.companion.addon_transport.AddOnAdbTransport",
+        "custom_components.mycupra_connect.config_flow.AddOnAdbTransport",
         _Fake,
     )
     return rec

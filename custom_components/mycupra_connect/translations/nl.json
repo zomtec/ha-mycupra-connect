@@ -1,77 +1,29 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "MyCupra Connect instellen",
-        "description": "Hoe wil je je aanmelden?\n\n**Browser-login (aanbevolen)** — open een URL op je telefoon of laptop, meld je aan bij je Brand ID-account en keur het apparaat goed. Er wordt nooit een wachtwoord opgeslagen in Home Assistant. Beschikbaar voor Audi, SEAT en CUPRA.\n\n**E-mail + wachtwoord (verouderd)** — voer je Brand ID-inloggegevens rechtstreeks in. Vereist voor Volkswagen EU, Škoda en Porsche.",
-        "menu_options": {
-          "browser_login": "Browser-login (aanbevolen)",
-          "email_password": "E-mail + wachtwoord (verouderd)",
-          "website_authproxy": "Volkswagen.de-website (bèta — alleen-lezen)",
-          "mbb_login": "Volkswagen EU — Duurzame login (MBB, tweerichtings-alpha)"
-        }
-      },
-      "mbb_login": {
-        "title": "Volkswagen EU — Duurzame login (MBB, BETA)",
-        "description": "**Experimenteel, opt-in — alleen Volkswagen EU.** Een bevestiging in de browser (geen wachtwoord opgeslagen in Home Assistant) maakt via de oude MBB-backend een duurzaam, vernieuwbaar token aan. Anders dan het alleen-lezen portaal overleeft dit herstarts en ondersteunt het tweerichtings vergrendelen/ontgrendelen op afstand. **Voer je VIN in** (het MBB-token kan je garage niet zelf opsommen) en voeg je S-PIN toe om vergrendelen/ontgrendelen mogelijk te maken. In het volgende scherm zie je een korte code en een URL om op een willekeurig apparaat te openen.",
+      "companion_adb": {
+        "title": "Reservetelefoon (ADB) — experimenteel",
+        "description": "Lees je CUPRA uit via de My CUPRA-app op een extra Android-telefoon via ADB. Dit is EXPERIMENTEEL en voorlopig alleen-lezen. Je hebt een tweede telefoon nodig die aangemeld blijft in de app, met ADB via wifi ingeschakeld. Een oudere telefoon (Android 10 of eerder) verbindt hier rechtstreeks; een moderne telefoon (Android 11+, draadloos debuggen) heeft de add-on 'VW Group App ADB Bridge' nodig, waarvan je dan hier het adres opgeeft. Er wordt niets geroot en er worden geen app-tokens gelezen — de integratie leest alleen het scherm en tikt op knoppen.",
         "data": {
-          "mbb_vins": "VIN (voertuigidentificatienummer)",
-          "spin": "S-PIN",
-          "scan_interval": "Bijwerkinterval"
+          "adb_host": "IP-adres van de telefoon",
+          "adb_port": "ADB-poort",
+          "vin": "VIN (de auto die de app toont)",
+          "companion_use_addon": "Verbinden via de ADB Bridge-add-on",
+          "companion_addon_token": "Add-on-token",
+          "companion_use_relay": "Companion-agent-app gebruiken (de telefoon belt Home Assistant)",
+          "companion_agent_token": "Agent-token"
         },
         "data_description": {
-          "mbb_vins": "Je 17-cijferige VIN (op de voorruit / het kentekenbewijs). Meerdere auto's: scheiden met een komma. Verplicht — het duurzame MBB-token werkt per VIN maar kan je garage niet opsommen.",
-          "spin": "Optionele 4-cijferige beveiligings-PIN — vereist voor vergrendelen/ontgrendelen op afstand.",
-          "scan_interval": "Minuten tussen het ophalen van voertuiggegevens."
-        }
-      },
-      "website_authproxy": {
-        "title": "Volkswagen.de-website (BÈTA, alleen-lezen)",
-        "description": "**Experimental, opt-in.** Reads your Volkswagen via the volkswagen.de website login instead of the app backend. Volkswagen only, read-only (no remote commands). Sign in with your Volkswagen ID email and password. If your account uses email verification you will be asked for the code next. **Vereiste:** je Volkswagen ID moet de hoofdgebruiker van het voertuig zijn — bevestig je identiteit één keer op volkswagen.de (myVolkswagen → je voertuig). Zonder dit geeft de website geen voertuiggegevens.",
-        "data": {
-          "username": "E-mailadres",
-          "password": "Wachtwoord",
-          "scan_interval": "Update-interval"
-        },
-        "data_description": {
-          "username": "Het e-mailadres van je Volkswagen ID / myVolkswagen-account.",
-          "password": "Je Volkswagen ID-wachtwoord.",
-          "scan_interval": "Hoe vaak gegevens worden opgehaald (minuten). Minimum: 5."
-        }
-      },
-      "website_authproxy_otp": {
-        "title": "E-mailverificatiecode",
-        "description": "Er is een verificatiecode verstuurd naar het e-mailadres van **{username}**.\n\nVoer de code in om het aanmelden bij het Volkswagen.de-website-kanaal (bèta) te voltooien.",
-        "data": {
-          "mfa_code": "Verificatiecode"
-        },
-        "data_description": {
-          "mfa_code": "Code uit je inbox — enkele minuten geldig."
-        }
-      },
-      "reauth_confirm": {
-        "title": "Opnieuw inloggen — {brand}",
-        "description": "De sessie voor **{username}** is verlopen.\n\nVoer uw wachtwoord opnieuw in.",
-        "data": {
-          "username": "E-mailadres",
-          "password": "Wachtwoord",
-          "spin": "S-PIN"
+          "adb_host": "Het adres van de telefoon in je netwerk, bijv. 192.168.1.42.",
+          "adb_port": "Meestal 5555 voor ADB via Wi-Fi.",
+          "vin": "Het VIN van 17 tekens van de auto die in de app wordt getoond.",
+          "companion_use_addon": "Vink dit aan voor een telefoon met Android 11 of nieuwer, die alleen draadloos debuggen biedt. Voer dan hierboven het adres van de ADD-ON in in plaats van dat van de telefoon.",
+          "companion_addon_token": "Required for new add-on connections. Set the same api_token in the add-on. The bridge uses plain HTTP; use a trusted network.",
+          "companion_use_relay": "Vink dit aan als de telefoon de companion-agent-app draait. De telefoon belt dan Home Assistant, dus ADB, draadloos debuggen en een vast IP zijn niet nodig — laat het adresveld leeg.",
+          "companion_agent_token": "A random token is generated for you. Copy it into the agent app; use a different token for every vehicle. Custom tokens need at least 32 characters and 16 distinct characters, with no character making up more than half."
         }
       },
       "reconfigure": {
-        "title": "MyCupra Connect opnieuw configureren",
-        "description": "Wijzig inloggegevens of instellingen zonder de integratie te verwijderen.",
-        "data": {
-          "brand": "Voertuigmerk",
-          "username": "E-mailadres",
-          "password": "Wachtwoord",
-          "spin": "S-PIN",
-          "country": "Regio (alleen Volkswagen VS/Canada)",
-          "scan_interval": "Update-interval",
-          "enable_mbb_commands": "Duurzame tweerichtingscommando's (MBB) inschakelen — Car-Net Volkswagen / oudere Audi"
-        }
-      },
-      "reconfigure_companion": {
         "title": "Verbinding met de telefoon wijzigen",
         "description": "Wijzig hoe Home Assistant de reservetelefoon bereikt. De verbinding wordt gecontroleerd voordat ze wordt opgeslagen. Merk en VIN blijven gelijk.",
         "data": {
@@ -86,217 +38,21 @@
           "companion_use_addon": "Vink dit aan voor een telefoon met Android 11 of nieuwer, die alleen draadloos debuggen biedt. Voer dan hierboven het adres van de ADD-ON in in plaats van dat van de telefoon.",
           "companion_addon_token": "Laat leeg om het opgeslagen token te behouden. Het moet overeenkomen met het api_token van de add-on."
         }
-      },
-      "mfa": {
-        "title": "Tweestapsverificatie",
-        "description": "Er is een bevestigingscode verzonden naar **{username}**.\n\nVoer de code in uit uw e-mail of authenticator-app.",
-        "data": {
-          "mfa_code": "Bevestigingscode"
-        },
-        "data_description": {
-          "mfa_code": "6-cijferige code — geldig een paar minuten."
-        }
-      },
-      "porsche_captcha": {
-        "title": "Captcha vereist",
-        "description": "Porsche vereist het oplossen van een captcha om verder te gaan met aanmelden.\n\n{captcha_img}\n\nLos het één keer op met je beste gok — herhaalde mislukte pogingen hebben bij Porsche al tot accountblokkeringen wegens verdachte activiteit geleid.\n\nJe antwoord gaat alleen naar de aanmeldservice van Porsche, nooit naar derden of naar dit project. Laadt de afbeelding niet of blijf je fouten krijgen, dan kun je het melden: {report_url}",
-        "data": {
-          "captcha_code": "Captcha-code"
-        },
-        "data_description": {
-          "captcha_code": "Voer de tekens in die in de afbeelding hierboven worden weergegeven."
-        }
-      },
-      "email_password": {
-        "title": "Aanmelden met e-mail + wachtwoord (verouderd)",
-        "description": "Verbind je voertuig met Home Assistant.\n\nKies je merk en voer de inloggegevens van de app van je fabrikant in.",
-        "data": {
-          "brand": "Merk van het voertuig",
-          "username": "E-mailadres",
-          "password": "Wachtwoord",
-          "spin": "S-PIN",
-          "country": "Regio (alleen Volkswagen VS/Canada)",
-          "scan_interval": "Update-interval",
-          "enable_mbb_commands": "Duurzame tweerichtingscommando's (MBB) inschakelen — Car-Net Volkswagen / oudere Audi"
-        },
-        "data_description": {
-          "enable_mbb_commands": "De duurzame manier om afstandsbedieningscommando's (vergrendelen/ontgrendelen, klimaat) naar een Volkswagen te sturen — via de oudere Car-Net/MBB-backend, dus het overleeft herstarts. Voor Car-Net-auto's (de meeste PHEV/verbranding, van vóór ID); nieuwere ID/MEB-modellen komen niet in aanmerking, laat het daar dus uit. Uitlezingen komen nog steeds van het portaal hierboven; dit voegt alleen het commandokanaal en een eenmalige browserbevestiging toe (er wordt geen extra wachtwoord opgeslagen).",
-          "brand": "Kies je merk — myAudi, WeConnect ID, MyŠkoda, SEAT, CUPRA, VW US/CA of Porsche.",
-          "username": "E-mailadres uit de app van de fabrikant.",
-          "password": "Wachtwoord uit de app.",
-          "spin": "Alleen nodig voor vergrendelen. App → Beveiliging → S-PIN.",
-          "scan_interval": "Hoe vaak gegevens worden opgehaald. Standaard: 5 min. Minimum: 3 min."
-        }
-      },
-      "browser_login": {
-        "title": "Browser-login — kies je merk",
-        "description": "Kies het merk van het voertuig dat je wilt verbinden. Op het volgende scherm zie je een korte code en een URL die je op elk apparaat met een browser kunt openen.",
-        "data": {
-          "brand": "Merk van het voertuig",
-          "spin": "S-PIN",
-          "scan_interval": "Update-interval",
-          "use_browser_auth0": "Experimenteel: inloggen via de browser (Auth0)"
-        },
-        "data_description": {
-          "brand": "Alleen merken met browser-login-ondersteuning worden getoond. Gebruik 'E-mail + wachtwoord' voor Porsche.",
-          "scan_interval": "Minuten tussen de gegevensopvragingen van het voertuig.",
-          "spin": "Optionele 4-cijferige beveiligings-PIN voor acties op afstand (vergrendelen, ontgrendelen, klimaat).",
-          "use_browser_auth0": "Alleen SEAT en CUPRA: gebruik de browser-login (Auth0) in plaats van de apparaatcode-login. Deze route is daarvoor nog niet geverifieerd — testers, meld je resultaat. Audi gebruikt haar altijd."
-        }
-      },
-      "browser_login_pending": {
-        "title": "Inlogcode aanvragen…",
-        "description": "De IDP om een eenmalige apparaatcode vragen."
-      },
-      "browser_login_approve": {
-        "title": "Goedkeuren in je browser",
-        "description": "Scan de QR-code met je telefoon of open de URL op een willekeurig apparaat. Meld je aan bij je Brand ID-account als daarom wordt gevraagd, bevestig de code, vink daarna het vakje hieronder aan en klik op Verzenden.",
-        "data": {
-          "qr_code": "Scan met je telefooncamera om de inlogpagina te openen",
-          "verification_url": "Of open deze URL in een willekeurige browser",
-          "user_code": "Code om te bevestigen in de browser",
-          "approved_in_browser": "Ik heb goedgekeurd in de browser"
-        },
-        "data_description": {
-          "qr_code": "Richt je telefooncamera op de QR-code. De inlogpagina opent in de browser van je telefoon, vooraf ingevuld met de onderstaande code.",
-          "verification_url": "Als je niet kunt scannen: kopieer deze link, open hem op een willekeurig apparaat en meld je aan bij je Brand ID-account.",
-          "user_code": "Bevestig na het aanmelden deze code in de browser om Home Assistant goed te keuren.",
-          "approved_in_browser": "Laat aangevinkt. Klik pas op Verzenden nadat je bent aangemeld en de code in de browser hebt bevestigd."
-        }
-      },
-      "companion_adb": {
-        "title": "Reservetelefoon (ADB) — experimenteel",
-        "description": "Lees je auto uit en bedien hem door de officiële app op een reserve-Android-telefoon via ADB aan te sturen. Dit is EXPERIMENTEEL en optioneel (opt-in). Je hebt een tweede telefoon nodig die ingelogd blijft in de merk-app, met ADB via Wi-Fi ingeschakeld. Een oudere telefoon (Android 10 of ouder) maakt hier rechtstreeks verbinding; een moderne telefoon (Android 11+, draadloos debuggen) heeft de 'VW Group App ADB Bridge'-add-on nodig, waar je dit vervolgens op richt. Volkswagen is geverifieerd; de andere merken zijn voorlopig alleen-lezen totdat een schermindeling van een echt apparaat is bevestigd. Er wordt niets geroot en er worden geen app-tokens uitgelezen — de integratie leest alleen het scherm en tikt op knoppen.",
-        "data": {
-          "brand": "Merk van het voertuig",
-          "adb_host": "IP-adres van de telefoon",
-          "adb_port": "ADB-poort",
-          "vin": "VIN (de auto die de app toont)",
-          "spin": "S-PIN (optioneel)",
-          "companion_use_addon": "Verbinden via de ADB Bridge-add-on",
-          "companion_addon_token": "Add-on-token",
-          "companion_use_relay": "Companion-agent-app gebruiken (de telefoon belt Home Assistant)",
-          "companion_agent_token": "Agent-token"
-        },
-        "data_description": {
-          "adb_host": "Het adres van de telefoon in je netwerk, bijv. 192.168.1.42.",
-          "adb_port": "Meestal 5555 voor ADB via Wi-Fi.",
-          "vin": "Het VIN van 17 tekens van de auto die in de app wordt getoond.",
-          "spin": "Wordt alleen gebruikt als je vergrendelen toestaat in de opties. ⚠️ De S-PIN wordt als leesbare tekst opgeslagen in de configuratie en back-ups van Home Assistant, en de auto kan dan zonder code vanuit Home Assistant worden ontgrendeld. Laat leeg om er elke keer om gevraagd te worden.",
-          "companion_use_addon": "Vink dit aan voor een telefoon met Android 11 of nieuwer, die alleen draadloos debuggen biedt. Voer dan hierboven het adres van de ADD-ON in in plaats van dat van de telefoon.",
-          "companion_addon_token": "Required for new add-on connections. Set the same api_token in the add-on. The bridge uses plain HTTP; use a trusted network.",
-          "companion_use_relay": "Vink dit aan als de telefoon de companion-agent-app draait. De telefoon belt dan Home Assistant, dus ADB, draadloos debuggen en een vast IP zijn niet nodig — laat het adresveld leeg.",
-          "companion_agent_token": "A random token is generated for you. Copy it into the agent app; use a different token for every vehicle. Custom tokens need at least 32 characters and 16 distinct characters, with no character making up more than half."
-        }
-      },
-      "audi_mbb_fallback": {
-        "title": "Audi — commando's op afstand blijven werken (reserveverbinding)",
-        "description": "Dit voegt een reserveverbinding toe zodat de commando's op afstand van je Audi — vergrendelen/ontgrendelen, klimaat en laden — blijven werken, zelfs als Audi ooit verandert hoe de app zich aanmeldt. In het dagelijks gebruik verandert er niets: je Audi gebruikt zijn normale verbinding, en de reserve springt alleen bij als de normale geen commando's meer accepteert. Instellen kost één snelle bevestiging in de browser (er wordt geen wachtwoord opgeslagen). Kies de Audi die je al hebt toegevoegd met de QR-/app-login. Het werkt op de meeste benzine-, diesel- en plug-in-hybride Audi's; enkele van de nieuwste volledig elektrische modellen worden niet ondersteund en worden automatisch afgewezen.",
-        "data": {
-          "entry_id": "Welke Audi",
-          "mbb_vins": "Voertuig-ID (VIN) — meestal leeg laten",
-          "spin": "S-PIN (alleen nodig voor vergrendelen/ontgrendelen)"
-        },
-        "data_description": {
-          "mbb_vins": "Laat dit leeg, tenzij de installatie erom vraagt.",
-          "spin": "Je Audi S-PIN — de code die je gebruikt voor vergrendelen/ontgrendelen op afstand."
-        }
-      },
-      "auth0": {
-        "title": "Inloggen met {brand} in de browser",
-        "description": "{note}Deze integratie kan niet meer met alleen e-mail en wachtwoord bij {brand} inloggen — de laatste stap vereist nu een apparaatcontrole die alleen de officiële app doorstaat. De eigen inlogpagina van het merk werkt nog wel:\n\n1. Open deze link, bij voorkeur in een privévenster van je browser: [{authorization_url}]({authorization_url})\n2. Log in met je {brand}-account.\n3. Je browser wordt daarna doorgestuurd naar een callback-adres dat niet kan laden. **Die verbindingsfout is verwacht.**\n4. Kopieer het volledige adres uit de adresbalk van de browser — of, als de browser er geen toont, de code-waarde daaruit — en plak het hieronder.\n\nDe link geldt alleen voor deze poging; mislukt die, dan verschijnt een nieuwe.",
-        "data": {
-          "callback_url": "Adres uit de browser, of de code-waarde"
-        },
-        "data_description": {
-          "callback_url": "Bevat code= en state=."
-        }
-      },
-      "reauth_auth0": {
-        "title": "Opnieuw inloggen met {brand} in de browser",
-        "description": "{note}Deze integratie kan niet meer met alleen e-mail en wachtwoord bij {brand} inloggen — de laatste stap vereist nu een apparaatcontrole die alleen de officiële app doorstaat. De eigen inlogpagina van het merk werkt nog wel:\n\n1. Open deze link, bij voorkeur in een privévenster van je browser: [{authorization_url}]({authorization_url})\n2. Log in met je {brand}-account.\n3. Je browser wordt daarna doorgestuurd naar een callback-adres dat niet kan laden. **Die verbindingsfout is verwacht.**\n4. Kopieer het volledige adres uit de adresbalk van de browser — of, als de browser er geen toont, de code-waarde daaruit — en plak het hieronder.\n\nDe link geldt alleen voor deze poging; mislukt die, dan verschijnt een nieuwe.",
-        "data": {
-          "callback_url": "Adres uit de browser, of de code-waarde"
-        },
-        "data_description": {
-          "callback_url": "Bevat code= en state=."
-        }
-      },
-      "reauth_auth0_menu": {
-        "title": "Opnieuw inloggen",
-        "description": "Inloggen met e-mail + wachtwoord werkt voor dit merk niet meer (apparaatcontrole). Inloggen via de eigen inlogpagina van het merk in een browser werkt nog wel. Hoe wil je opnieuw inloggen?",
-        "menu_options": {
-          "reauth_auth0": "Inloggen via de browser (aanbevolen)",
-          "reauth_credentials": "E-mail + wachtwoord invoeren (alleen EU Data Act-portaal)"
-        }
-      },
-      "audi_headless": {
-        "title": "Inloggen met {brand}",
-        "description": "Voer het e-mailadres en wachtwoord van je {brand}-account in. Het inloggen gebeurt rechtstreeks — er hoeft geen browservenster te worden geopend en geen adres te worden geplakt. Als {brand} een captcha of een extra beveiligingsscherm toont, word je automatisch doorgestuurd naar het inloggen in de browser. Je wachtwoord wordt alleen voor dit inloggen gebruikt en niet opgeslagen.",
-        "data": {
-          "username": "E-mailadres",
-          "password": "Wachtwoord"
-        },
-        "data_description": {
-          "username": "Het e-mailadres van je {brand}-account."
-        }
       }
     },
     "error": {
-      "cannot_connect": "Verbinding mislukt. Controleer inloggegevens en internetverbinding.",
-      "unknown": "Onbekende fout. Controleer de logboeken.",
-      "terms_and_conditions": "Gebruiksvoorwaarden moeten worden geaccepteerd. Log eenmaal in via de app.",
-      "marketing_consent": "Nieuwe privacytoestemming vereist. App → Profiel → Toestemmingen.",
-      "two_factor_required": "Tweestapsverificatie vereist. Log handmatig in via de app.",
-      "email_two_factor_required": "E-mail 2FA vereist. Controleer je inbox (en spam) op een 6-cijferige code, log dan handmatig in via de app.",
-      "too_many_requests": "Account tijdelijk geblokkeerd. Wacht 15 minuten.",
-      "invalid_credentials": "E-mailadres of wachtwoord onjuist.",
-      "invalid_otp": "Die e-mailcode is niet geaccepteerd. Aan je wachtwoord ligt het niet — dat is al gecontroleerd, daarom kreeg je een code. Vraag een nieuwe code aan en probeer het opnieuw; blijft het misgaan, log dan één keer op volkswagen.de in een browser in en voeg het kanaal daarna opnieuw toe.",
-      "website_login_failed": "Je e-mailadres en wachtwoord zijn niet het probleem — de aanmelding bij volkswagen.de kwam daar voorbij en liep pas in een latere stap vast (bijvoorbeeld een verlopen sessie, een omleidingslus of een pagina die niet werd herkend). De reden staat in het Home Assistant-logboek. Een ander wachtwoord helpt niet; als het blijft gebeuren, open dan een issue met die logregel.",
-      "website_consent_required": "De aanmelding bij volkswagen.de bleef hangen bij een toestemmingsvraag van je Volkswagen-account. Je e-mailadres en wachtwoord zijn niet het probleem. Meld je één keer aan op volkswagen.de in een gewone browser, beantwoord daar de vraag en probeer het dan hier opnieuw.",
-      "portal_interaction_required": "Het EU Data Act-portaal vereist een eenmalige actie in je browser of merk-app (bijv. voorwaarden accepteren, toestemming bevestigen, onboarding/regiokeuze voltooien) voordat headless-toegang werkt. Dit is GEEN wachtwoordprobleem — open het portaal één keer in een browser, voltooi de melding en probeer het opnieuw.",
-      "upstream_unavailable": "VW backend tijdelijk onbereikbaar. Dit is een serverprobleem bij VW, GEEN inlogfout. Wacht 5–15 minuten en probeer opnieuw. Configureer de integratie NIET opnieuw.",
-      "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
-      "na_signin_attestation": "Je e-mailadres en wachtwoord kloppen — Volkswagen North America blokkeert deze login nu achter een apparaat-attestatiecontrole van Google (Play Integrity) die alleen de officiële app op een echte telefoon kan doorstaan. Je wachtwoord opnieuw invoeren helpt niet; dit is een server-side blokkade van VW, geen probleem met je inloggegevens. (Gevolgd: #1165.)",
-      "porsche_login_wall": "Je e-mailadres en wachtwoord zijn in orde — de aanmelding kwam voorbij de wachtwoordstap, maar belandde daarna op een Porsche captcha-/toestemmingsscherm (op sommige accounts gezien op my.porsche.com) dat een headless aanmelding niet kan passeren. Je wachtwoord opnieuw invoeren helpt niet; dit is een blokkade aan Porsche-zijde, geen probleem met je inloggegevens. Probeer het hooguit één keer — herhaalde pogingen hebben Porsche-accounts geblokkeerd. (Gevolgd: #1337.)",
-      "brand_not_dag_eligible": "Het geselecteerde merk ondersteunt geen browser-login. Gebruik in plaats daarvan de e-mail + wachtwoord-methode.",
-      "skoda_qr_retired": "De wachtwoordloze (QR-)login van Škoda is door Volkswagen uitgeschakeld en werkt niet meer. Ga terug en kies “E-mail + wachtwoord (verouderd)”, selecteer daar Škoda en meld je aan met je MyŠkoda-e-mailadres en -wachtwoord.",
-      "device_grant_retired": "De app-apparaatlogin van dit merk is door de fabrikant uitgeschakeld en kan niet meer automatisch worden voltooid — er is nu app-verificatie op het apparaat nodig. Audi: ga terug en kies “E-mail + wachtwoord”, en stel dan het alleen-lezen EU Data Act-portaal in, dat nog werkt. Porsche: er is nog geen alleen-lezen alternatief (gevolgd in #1337).",
-      "still_waiting_browser": "Nog steeds wachten op goedkeuring in de browser. Open de bovenstaande URL, meld je aan, bevestig de code en klik daarna opnieuw op Verzenden.",
       "companion_cannot_connect": "Kon de telefoon niet bereiken via ADB. Controleer of hij verbonden is met het netwerk, of ADB via Wi-Fi aanstaat en of je de foutopsporingsmelding hebt geaccepteerd.",
       "companion_needs_addon": "Dit lijkt een telefoon met Android 11 of nieuwer die draadloos debuggen gebruikt; de directe verbinding hier kan daar niet mee overweg (dat is TLS + koppelen). Installeer de add-on 'VW Group App ADB Bridge' (github.com/its-me-prash/vwgroup-app-adb-bridge) en laat de companion daarnaar wijzen. Oudere telefoons (Android 10 of ouder) verbinden hier rechtstreeks.",
       "companion_app_not_found": "Verbonden met de telefoon, maar de merk-app is er niet op geïnstalleerd.",
-      "companion_unknown_brand": "Voor dat merk is nog geen voorinstelling voor de reservetelefoon beschikbaar.",
       "companion_agent_token_too_short": "The agent token is too short. Use a random token with at least 32 characters, such as the generated token.",
       "companion_host_required": "Voer het IP-adres van de telefoon in — of vink de agent-optie aan als de telefoon Home Assistant belt.",
-      "missing_captcha": "Voer de tekens in die in de afbeelding hierboven worden getoond.",
-      "captcha_retry": "Los de captcha hierboven op om door te gaan.",
       "companion_addon_token_required": "An add-on token is required for new connections. Set api_token in the ADB Bridge add-on and enter the same token here.",
-      "companion_agent_token_weak": "The agent token is too predictable. Use the generated random token or a random token with at least 32 characters and 16 distinct characters, with no character making up more than half.",
-      "eu_signin_attestation": "Je e-mailadres en wachtwoord kloppen — het inloggen zelf werkte en de autorisatiecode kwam terug. Volkswagen weigert nu de laatste stap, het inwisselen van die code voor een token, omdat het een door Google ondertekende apparaatverklaring (Play Integrity) verlangt die alleen de officiële app op een echte telefoon kan maken. Je wachtwoord opnieuw invoeren helpt niet, opnieuw proberen ook niet. Het alleen-lezen EU Data Act-portaal, dat in dit geval normaal het overneemt, leverde ook niets — en deze melding kan niet zeggen waarom. Open het portaal in een browser: laadt het, controleer dan of het delen van gegevens voor je auto is ingeschakeld. Laadt het niet, dan ligt het portaal zelf eruit en hoeft er aan jouw kant niets te veranderen. (Gevolgd: #1712.) Audi: kies Repareren en daarna inloggen in de browser met myAudi — dat komt langs deze blokkade.",
-      "invalid_auth0_callback": "Dat is niet het adres van deze inlogpoging. Plak het volledige localhost:8080/myaudi-callback-adres uit de adresbalk, nadat je via de link hierboven bent ingelogd.",
-      "auth0_denied": "Het inloggen is op Audi's pagina geannuleerd of geweigerd. Open de link opnieuw en log in.",
-      "auth0_auth_failed": "Audi heeft de inlogcode geweigerd — een code is maar één keer bruikbaar. Open de nieuwe link hierboven en log opnieuw in."
+      "companion_agent_token_weak": "The agent token is too predictable. Use the generated random token or a random token with at least 32 characters and 16 distinct characters, with no character making up more than half."
     },
     "abort": {
-      "already_configured": "Dit account is al geconfigureerd.",
-      "reauth_successful": "Herauthenticatie geslaagd.",
+      "already_configured": "Deze auto is al geconfigureerd.",
       "reconfigure_successful": "Configuratie succesvol bijgewerkt.",
-      "mbb_not_eligible": "Je voertuig komt niet in aanmerking voor de duurzame MBB-login: de backend gaf \"Unknown user\" terug, wat betekent dat de auto niet in het oude Car-Net/MBB-systeem is geregistreerd. Dat is het verwachte antwoord bij ID- en MEB-modellen, en het is ook wat een oudere auto antwoordt zodra het merk hem uit dat systeem heeft gehaald — het zegt dus niets over de modelklasse. Gebruik voor zulke voertuigen het EU Data Act-portaalkanaal (of de e-mail-+-wachtwoordlogin).",
-      "mbb_fallback_armed": "Reserveverbinding ingesteld. Als de normale verbinding van je Audi ooit geen commando's op afstand meer accepteert, schakelen vergrendelen/ontgrendelen, klimaat en laden automatisch over naar de reserve. In het dagelijks gebruik verandert er niets.",
-      "no_devicegrant_audi": "Geen passende Audi gevonden. Deze reserve geldt alleen voor een Audi die je met de QR-/app-login hebt toegevoegd en die de reserve nog niet heeft. Voeg je Audi eerst op die manier toe en kom dan hier terug.",
-      "porsche_login_wall": "Je inloggegevens zijn in orde — de aanmelding kwam voorbij de wachtwoordstap, maar stopte bij een Porsche captcha-/toestemmingsscherm dat niet automatisch kan worden voltooid (gezien op my.porsche.com). Dit is een blokkade aan Porsche-zijde, gevolgd in #1337, geen verkeerd wachtwoord. Probeer het niet in een lus opnieuw — herhaalde pogingen hebben Porsche-accounts geblokkeerd. Meld het als je kunt, zodat we het kunnen oplossen (diagnostische gegevens bijvoegen): {report_url}",
-      "porsche_portal_step": "Porsche heeft deze aanmelding naar zijn webportaal (my.porsche.com) gestuurd voor een eenmalige stap die de integratie niet zelf kan voltooien. Open {portal_url} in een normale browser — bij voorkeur op hetzelfde netwerk als Home Assistant — meld je aan met hetzelfde account, voltooi wat het toont (toestemming, voorwaarden, cookiemelding), kom dan terug en probeer het opnieuw. Probeer het niet in een lus opnieuw: herhaalde mislukte pogingen hebben Porsche-accounts geblokkeerd. Nog steeds vast? Meld het hier: {report_url}",
-      "porsche_captcha_failed": "De captcha kon niet worden geverifieerd en is nu verbruikt. Sluit dit venster en start het Porsche-aanmelden opnieuw voor een nieuwe. Meld het als je kunt, zodat we het kunnen oplossen (diagnostische gegevens bijvoegen): {report_url}",
-      "porsche_captcha_credentials": "Porsche heeft het aanmelden in deze stap geweigerd, dus de captcha is nu verbruikt — maar de captcha was niet het probleem: het e-mailadres of wachtwoord is niet geaccepteerd. Controleer ze en start het Porsche-aanmelden opnieuw. Probeer het niet telkens opnieuw: herhaalde mislukte pogingen hebben ertoe geleid dat Porsche accounts blokkeert. Als de inloggegevens zeker juist zijn, meld het dan zodat we het kunnen oplossen (diagnostische gegevens bijvoegen): {report_url}",
-      "porsche_captcha_cooldown": "Te veel captcha-pogingen. Herhaalde pogingen kunnen ertoe leiden dat Porsche het account tijdelijk blokkeert of je netwerk markeert; daarom is dit gestopt om je account te beschermen. Wacht een paar minuten voordat je het opnieuw probeert. Meld het als je kunt, zodat we het kunnen oplossen (diagnostische gegevens bijvoegen): {report_url}",
-      "reconfigure_failed": "Herconfiguratie mislukt: het configuratie-item kon niet worden gevonden. Probeer het opnieuw.",
-      "reauth_failed": "Herauthenticatie mislukt: het configuratie-item kon niet worden gevonden. Probeer het opnieuw.",
       "companion_agent_no_address": "Deze vermelding gebruikt de companion-agent-app. De telefoon belt Home Assistant, dus er is geen telefoonadres om te wijzigen."
-    },
-    "progress": {
-      "awaiting_browser_login": "Open {verification_uri} in een willekeurige browser, meld je aan met je Brand ID-account en bevestig de code {user_code}.",
-      "requesting_device_code": "Een eenmalige inlogcode aanvragen bij de IDP…"
     }
   },
   "options": {
@@ -305,123 +61,34 @@
         "title": "MyCupra Connect — Instellingen",
         "data": {
           "scan_interval": "Update-interval",
-          "spin": "S-PIN",
           "battery_nominal_kwh": "Nominale accucapaciteit (kWh, voor State of Health)",
-          "fuel_tank_capacity": "Tankinhoud (liter, voor brandstof %)",
           "stale_threshold_hours": "Gegevens verouderd na (uren)",
-          "confirm_timeout_s": "Time-out voor opdrachtbevestiging (seconden)",
           "enable_reverse_geocoding": "Reverse geocoding (parkeeradres)",
           "read_only_mode": "Alleen-lezen modus",
           "companion_wake_sleep": "Companion: scherm wekken om op te halen, daarna weer in slaap",
           "companion_close_app": "Companion: auto-app na elke uitlezing sluiten",
-          "companion_allow_lock": "Companion: vergrendelen en ontgrendelen toestaan (EXPERIMENTEEL)",
-          "force_ppe_climate": "Audi PPE/PPC klimaat-body (Q6/A6 e-tron, RS e-tron GT Facelift, A3 2024+ PHEV)",
-          "enable_push_mqtt": "Skoda push-updates (MQTT, EXPERIMENTEEL)",
-          "enable_push_fcm": "CUPRA/SEAT push-updates (FCM, EXPERIMENTEEL)",
-          "enable_push_audi_vw": "Audi/VW push updates (Cariad FCM, EXPERIMENTAL)",
-          "client_id_override": "OAuth client_id-overschrijving (gevorderde gebruikers)",
-          "eu_data_act_auto_kickoff": "EU Data Act: Custom Data Request automatisch starten",
-          "supplementary_authproxy": "Volkswagen.de-leeskanaal toevoegen of vernieuwen (gegevens samenvoegen)",
           "hide_empty_entities": "Entiteiten zonder gegevens verbergen",
-          "supplementary_eu_portal": "EU Data Act-portaal-leeskanaal toevoegen of vernieuwen",
-          "remove_supplementary_authproxy": "vw.de-leeskanaal verwijderen",
-          "remove_supplementary_eu_portal": "EU Data Act-portaal-leeskanaal verwijderen",
-          "supplementary_tibber": "Tibber-leeskanaal toevoegen of vernieuwen (EV-laadgegevens)",
-          "remove_supplementary_tibber": "Tibber-leeskanaal verwijderen",
           "link_obd_source": "Auto koppelen aan een lokale OBD-bron (DrivePulse)",
           "remove_obd_source": "Alle koppelingen met lokale OBD-bronnen verwijderen",
           "abrp_enable": "ABRP-telemetrie verzenden inschakelen",
           "abrp_api_key": "ABRP-api_key (ontwikkelaarssleutel)",
           "abrp_user_token": "ABRP-token (per voertuig)",
-          "keep_raw_datasets": "Ruwe EU Data Act-datasets bewaren (diagnose)",
-          "cache_render_images": "Kopieën van de autobeelden opslaan voor dashboardkaarten (/local/vehicles)",
           "auto_utility_meters": "Maandelijkse meters automatisch aanmaken (geladen energie, kilometerstand)",
-          "test_cohort": "Help MyCupra Connect verbeteren (opt-in testgroep)",
-          "vwde_cred_relogin": "Volkswagen.de: opnieuw inloggen met het opgeslagen wachtwoord als de websessie verloopt",
-          "vweu_device_grant": "VW EU Two-Way toevoegen — commando's + live uitlezingen (BÈTA)",
-          "mbb_eudp_command_optin_vins": "Een VIN toelaten voor MBB-afstandscommando's (EXPERIMENTEEL)",
-          "remove_vweu_twoway": "VW EU Two-Way verwijderen (terug naar het vorige kanaal)",
-          "skoda_official_api_key": "Officiële Škoda API-sleutel — voegt de officiële fabrikant-API toe als live databron (en failover)",
-          "clear_skoda_official_key": "Wis de opgeslagen officiële Škoda API-sleutel (er wordt automatisch een nieuwe aangemaakt als je login dit ondersteunt)",
-          "skoda_official_mode": "Škoda officiële-API-bronmodus",
-          "switch_vwde_only": "Deze invoer alleen op Volkswagen.de zetten (niet terug te draaien, alleen lezen)",
           "spritmonitor_setup": "Laadlog op Spritmonitor.de instellen",
           "companion_pair": "De reservetelefoon koppelen met de add-on"
         },
         "data_description": {
           "stale_threshold_hours": "Hoe oud het eigen opnametijdstip van de auto mag worden voordat \"Gegevens verouderd\" en de portaalstatus \"Verouderd\" worden ingeschakeld. Standaard 24 uur, bereik 1 tot 168. Nooit minder dan 8 update-intervallen. De reparatiemelding voor verouderde gegevens houdt een eigen ondergrens van 72 uur aan, dus een lagere waarde activeert die niet eerder.",
-          "confirm_timeout_s": "Hoe lang wordt gewacht tot de auto een vergrendel-, ontgrendel-, klimaat- of laadopdracht bevestigt voordat deze als onbevestigd wordt gemeld. Standaard 30 seconden, bereik 15 tot 300. De opdracht keert nog steeds meteen terug zodra de auto deze bevestigt of weigert, en wordt nooit opnieuw verzonden. Een hogere waarde verlengt alleen de wachttijd voor een auto die traag wakker wordt.",
-          "scan_interval": "Hoe vaak gegevens worden opgehaald (minuten). Minimum: 3.",
-          "spin": "S-PIN voor deurvergrendeling.",
+          "scan_interval": "Hoe vaak de app wordt uitgelezen (minuten, 5–60).",
           "enable_reverse_geocoding": "Verzendt parkeer-GPS naar OpenStreetMap Nominatim om straat/stad te vinden. Standaard uit (privacy).",
           "read_only_mode": "Indien ingeschakeld worden alleen statussensoren aangemaakt — geen schakelaars, knoppen, sloten, klimaat of schuifregelaars die commando's verzenden. Handig als je voertuigtelemetrie wilt zonder risico op onbedoelde bediening. Herlaad de integratie na inschakelen.",
           "companion_wake_sleep": "Alleen voor Companion (ADB). Wekt het scherm van de telefoon vóór elke opvraging en laat het daarna weer slapen, zodat een vergrendelde of slapende telefoon de app toont tijdens het lezen zonder het scherm permanent aan te laten staan. Standaard uit. Herlaad de integratie na het wijzigen.",
           "companion_close_app": "Alleen Companion (ADB). Stopt (sluit) de auto-app na elke uitlezing geforceerd, zodat de volgende uitlezing hem vers opstart in plaats van een in cache achtergebleven scherm te lezen. Nuttig op toestellen waar de app zijn waarden tussen uitlezingen bevriest. Standaard uit — een koude herstart is trager. Herlaad na wijziging.",
-          "companion_allow_lock": "Alleen Companion (ADB), VW-app 4.12.3 in het Engels. Standaard uit. Voegt een slot toe dat je S-PIN in de app intypt. ⚠️ Als hierboven een S-PIN is opgeslagen, kan iedereen en alles met toegang tot Home Assistant (personen, automatiseringen, spraakassistenten) de auto zonder code ontgrendelen, en staat de S-PIN als leesbare tekst in de configuratie en back-ups van Home Assistant. Laat het veld leeg om er elke keer om gevraagd te worden; de database van Home Assistant legt de ingetypte code dan nog steeds vast. Een geweigerde S-PIN wordt nooit opnieuw ingetypt, omdat Volkswagen die na meerdere foute pogingen blokkeert. Herlaad na het inschakelen. Uitschakelen werkt meteen.",
-          "force_ppe_climate": "Alleen voor Audi. Forceert het nieuwe PPE/PPC body-formaat bij klimaat-start. Alleen inschakelen als je een Q6 e-tron, A6 e-tron, RS e-tron GT Facelift of A3 2024+ PHEV bezit — anders geeft de API 400 terug. Integratie herladen na inschakelen.",
-          "enable_push_mqtt": "EXPERIMENTEEL: alleen Skoda. Schakelt realtime MQTT-push van de Skoda mysmob-backend in (vereist de Python-pakketten aiomqtt + firebase-messaging — momenteel lazy-imported, niet vooraf geïnstalleerd). Basisfase in v1.18.0; live-activering wacht op validatie door community-testers. Als push niet beschikbaar is, valt de integratie stilletjes terug op polling. Herlaad de integratie na het wijzigen.",
-          "enable_push_fcm": "EXPERIMENTEEL: alleen CUPRA/SEAT. Schakelt realtime Firebase Cloud Messaging-push van de OLA-backend in (vereist het Python-pakket firebase-messaging — dezelfde lazy-import als de Skoda MQTT-schakelaar in v1.18.0). Basisfase in v1.19.0; live-activering wacht op validatie door community-testers. Als push niet beschikbaar is, valt de integratie stilletjes terug op polling. Herlaad de integratie na het wijzigen.",
-          "enable_push_audi_vw": "EXPERIMENTAL: Audi/VW only. Enables real-time push notifications from Cariad FCM channel (same one myAudi/WeConnect mobile apps use — covers lock/unlock results, charging-state, climate, alarm). Requires firebase-messaging Python package (same as Skoda MQTT + CUPRA/SEAT FCM). Foundation phase in v1.23.0; live activation pending community-tester validation. If push is unavailable, the integration silently falls back to polling. Reload the integration after toggling.",
-          "client_id_override": "Noodoplossing voor gevorderde gebruikers, voor wanneer de community een nieuwe OAuth client_id in een nieuwe VW Group-APK ontdekt voordat onze dagelijkse atlas-builder deze oppikt. Plak hier de volledige UUID@apps_vw-dilab_com-tekenreeks; de resolver probeert deze bij elke authenticatie als EERSTE, met alle bestaande client_ids nog steeds als fallback in de keten. Laat leeg voor het standaardgedrag. Formaat: 8-4-4-4-12 hexadecimale tekens gevolgd door @apps_vw-dilab_com. Onjuist opgemaakte waarden worden stilletjes genegeerd.",
-          "eu_data_act_auto_kickoff": "Alleen zinvol wanneer de integratie in de alleen-lezen EU Data Act-portalmodus draait (live BFF-strategieën zijn mislukt). Wanneer AAN, controleert de coördinator bij het opstarten per VIN op een actieve 15-minuten Custom Data Request en maakt er een aan als die niet bestaat. Het starten impliceert een data-abonnement van 1 maand op je account bij het portaal, dus je kunt het hier uitschakelen. Het portaal accepteert MAXIMAAL ÉÉN actieve custom request per VIN tegelijk. Standaard aan — schakel het alleen uit als je het verzoek liever zelf op het portaal beheert.",
           "abrp_enable": "Live telemetrie naar A Better Routeplanner sturen. Vereist een api_key en een token per voertuig. Uit = geen uitgaande oproepen.",
           "abrp_api_key": "Een ontwikkelaars-/partnersleutel die je bij iternio registreert (wij leveren er geen). Identificeert de integratie. Wordt nooit gelogd.",
           "abrp_user_token": "Het 'Generic'-token uit de ABRP-app: Instellingen -> je auto -> Live Data. Wordt nooit gelogd.",
-          "keep_raw_datasets": "Alleen nuttig op het EU Data Act-portaalkanaal. Indien ingeschakeld worden de laatste paar ruwe dataset-ZIP's die het portaal levert op schijf bewaard (onder .storage, per voertuig en met een groottelimiet), zodat een verkeerde of ontbrekende waarde kan worden gereproduceerd uit precies de bytes die je auto heeft verzonden. Deze bestanden bevatten je GPS-locatie, VIN en telemetrie, dus standaard staat dit uit – schakel het alleen in tijdens het oplossen van problemen.",
-          "cache_render_images": "Standaard uit. Indien ingeschakeld worden kopieën van de autobeelden opgeslagen in de map www/vehicles van je Home Assistant, zodat je eigen dashboardkaarten ze kunnen tonen op /local/vehicles/. Home Assistant serveert die map zonder inlog, dus iedereen die je Home Assistant kan bereiken, kan deze bestanden openen. De beeldentiteiten hebben de kopieën niet nodig en werken in beide gevallen. Indien uitgeschakeld wordt er niets opgeslagen en worden kopieën die deze integratie eerder heeft opgeslagen verwijderd. Een wijziging gaat in nadat de integratie opnieuw is geladen of Home Assistant opnieuw is gestart.",
           "auto_utility_meters": "Standaard uit. Wanneer ingeschakeld maakt de integratie Home Assistant utility_meter-helpers aan die je geladen energie en kilometerstand per kalendermaand optellen, één per voertuig. De schakelaar verschijnt alleen als er al een bijpassende bronsensor bestaat. Dit zijn permanente helpers: dit weer uitschakelen stopt het aanmaken van nieuwe, maar verwijdert de reeds gemaakte niet – verwijder die via Instellingen → Apparaten en diensten → Helpers.",
-          "test_cohort": "Standaard uitgeschakeld. Zet dit aan om de integratie experimenteel gegevens van je auto te laten uitlezen — zoals de lopende poging om de GPS-locatie van Volkswagen EU-auto's terug te halen — en af en toe een melding te tonen die je kunt wegklikken, met de vraag of je een diagnosebestand wilt delen zodat een nieuwe functie voor jouw model bevestigd kan worden. 5.2.1+: er zit nooit een VIN, GPS, token of e-mailadres in. Zo worden nieuwe functies ontgrendeld voor jouw auto en voor iedereen die hetzelfde model rijdt — en je kunt het op elk moment weer uitzetten.",
-          "vwde_cred_relogin": "Standaard uit. Heeft alleen invloed op het Volkswagen.de-leeskanaal. Als het stille hervatten van de sessie mislukt, logt de integratie opnieuw in met het wachtwoord dat je al hebt opgeslagen in plaats van je te vragen het kanaal opnieuw toe te voegen. Hierdoor kan Volkswagen hooguit eens per 15 minuten een e-mailcode sturen; als er een code nodig is, kan die niet automatisch worden ingevoerd en wordt je gevraagd het kanaal opnieuw toe te voegen.",
-          "vweu_device_grant": "Alleen Volkswagen, BÈTA. Voegt tweerichtingsbediening (vergrendelen/ontgrendelen, klimaat, laden) en live CARIAD-uitlezingen toe door je aan te melden met je Volkswagen ID. Volkswagen geeft hier maar een token van 1 uur af, dus je wachtwoord wordt opgeslagen om het automatisch te vernieuwen — het wordt alleen naar de eigen loginserver van Volkswagen verzonden en nooit vastgelegd in logboeken of diagnose. Wil je liever geen wachtwoord opslaan, gebruik dan de alleen-lezen kanalen. Dit aanvinken opent de aanmeldstap.",
-          "mbb_eudp_command_optin_vins": "Alleen Volkswagen/Car-Net, EXPERIMENTEEL. Bij een auto waarvan de servicelijst van de EU Data Act-server komt, blijven afstandscommando's die de S-PIN nodig hebben standaard geblokkeerd — een verkeerde S-PIN op die server kan de voertuig-PIN blokkeren. Vul hier de VIN van je eigen auto in (meerdere gescheiden door spaties of komma's) om S-PIN-commando's ervoor toe te staan, en alleen voor een auto die je zelf kunt bevestigen. Het stopcommando dat geen S-PIN nodig heeft, wordt nooit geblokkeerd en negeert dit. Laat leeg om S-PIN-commando's geblokkeerd te houden.",
           "spritmonitor_setup": "Legt elke afgeronde laadsessie vast als invoer in het logboek van je voertuig op Spritmonitor.de. Er wordt niets verzonden tot je in de volgende stappen een Spritmonitor-voertuig voor een auto kiest."
-        }
-      },
-      "add_vwde": {
-        "title": "Volkswagen.de-website (BÈTA, alleen-lezen)",
-        "description": "**Experimental, opt-in.** Reads your Volkswagen via the volkswagen.de website login instead of the app backend. Volkswagen only, read-only (no remote commands). Sign in with your Volkswagen ID email and password. If your account uses email verification you will be asked for the code next. **Vereiste:** je Volkswagen ID moet de hoofdgebruiker van het voertuig zijn — bevestig je identiteit één keer op volkswagen.de (myVolkswagen → je voertuig). Zonder dit geeft de website geen voertuiggegevens.",
-        "data": {
-          "username": "E-mailadres",
-          "password": "Wachtwoord",
-          "scan_interval": "Update-interval"
-        },
-        "data_description": {
-          "username": "Het e-mailadres van je Volkswagen ID / myVolkswagen-account.",
-          "password": "Je Volkswagen ID-wachtwoord.",
-          "scan_interval": "Hoe vaak gegevens worden opgehaald (minuten). Minimum: 5."
-        }
-      },
-      "add_vwde_otp": {
-        "title": "E-mailverificatiecode",
-        "description": "Er is een verificatiecode verstuurd naar het e-mailadres van **{username}**.\n\nVoer de code in om het aanmelden bij het Volkswagen.de-website-kanaal (bèta) te voltooien.",
-        "data": {
-          "mfa_code": "Verificatiecode"
-        },
-        "data_description": {
-          "mfa_code": "Code uit je inbox — enkele minuten geldig."
-        }
-      },
-      "add_portal": {
-        "title": "EU Data Act-portaal — leeskanaal",
-        "description": "Meld je aan bij het EU Data Act-portaal (e-mail + wachtwoord) om SoC, laden, kilometerstand en onderhoud toe te voegen, samengevoegd met je hoofdkanaal.",
-        "data": {
-          "username": "E-mail",
-          "password": "Wachtwoord"
-        }
-      },
-      "add_tibber": {
-        "title": "Tibber — EV-leeskanaal (OAuth2)",
-        "description": "Voeg de laadgegevens van je EV toe via de officiële Data API van Tibber, als alleen-lezen bron met de laagste prioriteit — die vult alleen gaten die de eigen kanalen van je auto leeg laten en overschrijft nooit versere gegevens. Eenmalige instelling:\n\n1. Open {manage_url} en maak een OAuth2-client aan.\n2. Stel de redirect-URI exact in op `{redirect_uri}`.\n3. Geef de lees-scopes vrij (user, homes, vehicles).\n4. Plak hieronder de client ID en de client secret.\n\nAlleen-lezen — Tibber kan je auto niet aansturen. Je auto moet al gekoppeld zijn in de Tibber-app.",
-        "data": {
-          "tibber_client_id": "Tibber client ID",
-          "tibber_client_secret": "Tibber client secret"
-        }
-      },
-      "tibber_authorize": {
-        "title": "Tibber — toegang autoriseren",
-        "description": "Open deze URL in een browser, log in bij Tibber en sta toegang toe:\n\n{authorize_url}\n\nNadat je toegang hebt toegestaan, wordt je browser doorgestuurd naar een my.home-assistant.io-pagina. Kopieer het VOLLEDIGE adres uit de adresbalk (het bevat ?code=…) en plak het hieronder.",
-        "data": {
-          "tibber_auth_response": "Doorgestuurde URL (of de code)"
         }
       },
       "link_obd_source": {
@@ -431,22 +98,6 @@
           "vehicle": "Auto",
           "obd_device": "OBD-apparaat"
         }
-      },
-      "add_vweu_twoway": {
-        "title": "VW EU Two-Way (commando's + live uitlezingen, BÈTA)",
-        "description": "**Experimenteel, opt-in — alleen Volkswagen.** Voegt tweerichtingsbediening (vergrendelen/ontgrendelen, klimaat, laden) en live CARIAD-uitlezingen toe door je aan te melden met je Volkswagen ID. Omdat Volkswagen via deze weg maar een token van 1 uur afgeeft, wordt je wachtwoord **opgeslagen** zodat de integratie het automatisch kan vernieuwen. Het wordt alleen naar de eigen loginserver van Volkswagen verzonden en nooit vastgelegd in logboeken of diagnose. Liever geen wachtwoord opslaan? Gebruik dan de alleen-lezen kanalen. **Vereiste:** je Volkswagen ID moet de hoofdgebruiker van het voertuig zijn.",
-        "data": {
-          "username": "E-mailadres",
-          "password": "Wachtwoord"
-        },
-        "data_description": {
-          "username": "Het e-mailadres van je Volkswagen ID / myVolkswagen-account.",
-          "password": "Je Volkswagen ID-wachtwoord. Wordt alleen gebruikt om het toegangstoken van 1 uur te vernieuwen bij de loginserver van Volkswagen; wordt nooit gelogd en uit diagnose weggelaten."
-        }
-      },
-      "switch_vwde_only": {
-        "title": "Alleen Volkswagen.de gebruiken",
-        "description": "Deze invoer leest voortaan alleen van volkswagen.de, met de opgeslagen volkswagen.de-login. De andere kanalen, zoals het EU Data Act-portaal, worden uitgeschakeld. De invoer is dan alleen-lezen: commando's op afstand zijn niet meer beschikbaar. Je voertuigen en entiteiten blijven gelijk.\n\nHier kun je dit niet ongedaan maken. Om terug te gaan voeg je het portaalkanaal opnieuw toe of stel je de invoer opnieuw in. Dit kan hier niet ongedaan worden gemaakt: om terug te gaan naar het EU Data Act-portaal als hoofdkanaal, moet de invoer opnieuw worden toegevoegd."
       },
       "spritmonitor": {
         "title": "Laadlog op Spritmonitor.de",
@@ -480,25 +131,6 @@
       "no_obd_source": "Er is geen apparaat van de DrivePulse-integratie gevonden. Stel eerst DrivePulse in en probeer het daarna opnieuw.",
       "obd_device_in_use": "Dit apparaat is al aan een andere auto gekoppeld. Verwijder eerst die koppeling of kies een ander apparaat.",
       "abrp_credentials_required": "Om ABRP in te schakelen moet je zowel de api_key als het voertuigtoken invoeren.",
-      "invalid_auth": "Aanmelden mislukt. Controleer je Volkswagen ID-e-mailadres en -wachtwoord.",
-      "cannot_connect": "Volkswagen niet bereikbaar. Probeer het opnieuw.",
-      "invalid_credentials": "E-mailadres of wachtwoord onjuist.",
-      "vweu_mfa_unsupported": "Dit account vereist een e-mail- of authenticatorcode, die VW EU Two-Way nog niet aankan. Gebruik in plaats daarvan de alleen-lezen kanalen.",
-      "vweu_no_bff_data": "Aangemeld, maar Volkswagen leverde op de moderne backend nog geen live gegevens voor deze auto, dus VW EU Two-Way is niet ingeschakeld en je huidige kanaal blijft ongewijzigd. Probeer het later opnieuw of deel een diagnosebestand zodat we het kunnen onderzoeken.",
-      "terms_and_conditions": "Gebruiksvoorwaarden moeten worden geaccepteerd. Log eenmaal in via de app.",
-      "website_login_failed": "Je e-mailadres en wachtwoord zijn niet het probleem — de aanmelding bij volkswagen.de kwam daar voorbij en liep pas in een latere stap vast (bijvoorbeeld een verlopen sessie, een omleidingslus of een pagina die niet werd herkend). De reden staat in het Home Assistant-logboek. Een ander wachtwoord helpt niet; als het blijft gebeuren, open dan een issue met die logregel.",
-      "website_consent_required": "De aanmelding bij volkswagen.de bleef hangen bij een toestemmingsvraag van je Volkswagen-account. Je e-mailadres en wachtwoord zijn niet het probleem. Meld je één keer aan op volkswagen.de in een gewone browser, beantwoord daar de vraag en probeer het dan hier opnieuw.",
-      "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
-      "brand_not_dag_eligible": "Het geselecteerde merk ondersteunt geen browser-login. Gebruik in plaats daarvan de e-mail + wachtwoord-methode.",
-      "eu_signin_attestation": "Je e-mailadres en wachtwoord kloppen — het inloggen zelf werkte en de autorisatiecode kwam terug. Volkswagen weigert nu de laatste stap, het inwisselen van die code voor een token, omdat het een door Google ondertekende apparaatverklaring (Play Integrity) verlangt die alleen de officiële app op een echte telefoon kan maken. Je wachtwoord opnieuw invoeren helpt niet, opnieuw proberen ook niet. Het alleen-lezen EU Data Act-portaal, dat in dit geval normaal het overneemt, leverde ook niets — en deze melding kan niet zeggen waarom. Open het portaal in een browser: laadt het, controleer dan of het delen van gegevens voor je auto is ingeschakeld. Laadt het niet, dan ligt het portaal zelf eruit en hoeft er aan jouw kant niets te veranderen. (Gevolgd: #1712.) Audi: kies Repareren en daarna inloggen in de browser met myAudi — dat komt langs deze blokkade.",
-      "invalid_otp": "Die e-mailcode is niet geaccepteerd. Aan je wachtwoord ligt het niet — dat is al gecontroleerd, daarom kreeg je een code. Vraag een nieuwe code aan en probeer het opnieuw; blijft het misgaan, log dan één keer op volkswagen.de in een browser in en voeg het kanaal daarna opnieuw toe.",
-      "marketing_consent": "Nieuwe privacytoestemming vereist. App → Profiel → Toestemmingen.",
-      "na_signin_attestation": "Je e-mailadres en wachtwoord kloppen — Volkswagen North America blokkeert deze login nu achter een apparaat-attestatiecontrole van Google (Play Integrity) die alleen de officiële app op een echte telefoon kan doorstaan. Je wachtwoord opnieuw invoeren helpt niet; dit is een server-side blokkade van VW, geen probleem met je inloggegevens. (Gevolgd: #1165.)",
-      "porsche_login_wall": "Je e-mailadres en wachtwoord zijn in orde — de aanmelding kwam voorbij de wachtwoordstap, maar belandde daarna op een Porsche captcha-/toestemmingsscherm (op sommige accounts gezien op my.porsche.com) dat een headless aanmelding niet kan passeren. Je wachtwoord opnieuw invoeren helpt niet; dit is een blokkade aan Porsche-zijde, geen probleem met je inloggegevens. Probeer het hooguit één keer — herhaalde pogingen hebben Porsche-accounts geblokkeerd. (Gevolgd: #1337.)",
-      "portal_interaction_required": "Het EU Data Act-portaal vereist een eenmalige actie in je browser of merk-app (bijv. voorwaarden accepteren, toestemming bevestigen, onboarding/regiokeuze voltooien) voordat headless-toegang werkt. Dit is GEEN wachtwoordprobleem — open het portaal één keer in een browser, voltooi de melding en probeer het opnieuw.",
-      "too_many_requests": "Account tijdelijk geblokkeerd. Wacht 15 minuten.",
-      "two_factor_required": "Tweestapsverificatie vereist. Log handmatig in via de app.",
-      "upstream_unavailable": "VW backend tijdelijk onbereikbaar. Dit is een serverprobleem bij VW, GEEN inlogfout. Wacht 5–15 minuten en probeer opnieuw. Configureer de integratie NIET opnieuw.",
       "spritmonitor_token_refused": "Spritmonitor.de heeft dit API-token niet geaccepteerd.",
       "spritmonitor_app_refused": "Spritmonitor.de heeft deze versie van MyCupra Connect geweigerd. Werk de integratie bij.",
       "spritmonitor_no_tank": "Je Spritmonitor.de-account heeft geen voertuig met een elektriciteitstank. Voeg het voertuig daar eerst toe, met de brandstof Electricity.",
@@ -506,11 +138,6 @@
       "companion_pair_code_invalid": "De koppelcode moet precies zes cijfers zijn.",
       "companion_pair_address_invalid": "Het koppeladres moet een IPv4-adres met poort zijn, bijvoorbeeld 192.168.1.9:37215.",
       "companion_pair_failed": "Koppelen is mislukt. Zorg dat het koppelscherm van de telefoon open staat met een nieuwe code, dat er niet al een telefoon verbonden is en dat de ADB Bridge-add-on up-to-date is. De statussensor van de add-on toont meer."
-    },
-    "abort": {
-      "not_volkswagen": "Dit kanaal is alleen beschikbaar voor Volkswagen.",
-      "vweu_twoway_vw_disabled": "Volkswagen heeft de login die dit kanaal gebruikte op 2026-08-18 uitgeschakeld, dus het kan niet meer worden ingesteld. Live uitlezingen blijven werken via het EU Data Act-portaal en een duurzaam commandokanaal via de klassieke Car-Net-backend is in bèta — zie issue #584.",
-      "vwde_only_switch_unavailable": "Deze invoer kan niet worden omgezet: er is een opgeslagen Volkswagen.de-leeskanaal nodig."
     }
   },
   "entity": {
@@ -3270,21 +2897,6 @@
         "stop_aux_heating": "Standkachel stoppen",
         "start_ventilation": "Ventilatie starten",
         "stop_ventilation": "Ventilatie stoppen"
-      }
-    },
-    "skoda_official_mode": {
-      "options": {
-        "auto": "Automatisch (beide bronnen, officieel voorkeur)",
-        "prefer_official": "Officiële API verkiezen",
-        "failover": "Officiële API alleen als failover",
-        "official_only": "Alleen officiële API",
-        "mysmob_only": "Alleen standaardkanaal"
-      }
-    },
-    "read_priority": {
-      "options": {
-        "auto": "Automatisch (aanbevolen)",
-        "prefer_website_authproxy": "Live vw.de-gegevens verkiezen"
       }
     }
   },

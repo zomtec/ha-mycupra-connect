@@ -222,28 +222,6 @@ class TestConfigFlowOption:
         from custom_components.mycupra_connect.const import CONF_ENABLE_PUSH_AUDI_VW
         assert CONF_ENABLE_PUSH_AUDI_VW == "enable_push_audi_vw"
 
-    def test_three_push_toggles_coexist(self):
-        """All 3 brand-tracks have independent toggles — Skoda MQTT
-        (v1.18), CUPRA/SEAT FCM (v1.19), Audi/VW FCM (v1.23). User
-        with mixed fleet can opt-in to any combination."""
-        from custom_components.mycupra_connect import config_flow
-        for attr in (
-            "CONF_ENABLE_PUSH_MQTT",
-            "CONF_ENABLE_PUSH_FCM",
-            "CONF_ENABLE_PUSH_AUDI_VW",
-        ):
-            assert hasattr(config_flow, attr), f"missing {attr}"
-
-    def test_three_distinct_option_names(self):
-        from custom_components.mycupra_connect import config_flow
-        keys = {
-            config_flow.CONF_ENABLE_PUSH_MQTT,
-            config_flow.CONF_ENABLE_PUSH_FCM,
-            config_flow.CONF_ENABLE_PUSH_AUDI_VW,
-        }
-        assert len(keys) == 3
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # E) Inheritance + module exports
 # ─────────────────────────────────────────────────────────────────────────────

@@ -145,14 +145,6 @@ def test_915_email_post_500_is_upstream_too() -> None:
         _login(session)
 
 
-def test_915_config_flow_maps_upstream_to_retryable_key() -> None:
-    """The config flow must offer a retryable message, never invalid_credentials."""
-    from custom_components.mycupra_connect.config_flow import _map_error
-
-    assert _map_error("upstream_unavailable") == "upstream_unavailable"
-    assert _map_error("upstream_unavailable") != "invalid_credentials"
-
-
 # ── #912: the climate SERVICE honours force_ppe_climate ─────────────────────
 
 def _coordinator(brand: str = "audi", *, ppe: bool = False):

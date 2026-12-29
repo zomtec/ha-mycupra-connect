@@ -33,110 +33,12 @@ widened gate cannot hand someone a channel that silently never arms.
 """
 from __future__ import annotations
 
-import asyncio
-from typing import Any
-from unittest.mock import MagicMock
-
-
-def _flow(brand: str) -> Any:
-    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
-
-    entry = MagicMock()
-    entry.data = {"brand": brand}
-    entry.options = {}
-    flow = VagConnectOptionsFlow(entry)
-    flow.hass = MagicMock()
-    return flow
-
-
-def _step(brand: str) -> dict[str, Any]:
-    """Run the vw.de step with no input: it either aborts or shows its form."""
-    flow = _flow(brand)
-    return asyncio.new_event_loop().run_until_complete(
-        flow.async_step_add_vwde()
-    )
 
 
 # ── who may reach the sign-in ──────────────────────────────────────────────
 
 
-def test_passenger_volkswagen_still_reaches_the_login() -> None:
-    res = _step("volkswagen")
-    assert res.get("type") != "abort"
-    assert res.get("step_id") == "add_vwde"
-
-
-def test_commercial_vehicles_now_reaches_the_login() -> None:
-    """#1801 itself."""
-    res = _step("volkswagen_commercial")
-    assert res.get("type") != "abort", "still refused for Commercial Vehicles"
-    assert res.get("step_id") == "add_vwde"
-
-
-def test_every_other_brand_is_still_refused() -> None:
-    """The widening is two brands, not an opening. A Škoda or a Porsche has no
-    business on volkswagen.de and would meet a sign-in that cannot know it."""
-    for brand in ("audi", "skoda", "seat", "cupra", "porsche", "bentley",
-                  "volkswagen_na", "audi_na", "lamborghini", ""):
-        res = _step(brand)
-        assert res.get("type") == "abort", f"{brand} was let through"
-        assert res.get("reason") == "not_volkswagen", brand
-
-
-def test_a_missing_brand_is_refused_rather_than_assumed() -> None:
-    """An entry with no brand at all must not fall through to the sign-in."""
-    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
-
-    entry = MagicMock()
-    entry.data = {}
-    entry.options = {}
-    flow = VagConnectOptionsFlow(entry)
-    flow.hass = MagicMock()
-    res = asyncio.new_event_loop().run_until_complete(flow.async_step_add_vwde())
-    assert res.get("type") == "abort"
-    assert res.get("reason") == "not_volkswagen"
-
-
 # ── what did not change ────────────────────────────────────────────────────
-
-
-def test_the_allowed_set_is_exactly_the_two_volkswagen_brands() -> None:
-    """Pinned deliberately. The next person to widen this has to do it on
-    purpose, and with something measured rather than the hope that a brand
-    might work."""
-    from custom_components.mycupra_connect.config_flow import _VWDE_BRANDS
-
-    assert _VWDE_BRANDS == frozenset({"volkswagen", "volkswagen_commercial"})
-
-
-def test_the_abort_string_still_says_volkswagen_in_every_language() -> None:
-    """The reason key is unchanged, so no translation has to move: both members
-    of the set ARE Volkswagen, and "only available for Volkswagen" stays true.
-    A new key would have silently fallen back to English in twelve files."""
-    import json
-    import pathlib
-
-    from custom_components.mycupra_connect import config_flow
-
-    root = pathlib.Path(config_flow.__file__).parent
-
-    def _find(obj: Any, key: str) -> Any:
-        if isinstance(obj, dict):
-            for k, v in obj.items():
-                if k == key:
-                    return v
-                found = _find(v, key)
-                if found is not None:
-                    return found
-        return None
-
-    files = sorted((root / "translations").glob("*.json"))
-    assert len(files) == 12, "the language set changed; check this test"
-    for path in [root / "strings.json", *files]:
-        text = _find(json.loads(path.read_text(encoding="utf-8")),
-                     "not_volkswagen")
-        assert isinstance(text, str) and text.strip(), path.name
-        assert "olkswagen" in text, path.name
 
 
 # ── the check that makes the widening honest ───────────────────────────────

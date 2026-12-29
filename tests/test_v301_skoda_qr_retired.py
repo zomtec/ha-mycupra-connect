@@ -15,8 +15,6 @@ does not touch. These tests pin the invariants of that fix.
 """
 from __future__ import annotations
 
-import json
-from pathlib import Path
 
 from custom_components.mycupra_connect.cariad.auth._device_grant import (
     DAG_ENABLED_BRANDS,
@@ -24,9 +22,6 @@ from custom_components.mycupra_connect.cariad.auth._device_grant import (
 from custom_components.mycupra_connect.cariad._capabilities import (
     DECLARED_CAPABILITIES,
 )
-
-_COMPONENT = Path(__file__).resolve().parents[1] / "custom_components" / "mycupra_connect"
-
 
 def test_skoda_not_dag_eligible() -> None:
     """Škoda must no longer be offered the QR/device_code path."""
@@ -38,17 +33,3 @@ def test_skoda_not_dag_eligible() -> None:
 def test_skoda_capability_dag_login_false() -> None:
     """The declared-capabilities table reflects the revoked grant."""
     assert DECLARED_CAPABILITIES["skoda"]["dag_login"] is False
-
-
-def _error_block(fname: str) -> dict:
-    data = json.loads((_COMPONENT / fname).read_text(encoding="utf-8"))
-    return data["config"]["error"]
-
-
-def test_skoda_qr_retired_string_present() -> None:
-    """The guidance string exists in the source and the must-do locales."""
-    for fname in ("strings.json", "translations/en.json", "translations/de.json"):
-        errors = _error_block(fname)
-        assert "skoda_qr_retired" in errors, fname
-        # points the user at the email + password flow
-        assert errors["skoda_qr_retired"].strip()

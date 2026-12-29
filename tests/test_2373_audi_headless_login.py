@@ -20,21 +20,17 @@ import asyncio
 import base64
 import json
 import logging
-from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 from urllib.parse import parse_qs
 
 import pytest
 
-from custom_components.mycupra_connect import config_flow as cf
 from custom_components.mycupra_connect.cariad.auth import _auth0 as a0
 from custom_components.mycupra_connect.cariad.exceptions import (
     AuthenticationError,
     TokenRefreshRetryError,
 )
-from custom_components.mycupra_connect.cariad.models import TokenSet
-from custom_components.mycupra_connect.const import CONF_PASSWORD, CONF_USERNAME
 
 CALLBACK = "http://localhost:8080/myaudi-callback"
 BASE = "https://group.identity.vwgroup.io"
@@ -219,106 +215,3 @@ class TestAculHelpers:
 
 
 # --- the config-flow step --------------------------------------------------
-
-def _flow() -> Any:
-    flow = cf.VagConnectConfigFlow()
-    flow.hass = SimpleNamespace(  # type: ignore[assignment]
-        config=SimpleNamespace(language="da", country="DK",
-                               path=lambda *p: "/".join(p)),
-    )
-    flow.context = {}  # type: ignore[assignment]
-    flow._auth0_brand = "audi"
-    return flow
-
-
-def _patch_login(monkeypatch: pytest.MonkeyPatch, *,
-                 code: str | None = None, raise_: Exception | None = None) -> None:
-    async def _fake(self: Any, authz: str, route: Any, *,
-                    email: str, password: str) -> str:
-        if raise_ is not None:
-            raise raise_
-        assert code is not None
-        return code
-
-    monkeypatch.setattr(a0.Auth0HeadlessLogin, "login", _fake)
-
-
-@pytest.mark.asyncio
-async def test_step_success_exchanges_and_finishes(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    flow = _flow()
-    _patch_login(monkeypatch, code="the-code")
-    seen: list[tuple[str, str]] = []
-
-    async def _exchange(self: Any, route: Any, code: str, verifier: str) -> TokenSet:
-        seen.append((code, verifier))
-        return TokenSet(access_token="A0", refresh_token="R0",
-                        id_token="idt", expires_at=1.7e9, strategy="auth0")
-
-    async def _finish(self: Any) -> dict[str, Any]:
-        return {"type": "create_entry", "tokens": self._auth0_tokens}
-
-    monkeypatch.setattr(a0.Auth0Grant, "exchange_code", _exchange)
-    monkeypatch.setattr(cf.VagConnectConfigFlow, "_finish_auth0", _finish)
-
-    result = await flow.async_step_audi_headless(
-        {CONF_USERNAME: EMAIL, CONF_PASSWORD: PW}
-    )
-    assert result["type"] == "create_entry"
-    assert seen == [("the-code", flow._auth0_verifier)]
-    assert flow._auth0_tokens.strategy == "auth0"
-
-
-@pytest.mark.asyncio
-async def test_step_captcha_falls_back_to_the_browser_paste(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    flow = _flow()
-    _patch_login(monkeypatch, raise_=a0.Auth0CaptchaRequired("captcha"))
-    result = await flow.async_step_audi_headless(
-        {CONF_USERNAME: EMAIL, CONF_PASSWORD: PW}
-    )
-    assert result["type"] == "form"
-    assert result["step_id"] == "auth0"
-
-
-@pytest.mark.asyncio
-async def test_step_wrong_password_stays_with_an_error(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    flow = _flow()
-    _patch_login(monkeypatch, raise_=AuthenticationError("nope"))
-    before = flow._auth0_state  # armed on first entry
-    result = await flow.async_step_audi_headless(
-        {CONF_USERNAME: EMAIL, CONF_PASSWORD: PW}
-    )
-    assert result["type"] == "form"
-    assert result["step_id"] == "audi_headless"
-    assert result["errors"] == {"base": "invalid_credentials"}
-    # the spent attempt is re-armed for the retry
-    assert flow._auth0_state != before
-
-
-@pytest.mark.asyncio
-async def test_step_network_error_is_cannot_connect(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    flow = _flow()
-    _patch_login(monkeypatch, raise_=TokenRefreshRetryError("net"))
-    result = await flow.async_step_audi_headless(
-        {CONF_USERNAME: EMAIL, CONF_PASSWORD: PW}
-    )
-    assert result["type"] == "form"
-    assert result["step_id"] == "audi_headless"
-    assert result["errors"] == {"base": "cannot_connect"}
-
-
-@pytest.mark.asyncio
-async def test_step_first_render_has_no_error_and_arms_the_attempt() -> None:
-    flow = _flow()
-    result = await flow.async_step_audi_headless(None)
-    assert result["type"] == "form"
-    assert result["step_id"] == "audi_headless"
-    assert result["errors"] == {}
-    assert flow._auth0_url and flow._auth0_route is not None
