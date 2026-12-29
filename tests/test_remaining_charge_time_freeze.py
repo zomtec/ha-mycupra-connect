@@ -16,8 +16,6 @@ VIN = "WVWZZZE1ZPP000001"
 
 TIME_KEYS = (
     "remaining_charge_time_min",
-    "remaining_charge_time_nav_min",
-    "remaining_charge_time_bulk_min",
 )
 
 

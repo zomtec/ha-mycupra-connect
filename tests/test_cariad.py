@@ -8,8 +8,6 @@ import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
-# ── helpers ────────────────────────────────────────────────────────────────────
-
 # ── models ─────────────────────────────────────────────────────────────────────
 
 class TestModels:
@@ -19,18 +17,16 @@ class TestModels:
         d = VehicleData(vin="WVGTEST123456")
         assert d.vin == "WVGTEST123456"
         assert d.battery_soc is None
-        assert d.is_electric is False
-        assert d.doors_individual == {}
+        assert d.has_battery is False
+        assert d.field_sources == {}
 
     def test_vehicle_data_to_dict(self):
         from custom_components.mycupra_connect.cariad.models import VehicleData
-        d = VehicleData(vin="VIN1", battery_soc=80, is_electric=True)
+        d = VehicleData(vin="VIN1", battery_soc=80, has_battery=True)
         result = d.to_dict()
         assert result["vin"] == "VIN1"
         assert result["battery_soc"] == 80
-        assert result["is_electric"] is True
-
-# ── exceptions ─────────────────────────────────────────────────────────────────
+        assert result["has_battery"] is True
 
 # ── v1.8.12 — Multi-Brand connection-state helper ───────────────────────────
 
@@ -41,32 +37,6 @@ class TestExceptions:
         e = VehicleCommandError("lock", "403 Forbidden")
         assert e.command == "lock"
         assert "403" in str(e)
-
-# ── auth / PKCE ────────────────────────────────────────────────────────────────
-
-# ── factory ────────────────────────────────────────────────────────────────────
-
-# ── base client ────────────────────────────────────────────────────────────────
-
-# ── VW EU status parsing ───────────────────────────────────────────────────────
-
-# ── AudiClient ─────────────────────────────────────────────────────────────────
-
-# ── SEAT/CUPRA client ──────────────────────────────────────────────────────────
-
-# ── IDK auth flow deeper coverage ─────────────────────────────────────────────
-
-# ── VW EU commands ────────────────────────────────────────────────────────────
-
-# ── v1.8.8 Session 3B: v1/v2 + combined/separate endpoint dispatch ──────────
-
-# ── BaseClient refresh logic ──────────────────────────────────────────────────
-
-# ── v1.8.7 hardening: 504, transient network errors, refresh-storm guard ─────
-
-# ── Škoda get_status ──────────────────────────────────────────────────────────
-
-# ── SEAT/CUPRA get_status ──────────────────────────────────────────────────────
 
 # ── Coordinator new code ───────────────────────────────────────────────────────
 
@@ -339,11 +309,6 @@ class TestCariadCmd:
         asyncio.run(coord.async_set_target_soc("VIN1", 90))
         coord._cariad_client.command_set_target_soc.assert_awaited_with("VIN1", target=90)
 
-    def test_async_wake_vehicle(self):
-        coord = self._coord()
-        asyncio.run(coord.async_wake_vehicle("VIN1"))
-        coord._cariad_client.command_wake.assert_awaited()
-
     def test_async_start_stop_window_heating(self):
         coord = self._coord()
         asyncio.run(coord.async_start_window_heating("VIN1"))
@@ -451,26 +416,6 @@ class TestRegisterServices:
         asyncio.run(
             registered[("mycupra_connect", "stop_charging")](call))
         coord._cariad_client.command_stop_charging.assert_awaited()
-
-    def test_handle_flash_lights(self):
-        from custom_components.mycupra_connect import _register_services
-        hass, coord, registered, vin = self._hass_with_entry()
-        _register_services(hass)
-        call = MagicMock()
-        call.data = {"vin": vin}
-        asyncio.run(
-            registered[("mycupra_connect", "flash_lights")](call))
-        coord._cariad_client.command_flash.assert_awaited()
-
-    def test_handle_wake_vehicle(self):
-        from custom_components.mycupra_connect import _register_services
-        hass, coord, registered, vin = self._hass_with_entry()
-        _register_services(hass)
-        call = MagicMock()
-        call.data = {"vin": vin}
-        asyncio.run(
-            registered[("mycupra_connect", "wake_vehicle")](call))
-        coord._cariad_client.command_wake.assert_awaited()
 
     def test_handle_set_target_soc(self):
         from custom_components.mycupra_connect import _register_services
@@ -644,10 +589,6 @@ class TestAsyncUpdateData:
         assert "VIN1" in result
 
 
-# ── idk.py additional paths ───────────────────────────────────────────────────
-
-# ── base.py abstract methods ──────────────────────────────────────────────────
-
 # ── async_setup_entry integration ────────────────────────────────────────────
 
 class TestAsyncSetupEntry:
@@ -721,7 +662,7 @@ class TestAsyncUnloadEntry:
         hass = MagicMock()
         hass.config_entries.async_unload_platforms = AsyncMock(return_value=True)
         hass.config_entries.async_entries = MagicMock(return_value=[])
-        hass.services.has_service = MagicMock(return_value=True)
+        hass.services.async_services_for_domain = MagicMock(return_value={"lock": object()})
         hass.services.async_remove = MagicMock()
 
         coord = MagicMock()
@@ -730,7 +671,7 @@ class TestAsyncUnloadEntry:
         entry.runtime_data = coord
 
         asyncio.run(async_unload_entry(hass, entry))
-        hass.services.async_remove.assert_called()
+        hass.services.async_remove.assert_called_once_with("mycupra_connect", "lock")
 
 
 # ── coordinator _poll_loop via direct patching ─────────────────────────────
@@ -851,80 +792,6 @@ class TestCoordinatorShutdown:
         asyncio.run(coord.async_shutdown())
         assert coord._started is False
         assert coord._cariad_client is None
-
-
-# ── vw_eu.py remaining: get_status with parking + window heating ──────────────
-
-# ── audi.py remaining paths ───────────────────────────────────────────────────
-
-# ── idk.py redirect chain coverage ───────────────────────────────────────────
-
-# ── coordinator stale device removal ─────────────────────────────────────────
-
-class TestStaleDevices:
-    def _coord(self):
-        import threading
-        from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
-        coord = VagConnectCoordinator.__new__(VagConnectCoordinator)
-        coord.hass = MagicMock()
-        coord.entry = MagicMock()
-        coord._vehicles_lock = threading.Lock()
-        coord._was_available = True
-        coord._started = True
-        coord._cariad_client = None
-        coord._listeners = {}
-        coord.last_update_success = True
-        coord.vehicles = {}
-        coord.async_set_updated_data = MagicMock()
-        coord.async_update_listeners = MagicMock()
-        return coord
-
-    def test_stale_device_removed(self):
-        """When a VIN disappears from current_vins, its device is removed."""
-        coord = self._coord()
-        # Simulate previous data had VIN_OLD
-        coord.data = {"VIN_KEEP": {}, "VIN_OLD": {}}
-
-        mock_device = MagicMock()
-        mock_device.id = "device_old"
-        mock_reg = MagicMock()
-        # b13 — coordinator now looks up via the entry-scoped
-        # async_get_device_by_identifier (with a getattr fallback to the old one).
-        mock_reg.async_get_device_by_identifier = MagicMock(return_value=mock_device)
-        mock_reg.async_get_device = MagicMock(return_value=mock_device)
-        mock_reg.async_remove_device = MagicMock()
-
-        with patch("homeassistant.helpers.device_registry.async_get", return_value=mock_reg):
-            asyncio.run(
-                coord._async_remove_stale_devices({"VIN_KEEP"})
-            )
-
-        mock_reg.async_remove_device.assert_called_once_with("device_old")
-
-    def test_no_stale_when_no_previous_data(self):
-        """First run — no data yet → nothing removed."""
-        coord = self._coord()
-        coord.data = None  # First run
-
-        asyncio.run(
-            coord._async_remove_stale_devices({"VIN1"})
-        )
-        # No exception → passes
-
-    def test_stale_device_not_in_registry_skipped(self):
-        """VIN disappears but no device entry found → no crash."""
-        coord = self._coord()
-        coord.data = {"VIN_OLD": {}}
-
-        mock_reg = MagicMock()
-        mock_reg.async_get_device_by_identifier = MagicMock(return_value=None)
-        mock_reg.async_get_device = MagicMock(return_value=None)  # not found
-
-        with patch("homeassistant.helpers.device_registry.async_get", return_value=mock_reg):
-            asyncio.run(
-                coord._async_remove_stale_devices(set())
-            )
-        mock_reg.async_remove_device.assert_not_called()
 
 
 # ── coordinator _async_update_data error path ─────────────────────────────────
@@ -1075,90 +942,3 @@ class TestFinalCoverageLines:
         from custom_components.mycupra_connect.device_tracker import VagConnectTracker
         tracker = VagConnectTracker.__new__(VagConnectTracker)
         assert tracker.location_accuracy == 10
-
-
-# ── coordinator _tokenstore_path ──────────────────────────────────────────────
-
-class TestTokenstorePath:
-    def test_tokenstore_path_returns_storage_path(self):
-        """Pre-existing test for an unimplemented helper.
-
-        _tokenstore_path() is referenced by an older plan but never landed in
-        the coordinator. Skipped until Session 7 (push notifications) needs
-        persistent token storage and adds the helper for real.
-        """
-        import pytest
-        pytest.skip("_tokenstore_path() not implemented in coordinator yet")
-
-
-# ── Issue #15: Vehicle render images via GraphQL ─────────────────────────────
-
-class TestVehicleImageFetcher:
-    """Tests for VehicleImageFetcher GraphQL client."""
-
-    def test_best_url_prefers_side_profile(self):
-        """MYAPN8NB is the preferred mediaType for Lovelace cards."""
-        from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageFetcher
-        urls = {
-            "MS_MYP3":   "https://small.png",
-            "MYAPN8NB":  "https://side-profile.png",
-            "MYAAN8NB":  "https://angle.png",
-        }
-        assert VehicleImageFetcher.best_url(urls) == "https://side-profile.png"
-
-    def test_best_url_falls_back_gracefully(self):
-        """Falls back to available URL if preferred not present."""
-        from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageFetcher
-        urls = {"MS_MYP5": "https://medium.png"}
-        assert VehicleImageFetcher.best_url(urls) == "https://medium.png"
-
-    def test_best_url_returns_none_for_empty(self):
-        """Empty dict → None."""
-        from custom_components.mycupra_connect.cariad.api.graphql import VehicleImageFetcher
-        assert VehicleImageFetcher.best_url({}) is None
-        assert VehicleImageFetcher.best_url(None) is None
-
-    def test_vehicle_data_has_image_urls_field(self):
-        """VehicleData.image_urls initialises as empty dict."""
-        from custom_components.mycupra_connect.cariad.models import VehicleData
-        d = VehicleData(vin="TEST123")
-        assert isinstance(d.image_urls, dict)
-        assert len(d.image_urls) == 0
-
-    def test_vehicle_data_to_dict_preserves_image_urls(self):
-        """to_dict() preserves image_urls + media names for coordinator storage."""
-        from custom_components.mycupra_connect.cariad.models import VehicleData
-        d = VehicleData(vin="TEST123")
-        d.image_urls = {"MYAPN8NB": "https://example.com/car.png"}
-        d.media_short_name = "Q4 e-tron"
-        d.media_long_name = "Audi Q4 50 e-tron quattro"
-        d.media_exterior_color = "Glacier White"
-        serialised = d.to_dict()
-        assert serialised["image_urls"]["MYAPN8NB"] == "https://example.com/car.png"
-        assert serialised["media_short_name"] == "Q4 e-tron"
-        assert serialised["media_long_name"] == "Audi Q4 50 e-tron quattro"
-        assert serialised["media_exterior_color"] == "Glacier White"
-
-    def test_render_image_types_all_7_present(self):
-        """RENDER_IMAGE_TYPES must have all 7 MediaTypes."""
-        from custom_components.mycupra_connect.cariad.api.graphql import RENDER_IMAGE_TYPES, RENDER_TYPE_BY_MEDIA
-        assert len(RENDER_IMAGE_TYPES) == 7
-        expected_media = {"MS_MYP3", "MS_MYP4", "MS_MYP5", "MYAPN3NB", "MYAPN8NB", "MYAAN3NB", "MYAAN8NB"}
-        actual_media = {r["media_type"] for r in RENDER_IMAGE_TYPES}
-        assert actual_media == expected_media
-        # RENDER_TYPE_BY_MEDIA lookup
-        assert RENDER_TYPE_BY_MEDIA["MYAPN8NB"]["entity_suffix"] == "render_side_lg"
-        assert RENDER_TYPE_BY_MEDIA["MS_MYP3"]["entity_suffix"] == "render_icon"
-        assert RENDER_TYPE_BY_MEDIA["MYAAN3NB"]["tag"] == "angle_hd"
-
-
-# ── Session 2A foundation: error taxonomy + capabilities ──────────────────────
-
-
-# ── Session 2B: capability lookup + button gating ─────────────────────────────
-
-
-# ── Session 2C: SEAT/CUPRA SecToken flow + capabilities for other brands ──────
-
-
-# ── Session 3A: CommandProfile + v1/v2 endpoint fallback ──────────────────────

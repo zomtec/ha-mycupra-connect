@@ -6,10 +6,6 @@
 #
 # Fires at a departure time you set, on the weekdays you drive, and calls
 # start_climate_control for the chosen car with your target temperature.
-# start_climate_control is the rich variant on purpose: it sets the temperature
-# on Audi / VW EU (CARIAD BFF) and transparently falls through to the basic
-# start_climatisation on every other brand, so this one blueprint stays
-# brand-agnostic instead of needing per-brand copies.
 blueprint:
   name: "Preheat before departure"
   description: >
@@ -18,12 +14,9 @@ blueprint:
     control for the car with your target temperature.
 
 
-    Uses start_climate_control, which applies the temperature on Audi and VW EU
-    cars and falls back to a plain climate start on other brands (they ignore the
-    temperature and use their own default). Pre-conditioning needs enough charge
-    or fuel; if the car is asleep the first attempt may just wake it. Prefer a
-    calendar? Trigger the same start_climate_control service from your own
-    calendar automation with a negative offset.
+    Uses start_climate_control. It works only for a car whose app screens for
+    climate control are supported and outside Read-only Mode. My CUPRA can only
+    be read so far.
   domain: automation
   author: "@its-me-prash, modified for MyCupra Connect"
   input:
@@ -64,8 +57,7 @@ blueprint:
     target_temp:
       name: "Target temperature (°C)"
       description: >
-        Cabin temperature to aim for. Applied on Audi / VW EU; other brands use
-        their own default.
+        Cabin temperature to aim for.
       default: 21
       selector:
         number:

@@ -17,10 +17,6 @@ from custom_components.mycupra_connect.binary_sensor import VagSourceConnectivit
 VIN = "TMBEL9NEXP1000001"
 
 
-# ── armed-channel enumeration ───────────────────────────────────────────────
-
-# ── channel-status computation ──────────────────────────────────────────────
-
 # ── the sensor ──────────────────────────────────────────────────────────────
 
 def _sensor(token: str, channel_status: dict) -> VagSourceConnectivitySensor:
@@ -56,6 +52,6 @@ def test_sensor_standby_failover_label() -> None:
 def test_sensor_state_unknown_when_channel_gone() -> None:
     # token not in status → no longer armed → is_on None (HA state "unknown",
     # not "unavailable" and not a misleading "off")
-    s = _sensor("tibber", {})
+    s = _sensor("companion_relay", {})
     assert s.is_on is None
     assert s._platform_attributes() is None

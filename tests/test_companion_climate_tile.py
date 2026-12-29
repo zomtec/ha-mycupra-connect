@@ -1108,17 +1108,12 @@ async def test_client_dispatches_each_climate_command_to_the_sheet():
 
 
 @pytest.mark.asyncio
-async def test_rich_start_refuses_what_the_sheet_cannot_set():
-    from custom_components.mycupra_connect.cariad.exceptions import VehicleCommandError
-
+async def test_rich_start_applies_the_temperature():
     ctrl = _RecordingController()
     client = _client_with(ctrl)
-    await client.command_start_climate_control("VIN", temp_c=24, ppe_mode=True)
+    await client.command_start_climate_control("VIN", temp_c=24)
     assert ctrl.calls == [("start", {"window_heating_only": False, "temp_c": 24.0})]
-    for field in ("seat_fl", "glass_heating", "climatisation_at_unlock", "climatisation_mode"):
-        with pytest.raises(VehicleCommandError, match=field):
-            await client.command_start_climate_control("VIN", temp_c=20, **{field: True})
-    assert len(ctrl.calls) == 1 and client.climate_targets.temp_c == 24.0
+    assert client.climate_targets.temp_c == 24.0
 
 
 @pytest.mark.asyncio
@@ -1145,7 +1140,7 @@ async def test_coordinator_stores_the_temperature_on_the_companion_client():
         sent.append((vin, method, kwargs))
 
     coord = SimpleNamespace(
-        _cariad_cmd=fake_cmd, _cariad_client=client, is_companion=lambda: True,
+        _cariad_cmd=fake_cmd, _cariad_client=client,
         async_update_listeners=lambda: updates.append(True),
         data={"VIN": {"climatisation_active": False}},
     )
@@ -1168,7 +1163,7 @@ async def test_coordinator_sends_the_temperature_while_the_climate_runs():
         sent.append((vin, method, kwargs))
 
     coord = SimpleNamespace(
-        _cariad_cmd=fake_cmd, _cariad_client=client, is_companion=lambda: True,
+        _cariad_cmd=fake_cmd, _cariad_client=client,
         async_update_listeners=lambda: None,
         data={"VIN": {"climatisation_active": True}},
     )

@@ -30,25 +30,17 @@ from unittest.mock import MagicMock
 import pytest
 
 from custom_components.mycupra_connect.binary_sensor import (
-    VagAbrpDataChangedSensor,
     VagConnectBinarySensor,
 )
 from custom_components.mycupra_connect.device_tracker import VagConnectTracker
 from custom_components.mycupra_connect.entity_base import VagConnectEntity
-from custom_components.mycupra_connect.image import (
-    VagRenderImageEntity,
-    VagSkodaWidgetImageEntity,
-)
 from custom_components.mycupra_connect.sensor import ReporterSensor, VagConnectSensor
 
 _PLATFORM_CLASSES = [
     VagConnectSensor,
     ReporterSensor,
     VagConnectBinarySensor,
-    VagAbrpDataChangedSensor,
     VagConnectTracker,
-    VagRenderImageEntity,
-    VagSkodaWidgetImageEntity,
 ]
 
 
@@ -115,14 +107,12 @@ class _Probe(VagConnectEntity):
 
 def test_shared_and_platform_attributes_both_survive() -> None:
     veh = {
-        "image_urls": {"front": "https://x/car.png"},
         "field_sources": {"battery_soc": "companion_adb"},
     }
     attrs = _Probe(veh).extra_state_attributes
     assert attrs is not None
     assert attrs["source"] == "Companion app (ADB)"  # friendly; would be missing pre-fix
     assert attrs["mine"] == 1  # the platform's own must not be lost
-    assert "image_url" in attrs
 
 
 def test_platform_attributes_win_on_collision() -> None:
@@ -141,19 +131,17 @@ def test_platform_attributes_win_on_collision() -> None:
 
 
 def test_entity_without_a_description_does_not_explode() -> None:
-    """HA's Entity has no class-level entity_description, and our image
-    entities never assign one. Reading straight through it was survivable only
-    while the overrides shadowed the base away."""
+    """HA's Entity has no class-level entity_description."""
 
     class _NoDesc(VagConnectEntity):
         def __init__(self) -> None:
             self.coordinator = MagicMock()
-            self.coordinator.data = {"V": {"image_urls": {"front": "https://x/y.png"}}}
+            self.coordinator.data = {"V": {}}
             self._vin = "V"
             self._key = "k"
 
     attrs = _NoDesc().extra_state_attributes  # must not raise AttributeError
-    assert attrs == {"image_url": "https://x/y.png"}
+    assert attrs is None
 
 
 def test_no_source_when_the_field_has_none() -> None:

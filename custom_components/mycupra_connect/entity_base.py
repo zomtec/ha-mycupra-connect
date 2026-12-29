@@ -12,7 +12,6 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .cariad.api.graphql import VehicleImageFetcher
 from .cariad.vehicle_cache import CARRIED_NEVER_TOO_LONG, carried_too_long
 from .const import (
     COMPANION_NAME_TAG,
@@ -29,25 +28,9 @@ _LOGGER = logging.getLogger(__name__)
 _UNLOAD_IN_PROGRESS = getattr(ConfigEntryState, "UNLOAD_IN_PROGRESS", None)
 
 
-# #1316 — brands whose slug title-cases badly (underscores / mixed case). This
-# display override keeps the device page + entity names clean; every other brand
-# falls back to ``brand.title()`` unchanged, so no existing device is renamed.
-_BRAND_DISPLAY: dict[str, str] = {
-    "volkswagen_commercial": "Volkswagen Commercial Vehicles",
-}
-
-
-def _brand_display(brand: str) -> str:
-    """Human-readable brand label for the HA device (manufacturer + name).
-
-    HA registry ``manufacturer``/``name`` are plain strings (not translatable),
-    so this is one canonical English label — consistent with ``const.BRANDS``."""
-    return _BRAND_DISPLAY.get((brand or "").lower()) or brand.title()
-
-
 def _device_name(vehicle: dict, brand: str) -> str:
     """Return "{Brand} {Model}" or "{Brand} {VIN[-6:]}" as device name."""
-    label = _brand_display(brand)
+    label = brand.title()
     model = (vehicle.get("model") or "").strip()
     if model and model.lower() not in ("vag vehicle", "unknown", ""):
         # CARIAD often returns the model with a redundant leading brand
@@ -69,27 +52,10 @@ def _device_name(vehicle: dict, brand: str) -> str:
 # unavailable exactly when they need to read it (the whole car went dark, so did
 # the "last reported", "data source", error-reporter and connectivity entities).
 # Keyed by entity_description.key; custom classes set ``_stay_available_on_poll_failure``.
-#
-# #2209 — the EU Data Act portal's own feed diagnostics belong here too. A poll
-# whose file list holds only ``_no_content_found`` placeholders counts as a
-# failed poll, so after the tolerance and the stale-cache window "Portal feed
-# health" and the no-data counters went dark with everything else, at the one
-# moment they explain why. Only the portal sets their values; on a car read over
-# another channel they hold none, so there they read "unknown" during a failed
-# poll exactly as they do on a good one.
 _CONNECTION_STATUS_KEYS = frozenset({
     "last_updated_at",
-    "last_seen_at",
     "data_source_channel",
     "error_reporter_count",
-    "connection_active",
-    "portal_health",
-    "minutes_since_last_snapshot",
-    "last_snapshot_at",
-    "last_dataset_created_at",
-    "newer_empty_portal_files",
-    "last_no_data_at",
-    "no_data_count",
 })
 
 
@@ -118,7 +84,7 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
         self._vin = vin
         self._key = key
 
-        self._attr_unique_id = vehicle_unique_id(vin, key, companion=True)
+        self._attr_unique_id = vehicle_unique_id(vin, key)
 
     @property
     def suggested_object_id(self) -> str | None:
@@ -184,96 +150,30 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
 
     @property
     def device_info(self) -> DeviceInfo:
-        """Return HA DeviceInfo keyed by VIN.
-
-        v1.25.0 PR-F changes:
-        - Added ``configuration_url`` (brand-aware) → "Open in App" button
-        - Added ``suggested_area="Garage"`` → auto-Area on first setup
-        - Removed broken ``info["entity_picture"]`` no-op (Audit Agent E)
-        - Vehicle-render is exposed via ``entity_picture`` property below,
-          which is the actual mechanism HA reads for entity-detail pictures
-          AND the source for device-default-picture when this entity becomes
-          the device's "primary" entity (Lovelace heuristic).
-        """
+        """Return HA DeviceInfo keyed by VIN."""
         vehicle = self._vehicle
         brand = self.coordinator.entry.data.get("brand", "vag")
         name = _device_name(vehicle, brand)
 
-        # v2.0.0 (Big-Bang): Re-introduce ``configuration_url`` (brand-aware
-        # "Open in App" button on device page) + ``suggested_area="Garage"``
-        # (auto-Area on first setup). These were reverted in v1.26.1 along
-        # with manifest ``quality_scale: platinum`` after a user reported
-        # "Nicht geladen". v1.26.2 root-cause analysis confirmed the actual
-        # culprit was ``hacs.json`` ``zip_release: true``, NOT these
-        # DeviceInfo fields. Verified safe under HA 2026.x core via CI
-        # Hassfest + HACS Validation since v1.27.0.
-        # v2.18.2 — device model string. CARIAD often returns the model with a
-        # redundant leading brand ("Audi S6 Avant …") while ``manufacturer`` is
-        # already the brand, so strip that prefix, then append the model year →
-        # "S6 Avant TDI quattro tiptronic (2021)". Year is null-guarded (a missing
-        # year must NOT render "(None)"). ``serial_number`` stays the VIN.
-        _model_raw = (vehicle.get("model") or "").strip()
-        if _model_raw and _model_raw.lower().startswith(brand.lower() + " "):
-            _model_raw = _model_raw[len(brand) + 1:].strip()
-        _year = vehicle.get("model_year")
-        if _model_raw:
-            _model_str = f"{_model_raw} ({_year})" if _year else _model_raw
-        else:
-            # No model name available (e.g. a VW-EU portal-only car, whose feed
-            # carries no model field at all) — fall back to a clean brand label
-            # rather than the generic "VAG Vehicle".
-            _brand_label = (
-                brand.replace("_", " ").title() if brand and brand != "vag"
-                else "VAG Vehicle"
-            )
-            # #1229 — never render the bare brand alone when we at least know the
-            # model year; qualify it ("Audi (2024)") so the device page is more
-            # specific than "Audi" even while the richer model name is missing.
-            _model_str = f"{_brand_label} ({_year})" if _year else _brand_label
+        # ``manufacturer`` is already the brand, so strip a leading one from the
+        # model.
+        model = (vehicle.get("model") or "").strip()
+        if model.lower().startswith(brand.lower() + " "):
+            model = model[len(brand) + 1:].strip()
 
         return DeviceInfo(
             identifiers={(DOMAIN, self._vin)},
             name=name,
-            model=_model_str,
-            # Prefer an explicit manufacturer the reader resolved (e.g. acpp maps
-            # brandCode "A" → "Audi"); else the display label for the config brand
-            # (#1316: "Volkswagen Commercial Vehicles", not "Volkswagen_Commercial";
-            # unmapped brands stay title-cased as before).
-            manufacturer=vehicle.get("manufacturer") or _brand_display(brand),
+            model=model or brand.title(),
+            manufacturer=vehicle.get("manufacturer") or brand.title(),
             serial_number=self._vin,
-            hw_version=(str(_year) if _year else None),
-            sw_version=vehicle.get("firmware_version"),
             configuration_url=self._BRAND_PORTAL.get(brand.lower()),
             suggested_area="Garage",
         )
 
-    # #1229 (Ra72xx) — the vehicle render is exposed as its own Image entity
-    # (image.py) and, for the entities that opt in below, as the device/map
-    # picture. Previously EVERY entity returned it, which replaced the icon of
-    # all 100+ sensors in dashboards (mushroom/glance) with the car photo — noisy
-    # and unwanted. Now only entities that set ``_show_vehicle_picture = True``
-    # (the device tracker, so the device page + map marker keep the car photo)
-    # carry it; every other entity falls back to its own icon.
-    _show_vehicle_picture: bool = False
-
-    @property
-    def entity_picture(self) -> str | None:
-        """Vehicle render as entity picture, only for opt-in entities.
-
-        Returns None for regular entities so HA uses their icon; the dedicated
-        Image entity (image.py) is the way to display the render on a dashboard.
-        """
-        if not self._show_vehicle_picture:
-            return None
-        vehicle = self._vehicle
-        image_urls: dict = vehicle.get("image_urls") or {}
-        return VehicleImageFetcher.best_url(image_urls) if image_urls else None
-
     @property
     def _companion_read_at(self) -> float | None:
-        """Oldest nav read backing this entity, only on the companion channel."""
-        if not getattr(self.coordinator, "is_companion", lambda: False)():
-            return None
+        """Oldest nav read backing this entity."""
         desc = getattr(self, "entity_description", None)
         key = str(getattr(desc, "data_key", None) or getattr(self, "_field", None)
                   or getattr(self, "_key", "") or "")
@@ -281,9 +181,6 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
             "position": ("latitude", "longitude"),
             "climate": ("climatisation_active",),
             "charging_switch": ("is_charging",),
-            "climatisation_switch": ("climatisation_active",),
-            "auto_unlock_plug_switch": ("auto_unlock_when_charged",),
-            "window_heating_switch": ("window_heating_front",),
         }.get(key, (key.removesuffix("_set").replace("_switch", "_enabled"),))
         stamps = self._vehicle.get("companion_nav_read_at") or {}
         times = [stamps[k] for k in keys if k in stamps]
@@ -293,20 +190,8 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
     def _field_source(self) -> str | None:
         """Which read channel produced THIS entity's value.
 
-        v2.18.0 (B1) — a car can be read over several channels at once and no
-        channel is complete, so on a Golf GTE the fuel level and the SoC
-        legitimately come from different places. ``source_channel`` only says
-        which channels fed the car; the per-field map says which one produced
-        this particular reading. ``None`` when the field carries no value or
-        the entity isn't backed by a data_key.
-
-        ``entity_description`` is read defensively because not every entity has
-        one: HA's ``Entity`` does not define it at class level, and our image
-        entities never assign it. This used to reach straight through it, which
-        was survivable only while the platform overrides shadowed this property
-        away — the moment the base actually ran for every entity, it became an
-        AttributeError on the image platform. The existing widget-image test
-        caught exactly that.
+        ``None`` when the field carries no value or the entity isn't backed by a
+        data_key.
         """
         desc = getattr(self, "entity_description", None)
         key = getattr(desc, "data_key", None) if desc is not None else None
@@ -317,31 +202,6 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
             return None
         source = sources.get(key)
         return source if isinstance(source, str) else None
-
-    def _held_freshness_attributes(self) -> dict[str, Any]:
-        """The capture time of a value that a held push source delivered.
-
-        Such a value is an event snapshot that can be days old, so the poll
-        time says nothing about it. ``freshness_source`` is "point" when the
-        value carries its own time, else "dataset". Every other value is a live
-        read and gets nothing. No age attribute: it would change with every
-        poll and bloat the recorder.
-        """
-        desc = getattr(self, "entity_description", None)
-        data_key = (getattr(desc, "data_key", "") if desc is not None else "") or ""
-        from .cariad._channel_merge import is_held_source  # noqa: PLC0415
-
-        if not data_key or not is_held_source(self._field_source):
-            return {}
-        attrs: dict[str, Any] = {}
-        captured = self._vehicle.get("field_captured_ts")
-        iso = captured.get(data_key) if isinstance(captured, dict) else None
-        if isinstance(iso, str) and iso:
-            attrs["data_captured_at"] = iso
-            attrs["freshness_source"] = "point"
-        else:
-            attrs["freshness_source"] = "dataset"
-        return attrs
 
     def _carried_attributes(self) -> dict[str, Any]:
         """#1917 — mark a value the last poll did not deliver but we still show.
@@ -361,7 +221,7 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
             return {}
         attrs: dict[str, Any] = {"freshness_source": "carried", "carried_since": since}
         # #1917 — carried_stale: kept for at least as long as "Data stale
-        # after (hours)", the same figure the Data stale sensor uses. The
+        # after (hours)". The
         # value itself stays as it is. Not set for the fields that do not
         # change on their own, and not without a usable threshold.
         threshold = self._carried_threshold_s()
@@ -394,40 +254,12 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
-        """Surface ``image_url`` + the reading's ``source``, plus the
-        platform's own attributes from ``_platform_attributes``.
+        """The reading's ``source`` plus the platform's own attributes.
 
-        v1.25.0 PR-F (Audit Agent E #5 win): Cards like Ultra-Vehicle-Card,
-        vehicle-info-card, mushroom-template-card consume an ``image_url``
-        attribute to render the car photo next to the entity. By centrally
-        adding it here, every entity (sensor, binary_sensor, switch, etc.)
-        becomes a valid source for those cards.
-
-        v2.18.0 (B1) — ``source`` names the read channel this value came from,
-        so "where is this number from" is answerable per entity instead of only
-        per car, and templates/automations can key on it.
-
-        v2.18.0 — this used to say "subclasses can override + call
-        ``super().extra_state_attributes`` to merge in their own attributes",
-        and not one of the seven subclasses that override it ever did. Python
-        does not warn about that: the subclass property simply wins the MRO and
-        the base never runs. So sensors, binary_sensors, device_tracker and the
-        image entities — which is to say nearly every entity we create — got
-        neither ``image_url`` nor ``source``. ``image_url`` had been dead that
-        way since v1.25.0, under a docstring claiming the opposite, and
-        ``source`` was born dead in this very release.
-
-        Hence the inversion: the base owns the property and calls a hook.
-        A platform can no longer shadow the shared attributes by forgetting to
-        call ``super()``, because there is nothing left to forget.
+        The base owns this property and calls ``_platform_attributes``, so a
+        platform cannot drop the shared attributes by overriding it.
         """
         attrs: dict[str, Any] = {}
-
-        image_urls: dict = self._vehicle.get("image_urls") or {}
-        if image_urls:
-            url = VehicleImageFetcher.best_url(image_urls)
-            if url:
-                attrs["image_url"] = url
 
         source = self._field_source
         if source:
@@ -439,10 +271,6 @@ class VagConnectEntity(CoordinatorEntity[VagConnectCoordinator]):
         read_at = self._companion_read_at
         if read_at is not None:
             attrs["companion_read_at"] = datetime.fromtimestamp(read_at, tz=timezone.utc).isoformat()
-
-        fresh = self._held_freshness_attributes()
-        if fresh:
-            attrs.update(fresh)
 
         carried = self._carried_attributes()
         if carried:
@@ -527,55 +355,3 @@ def register_dynamic_spawner(
     _spawn()
     # Listener pass — new vehicles or wake-ups spawn on the next poll
     entry.async_on_unload(coordinator.async_add_listener(_spawn))
-
-
-#: #2122 — per platform, the controls earlier versions created for a client that
-#: only inherited the command's base-class placeholder, or had no such method at
-#: all: (entity key, command the control sends).
-UNSENDABLE_CONTROLS: dict[str, tuple[tuple[str, str], ...]] = {
-    "select": (("charge_mode_select", "command_set_charge_mode"),),
-    "number": (
-        ("min_soc", "command_set_min_soc"),
-        ("battery_care_target", "command_set_battery_care_target"),
-    ),
-    "switch": (("battery_care_switch", "command_set_battery_care"),),
-}
-
-
-def drop_unsendable_controls(
-    hass: Any, coordinator: VagConnectCoordinator, platform: str, vin: str,
-) -> None:
-    """#2122 — remove this entry's registry entries for controls it cannot send.
-
-    Spawning no longer creates these controls, but the spawner never removes an
-    entity, so one an earlier version created would stay behind as "no longer
-    provided". Only the client decides here (``command_method_available`` is
-    False), never the capability document, which can arrive late or carry a
-    transient status. Scoped to this config entry: a second entry for the same
-    car (e.g. Škoda next to the official Škoda API) shares the unique ids.
-    """
-    missing = [
-        key for key, command in UNSENDABLE_CONTROLS.get(platform, ())
-        if coordinator.command_method_available(command) is False
-    ]
-    if not missing:
-        return
-    from homeassistant.helpers import entity_registry as er  # noqa: PLC0415
-
-    entry = getattr(coordinator, "entry", None)
-    entry_id = getattr(entry, "entry_id", None)
-    registry = er.async_get(hass)
-    for key in missing:
-        entity_id = registry.async_get_entity_id(
-            platform, DOMAIN, vehicle_unique_id(vin, key, companion=True)
-        )
-        if entity_id is None:
-            continue
-        reg_entry = registry.async_get(entity_id)
-        if reg_entry is None or reg_entry.config_entry_id != entry_id:
-            continue
-        _LOGGER.info(
-            "MyCupra Connect: removing %s, this vehicle's client cannot send "
-            "its command (%s)", entity_id, dict(UNSENDABLE_CONTROLS[platform])[key],
-        )
-        registry.async_remove(entity_id)

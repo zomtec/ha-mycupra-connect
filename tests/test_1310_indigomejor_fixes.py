@@ -1,41 +1,11 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""#1310 (indigomejor) — two grounded fixes from his debug captures.
-
-1. The Škoda ``primaryEngineRange.currentSoCInPercent`` was mapped to a 12V SoC
-   sensor on an unverified #116 scout note. His raw payloads show the backend
-   mirrors the fuel level into that field on a combustion engine (100/100 full,
-   41/41 part-tank, fuel gauge matching), so a "SoC" equal to the fuel level is
-   the fuel duplicated, not a 12V reading — it must not surface as one.
-2. Škoda fills the per-trip (last_trip_*) keys from its own mysmob parse, so it
-   belongs in the sensor-spawn brand gate. It does NOT fill the lifetime_*
-   aggregates (its mysmob endpoint returns a weekly window, not a lifetime total —
-   corrected in a later #1310 pass). The CARIAD-BFF FETCH gate stays audi/volkswagen
-   only (Škoda has the per-trip data inline), so no wrong trip-stats call fires.
-"""
+"""#1310: a VIN inside a URL is masked in the diagnostics."""
 from __future__ import annotations
 
 
 
 
-# ── 1. 12V-vs-fuel mirror guard ─────────────────────────────────────────────
-
-# ── 2. Trip-stats brand gates (spawn includes Škoda; fetch does not) ─────────
-
-# ── follow-up fixes from indigomejor's v4.6.0b1 field test (comment 5507008727) ──
-
-def test_suppressed_12v_soc_is_not_carried_forward() -> None:
-    # #1310 — _primary_soc_or_none suppresses the fuel-mirror by returning None;
-    # carrying primary_engine_soc_pct forward resurrected the stale full-tank value
-    # and latched the bogus 12V sensor at 100 % forever. It must NOT be carried.
-    from custom_components.mycupra_connect.cariad.vehicle_cache import (
-        CARRY_FORWARD_FIELDS,
-        reconcile,
-    )
-    assert "primary_engine_soc_pct" not in CARRY_FORWARD_FIELDS
-    merged, _ = reconcile({"primary_engine_soc_pct": 100},
-                          {"primary_engine_soc_pct": None})
-    assert merged["primary_engine_soc_pct"] is None  # suppression sticks
 
 
 def test_diagnostics_scrub_masks_vin_inside_a_url_under_an_unlisted_key() -> None:
@@ -61,7 +31,7 @@ def test_diagnostics_scrub_masks_vin_inside_a_url_under_an_unlisted_key() -> Non
             "https://x.blob.core.windows.net/widget-renders/"
             "TMBJK0NX4MY000000.png?etag=0x8DEEC19E6798565"
         ),
-    }, gps_round=False)
+    })
     blob = json.dumps(out)
     assert "TMBJK0NX4MY000000" not in blob      # full VIN gone
     # The masked tail survives. Asserted as the whole mask rather than the bare

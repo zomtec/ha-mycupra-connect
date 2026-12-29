@@ -52,8 +52,7 @@ async def test_failed_nav_reads_expire_and_success_recovers(monkeypatch):
 
 
 @pytest.mark.parametrize("key", ["odometer_km", "warning_active", "position"])
-@pytest.mark.parametrize("companion", [True, False])
-def test_retained_values_become_unavailable_with_read_time(monkeypatch, key, companion):
+def test_retained_values_become_unavailable_with_read_time(monkeypatch, key):
     from custom_components.mycupra_connect import entity_base
     monkeypatch.setattr(entity_base, "time", SimpleNamespace(time=lambda: 1000 + DAY), raising=False)
     data_key = "latitude" if key == "position" else key
@@ -64,11 +63,11 @@ def test_retained_values_become_unavailable_with_read_time(monkeypatch, key, com
         entity.entity_description = SimpleNamespace(data_key=data_key, key=key)
     entity.coordinator = SimpleNamespace(
         data={"VIN": vehicle}, last_update_success=True,
-        is_vehicle_available=lambda _: True, is_companion=lambda: companion,
+        is_vehicle_available=lambda _: True,
     )
-    assert entity.available is (not companion)
+    assert not entity.available
     attrs = entity.extra_state_attributes or {}
-    assert ("companion_read_at" in attrs) is companion
+    assert "companion_read_at" in attrs
     vehicle["companion_nav_read_at"][data_key] += 1
     assert entity.available
 
@@ -145,7 +144,7 @@ async def test_fresh_overview_value_updates_cache_value_and_time(monkeypatch):
 async def test_transport_flags_apply_live_without_reload(key, old, new):
     applied = AsyncMock()
     coord = SimpleNamespace(
-        is_companion=lambda: True, async_request_refresh=AsyncMock(),
+        async_request_refresh=AsyncMock(),
         _apply_companion_transport_flags=applied,
     )
     entry = SimpleNamespace(
@@ -189,8 +188,7 @@ def test_reconcile_carries_read_time_with_restored_value():
     assert merged["companion_nav_read_at"] == {"odometer_km": 9.0}
 
 
-@pytest.mark.parametrize("companion", [True, False])
-def test_charging_mode_expires_with_its_read_time(monkeypatch, companion):
+def test_charging_mode_expires_with_its_read_time(monkeypatch):
     """The sensor's key is ``charge_mode``, the field the walk stamps."""
     from custom_components.mycupra_connect import entity_base
     from custom_components.mycupra_connect.sensor import VagCompanionChargeModeSensor
@@ -201,9 +199,9 @@ def test_charging_mode_expires_with_its_read_time(monkeypatch, companion):
     entity._vin, entity._key = "VIN", "charge_mode"
     entity.coordinator = SimpleNamespace(
         data={"VIN": vehicle}, last_update_success=True,
-        is_vehicle_available=lambda _: True, is_companion=lambda: companion,
+        is_vehicle_available=lambda _: True,
     )
-    assert entity.available is (not companion)
-    assert ("companion_read_at" in (entity.extra_state_attributes or {})) is companion
+    assert not entity.available
+    assert "companion_read_at" in (entity.extra_state_attributes or {})
     vehicle["companion_nav_read_at"]["charge_mode"] += 1  # a fresh read
     assert entity.available

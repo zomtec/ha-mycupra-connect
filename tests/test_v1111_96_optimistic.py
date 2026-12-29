@@ -1,27 +1,9 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Tests for v1.11.1 — Issue #96 fixes + 3B-Part-3 Optimistic UI.
+"""Commands show their result at once and revert it when they fail.
 
-Two main areas:
-
-A) **#96 Golf 7 GTE / Passat GTE fuel range parsing** — when the
-   ``fuelStatus.rangeStatus`` block returns ``{"error": ...}`` instead
-   of ``{"value": ...}``, drivetrain detection must still come from
-   ``measurements.fuelLevelStatus.value.{primaryEngineType,
-   secondaryEngineType, carType}`` so ``has_combustion`` flips True
-   and the ``fuel_level`` / ``combustion_range_km`` entities get
-   created.
-
-   Three concrete shapes covered:
-   - GTE 2015 with fuelStatus + measurements both populated
-   - Passat GTE with fuelStatus.rangeStatus.error + measurements
-     fallback (verbatim from evcc-io/evcc#19045)
-   - carType="hybrid" with no engine-detail blocks at all
-
-B) **Optimistic UI** (myskoda PR #832 pattern) — toggling lock /
-   climate / charging / window_heating flips the local state
-   immediately so the HA card feels responsive. Failed commands
-   revert the optimistic state.
+Toggling the climate, charging or window heating flips the local state
+immediately, so the dashboard feels responsive.
 """
 
 from __future__ import annotations
@@ -30,11 +12,6 @@ import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# #96 — Golf 7 GTE / Passat GTE drivetrain + fuel parsing
-# ─────────────────────────────────────────────────────────────────────────────
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -129,13 +106,12 @@ class TestOptimisticCharging:
 
 
 class TestOptimisticWindowHeating:
-    def test_start_window_heating_flips_both(self):
+    def test_start_window_heating_flips_the_state(self):
         coord = _make_coord_with_vehicle()
         asyncio.run(
             coord.async_start_window_heating("VINX")
         )
         assert coord.vehicles["VINX"]["window_heating_front"] is True
-        assert coord.vehicles["VINX"]["window_heating_back"] is True
 
 
 class TestOptimisticHelpers:

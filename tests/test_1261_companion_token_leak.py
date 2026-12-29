@@ -23,7 +23,7 @@ _ENTRY_DATA = {
 
 
 def _dump() -> str:
-    return repr(_scrub(dict(_ENTRY_DATA), gps_round=False))
+    return repr(_scrub(dict(_ENTRY_DATA)))
 
 
 def test_agent_token_not_leaked() -> None:

@@ -55,36 +55,6 @@ def test_the_premise_still_holds() -> None:
         assert evidence in CARRY_FORWARD_FIELDS
 
 
-def test_the_imported_battery_survives_the_next_poll() -> None:
-    """The reporter's case. FAILS BEFORE THE FIX: has_battery came back False."""
-    merged = _poll(
-        # after the import
-        {
-            "battery_soc": 31,
-            "electric_range_km": 148,
-            "has_battery": True,
-            "is_electric": True,
-            "odometer_km": 6775,
-        },
-        # the next 15-minute feed snapshot: his feed carries no battery fields
-        {"odometer_km": 6780, "has_battery": False, "is_electric": False},
-    )
-    assert merged["battery_soc"] == 31
-    assert merged["electric_range_km"] == 148
-    assert merged["has_battery"] is True
-    assert merged["is_electric"] is True
-
-
-def test_a_contradicted_flag_is_noted() -> None:
-    """The notes are what a reporter can read back to us, so a poll that claimed
-    False against surviving evidence has to be visible rather than silent."""
-    _merged, notes = reconcile(
-        {"battery_soc": 31, "has_battery": True},
-        {"vin": "TESTVIN0000000001", "has_battery": False},
-    )
-    assert any("has_battery was reported False" in n for n in notes)
-
-
 def test_an_absent_flag_is_not_noted() -> None:
     """An absent flag claims nothing, so filling it in is not a discrepancy.
 

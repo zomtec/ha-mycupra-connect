@@ -37,7 +37,7 @@ def test_the_diagnostics_export_cannot_carry_the_pair_either() -> None:
 
     ``_GPS_KEYS`` in ``diagnostics`` is keyed on the field NAME, and
     ``persLocation`` is in neither set, so it fell through to the string branch
-    — which masked e-mails and ``?latitude=`` URLs but not a bracketed pair.
+    — which masked e-mails but not a bracketed pair.
     Both surfaces now share one rule; this test is what keeps the second one
     from being forgotten when the first is changed.
     """
@@ -51,15 +51,9 @@ def test_the_diagnostics_export_cannot_carry_the_pair_either() -> None:
         }
     }
 
-    # Default: privacy-by-default is removal, not rounding.
-    default = _scrub(payload, gps_round=False)["raw_unmapped_fields"]
+    # Removal, not rounding.
+    default = _scrub(payload)["raw_unmapped_fields"]
     assert not PRECISE.search(json.dumps(default)), default
     assert default["latitude"] == "**REDACTED**"          # positive control
     assert default["persLocation"] == "[REDACTED, REDACTED]"
     assert default["eu_data_act.persLocation"] == "[REDACTED, REDACTED]"
-
-    # Opt-in: one decimal, as the neighbouring query-string rule does.
-    opted = _scrub(payload, gps_round=True)["raw_unmapped_fields"]
-    assert not PRECISE.search(json.dumps(opted)), opted
-    assert opted["latitude"] == 50.1                      # positive control
-    assert opted["persLocation"] == "[50.1, 4.7]"

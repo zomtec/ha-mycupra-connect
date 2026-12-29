@@ -61,61 +61,19 @@
         "title": "MyCupra Connect — asetukset",
         "data": {
           "scan_interval": "Päivitysväli",
-          "battery_nominal_kwh": "Akun nimelliskapasiteetti (kWh, SoH-laskentaan)",
           "stale_threshold_hours": "Tiedot vanhentuneet (tuntia)",
-          "enable_reverse_geocoding": "Käänteinen geokoodaus (pysäköintiosoite)",
           "read_only_mode": "Vain luku -tila",
           "companion_wake_sleep": "Companion: herätä näyttö kyselyn ajaksi, nukuta sen jälkeen",
           "companion_close_app": "Companion: sulje auton sovellus jokaisen luennan jälkeen",
           "hide_empty_entities": "Piilota entiteetit ilman tietoja",
-          "link_obd_source": "Yhdistä auto paikalliseen OBD-lähteeseen (DrivePulse)",
-          "remove_obd_source": "Poista kaikki paikallisten OBD-lähteiden yhteydet",
-          "abrp_enable": "Ota käyttöön ABRP-telemetrian lähetys",
-          "abrp_api_key": "ABRP api_key (kehittäjäavain)",
-          "abrp_user_token": "ABRP-tunniste (ajoneuvokohtainen)",
-          "auto_utility_meters": "Luo kuukausimittarit automaattisesti (ladattu energia, kilometrit)",
-          "spritmonitor_setup": "Ota Spritmonitor.de-latausloki käyttöön",
           "companion_pair": "Parita apupuhelin lisäosan kanssa"
         },
         "data_description": {
-          "stale_threshold_hours": "Kuinka vanha auton oma tallennusaika saa olla, ennen kuin \"Tiedot vanhentuneet\" ja portaalin tila \"Vanhentunut\" kytkeytyvät päälle. Oletus on 24 tuntia, vaihteluväli 1–168. Ei koskaan alle 8 päivitysvälin. Vanhentuneiden tietojen korjausilmoitus säilyttää oman 72 tunnin alarajansa, joten pienempi arvo ei laukaise sitä aiemmin.",
+          "stale_threshold_hours": "Kuinka kauan aiemmasta lukemisesta säilytetty arvo voi olla käytössä, ennen kuin se merkitään vanhentuneeksi (attribuutti carried_stale). Oletus 24 tuntia, alue 1–168. Aika on aina vähintään 8 päivitysväliä.",
           "scan_interval": "Kuinka usein sovellus luetaan (minuuttia, 5–240).",
-          "enable_reverse_geocoding": "Lähettää pysäköinnin GPS-sijainnin OpenStreetMap Nominatimille kadun/kaupungin selvittämiseksi. Oletuksena pois päältä yksityisyyden vuoksi.",
           "read_only_mode": "Käytössä ollessaan vain tilanantureita luodaan — ei kytkimiä, painikkeita, lukkoja, ilmastointia tai liukusäätimiä, jotka lähettävät komentoja. Hyödyllinen, jos haluat ajoneuvon telemetrian ilman tahattoman toiminnan riskiä. Lataa integraatio uudelleen vaihdon jälkeen.",
           "companion_wake_sleep": "Vain Companion (ADB). Herättää puhelimen näytön ennen jokaista kyselyä ja nukuttaa sen jälkeen, jotta lukittu tai nukkuva puhelin näyttää sovelluksen luvun ajan ilman, että näyttö jää pysyvästi päälle. Oletuksena pois päältä. Lataa uudelleen vaihdon jälkeen.",
-          "companion_close_app": "Vain Companion (ADB). Pysäyttää (sulkee) auton sovelluksen pakotetusti jokaisen kyselyn jälkeen, jotta seuraava luenta käynnistää sen uudelleen puhtaalta pöydältä eikä lue välimuistiin jäänyttä näyttöä. Auttaa laitteissa, joissa sovellus jäädyttää arvonsa luentojen välillä. Oletuksena pois — kylmäkäynnistys on hitaampi. Lataa uudelleen muutoksen jälkeen.",
-          "abrp_enable": "Lähetä live-telemetriaa A Better Routeplannerille. Tarvitsee sekä api_keyn että ajoneuvokohtaisen tunnisteen alla. Pois = ei lähteviä kutsuja.",
-          "abrp_api_key": "Kehittäjä-/kumppaniavain, jonka rekisteröit iterniolla (emme toimita sellaista). Tunnistaa integraation. Ei koskaan lokiin.",
-          "abrp_user_token": "'Generic'-tunniste ABRP-sovelluksesta: Asetukset -> autosi -> Live Data. Ei koskaan lokiin.",
-          "auto_utility_meters": "Oletuksena pois päältä. Kun tämä on käytössä, integraatio luo Home Assistant utility_meter -avustajat, jotka laskevat ladatun energian ja kilometrit kalenterikuukautta kohden, yhden ajoneuvoa kohti. Valitsin näkyy vain, kun vastaava lähdesensori on jo olemassa. Nämä ovat pysyviä avustajia: tämän poistaminen käytöstä estää uusien luomisen, mutta ei poista jo luotuja – poista ne kohdasta Asetukset → Laitteet ja palvelut → Avustajat.",
-          "spritmonitor_setup": "Kirjaa jokaisen päättyneen latauksen merkinnäksi ajoneuvosi lokiin Spritmonitor.de-palvelussa. Mitään ei lähetetä, ennen kuin valitset seuraavissa vaiheissa autolle Spritmonitor-ajoneuvon."
-        }
-      },
-      "link_obd_source": {
-        "title": "Yhdistä auto paikalliseen OBD-lähteeseen",
-        "description": "Yhdistä yksi autoistasi paikalliseen OBD-laitteeseen, tällä hetkellä DrivePulse-integraatiosta. Sen arvot täyttävät vain aukkoja (polttoainetaso, lataustaso, toimintamatka, 12 V:n akku) ja voivat korvata vanhemman polttoainearvon portaalista. Laite ei tunne VIN-tunnustasi, joten sinun on valittava auto itse. Jos valitset väärän auton, näkyviin tulevat toisen auton arvot.",
-        "data": {
-          "vehicle": "Auto",
-          "obd_device": "OBD-laite"
-        }
-      },
-      "spritmonitor": {
-        "title": "Spritmonitor.de-latausloki",
-        "description": "Anna Spritmonitor.de-palvelun API-tunniste (Change password → API Access Tokens → Create new token). Jätä tyhjäksi, jos haluat lopettaa lähettämisen kaikilta autoilta.\n\nJokaisesta päättyneestä latauksesta lähetetään: päivämäärä, matkamittarin lukema, energia kWh:na, varaustaso lopussa, latauksen kesto ja AC/DC. Ei sijaintia eikä VIN-tunnusta.",
-        "data": {
-          "spritmonitor_token": "API-tunniste"
-        }
-      },
-      "spritmonitor_vehicle": {
-        "title": "Spritmonitor.de-latausloki: ajoneuvo",
-        "description": "Valitse auto ja Spritmonitor-ajoneuvo, johon sen lataukset kirjataan. Lähetys alkaa seuraavasta latauksesta; aiempia latauksia ei lähetetä. Avaa tämä vaihe uudelleen toista autoa varten.",
-        "data": {
-          "vehicle": "Auto",
-          "spritmonitor_send": "Lähetä tämän auton lataukset",
-          "spritmonitor_vehicle": "Spritmonitor-ajoneuvo"
-        },
-        "data_description": {
-          "spritmonitor_vehicle": "Vain ajoneuvot, joilla on sähkösäiliö, näytetään. Aseta ajoneuvon akun kapasiteetti Spritmonitor.de-palvelussa (Edit vehicle → Battery capacity), muuten lataukset tallennetaan ilman varaustasoa."
+          "companion_close_app": "Vain Companion (ADB). Pysäyttää (sulkee) auton sovelluksen pakotetusti jokaisen kyselyn jälkeen, jotta seuraava luenta käynnistää sen uudelleen puhtaalta pöydältä eikä lue välimuistiin jäänyttä näyttöä. Auttaa laitteissa, joissa sovellus jäädyttää arvonsa luentojen välillä. Oletuksena pois — kylmäkäynnistys on hitaampi. Lataa uudelleen muutoksen jälkeen."
         }
       },
       "companion_pair": {
@@ -128,13 +86,6 @@
       }
     },
     "error": {
-      "no_obd_source": "DrivePulse-integraatiosta ei löytynyt laitetta. Ota DrivePulse ensin käyttöön ja yritä sitten uudelleen.",
-      "obd_device_in_use": "Tämä laite on jo yhdistetty toiseen autoon. Poista ensin kyseinen yhteys tai valitse toinen laite.",
-      "abrp_credentials_required": "ABRP:n käyttöönotto edellyttää sekä api_keyn että ajoneuvokohtaisen tunnisteen syöttämistä.",
-      "spritmonitor_token_refused": "Spritmonitor.de ei hyväksynyt tätä API-tunnistetta.",
-      "spritmonitor_app_refused": "Spritmonitor.de hylkäsi tämän MyCupra Connect -version. Päivitä integraatio.",
-      "spritmonitor_no_tank": "Spritmonitor.de-tililläsi ei ole ajoneuvoa, jolla on sähkösäiliö. Lisää ajoneuvo ensin polttoaineella Electricity.",
-      "spritmonitor_unreachable": "Spritmonitor.de-palveluun ei saatu yhteyttä. Yritä uudelleen.",
       "companion_pair_code_invalid": "Parituskoodissa on oltava täsmälleen kuusi numeroa.",
       "companion_pair_address_invalid": "Paritusosoitteen on oltava IPv4-osoite ja portti, esimerkiksi 192.168.1.9:37215.",
       "companion_pair_failed": "Paritus epäonnistui. Varmista, että puhelimen paritusnäyttö on auki uudella koodilla, ettei puhelinta ole jo yhdistetty ja että ADB Bridge -lisäosa on ajan tasalla. Lisäosan tila-anturi näyttää lisätietoja."
@@ -157,9 +108,6 @@
       "combustion_range_km": {
         "name": "Polttoaineen toimintamatka"
       },
-      "total_range_km": {
-        "name": "Kokonaistoimintamatka"
-      },
       "odometer_km": {
         "name": "Matkamittari"
       },
@@ -173,28 +121,6 @@
           "disconnected": "Irrotettu"
         }
       },
-      "portal_health": {
-        "name": "Portaalisyötteen tila",
-        "state": {
-          "ok": "Live",
-          "waiting_for_portal_data": "Odotetaan portaalin tietoja",
-          "empty_snapshots": "Tyhjät tilannevedokset",
-          "delivery_not_ready": "Toimitus ei valmis",
-          "portal_error": "Portaalivirhe",
-          "stale": "Vanhentunut"
-        }
-      },
-      "minutes_since_last_snapshot": {
-        "name": "Minuutteja viime tilannevedoksesta"
-      },
-      "historical_export_state": {
-        "name": "Historiatietojen vienti",
-        "state": {
-          "pending": "Pyydetty — valmistellaan",
-          "done": "Toimitettu",
-          "timed_out": "Aikakatkaisu"
-        }
-      },
       "target_soc": {
         "name": "Lataustavoite"
       },
@@ -204,20 +130,8 @@
       "charging_rate_kmh": {
         "name": "Latausnopeus"
       },
-      "charge_complete_eta": {
-        "name": "Lataus valmis"
-      },
-      "charging_type": {
-        "name": "Lataustyyppi"
-      },
       "climatisation_state": {
         "name": "Ilmastointi"
-      },
-      "auxiliary_heating_status": {
-        "name": "Lisälämmittimen tila"
-      },
-      "auxiliary_heating_remaining_min": {
-        "name": "Lisälämmittimen arvioitu valmistuminen"
       },
       "target_temperature": {
         "name": "Tavoitelämpötila"
@@ -228,134 +142,14 @@
       "service_km": {
         "name": "Seuraava huolto"
       },
-      "service_due_at": {
-        "name": "Huoltopäivä"
-      },
       "service_due_in_days": {
         "name": "Huolto ajassa"
       },
       "oil_service_km": {
         "name": "Seuraava öljynvaihto"
       },
-      "oil_service_at": {
-        "name": "Öljynvaihdon päivä"
-      },
       "oil_service_due_in_days": {
         "name": "Öljynvaihto ajassa"
-      },
-      "lights_count": {
-        "name": "Valot päällä (määrä)"
-      },
-      "max_charge_current_a": {
-        "name": "Suurin latausvirta"
-      },
-      "vehicle_state": {
-        "name": "Ajoneuvon tila"
-      },
-      "connection_state": {
-        "name": "Yhteyden tila"
-      },
-      "parking_address": {
-        "name": "Pysäköity osoitteessa"
-      },
-      "parking_city": {
-        "name": "Pysäköity paikassa"
-      },
-      "battery_temp": {
-        "name": "Akun lämpötila"
-      },
-      "voltage_12v": {
-        "name": "12 V:n akku"
-      },
-      "battery_12v_soc_pct": {
-        "name": "12 V akun varaus"
-      },
-      "battery_12v_temperature_c": {
-        "name": "12 V akun lämpötila"
-      },
-      "battery_12v_health_pct": {
-        "name": "12 V akun kunto"
-      },
-      "battery_12v_current_a": {
-        "name": "12 V akun virta"
-      },
-      "battery_12v_resistance_mohm": {
-        "name": "12 V akun sisäinen vastus"
-      },
-      "battery_12v_resistance_reference_mohm": {
-        "name": "12 V akun sisäisen vastuksen vertailuarvo"
-      },
-      "battery_12v_power_health_pct": {
-        "name": "12 V akun tehokunto"
-      },
-      "battery_12v_taught_capacity_ah": {
-        "name": "12 V akun opetettu kapasiteetti"
-      },
-      "outside_humidity_pct": {
-        "name": "Ulkoilman kosteus"
-      },
-      "outside_dew_point_c": {
-        "name": "Ulkoilman kastepiste"
-      },
-      "hv_cell_voltage_max_mv": {
-        "name": "Kennojännite (maks.)"
-      },
-      "hv_cell_voltage_min_mv": {
-        "name": "Kennojännite (min.)"
-      },
-      "hv_battery_coolant_return_temp_c": {
-        "name": "Akun jäähdytysnesteen paluulämpötila"
-      },
-      "hv_battery_capacity_ah": {
-        "name": "Akun kapasiteetti"
-      },
-      "hv_battery_recuperation_kwh": {
-        "name": "Talteen otettu energia"
-      },
-      "hv_battery_pack_voltage_v": {
-        "name": "Akkujännite"
-      },
-      "hv_battery_current_a": {
-        "name": "HV-akun virta"
-      },
-      "hv_battery_consumption_kwh": {
-        "name": "HV-akun energiankulutus"
-      },
-      "hv_battery_coolant_feed_temp_c": {
-        "name": "HV-akun menoveden lämpötila"
-      },
-      "hv_coolant_temp_c": {
-        "name": "HV-jäähdytysnesteen lämpötila"
-      },
-      "hv_sac_temperature_c": {
-        "name": "HV SAC -lämpötila"
-      },
-      "hv_coolant_pump_flow_lpm": {
-        "name": "HV-jäähdytysnestepumpun virtaama"
-      },
-      "climate_blower_target_v": {
-        "name": "Ilmastointipuhaltimen tavoitejännite"
-      },
-      "hv_battery_valve_1_state": {
-        "name": "HV-akun jäähdytysventtiili 1"
-      },
-      "hv_battery_valve_2_state": {
-        "name": "HV-akun jäähdytysventtiili 2"
-      },
-      "hv_cell_voltage_max_location": {
-        "name": "Korkeimman kennon sijainti"
-      },
-      "hv_cell_voltage_min_location": {
-        "name": "Matalimman kennon sijainti"
-      },
-      "hv_battery_temp_max_location": {
-        "name": "Lämpimimmän anturin sijainti"
-      },
-      "hv_battery_temp_min_location": {
-        "name": "Kylmimmän anturin sijainti"
-      },
-      "climate_heatpump_state": {
-        "name": "Ilmastointi ja lämpöpumppu"
       },
       "last_trip_distance_km": {
         "name": "Viimeisen matkan pituus"
@@ -387,60 +181,6 @@
       "companion_long_trip_avg_electric_consumption_kwh_100km": {
         "name": "Viimeisen pitkän matkan keskimääräinen sähkönkulutus"
       },
-      "software_version": {
-        "name": "Ohjelmistoversio"
-      },
-      "total_charged_energy_kwh": {
-        "name": "Ladattu energia yhteensä"
-      },
-      "last_charging_session_kwh": {
-        "name": "Viimeisen lataustapahtuman energia"
-      },
-      "last_charging_session_duration_min": {
-        "name": "Viimeisen lataustapahtuman kesto"
-      },
-      "last_charging_session_start": {
-        "name": "Viimeisen lataustapahtuman alku"
-      },
-      "last_charging_session_current_type": {
-        "name": "Viimeisen lataustapahtuman virtatyyppi"
-      },
-      "last_charging_power_curve_points": {
-        "name": "Viimeisen lataustapahtuman tehokäyrän pisteet"
-      },
-      "active_charging_profile_name": {
-        "name": "Aktiivinen latausprofiili"
-      },
-      "active_charging_profile_target_soc_pct": {
-        "name": "Aktiivinen profiili — lataustavoite"
-      },
-      "next_charging_time": {
-        "name": "Seuraava latausaika"
-      },
-      "eu_data_act_profile_current": {
-        "name": "Latausprofiilien virtatilat (EU Data Act)"
-      },
-      "eu_data_act_profiles": {
-        "name": "Latausprofiilien tiedot (EU Data Act)"
-      },
-      "eu_data_act_timer_slots": {
-        "name": "Ilmoitetut ajastimet ja latausajat (EU Data Act)"
-      },
-      "eu_data_act_profile_soc": {
-        "name": "Ilmoitetut latausprofiilit (EU Data Act)"
-      },
-      "charging_profiles_count": {
-        "name": "Latausprofiilien määrä"
-      },
-      "battery_care_target_soc_pct": {
-        "name": "Akkusuoja — lataustavoite"
-      },
-      "driving_score": {
-        "name": "Ajopisteet"
-      },
-      "driving_score_class": {
-        "name": "Ajopisteluokka"
-      },
       "departure_timer_1_time": {
         "name": "Lähtöajastin 1"
       },
@@ -462,9 +202,6 @@
       "last_updated_at": {
         "name": "Viimeisin päivitys"
       },
-      "last_seen_at": {
-        "name": "Ajoneuvo viimeksi raportoinut"
-      },
       "last_vehicle_sync": {
         "name": "Ajoneuvon viimeisin synkronointi"
       },
@@ -478,170 +215,17 @@
       "adblue_range_km": {
         "name": "AdBlue-toimintamatka"
       },
-      "raw_api_fields": {
-        "name": "Raa'at API-kentät"
-      },
       "data_source_channel": {
         "name": "Datalähdekanava"
       },
       "error_reporter_count": {
         "name": "Virheraportoija"
       },
-      "requests_remaining_today": {
-        "name": "API-pyyntöjä jäljellä"
-      },
-      "license_plate": {
-        "name": "Rekisterikilpi"
-      },
-      "equipment_count": {
-        "name": "Varusteiden määrä"
-      },
-      "secondary_engine_range_km": {
-        "name": "Toissijaisen moottorin toimintamatka"
-      },
-      "secondary_engine_type": {
-        "name": "Toissijaisen moottorin tyyppi"
-      },
-      "secondary_engine_fuel_level_pct": {
-        "name": "Toissijaisen moottorin polttoainetaso"
-      },
-      "subscription_expiry_at": {
-        "name": "Tilaus päättyy"
-      },
-      "subscription_days_remaining": {
-        "name": "Tilausta jäljellä (päiviä)"
-      },
-      "battery_temp_max": {
-        "name": "Akun lämpötila (maks.)"
-      },
       "departure_timer_enabled_count": {
         "name": "Lähtöajastimia käytössä"
       },
-      "fuel_tank_capacity_liters": {
-        "name": "Polttoainesäiliön tilavuus"
-      },
-      "fuel_level_liters": {
-        "name": "Polttoaineen määrä (litraa)"
-      },
-      "climate_running_requests_count": {
-        "name": "Ilmastointipyyntöjä odottamassa"
-      },
-      "active_warning_lights_count": {
-        "name": "Aktiiviset varoitusvalot"
-      },
-      "last_lock_action": {
-        "name": "Viimeisin lukitustoiminto"
-      },
-      "last_lock_action_at": {
-        "name": "Viimeisimmän lukitustoiminnon aika"
-      },
-      "maintenance_report_captured_at": {
-        "name": "Huoltoraportti päivitetty"
-      },
-      "brake_fluid_change_due_at": {
-        "name": "Jarrunesteen vaihto erääntyy"
-      },
-      "brake_pads_front_inspection_due_at": {
-        "name": "Etujarrupalojen tarkastus erääntyy"
-      },
-      "brake_pads_rear_inspection_due_at": {
-        "name": "Takajarrupalojen tarkastus erääntyy"
-      },
-      "preferred_workshop_name": {
-        "name": "Ensisijainen korjaamo"
-      },
-      "preferred_workshop_address": {
-        "name": "Ensisijaisen korjaamon osoite"
-      },
-      "preferred_workshop_phone": {
-        "name": "Ensisijaisen korjaamon puhelin"
-      },
-      "primary_engine_fuel_level_pct": {
-        "name": "Ensisijaisen moottorin polttoainetaso"
-      },
-      "car_type": {
-        "name": "Auton tyyppi"
-      },
-      "climate_timer_enabled_count": {
-        "name": "Ilmastointiajastimia käytössä"
-      },
-      "primary_engine_type": {
-        "name": "Ensisijaisen moottorin tyyppi"
-      },
-      "steering_wheel_position": {
-        "name": "Ohjauspyörän sijainti"
-      },
-      "primary_engine_soc_pct": {
-        "name": "12 V:n akun varaus"
-      },
-      "next_charging_timer_id": {
-        "name": "Seuraava ajastin (ID)"
-      },
-      "next_charging_timer_target_soc_reachable": {
-        "name": "Seuraava ajastin — lataustavoite saavutettavissa"
-      },
-      "capabilities_count": {
-        "name": "Ominaisuuksien määrä"
-      },
-      "tire_pressure_front_left_bar": {
-        "name": "Rengaspaine vasen etu"
-      },
-      "tire_pressure_front_right_bar": {
-        "name": "Rengaspaine oikea etu"
-      },
-      "tire_pressure_rear_left_bar": {
-        "name": "Rengaspaine vasen taka"
-      },
-      "tire_pressure_rear_right_bar": {
-        "name": "Rengaspaine oikea taka"
-      },
-      "lifetime_distance_km": {
-        "name": "Käyttöiän matka"
-      },
-      "lifetime_avg_fuel_consumption_l_100km": {
-        "name": "Käyttöiän keskimääräinen polttoaineenkulutus"
-      },
-      "lifetime_avg_electric_consumption_kwh_100km": {
-        "name": "Käyttöiän keskimääräinen sähkönkulutus"
-      },
-      "last_alarm_at": {
-        "name": "Viimeisin hälytys"
-      },
-      "heater_source": {
-        "name": "Lämmittimen lähde"
-      },
-      "climate_ready_at": {
-        "name": "Ilmastointi valmis"
-      },
       "warning_messages": {
         "name": "Ajoneuvon varoitusviestit"
-      },
-      "service_campaigns": {
-        "name": "Huoltokampanjat"
-      },
-      "adblue_level_pct": {
-        "name": "AdBlue-taso"
-      },
-      "cng_level_pct": {
-        "name": "CNG-säiliön taso"
-      },
-      "cng_range_km": {
-        "name": "CNG-toimintamatka"
-      },
-      "primary_engine_range_km": {
-        "name": "Ensisijaisen moottorin toimintamatka"
-      },
-      "charging_preferred_mode": {
-        "name": "Ensisijainen lataustapa"
-      },
-      "pending_action_id": {
-        "name": "Odottavan toiminnon ID"
-      },
-      "pending_action_type": {
-        "name": "Odottavan toiminnon tyyppi"
-      },
-      "pending_action_status": {
-        "name": "Odottavan toiminnon tila"
       },
       "refuel_trip_distance_km": {
         "name": "Matka tankkauksen jälkeen"
@@ -658,260 +242,14 @@
       "refuel_trip_avg_electric_consumption_kwh_100km": {
         "name": "Keskim. energia tankkauksen jälkeen"
       },
-      "refuel_trip_total_fuel_consumption_l": {
-        "name": "Polttoaine yhteensä tankkauksen jälkeen"
-      },
-      "refuel_trip_total_electric_consumption_kwh": {
-        "name": "Energia yhteensä latauksen jälkeen"
-      },
-      "refuel_trip_recuperation_kwh": {
-        "name": "Talteenotto latauksen jälkeen"
-      },
-      "refuel_trip_timestamp": {
-        "name": "Tankkaussykli alkoi"
-      },
-      "actual_charge_rate_kw": {
-        "name": "Todellinen latausnopeus"
-      },
-      "hv_battery_min_temperature_c": {
-        "name": "HV-akun lämpötila (min.)"
-      },
-      "hv_battery_max_temperature_c": {
-        "name": "HV-akun lämpötila (maks.)"
-      },
-      "charge_max_ac_setting": {
-        "name": "Suurin AC-virta (asetus)"
-      },
-      "charge_max_ac_ampere": {
-        "name": "Suurin AC-virta (toimitettavissa)"
-      },
-      "auto_release_ac_connector_state": {
-        "name": "Automaattisen vapautuksen liittimen tila"
-      },
-      "active_ventilation_state": {
-        "name": "Aktiivinen tuuletus"
-      },
-      "active_ventilation_remaining_time_min": {
-        "name": "Aktiivista tuuletusta jäljellä"
-      },
-      "battery_support_state": {
-        "name": "12V-akun tuki"
-      },
       "evcc_charge_status": {
         "name": "evcc-lataustila"
-      },
-      "connection_state_battery_power_level": {
-        "name": "12 V:n akun tehotaso"
-      },
-      "last_trip_total_fuel_consumption_l": {
-        "name": "Viimeisen matkan polttoaine yhteensä"
-      },
-      "last_trip_total_electric_consumption_kwh": {
-        "name": "Viimeisen matkan energia yhteensä"
-      },
-      "notifications_count": {
-        "name": "Ilmoitusten määrä"
-      },
-      "last_notification_subject": {
-        "name": "Viimeisen ilmoituksen aihe"
-      },
-      "last_notification_severity": {
-        "name": "Viimeisen ilmoituksen vakavuus"
-      },
-      "engine_oil_temperature_c": {
-        "name": "Moottoriöljyn lämpötila"
-      },
-      "engine_coolant_temperature_c": {
-        "name": "Jäähdytysnesteen lämpötila"
-      },
-      "last_trip_reset_at": {
-        "name": "Viimeisen matkan nollaus"
-      },
-      "battery_temp_c": {
-        "name": "Akun lämpötila"
-      },
-      "charging_settings_pending": {
-        "name": "Latausasetukset odottamassa"
-      },
-      "charging_status_pending": {
-        "name": "Latauskomennot odottamassa"
-      },
-      "charging_mode_pending": {
-        "name": "Lataustavan muutokset odottamassa"
-      },
-      "charging_care_pending": {
-        "name": "Akkusuojan muutokset odottamassa"
       },
       "climate_remaining_time_min": {
         "name": "Ilmastoinnin arvioitu valmistuminen"
       },
-      "climate_without_external_power": {
-        "name": "Ilmastointi ilman ulkoista virtaa"
-      },
-      "climate_zone_front_left": {
-        "name": "Ilmastointivyöhyke vasen etu"
-      },
-      "climate_zone_front_right": {
-        "name": "Ilmastointivyöhyke oikea etu"
-      },
-      "climate_zone_rear_left": {
-        "name": "Ilmastointivyöhyke vasen taka"
-      },
-      "climate_zone_rear_right": {
-        "name": "Ilmastointivyöhyke oikea taka"
-      },
-      "climatisation_settings_pending": {
-        "name": "Ilmastointiasetukset odottamassa"
-      },
-      "climatisation_status_pending": {
-        "name": "Ilmastointikomennot odottamassa"
-      },
-      "connection_active": {
-        "name": "Yhteys aktiivinen"
-      },
-      "connection_battery_power_level": {
-        "name": "Akun tehotaso (yhteys)"
-      },
-      "daily_power_budget_warning": {
-        "name": "Päivittäisen tehobudjetin varoitus"
-      },
-      "insufficient_battery_level_warning": {
-        "name": "Riittämättömän akkutason varoitus"
-      },
-      "nav_target_soc_pct": {
-        "name": "Navigoinnin lataustavoite"
-      },
-      "parking_map_url_dark": {
-        "name": "Pysäköintikartan URL (tumma)"
-      },
-      "parking_map_url_light": {
-        "name": "Pysäköintikartan URL (vaalea)"
-      },
-      "charge_power_limitation_reason": {
-        "name": "Lataustehon rajoituksen syy"
-      },
-      "plug_led_color": {
-        "name": "Pistokkeen LED-väri"
-      },
-      "remaining_charge_time_nav_min": {
-        "name": "Navigoinnin arvioitu latausaika"
-      },
-      "vehicle_nickname": {
-        "name": "Ajoneuvon lempinimi"
-      },
-      "lifetime_avg_speed_kmh": {
-        "name": "Käyttöiän keskinopeus"
-      },
-      "lifetime_travel_time_min": {
-        "name": "Käyttöiän ajoaika"
-      },
-      "monthly_mileage_km": {
-        "name": "Kuukausittainen ajokilometrit"
-      },
       "remaining_charge_time_min": {
         "name": "Jäljellä oleva latausaika"
-      },
-      "charging_scenario": {
-        "name": "Latausskenaario"
-      },
-      "immediate_charge_action_state": {
-        "name": "Välittömän latauksen tila"
-      },
-      "profile_charge_reason": {
-        "name": "Latauksen syy"
-      },
-      "charge_session_energy_kwh": {
-        "name": "Ladattu energia"
-      },
-      "remaining_charge_time_bulk_min": {
-        "name": "Jäljellä aikaa 80 %:iin (bulkki)"
-      },
-      "odometer_state": {
-        "name": "Matkamittarin tila"
-      },
-      "instrument_cluster_time": {
-        "name": "Ajoneuvon kello"
-      },
-      "hv_battery_state": {
-        "name": "HV-akun tila"
-      },
-      "data_error_detail": {
-        "name": "Datavirhe"
-      },
-      "error_reason": {
-        "name": "Virhesyykoodi"
-      },
-      "external_power_supply_state": {
-        "name": "Ulkoinen virtalähde"
-      },
-      "charging_reason": {
-        "name": "Latauksen syy"
-      },
-      "charging_error_code": {
-        "name": "Latauksen virhekoodi"
-      },
-      "remaining_time_target_soc": {
-        "name": "Jäljellä olevan ajan lataustavoite"
-      },
-      "charge_led_color": {
-        "name": "Latausportin LED-väri"
-      },
-      "charge_led_pattern": {
-        "name": "Latausportin LED-kuvio"
-      },
-      "last_report_id": {
-        "name": "Raportin ID"
-      },
-      "climate_energy_consumption_kwh": {
-        "name": "Ilmastoinnin energiankäyttö"
-      },
-      "residual_energy_consumption_kwh": {
-        "name": "Ajoneuvoelektroniikan kulutus"
-      },
-      "battery_climatization_energy_kwh": {
-        "name": "Akun ilmastoinnin energiankäyttö"
-      },
-      "last_trip_avg_recuperation_kwh_100km": {
-        "name": "Matkan talteenotto (keskim.)"
-      },
-      "lifetime_avg_recuperation_kwh_100km": {
-        "name": "Käyttöiän talteenotto (keskim.)"
-      },
-      "last_trip_avg_aux_consumption_kwh_100km": {
-        "name": "Viimeisen matkan lisäkulutus (keskim.)"
-      },
-      "lifetime_avg_aux_consumption_kwh_100km": {
-        "name": "Käyttöiän lisäkulutus (keskim.)"
-      },
-      "lifetime_avg_gas_consumption_kg_100km": {
-        "name": "Käyttöiän kaasunkulutus (keskim.)"
-      },
-      "lifetime_range_gain_km": {
-        "name": "Käyttöiän toimintamatkan lisäys"
-      },
-      "lifetime_zero_emission_km": {
-        "name": "Käyttöiän päästötön matka"
-      },
-      "last_trip_avg_gas_consumption_kg_100km": {
-        "name": "Viimeisen matkan kaasunkulutus (keskim.)"
-      },
-      "last_trip_range_gain_km": {
-        "name": "Viimeisen matkan toimintamatkan lisäys"
-      },
-      "last_trip_zero_emission_km": {
-        "name": "Viimeisen matkan päästötön matka"
-      },
-      "charger_update_trigger": {
-        "name": "Laturin päivityksen laukaisin"
-      },
-      "report_trigger": {
-        "name": "Raportin laukaisin"
-      },
-      "portal_delivery_trigger": {
-        "name": "Tiedonvälityksen laukaisin"
-      },
-      "climate_mode": {
-        "name": "Ilmastointitila"
       },
       "climate_start_mode": {
         "name": "Ilmastoinnin käynnistystila",
@@ -920,579 +258,8 @@
           "window_heating": "Lasinlämmitys"
         }
       },
-      "active_target_soc": {
-        "name": "Aktiivinen lataustavoite"
-      },
-      "charge_time_display": {
-        "name": "Latausajan tiedot"
-      },
-      "eu_data_act_cruising_ranges": {
-        "name": "Ilmoitetut moottorien toimintamatkat (EU Data Act)"
-      },
-      "eu_data_act_plug_details": {
-        "name": "Ilmoitetut latausliittimen tiedot (EU Data Act)"
-      },
-      "eu_data_act_consumption_values": {
-        "name": "Ilmoitetut kulutusarvot (EU Data Act)"
-      },
-      "charging_plug1_flap_lock_state": {
-        "name": "Latausportin 1 luukun lukitus"
-      },
-      "charging_plug1_flap_state": {
-        "name": "Latausportin 1 luukku"
-      },
-      "charging_plug1_infrastructure_state": {
-        "name": "Latausportin 1 aseman tila"
-      },
-      "charging_plug1_lock_state": {
-        "name": "Latausportin 1 pistokkeen lukitus"
-      },
-      "flap_state": {
-        "name": "Lataus-/tankkausluukku"
-      },
-      "flap_lock_state": {
-        "name": "Luukun lukitus"
-      },
-      "flap_error_state": {
-        "name": "Luukun virhetila"
-      },
-      "plug_lock_state": {
-        "name": "Latauspistokkeen lukitus"
-      },
-      "charging_plug2_connectionstate": {
-        "name": "Latausportin 2 yhteys"
-      },
-      "charging_plug2_flap_lock_state": {
-        "name": "Latausportin 2 luukun lukitus"
-      },
-      "charging_plug2_flap_state": {
-        "name": "Latausportin 2 luukku"
-      },
-      "charging_plug2_infrastructure_state": {
-        "name": "Latausportin 2 aseman tila"
-      },
-      "charging_plug2_lock_state": {
-        "name": "Latausportin 2 pistokkeen lukitus"
-      },
-      "battery_available_kwh": {
-        "name": "Akkuenergiaa käytettävissä"
-      },
-      "battery_cap_kwh": {
-        "name": "Akun kapasiteetti (energia)"
-      },
-      "battery_soh_pct": {
-        "name": "Akun kunto (SoH)"
-      },
-      "trip_total_cost": {
-        "name": "Matkan kokonaiskustannus"
-      },
-      "trip_fuel_cost": {
-        "name": "Matkan polttoainekustannus"
-      },
-      "trip_electricity_cost": {
-        "name": "Matkan sähkökustannus"
-      },
-      "trip_cng_cost": {
-        "name": "Matkan CNG-kustannus"
-      },
-      "oil_level_pct": {
-        "name": "Öljytaso (prosenttia)"
-      },
-      "dataset_key": {
-        "name": "Tietojoukon avain"
-      },
-      "charge_mode_selection": {
-        "name": "Valittu lataustapa"
-      },
       "max_charge_current_ac": {
         "name": "Suurin AC-latausvirta"
-      },
-      "auto_unlock_charge_port": {
-        "name": "Avaa latausportti automaattisesti"
-      },
-      "charge_bulk_threshold_pct": {
-        "name": "Pikalatauksen kynnys"
-      },
-      "charge_rate_unit": {
-        "name": "Latausnopeuden yksikkö"
-      },
-      "lifetime_trip_distance_km": {
-        "name": "Pitkän aikavälin matkan pituus"
-      },
-      "lifetime_trip_start_odometer_km": {
-        "name": "Pitkän aikavälin matkan alun matkamittari"
-      },
-      "lifetime_trip_total_electric_consumption_kwh": {
-        "name": "Pitkän aikavälin matkan sähkönkulutus yhteensä"
-      },
-      "lifetime_trip_total_fuel_consumption_l": {
-        "name": "Pitkän aikavälin matkan polttoaineenkulutus yhteensä"
-      },
-      "last_trip_start_odometer_km": {
-        "name": "Viimeisen matkan alun matkamittari"
-      },
-      "oil_level_liters": {
-        "name": "Öljytaso (litraa)"
-      },
-      "oil_level_additional_pct": {
-        "name": "Lisäöljytaso"
-      },
-      "tyre_pressure_diff_fl": {
-        "name": "Rengaspaineen poikkeama vasen etu"
-      },
-      "tyre_pressure_diff_fr": {
-        "name": "Rengaspaineen poikkeama oikea etu"
-      },
-      "tyre_pressure_diff_rl": {
-        "name": "Rengaspaineen poikkeama vasen taka"
-      },
-      "tyre_pressure_diff_rr": {
-        "name": "Rengaspaineen poikkeama oikea taka"
-      },
-      "tyre_pressure_diff_spare": {
-        "name": "Rengaspaineen poikkeama vararengas"
-      },
-      "tyre_pressure_actual_fl": {
-        "name": "Rengaspaine vasen etu"
-      },
-      "tyre_pressure_actual_fr": {
-        "name": "Rengaspaine oikea etu"
-      },
-      "tyre_pressure_actual_rl": {
-        "name": "Rengaspaine vasen taka (todellinen)"
-      },
-      "tyre_pressure_actual_rr": {
-        "name": "Rengaspaine oikea taka (todellinen)"
-      },
-      "tyre_pressure_actual_spare": {
-        "name": "Rengaspaine vararengas (todellinen)"
-      },
-      "tyre_pressure_required_fl": {
-        "name": "Rengaspaine vasen etu (tavoite)"
-      },
-      "tyre_pressure_required_fr": {
-        "name": "Rengaspaine oikea etu (tavoite)"
-      },
-      "tyre_pressure_required_rl": {
-        "name": "Rengaspaine vasen taka (tavoite)"
-      },
-      "tyre_pressure_required_rr": {
-        "name": "Rengaspaine oikea taka (tavoite)"
-      },
-      "tyre_pressure_required_spare": {
-        "name": "Rengaspaine vararengas (tavoite)"
-      },
-      "parking_lights_state": {
-        "name": "Seisontavalot"
-      },
-      "aux_battery_energy_pct": {
-        "name": "Lisäakun taso"
-      },
-      "aux_battery_bem_alert_at": {
-        "name": "Lisäakun hälytysaika"
-      },
-      "current_speed_kmh": {
-        "name": "Nopeus"
-      },
-      "ignition_state": {
-        "name": "Virtalukko"
-      },
-      "brake_pressure_indication": {
-        "name": "Jarrupaineen ilmaisin"
-      },
-      "dashboard_warnings_raw": {
-        "name": "Mittariston varoitukset (raakadata)"
-      },
-      "dashboard_warnings_last_at": {
-        "name": "Varoitusvalot viimeksi kirjattu"
-      },
-      "climate_error_code": {
-        "name": "Ilmastoinnin virhekoodi"
-      },
-      "window_heating_error_code": {
-        "name": "Ikkunanlämmityksen virhekoodi"
-      },
-      "lpg_range_km": {
-        "name": "LPG-toimintamatka"
-      },
-      "engine_status": {
-        "name": "Moottorin tila"
-      },
-      "trip_avg_aux_consumption_kwh": {
-        "name": "Keskim. lisäkulutus"
-      },
-      "departure_charge_kwh": {
-        "name": "Lataus lähtöön mennessä"
-      },
-      "tire_pressure_fl_state": {
-        "name": "Renkaan tila vasen etu"
-      },
-      "tire_pressure_fl_errorcode": {
-        "name": "Renkaan virhekoodi vasen etu"
-      },
-      "tire_pressure_fr_state": {
-        "name": "Renkaan tila oikea etu"
-      },
-      "tire_pressure_fr_errorcode": {
-        "name": "Renkaan virhekoodi oikea etu"
-      },
-      "tire_pressure_rl_state": {
-        "name": "Renkaan tila vasen taka"
-      },
-      "tire_pressure_rl_errorcode": {
-        "name": "Renkaan virhekoodi vasen taka"
-      },
-      "tire_pressure_rr_state": {
-        "name": "Renkaan tila oikea taka"
-      },
-      "tire_pressure_rr_errorcode": {
-        "name": "Renkaan virhekoodi oikea taka"
-      },
-      "next_charge_timer_start_at": {
-        "name": "Seuraava latauksen alku"
-      },
-      "next_charge_timer_finish_at": {
-        "name": "Seuraava latauksen loppu"
-      },
-      "next_charge_target_reachability": {
-        "name": "Lataustavoitteen saavutettavuus"
-      },
-      "next_charge_timer_number": {
-        "name": "Seuraavan latausajastimen numero"
-      },
-      "ascent_slope_consumption": {
-        "name": "Rinnekulutus (ylämäki)"
-      },
-      "descent_slope_consumption": {
-        "name": "Rinnekulutus (alamäki)"
-      },
-      "report_type": {
-        "name": "Raportin tyyppi"
-      },
-      "result_app": {
-        "name": "Sovellusdatan tulos"
-      },
-      "result_master": {
-        "name": "Perustietojen tulos"
-      },
-      "update_reason": {
-        "name": "Viimeisimmän päivityksen syy"
-      },
-      "start_stop_action": {
-        "name": "Latauksen käynnistys/pysäytys-toiminto"
-      },
-      "start_stop_modification": {
-        "name": "Käynnistys/pysäytys-muutos"
-      },
-      "bidi_max_charge_level_pct": {
-        "name": "Kaksisuuntaisen latauksen enimmäisvaraus"
-      },
-      "bidi_min_charge_level_pct": {
-        "name": "Kaksisuuntaisen latauksen vähimmäisvaraus"
-      },
-      "bidi_energy_used": {
-        "name": "Kaksisuuntaisesti käytetty energia"
-      },
-      "bidi_energy_used_threshold": {
-        "name": "Kaksisuuntaisesti käytetyn energian raja"
-      },
-      "bidi_cycles": {
-        "name": "Kaksisuuntaiset lataussyklit"
-      },
-      "bidi_cycles_threshold": {
-        "name": "Kaksisuuntaisten lataussyklien raja"
-      },
-      "bidi_operating_hours": {
-        "name": "Kaksisuuntaiset käyttötunnit"
-      },
-      "bidi_operating_hours_threshold": {
-        "name": "Kaksisuuntaisten käyttötuntien raja"
-      },
-      "bidi_quota": {
-        "name": "Kaksisuuntainen latauskiintiö"
-      },
-      "bidi_quota_threshold": {
-        "name": "Kaksisuuntaisen latauskiintiön raja"
-      },
-      "sunroof_position_pct": {
-        "name": "Kattoluukun asento"
-      },
-      "spoiler_position_pct": {
-        "name": "Takasiiven asento"
-      },
-      "battery_care_score": {
-        "name": "Akun säästötilan pistemäärä"
-      },
-      "battery_care_score_threshold": {
-        "name": "Akun säästötilan pistemäärän raja"
-      },
-      "cyclic_trip_distance_km": {
-        "name": "Matka viime tankkauksesta"
-      },
-      "cyclic_trip_avg_speed_kmh": {
-        "name": "Keskinopeus viime tankkauksesta"
-      },
-      "cyclic_trip_duration_min": {
-        "name": "Ajoaika viime tankkauksesta"
-      },
-      "cyclic_trip_start_mileage_km": {
-        "name": "Matkamittari tankattaessa"
-      },
-      "cyclic_trip_avg_fuel_consumption_l_100km": {
-        "name": "Keskimääräinen polttoaineenkulutus viime tankkauksesta"
-      },
-      "cyclic_trip_avg_electric_consumption_kwh_100km": {
-        "name": "Keskimääräinen sähkönkulutus viime tankkauksesta"
-      },
-      "cyclic_trip_avg_aux_consumption_kwh_100km": {
-        "name": "Keskimääräinen lisäkulutus viime tankkauksesta"
-      },
-      "cyclic_trip_avg_gas_consumption_kg_100km": {
-        "name": "Keskimääräinen kaasunkulutus viime tankkauksesta"
-      },
-      "cyclic_trip_avg_recuperation_kwh_100km": {
-        "name": "Keskimääräinen talteenotto viime tankkauksesta"
-      },
-      "cyclic_trip_range_gain_km": {
-        "name": "Toimintamatkan lisäys viime tankkauksesta"
-      },
-      "cyclic_trip_zero_emission_km": {
-        "name": "Päästötön matka viime tankkauksesta"
-      },
-      "terminal_state": {
-        "name": "Liittimen tila"
-      },
-      "terminal_15_state": {
-        "name": "Liitin 15 (sytytysvirta)"
-      },
-      "terminal_s_state": {
-        "name": "Liitin S (lisälaitteet)"
-      },
-      "climatisation_duration_raw": {
-        "name": "Ilmastoinnin kesto (raaka)"
-      },
-      "battery_care_notification": {
-        "name": "Akunhoidon ilmoitus"
-      },
-      "cabin_temp": {
-        "name": "Sisätilan lämpötila"
-      },
-      "charge_target_time": {
-        "name": "Lataustavoitteen aika"
-      },
-      "max_number_users": {
-        "name": "Käyttäjien enimmäismäärä"
-      },
-      "charging_profiles_pending": {
-        "name": "Latausprofiilin muutokset odottamassa"
-      },
-      "climatisation_timers_pending": {
-        "name": "Ilmastointiajastimen muutokset odottamassa"
-      },
-      "calibration_need_detected": {
-        "name": "Akun kalibrointi tarpeen"
-      },
-      "calibration_request_initial": {
-        "name": "Kalibrointipyyntö"
-      },
-      "calibration_request_escalation_1": {
-        "name": "Kalibroinnin muistutus"
-      },
-      "calibration_request_escalation_2": {
-        "name": "Kalibroinnin viimeinen muistutus"
-      },
-      "calibration_request_method": {
-        "name": "Kalibrointitapa"
-      },
-      "calibration_failure": {
-        "name": "Kalibrointivirhe"
-      },
-      "calibration_failure_reason": {
-        "name": "Kalibrointivirheen syy"
-      },
-      "preferred_charge_mode": {
-        "name": "Ensisijainen lataustila"
-      },
-      "last_refuel_quantity": {
-        "name": "Viimeisin tankkausmäärä"
-      },
-      "last_refuel_cost": {
-        "name": "Viimeisin tankkauskustannus"
-      },
-      "last_refuel_currency": {
-        "name": "Viimeisimmän tankkauksen valuutta"
-      },
-      "last_refuel_fuel_type": {
-        "name": "Viimeisin polttoaine"
-      },
-      "last_refuel_station": {
-        "name": "Viimeisin huoltoasema"
-      },
-      "last_refuel_at": {
-        "name": "Viimeisin tankkausaika"
-      },
-      "parking_location": {
-        "name": "Pysäköintipaikka"
-      },
-      "parking_cost": {
-        "name": "Pysäköinnin hinta"
-      },
-      "parking_currency": {
-        "name": "Pysäköinnin valuutta"
-      },
-      "parking_started_at": {
-        "name": "Pysäköinti alkoi"
-      },
-      "parking_ended_at": {
-        "name": "Pysäköinti päättyi"
-      },
-      "reminder_technical_inspection": {
-        "name": "Katsastusmuistutus"
-      },
-      "reminder_seasonal_tyre_change": {
-        "name": "Rengasmuistutus"
-      },
-      "reminder_first_aid_kit": {
-        "name": "Ensiapupakkausmuistutus"
-      },
-      "reminder_tyre_repair_kit": {
-        "name": "Renkaankorjaussarjan muistutus"
-      },
-      "brake_pads_prediction": {
-        "name": "Jarrupalojen kulumisennuste"
-      },
-      "exterior_color": {
-        "name": "Ulkoväri"
-      },
-      "engine_power": {
-        "name": "Moottorin teho"
-      },
-      "engine_torque_nm": {
-        "name": "Vääntömomentti"
-      },
-      "engine_cylinders": {
-        "name": "Sylinterit"
-      },
-      "engine_displacement_ccm": {
-        "name": "Iskutilavuus"
-      },
-      "engine_code": {
-        "name": "Moottorikoodi"
-      },
-      "fuel_type": {
-        "name": "Polttoainetyyppi"
-      },
-      "data_captured_at": {
-        "name": "Tietojen ajankohta"
-      },
-      "window_position_front_left": {
-        "name": "Ikkunan asento vasen etu"
-      },
-      "window_position_front_right": {
-        "name": "Ikkunan asento oikea etu"
-      },
-      "window_position_rear_left": {
-        "name": "Ikkunan asento vasen taka"
-      },
-      "window_position_rear_right": {
-        "name": "Ikkunan asento oikea taka"
-      },
-      "transmission": {
-        "name": "Vaihteisto"
-      },
-      "interior_color": {
-        "name": "Sisäväri"
-      },
-      "drive_train": {
-        "name": "Käyttövoima"
-      },
-      "csid": {
-        "name": "Asiakaspalvelun tunnus"
-      },
-      "parked_since": {
-        "name": "Pysäköity"
-      },
-      "cloud_service_end_date": {
-        "name": "Pilvipalvelun päättymispäivä"
-      },
-      "last_trip_eco_score": {
-        "name": "Viime matkan ekopisteet"
-      },
-      "last_trip_intake_air_temp_c": {
-        "name": "Viime matkan imuilman lämpötila"
-      },
-      "trip_count": {
-        "name": "Kirjatut matkat"
-      },
-      "score_points_total": {
-        "name": "Kuljettajan pistemäärä"
-      },
-      "last_refuel_liters_added": {
-        "name": "Lisätty polttoaine"
-      },
-      "last_refuel_tank_before_l": {
-        "name": "Säiliö ennen tankkausta"
-      },
-      "last_refuel_tank_after_l": {
-        "name": "Säiliö tankkauksen jälkeen"
-      },
-      "last_refuel_odometer_km": {
-        "name": "Matkamittari tankattaessa"
-      },
-      "data_request_created_at": {
-        "name": "Datapyyntö luotu"
-      },
-      "last_snapshot_at": {
-        "name": "Viimeisin tilannevedos vastaanotettu"
-      },
-      "last_dataset_created_at": {
-        "name": "Portaalin tiedosto luotu"
-      },
-      "newer_empty_portal_files": {
-        "name": "Uudemmat tyhjät portaalitiedostot"
-      },
-      "last_no_data_at": {
-        "name": "Viimeisin kysely ilman dataa"
-      },
-      "no_data_count": {
-        "name": "Kyselyt ilman dataa"
-      },
-      "tpms_status": {
-        "name": "Rengaspaineen valvonta",
-        "state": {
-          "measured": "Mitattu (per pyörä)",
-          "indirect": "Epäsuora (ei painearvoja)"
-        }
-      },
-      "readiness_software_update_status": {
-        "name": "Ohjelmistopäivityksen tila"
-      },
-      "connectivity_sunset_impact": {
-        "name": "2G/3G-verkkojen alasajon vaikutus"
-      },
-      "battery_capacity_spec_kwh": {
-        "name": "Akun kapasiteetti (tekniset tiedot)"
-      },
-      "max_charging_power_kw": {
-        "name": "Suurin latausteho"
-      },
-      "short_term_avg_electric_consumption_kwh_100km": {
-        "name": "Lyhyen aikavälin keskimääräinen sähkönkulutus"
-      },
-      "engine_starts_count": {
-        "name": "Moottorin käynnistykset"
-      },
-      "short_term_avg_fuel_consumption_l_100km": {
-        "name": "Lyhyen aikavälin keskimääräinen polttoaineenkulutus"
-      },
-      "heading": {
-        "name": "Ajosuunta"
-      },
-      "battery_soc_charge_report": {
-        "name": "Akun varaustaso (viimeisin latausraportti)"
-      },
-      "alarm_reason": {
-        "name": "Hälytyksen syy"
       },
       "companion_charge_mode": {
         "name": "Lataustapa",
@@ -1634,36 +401,6 @@
       "charging_location_5_timer_3_weekdays": {
         "name": "Latauspaikka 5 ajastin 3 viikonpäivät"
       },
-      "tyre_sensor_life_fl": {
-        "name": "Painesensorin käyttöikä vasen etu"
-      },
-      "tyre_sensor_life_fr": {
-        "name": "Painesensorin käyttöikä oikea etu"
-      },
-      "tyre_sensor_life_rl": {
-        "name": "Painesensorin käyttöikä vasen taka"
-      },
-      "tyre_sensor_life_rr": {
-        "name": "Painesensorin käyttöikä oikea taka"
-      },
-      "climate_humidity_pct": {
-        "name": "Ilmastointianturin kosteus"
-      },
-      "climate_power_w": {
-        "name": "Ilmastoinnin teho"
-      },
-      "hv_dc_charging_profile": {
-        "name": "DC-latausprofiili"
-      },
-      "hv_battery_warning": {
-        "name": "HV-akun varoitus"
-      },
-      "hv_charging_signal_active": {
-        "name": "HV-lataussignaali"
-      },
-      "outside_temp_sensor_status": {
-        "name": "Ulkolämpötila-anturin tila"
-      },
       "companion_addon_status": {
         "name": "ADB Bridge -lisäosan tila",
         "state": {
@@ -1679,20 +416,8 @@
       }
     },
     "binary_sensor": {
-      "mbb_two_way_available": {
-        "name": "MBB-kaksisuuntainen käytettävissä"
-      },
       "doors_locked": {
         "name": "Ovet lukittu"
-      },
-      "doors_open": {
-        "name": "Ovet auki"
-      },
-      "driver_braking_active": {
-        "name": "Kuljettaja jarruttaa"
-      },
-      "windows_open": {
-        "name": "Ikkunat auki"
       },
       "plug_connected": {
         "name": "Latauskaapeli kytketty"
@@ -1703,68 +428,11 @@
       "climatisation_active": {
         "name": "Ilmastointi aktiivinen"
       },
-      "is_driving": {
-        "name": "Liikkeellä"
-      },
-      "is_online": {
-        "name": "Ajoneuvo tavoitettavissa"
-      },
-      "connector_locked": {
-        "name": "Latauskaapeli lukittu"
-      },
-      "trunk_locked": {
-        "name": "Tavaratila lukittu"
-      },
-      "sunroof_open": {
-        "name": "Kattoluukku auki"
-      },
       "window_heating_front": {
         "name": "Etuikkunan lämmitys"
       },
-      "window_heating_back": {
-        "name": "Takaikkunan lämmitys"
-      },
-      "lights_on": {
-        "name": "Valot päällä"
-      },
       "warning_active": {
         "name": "Varoitus aktiivinen"
-      },
-      "warning_engine": {
-        "name": "Moottorivaroitus"
-      },
-      "warning_oil": {
-        "name": "Öljytason varoitus"
-      },
-      "warning_tyre": {
-        "name": "Rengaspaineen varoitus"
-      },
-      "warning_brakes": {
-        "name": "Jarruvaroitus"
-      },
-      "oil_level_warning": {
-        "name": "Öljytaso"
-      },
-      "brake_fluid_warning": {
-        "name": "Jarruneste"
-      },
-      "hibernation_mode": {
-        "name": "Lepotila"
-      },
-      "hv_battery_consumption_overflow": {
-        "name": "Kulutuslaskuri ylivuoti"
-      },
-      "safelock_active": {
-        "name": "Safelock aktiivinen"
-      },
-      "hv_battery_recuperation_overflow": {
-        "name": "Talteenottolaskuri ylivuoti"
-      },
-      "warning_12v_low": {
-        "name": "12 V:n akku vähissä"
-      },
-      "ota_update_available": {
-        "name": "Ohjelmistopäivitys saatavilla"
       },
       "battery_care_enabled": {
         "name": "Akkusuoja aktiivinen"
@@ -1778,26 +446,8 @@
       "window_heating_enabled": {
         "name": "Ikkunanlämmitys käytössä"
       },
-      "air_conditioning_without_external_power": {
-        "name": "Ilmastointi ilman ulkoista virtaa"
-      },
-      "subscription_active": {
-        "name": "Tilaus aktiivinen"
-      },
       "ignition_on": {
         "name": "Virta"
-      },
-      "daily_power_budget_available": {
-        "name": "Päivittäinen tehobudjetti käytettävissä"
-      },
-      "vehicle_at_saved_location": {
-        "name": "Tallennetussa sijainnissa"
-      },
-      "battery_protection_limit_on": {
-        "name": "12 V:n akun suoja"
-      },
-      "tire_pressure_warning": {
-        "name": "Rengaspaineen varoitus"
       },
       "departure_timer_1_enabled": {
         "name": "Lähtöajastin 1 käytössä"
@@ -1817,165 +467,6 @@
       "departure_timer_3_repeat": {
         "name": "Lähtöajastin 3 toista"
       },
-      "alarm_active": {
-        "name": "Hälytys aktiivinen"
-      },
-      "siren_active": {
-        "name": "Sireeni aktiivinen"
-      },
-      "camping_mode": {
-        "name": "Retkeilytila"
-      },
-      "seat_heating": {
-        "name": "Istuinlämmitys"
-      },
-      "parking_light": {
-        "name": "Seisontavalo"
-      },
-      "external_power": {
-        "name": "Ulkoinen virta käytettävissä"
-      },
-      "battery_care": {
-        "name": "Akkusuojatila"
-      },
-      "energy_flow": {
-        "name": "Energiavirta aktiivinen"
-      },
-      "area_alarm": {
-        "name": "Geoaita-hälytys"
-      },
-      "auto_release_ac_connector": {
-        "name": "AC-liittimen automaattinen vapautus"
-      },
-      "optimised_battery_use": {
-        "name": "Optimoitu akun käyttö"
-      },
-      "sunroof_rear_closed": {
-        "name": "Takakattoluukku"
-      },
-      "roof_cover_closed": {
-        "name": "Kattopeite"
-      },
-      "permission_is_owner": {
-        "name": "Tili on ensisijainen omistaja"
-      },
-      "permission_can_command": {
-        "name": "Tili voi lähettää komentoja"
-      },
-      "external_power_available": {
-        "name": "Ulkoinen virta käytettävissä"
-      },
-      "hood_open": {
-        "name": "Konepelti auki"
-      },
-      "trunk_open": {
-        "name": "Tavaratila auki"
-      },
-      "warning_inspection": {
-        "name": "Katsastus erääntyy"
-      },
-      "parking_brake_engaged": {
-        "name": "Seisontajarru"
-      },
-      "parking_light_left": {
-        "name": "Seisontavalo (vasen)"
-      },
-      "parking_light_right": {
-        "name": "Seisontavalo (oikea)"
-      },
-      "energy_flow_active": {
-        "name": "Energiavirta"
-      },
-      "battery_care_mode_active": {
-        "name": "Akkusuojatila"
-      },
-      "bonnet_locked": {
-        "name": "Konepelti lukittu"
-      },
-      "closures_secured": {
-        "name": "Kaikki aukot suojattu"
-      },
-      "service_hatch_open": {
-        "name": "Huoltoluukku auki"
-      },
-      "spoiler_open": {
-        "name": "Takasiipi ojennettuna"
-      },
-      "oil_dipstick_active": {
-        "name": "Öljyn mittatikku aktiivinen"
-      },
-      "fuel_level_estimated": {
-        "name": "Polttoainetaso arvioitu"
-      },
-      "climatisation_at_unlock": {
-        "name": "Ilmastointi avattaessa"
-      },
-      "mirror_heating_enabled": {
-        "name": "Peililämmitys"
-      },
-      "climate_zone_front_left_enabled": {
-        "name": "Ilmastointivyöhyke vasen etu"
-      },
-      "climate_zone_front_right_enabled": {
-        "name": "Ilmastointivyöhyke oikea etu"
-      },
-      "mirror_heating_active": {
-        "name": "Peililämmitys aktiivinen"
-      },
-      "climate_zone_active_front_left": {
-        "name": "Ilmastointivyöhyke vasen etu aktiivinen"
-      },
-      "climate_zone_active_front_right": {
-        "name": "Ilmastointivyöhyke oikea etu aktiivinen"
-      },
-      "climate_zone_active_rear_left": {
-        "name": "Ilmastointivyöhyke vasen taka aktiivinen"
-      },
-      "climate_zone_active_rear_right": {
-        "name": "Ilmastointivyöhyke oikea taka aktiivinen"
-      },
-      "abrp_data_changed": {
-        "name": "ABRP-tiedot muuttuivat"
-      },
-      "climatisation_without_hv_power": {
-        "name": "Ilmastointi ilman ulkoista virtaa"
-      },
-      "door_front_left": {
-        "name": "Ovi edessä vasemmalla"
-      },
-      "door_front_right": {
-        "name": "Ovi edessä oikealla"
-      },
-      "door_rear_left": {
-        "name": "Ovi takana vasemmalla"
-      },
-      "door_rear_right": {
-        "name": "Ovi takana oikealla"
-      },
-      "door_trunk": {
-        "name": "Tavaratila"
-      },
-      "door_bonnet": {
-        "name": "Konepelti"
-      },
-      "light_left": {
-        "name": "Valo vasen"
-      },
-      "light_right": {
-        "name": "Valo oikea"
-      },
-      "window_front_left": {
-        "name": "Ikkuna edessä vasemmalla"
-      },
-      "window_front_right": {
-        "name": "Ikkuna edessä oikealla"
-      },
-      "window_rear_left": {
-        "name": "Ikkuna takana vasemmalla"
-      },
-      "window_rear_right": {
-        "name": "Ikkuna takana oikealla"
-      },
       "climate_zone_front_left": {
         "name": "Ilmastointivyöhyke vasen etu"
       },
@@ -1991,32 +482,8 @@
       "climate_without_external_power": {
         "name": "Ilmastointi ilman ulkoista virtaa"
       },
-      "connection_active": {
-        "name": "Yhteys aktiivinen"
-      },
-      "daily_power_budget_warning": {
-        "name": "Päivittäisen tehobudjetin varoitus"
-      },
-      "insufficient_battery_level_warning": {
-        "name": "Riittämättömän akkutason varoitus"
-      },
-      "mandatory_consent_given": {
-        "name": "Pakollinen suostumus annettu"
-      },
-      "marketing_consent_given": {
-        "name": "Markkinointisuostumus annettu"
-      },
-      "workshop_mode": {
-        "name": "Korjaamotila"
-      },
       "data_source": {
         "name": "Lähde: {source}"
-      },
-      "data_stale": {
-        "name": "Tiedot vanhentuneet"
-      },
-      "connect_contract_active": {
-        "name": "Connect-sopimus aktiivinen"
       },
       "charging_location_1_active": {
         "name": "Latauspaikka 1 aktiivinen"
@@ -2107,20 +574,11 @@
       },
       "charging_location_5_timer_3_enabled": {
         "name": "Latauspaikka 5 ajastin 3 käytössä"
-      },
-      "trailer_connected": {
-        "name": "Peräkärry kytketty"
       }
     },
     "switch": {
       "charging_switch": {
         "name": "Lataus"
-      },
-      "ventilation_switch": {
-        "name": "Sisätilan tuuletus"
-      },
-      "aux_heating_switch": {
-        "name": "Lisälämmitin"
       },
       "departure_timer_1_switch": {
         "name": "Lähtöajastin 1"
@@ -2134,12 +592,6 @@
       "battery_care_switch": {
         "name": "Akun hoito"
       },
-      "camping_switch": {
-        "name": "Leiritila"
-      },
-      "auto_unlock_plug_switch": {
-        "name": "Avaa latauspistoke automaattisesti"
-      },
       "climate_at_unlock_switch": {
         "name": "Ilmastointi avattaessa"
       },
@@ -2151,9 +603,6 @@
       },
       "climate_zone_front_right_switch": {
         "name": "Ilmastointivyöhyke oikea etu"
-      },
-      "active_ventilation_switch": {
-        "name": "Aktiivinen tuuletus"
       },
       "companion_read_charge_detail": {
         "name": "Lue lataustiedot"
@@ -2181,32 +630,8 @@
       }
     },
     "number": {
-      "target_soc_number": {
-        "name": "Lataustavoite"
-      },
-      "climate_temp_number": {
-        "name": "Haluttu lämpötila"
-      },
       "target_soc": {
         "name": "Lataustavoite"
-      },
-      "target_temperature": {
-        "name": "Haluttu lämpötila"
-      },
-      "min_soc": {
-        "name": "Vähimmäisvaraus (hybridi)"
-      },
-      "max_charge_current": {
-        "name": "Suurin latausvirta"
-      },
-      "auxheat_duration": {
-        "name": "Lisälämmittimen kesto"
-      },
-      "auxheat_target_temp": {
-        "name": "Lisälämmittimen tavoitelämpötila"
-      },
-      "battery_care_target": {
-        "name": "Akun hoidon tavoite"
       },
       "scan_interval": {
         "name": "Kyselyväli"
@@ -2255,26 +680,6 @@
         "name": "Sijainti"
       }
     },
-    "select": {
-      "charge_mode_select": {
-        "name": "Lataustapa",
-        "state": {
-          "manual": "Manuaalinen",
-          "timer": "Ajastin",
-          "preferred_charging_times": "Ensisijaiset latausajat",
-          "only_own_current": "Vain oma sähkö",
-          "immediate_discharging": "Pura nyt",
-          "timer_charging_climatization": "Ajastettu lataus ilmastoinnilla"
-        }
-      },
-      "companion_climate_start_mode": {
-        "name": "Haluttu ilmastoinnin käynnistystila",
-        "state": {
-          "air_conditioning": "Ilmastointi",
-          "window_heating": "Vain ikkunalämmitys"
-        }
-      }
-    },
     "time": {
       "departure_timer_1_time_set": {
         "name": "Lähtöajastin 1 — aika"
@@ -2286,48 +691,9 @@
         "name": "Lähtöajastin 3 — aika"
       }
     },
-    "image": {
-      "render_icon": {
-        "name": "3/4-näkymä (ikoni)"
-      },
-      "render_small": {
-        "name": "3/4-näkymä (pieni)"
-      },
-      "render_medium": {
-        "name": "3/4-näkymä (keskikoko)"
-      },
-      "render_side_sm": {
-        "name": "Sivunäkymä (pieni)"
-      },
-      "render_side_lg": {
-        "name": "Sivunäkymä (suuri)"
-      },
-      "render_angle_hd": {
-        "name": "3/4-näkymä (HD)"
-      },
-      "render_angle_lg": {
-        "name": "3/4-näkymä (suuri)"
-      },
-      "vehicle_render": {
-        "name": "Ajoneuvon kuva"
-      }
-    },
     "lock": {
       "door_lock": {
         "name": "Keskuslukitus"
-      }
-    },
-    "update": {
-      "software_update": {
-        "name": "Ohjelmistopäivitys"
-      }
-    },
-    "calendar": {
-      "charging_schedule": {
-        "name": "Latausaikataulu"
-      },
-      "service": {
-        "name": "Huoltoaikataulu"
       }
     }
   },
@@ -2335,26 +701,12 @@
     "error_reporter_findings": {
       "title": "Virheraportoija — {count} tuoretta virhettä merkillä {brand}",
       "description": "Virheraportoija tallensi **{count}** tuoretta integraatiovirhettä merkille {brand}.\n\nNiiden raportointi auttaa meitä löytämään virheitä, jotka näkyvät vain tietyillä ajoneuvoilla tai laiteohjelmistoversioilla.\n\n**1-klikkauksen raportti:**\n📤 Napsauta alla **Lue lisää** avataksesi valmiiksi täytetyn GitHub-issuen.\n\n**Facebookia / foorumia varten:** avaa Asetukset → Laitteet → MyCupra Connect → Diagnostiikka → Lataa — raportti sisältyy, VIN-numerot ja tunnisteet peitettynä.\n\n_Yksityisyys: VIN-numerot peitetty, Bearer/JWT/UUID/sähköpostitunnisteet poistettu viesteistä ja jäljityksistä. Kirjautumistietoja ei sisälly._"
-    },
-    "stale_data": {
-      "title": "{car}: ajoneuvon tiedot eivät ole päivittyneet {age} tuntiin",
-      "description": "Auton viimeksi raportoimat tiedot kerättiin noin **{age} tuntia sitten**, vaikka integraatio hakee tietoja edelleen onnistuneesti. Tämä ikä on arvon `{field}` keruuhetki (lähde: {source}). Tähän voi olla kaksi syytä: auto voi yksinkertaisesti olla pysäköitynä ja lepotilassa (normaalia — ei tarvitse tehdä mitään), tai lähde, josta sitä luetaan, ei enää toimita tuoreita lukemia.\n\nNäkemäsi arvot ovat viimeksi tunnetut, eivät nykyiset.\n\nTarkista puhelimesta, näyttääkö sovellus itse ajantasaisia arvoja.\n\nTämä varoitus poistuu automaattisesti heti, kun tuoreempi lukema saapuu."
     }
   },
   "services": {
-    "unlock_trunk": {
-      "name": "Avaa takaluukku (Porsche, kokeellinen)",
-      "description": "Avaa vain valitun Porschen takaluukun — ovet pysyvät lukittuina. Vain Porsche; muut merkit hylkäävät kutsun. Vaatii S-PIN-koodin. Kokeellinen: johdettu My Porsche -sovelluksesta eikä vielä varmistettu oikealla autolla.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "Ajoneuvon VIN."
-        }
-      }
-    },
     "start_climate_control": {
-      "name": "Käynnistä ilmastoinnin ohjaus (laaja)",
-      "description": "Käynnistää esilämmityksen/-jäähdytyksen yksittäisillä istuinlämmittimillä, lasinlämmityksellä, ilmastointitilalla ja avaustoiminnalla. Koskee vain Audia ja VW EU:ta (CARIAD BFF). Muut merkit putoavat perus-`start_climatisation`-palveluun. Kaikki hyötykuorman kentät paitsi `device_id` ovat valinnaisia - pois jätetyt kentät säilyttävät merkin oletusarvon.",
+      "name": "Käynnistä ilmastointi lämpötilalla",
+      "description": "Käynnistää esi-ilmastoinnin, halutessa tavoitelämpötilalla.",
       "fields": {
         "device_id": {
           "name": "Ajoneuvo",
@@ -2363,56 +715,6 @@
         "temp_c": {
           "name": "Tavoitelämpötila (C)",
           "description": "Sisätilan tavoitelämpötila celsiusasteina (15–30, askel 0,5)."
-        },
-        "glass_heating": {
-          "name": "Lasinlämmitys",
-          "description": "Ota tuulilasin ja takaikkunan lämmitys käyttöön sisätilan esilämmityksen/-jäähdytyksen ohella."
-        },
-        "seat_fl": {
-          "name": "Vasemman etuistuimen lämmitys",
-          "description": "Ota istuinlämmitys käyttöön vasemmalla etuistuimella."
-        },
-        "seat_fr": {
-          "name": "Oikean etuistuimen lämmitys",
-          "description": "Ota istuinlämmitys käyttöön oikealla etuistuimella."
-        },
-        "seat_rl": {
-          "name": "Vasemman takaistuimen lämmitys",
-          "description": "Ota istuinlämmitys käyttöön vasemmalla takaistuimella."
-        },
-        "seat_rr": {
-          "name": "Oikean takaistuimen lämmitys",
-          "description": "Ota istuinlämmitys käyttöön oikealla takaistuimella."
-        },
-        "climatisation_at_unlock": {
-          "name": "Jatka ilmastointia avattaessa",
-          "description": "Pidä esilämmitys/-jäähdytys käynnissä ajoneuvon avaamisen jälkeen."
-        },
-        "climatisation_mode": {
-          "name": "Ilmastointitila",
-          "description": "Comfort (täysi teho) tai economy (alennettu teho, pidempi kesto)."
-        }
-      }
-    },
-    "update_charging_settings": {
-      "name": "Päivitä latausasetukset (SEAT/CUPRA)",
-      "description": "Päivittää SEAT/CUPRA-lataussuunnitelman yhdellä kutsulla. Asettaa minkä tahansa yhdistelmän tavoitevarauksesta, suurimmasta AC-latausvirrasta ja automaattinen-avaus-ladattaessa-lipusta. Muut merkit hylätään koordinaattorin lähetystasolla.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "Päivitettävän ajoneuvon VIN."
-        },
-        "target_soc": {
-          "name": "Tavoitevaraus (%)",
-          "description": "Tavoitevaraus 20–100 prosentin välillä."
-        },
-        "max_charge_current": {
-          "name": "Suurin AC-latausvirta",
-          "description": "Taustajärjestelmän enum, maximum tai reduced."
-        },
-        "auto_unlock_charge": {
-          "name": "Avaa pistoke automaattisesti täyteen ladattaessa",
-          "description": "Kun tosi, liitin avautuu itse latauksen valmistuttua."
         }
       }
     },
@@ -2427,104 +729,6 @@
         "action": {
           "name": "Toiminto",
           "description": "Mikä toiminto lähetetään."
-        }
-      }
-    },
-    "open_app": {
-      "description": "Lähettää `mycupra_connect_open_app`-tapahtuman HA:n tapahtumaväylälle hyötykuormakentillä `vin`, `brand`, `deeplink_url` ja `action`, jotta Lovelace-kortti voi avata merkin natiivin mobiilisovelluksen (myAudi, WeConnect, MyŠkoda, MySEAT, MyCUPRA, My Porsche tai VW US) kutsuvalla laitteella. Integraatio ei voi itse avata URL-osoitteita puhelimessa; hallintapaneelin kortti vastaa navigoinnista `window.location.href = deeplink_url` iOS:ssä / Androidissa.",
-      "fields": {
-        "action": {
-          "description": "Valinnainen polkuosa, joka liitetään syvälinkkiin, jotta merkin sovellus ohjautuu suoraan tiettyyn osioon. Oletus `open` avaa sovelluksen aloitusnäytölle.",
-          "name": "Sovellustoiminto"
-        },
-        "vin": {
-          "description": "Sen ajoneuvon VIN, jonka merkkisovellus tulisi avata.",
-          "name": "VIN"
-        }
-      },
-      "name": "Avaa natiivi merkkisovellus (syvälinkki)"
-    },
-    "abrp_send": {
-      "name": "Lähetä telemetria ABRP:lle",
-      "description": "Rakentaa ja lähettää ajoneuvon nykyisen telemetrian A Better Routeplannerille.",
-      "fields": {
-        "device_id": {
-          "name": "Ajoneuvo",
-          "description": "Ladattava ajoneuvo (tai käytä VIN:iä)."
-        },
-        "vin": {
-          "name": "VIN",
-          "description": "Ajoneuvon VIN (vaihtoehto laitteelle)."
-        },
-        "api_key": {
-          "name": "api_key-ohitus",
-          "description": "Valinnainen. Ohittaa tallennetun kehittäjäavaimen. Ei koskaan lokiin."
-        },
-        "token": {
-          "name": "tunnisteen ohitus",
-          "description": "Valinnainen. Ohittaa tallennetun ajoneuvokohtaisen tunnisteen. Ei koskaan lokiin."
-        }
-      }
-    },
-    "set_location_target_soc": {
-      "name": "Aseta sijaintikohtainen lataustavoite",
-      "description": "Asettaa tietyn latausprofiilin lataustavoitteen (Škoda, sijaintikohtainen).",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "Ajoneuvon VIN."
-        },
-        "profile_id": {
-          "name": "Profiilin ID",
-          "description": "Latausprofiilin ID (latausprofiilit-anturista)."
-        },
-        "target": {
-          "name": "Lataustavoite (%)",
-          "description": "Lataustavoite 20–100 prosenttia."
-        }
-      }
-    },
-    "set_seat_heating": {
-      "name": "Aseta istuinlämmitys",
-      "description": "Kytkee istuinlämmityksen istuinkohtaisesti (Škoda). Vain annetut istuimet muuttuvat.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "Ajoneuvon VIN."
-        },
-        "front_left": {
-          "name": "Etuvasen"
-        },
-        "front_right": {
-          "name": "Etuoikea"
-        },
-        "rear_left": {
-          "name": "Takavasen"
-        },
-        "rear_right": {
-          "name": "Takaoikea"
-        }
-      }
-    },
-    "ask_assistant": {
-      "name": "Kysy Škodan tekoälyavustajalta (Laura)",
-      "description": "Lähettää vapaan tekstin kehotteen MyŠkoda-tekoälyavustaja \"Lauralle\" (vain Škoda) ja palauttaa vastauksen response_variable-muuttujassa (summary = vastausteksti, session_id jatkokysymyksiin). Vain neuvova — reittisuunnittelu + tuotekysymykset, ei ajoneuvon ohjausta.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "Tilin VIN."
-        },
-        "prompt": {
-          "name": "Kysymys / kehote",
-          "description": "Vapaa teksti avustajalle."
-        },
-        "timezone": {
-          "name": "Aikavyöhyke",
-          "description": "Valinnainen (IANA, esim. Europe/Zurich). Oletus = HA-järjestelmän aikavyöhyke."
-        },
-        "session_id": {
-          "name": "Istunnon tunnus",
-          "description": "Valinnainen. Aiemmasta vastauksesta, saman kontekstin jatkamiseen."
         }
       }
     }
@@ -2544,15 +748,6 @@
     },
     "spin_required": {
       "message": "S-PIN vaaditaan tähän toimintoon. Määritä se kohdassa Asetukset → Laitteet ja palvelut → MyCupra Connect → Määritä."
-    },
-    "feature_not_supported": {
-      "message": "Ajoneuvosi tai nykyinen API-asiakas ei tue ominaisuutta {feature}. Toimintoa ei lähetetty."
-    },
-    "wake_budget_exhausted": {
-      "message": "Päivittäinen herätysbudjetti käytetty ({count}/{budget}). 12 V:n akun suojaamiseksi lisää herätyspyyntöjä ei lähetetä ennen keskiyötä UTC."
-    },
-    "wake_cooldown_active": {
-      "message": "Herätyksen jäähtymisaika aktiivinen ({remaining_s}s jäljellä). 12 V:n akun suojaamiseksi herätykset on rajoitettu yhteen joka {cooldown_min} minuutti ajoneuvoa kohti."
     },
     "read_only_mode_active": {
       "message": "Vain luku -tila on käytössä integraation asetuksissa. Poista se käytöstä kohdassa Asetukset → Laitteet ja palvelut → MyCupra Connect → Määritä, jos haluat lähettää ajoneuvokomentoja."
@@ -2582,14 +777,8 @@
         "stop_climatisation": "Pysäytä ilmastointi",
         "start_charging": "Käynnistä lataus",
         "stop_charging": "Pysäytä lataus",
-        "flash_lights": "Vilkuta valoja",
         "start_window_heating": "Käynnistä ikkunanlämmitys",
-        "stop_window_heating": "Pysäytä ikkunanlämmitys",
-        "wake_vehicle": "Herätä ajoneuvo",
-        "start_aux_heating": "Käynnistä lisälämmitin",
-        "stop_aux_heating": "Pysäytä lisälämmitin",
-        "start_ventilation": "Käynnistä tuuletus",
-        "stop_ventilation": "Pysäytä tuuletus"
+        "stop_window_heating": "Pysäytä ikkunanlämmitys"
       }
     }
   },

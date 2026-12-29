@@ -14,7 +14,7 @@ If you just want to drop a sensor onto a card you already have:
 2. Click the **pencil** (Edit Dashboard) in the top-right corner
 3. Click **+ Add Card** → pick the card type (Entities, Glance,
    Gauge, Sensor)
-4. Search for your VAG entity by VIN (last 6 chars) or
+4. Search for your entity by VIN (last 6 chars) or
    `mycupra_connect` substring
 
 If you went via **Settings → Devices → MyCupra Connect → \[entity\] →
@@ -48,9 +48,9 @@ manually to the YAML file. Example for an Entities card:
 ```yaml
 type: entities
 entities:
-  - sensor.audi_q4_battery_soc
-  - sensor.audi_q4_range_km
-  - sensor.audi_q4_charging_state
+  - sensor.tavascan_adb_battery_level
+  - sensor.tavascan_adb_electric_range
+  - sensor.tavascan_adb_charging_status
 ```
 
 ### Reason 2 — The target view doesn't exist yet
@@ -75,60 +75,20 @@ quick-workflow. Workaround:
 
 ---
 
-## 🫧 Ready-made Bubble Card templates (recommended starter)
-
-If you want the **fastest path to a beautiful MyCupra Connect dashboard**
-without writing YAML from scratch, install
-[**Bubble Card**](https://github.com/Clooos/Bubble-Card) via HACS
-and drop in our pre-built templates:
-
-📁 [`docs/lovelace/bubble-card/`](lovelace/bubble-card/)
-
-What's in the folder:
-
-| File | Purpose |
-|------|---------|
-| `README.md` | Setup guide + multi-vehicle instructions |
-| `01-vehicle-button-stack.yaml` | Horizontal vehicle selector at top |
-| `02-vehicle-popup.yaml` | Main pop-up: battery / range / charging / climate / lock |
-| `03-charging-controls.yaml` | Detailed charging settings + target SoC |
-| `04-climate-controls.yaml` | Climate, defrost, departure timers |
-| `05-door-status.yaml` | Lock state, per-door + trunk + hood + alarm |
-| `99-full-dashboard.yaml` | Complete single-vehicle dashboard combining all of the above |
-
-**Quick start (under 5 minutes):**
-
-1. Install Bubble Card (HACS → Frontend → "Bubble Card")
-2. Open [`99-full-dashboard.yaml`](lovelace/bubble-card/99-full-dashboard.yaml)
-3. Copy → paste into your dashboard's Raw configuration editor
-4. Search-replace `audi_q4` with your vehicle's entity prefix
-5. Done
-
-Bubble Card gives you the glass-morphism / gradient aesthetic shown
-in the upstream [card gallery](https://github.com/Clooos/Bubble-Card#screenshots).
-Our templates configure all buttons, pop-ups and quick-actions
-that match how MyCupra Connect exposes vehicle state.
-
----
-
 ## 🧱 Other 3rd-party cards that work with MyCupra Connect
 
-The integration exposes `extra_state_attributes.image_url` on the
-device-tracker + image entities, so generic vehicle cards pick it
-up automatically:
+Generic cards work with the entities, for example:
 
 - **[Ultra-Vehicle-Card](https://github.com/WJDDesigns/Ultra-Vehicle-Card)** —
   full-featured visual dashboard card
 - **[vehicle-info-card](https://github.com/ngocjohn/vehicle-info-card)** —
-  Mercedes-MBUX-style layout (works with VAG entities too)
+  Mercedes-MBUX-style layout
 - **[Mushroom](https://github.com/piitaya/lovelace-mushroom)** —
   template cards for compact mobile-friendly tiles
 - **[card-mod](https://github.com/thomasloven/lovelace-card-mod)** —
   style any other card with custom CSS
 - **[button-card](https://github.com/custom-cards/button-card)** —
-  custom action buttons (Lock, Unlock, Start Climate)
-
-Examples in [`docs/lovelace-example.yaml`](lovelace-example.yaml).
+  custom action buttons (for example Start Climate)
 
 ---
 
@@ -137,20 +97,18 @@ Examples in [`docs/lovelace-example.yaml`](lovelace-example.yaml).
 MyCupra Connect entity-IDs follow the pattern:
 
 ```
-<platform>.<vehicle_model_or_vin>_<field>
+<platform>.<car>_adb_<entity name>
 ```
 
-Examples (for a vehicle named "Q4 e-tron"):
+Examples (for a vehicle named "Tavascan"):
 
 ```
-sensor.q4_e_tron_battery_soc
-sensor.q4_e_tron_range_km
-sensor.q4_e_tron_charging_state
-binary_sensor.q4_e_tron_doors_locked
-device_tracker.q4_e_tron
-image.q4_e_tron
-button.q4_e_tron_start_climatisation
-lock.q4_e_tron_central_locking
+sensor.tavascan_adb_battery_level
+sensor.tavascan_adb_electric_range
+sensor.tavascan_adb_charging_status
+binary_sensor.tavascan_adb_doors_locked
+device_tracker.tavascan_adb_location
+climate.tavascan_adb_climate_control
 ```
 
 **Quickest way to discover them:**
@@ -158,35 +116,6 @@ lock.q4_e_tron_central_locking
 1. *Developer Tools → States* (left sidebar bottom)
 2. Filter: `mycupra_connect` (or your model name / VIN-last-6)
 3. Copy the `entity_id` column
-
----
-
-## 📦 Per-version feature highlights (what's available where)
-
-| HA Entity | Since | Brands |
-|---|---|---|
-| `binary_sensor.doors_locked` | v1.0.0 | All 6 |
-| `binary_sensor.ignition_on` | v2.2.0 | Skoda |
-| `binary_sensor.daily_power_budget_available` | v2.2.0 | VW EU + Audi |
-| `binary_sensor.subscription_active` | v2.2.0 | SEAT/CUPRA + VW EU + Audi |
-| `binary_sensor.vehicle_at_saved_location` | v2.2.0 | Skoda |
-| `binary_sensor.battery_protection_limit_on` | v2.2.1 | Skoda |
-| `sensor.subscription_expiry_at` | v2.2.0 | SEAT/CUPRA + VW EU + Audi |
-| `sensor.subscription_days_remaining` | v2.2.0 | SEAT/CUPRA + VW EU + Audi |
-| `sensor.car_type` | v2.2.1 | **all 6 brands** (derived cross-brand) |
-| `sensor.primary_engine_type` | v2.2.0–v2.2.1 | All 4 Cariad + CUPRA/SEAT |
-| `sensor.secondary_engine_type` | v2.2.0–v2.2.1 | Skoda + CUPRA/SEAT + VW EU + Audi |
-| `sensor.electric_range_km` | v1.10.0 + v2.2.1 (Porsche) | 5 brands |
-| `sensor.combustion_range_km` | v1.10.0 + v2.2.1 (Porsche) | 5 brands |
-| `sensor.battery_temp_max` | v2.2.0 | VW EU + Audi |
-| `sensor.steering_wheel_position` | v2.2.0 | Skoda |
-| `sensor.climate_timer_enabled_count` | v2.2.0 + v2.2.2 (VW EU/Audi) | Skoda + VW EU + Audi |
-| `sensor.departure_timer_enabled_count` | v2.2.0 | VW EU + Audi |
-
-Many entities are **phantom-protected** — they only appear if your
-specific vehicle's backend actually publishes that field. If you
-don't see one of the diagnostic sensors above, it usually means
-your model / firmware doesn't ship that data.
 
 ---
 
@@ -200,4 +129,4 @@ your model / firmware doesn't ship that data.
 
 ---
 
-*Last updated: 2026-05-17 (v2.2.1 + v2.2.2 in-flight)*
+*Last updated: 2026-12-29*

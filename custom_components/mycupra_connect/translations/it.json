@@ -61,61 +61,19 @@
         "title": "MyCupra Connect — Impostazioni",
         "data": {
           "scan_interval": "Intervallo di aggiornamento",
-          "battery_nominal_kwh": "Capacità nominale della batteria (kWh, per lo stato di salute)",
           "stale_threshold_hours": "Dati obsoleti dopo (ore)",
-          "enable_reverse_geocoding": "Geocodifica inversa (indirizzo di parcheggio)",
           "read_only_mode": "Modalità sola lettura",
           "companion_wake_sleep": "Companion: accendi lo schermo per l'interrogazione, poi rimettilo in stop",
           "companion_close_app": "Companion: chiudi l'app auto dopo ogni lettura",
           "hide_empty_entities": "Nascondi le entità senza dati",
-          "link_obd_source": "Collega un'auto a una fonte OBD locale (DrivePulse)",
-          "remove_obd_source": "Rimuovi tutti i collegamenti alle fonti OBD locali",
-          "abrp_enable": "Abilita l'invio di telemetria ad ABRP",
-          "abrp_api_key": "ABRP api_key (chiave sviluppatore)",
-          "abrp_user_token": "Token ABRP (per veicolo)",
-          "auto_utility_meters": "Crea automaticamente contatori mensili (energia caricata, chilometraggio)",
-          "spritmonitor_setup": "Configura il registro delle ricariche su Spritmonitor.de",
           "companion_pair": "Accoppia il telefono di appoggio con l'add-on"
         },
         "data_description": {
-          "stale_threshold_hours": "Quanto può invecchiare l'orario di rilevazione del veicolo prima che si attivino \"Dati obsoleti\" e lo stato del portale \"Obsoleto\". Predefinito 24 ore, da 1 a 168. Mai meno di 8 intervalli di aggiornamento. La riparazione per dati obsoleti mantiene un proprio minimo di 72 ore, quindi un valore più basso non la anticipa.",
+          "stale_threshold_hours": "Per quanto tempo un valore di una lettura precedente può essere mantenuto prima di essere contrassegnato come obsoleto (attributo carried_stale). Predefinito 24 ore, intervallo da 1 a 168. Non scende mai sotto gli 8 intervalli di aggiornamento.",
           "scan_interval": "Con quale frequenza viene letta l'app (minuti, 5–240).",
-          "enable_reverse_geocoding": "Invia le coordinate GPS del parcheggio a OpenStreetMap Nominatim per risolvere via/città. Disattivato per impostazione predefinita per motivi di privacy.",
           "read_only_mode": "Quando abilitata, vengono creati solo i sensori di stato — nessun interruttore, pulsante, blocco, clima o cursore che invii comandi. Utile se vuoi la telemetria del veicolo senza alcun rischio di attivazione accidentale. Ricarica l'integrazione dopo aver modificato l'impostazione.",
           "companion_wake_sleep": "Solo Companion (ADB). Accende lo schermo del telefono prima di ogni interrogazione e lo rimette in stop subito dopo, così un telefono bloccato o in stop mostra l'app durante la lettura senza tenere il display sempre acceso. Disattivato per impostazione predefinita. Ricarica dopo aver modificato l'impostazione.",
-          "companion_close_app": "Solo Companion (ADB). Forza l'arresto (chiude) dell'app auto dopo ogni lettura, così la lettura successiva la riavvia da zero invece di leggere una schermata rimasta in cache. Utile sui dispositivi dove l'app congela i valori tra una lettura e l'altra. Disattivato per impostazione predefinita — un riavvio a freddo è più lento. Ricarica dopo la modifica.",
-          "abrp_enable": "Invia telemetria in tempo reale ad A Better Routeplanner. Richiede sia una api_key sia un token per veicolo qui sotto. Disattivato = nessuna chiamata in uscita.",
-          "abrp_api_key": "Una chiave sviluppatore/partner che registri presso iternio (non ne forniamo una). Identifica l'integrazione. Mai registrata nei log.",
-          "abrp_user_token": "Il token 'Generic' dell'app ABRP: Impostazioni -> la tua auto -> Live Data. Mai registrato nei log.",
-          "auto_utility_meters": "Disattivato per impostazione predefinita. Quando è attivo, l'integrazione crea gli helper utility_meter di Home Assistant che sommano l'energia caricata e il chilometraggio per mese solare, uno per veicolo. L'interruttore compare solo quando esiste già un sensore di origine compatibile. Sono helper permanenti: disattivandolo di nuovo si smette di crearne di nuovi ma non si eliminano quelli già creati — rimuovili in Impostazioni → Dispositivi e servizi → Helper.",
-          "spritmonitor_setup": "Registra ogni sessione di ricarica conclusa come voce nel registro del tuo veicolo su Spritmonitor.de. Non viene inviato nulla finché nei passaggi successivi non scegli un veicolo Spritmonitor per un'auto."
-        }
-      },
-      "link_obd_source": {
-        "title": "Collega un'auto a una fonte OBD locale",
-        "description": "Collega una delle tue auto a un dispositivo OBD locale, per ora dell'integrazione DrivePulse. I suoi valori colmano soltanto le lacune (livello carburante, livello di carica, autonomia, batteria da 12 V) e possono sostituire un valore di carburante più vecchio del portale dati. Il dispositivo non conosce il tuo VIN, quindi devi scegliere tu l'auto. Se scegli l'auto sbagliata, mostrerà i valori di un'altra auto.",
-        "data": {
-          "vehicle": "Auto",
-          "obd_device": "Dispositivo OBD"
-        }
-      },
-      "spritmonitor": {
-        "title": "Registro delle ricariche su Spritmonitor.de",
-        "description": "Inserisci un token API di Spritmonitor.de (Change password → API Access Tokens → Create new token). Lascia vuoto per interrompere l'invio per tutte le auto.\n\nInviato per ogni sessione di ricarica conclusa: data, chilometraggio, energia in kWh, livello di carica alla fine, durata della ricarica e AC/DC. Nessuna posizione e nessun VIN.",
-        "data": {
-          "spritmonitor_token": "Token API"
-        }
-      },
-      "spritmonitor_vehicle": {
-        "title": "Registro delle ricariche su Spritmonitor.de: veicolo",
-        "description": "Scegli un'auto e il veicolo Spritmonitor in cui vengono registrate le sue ricariche. L'invio inizia con la prossima ricarica; quelle precedenti non vengono inviate. Per un'altra auto, riapri questo passaggio.",
-        "data": {
-          "vehicle": "Auto",
-          "spritmonitor_send": "Invia le ricariche di questa auto",
-          "spritmonitor_vehicle": "Veicolo Spritmonitor"
-        },
-        "data_description": {
-          "spritmonitor_vehicle": "Sono elencati solo i veicoli con un serbatoio elettrico. Imposta la capacità della batteria del veicolo su Spritmonitor.de (Edit vehicle → Battery capacity), altrimenti le ricariche vengono salvate senza livello di carica."
+          "companion_close_app": "Solo Companion (ADB). Forza l'arresto (chiude) dell'app auto dopo ogni lettura, così la lettura successiva la riavvia da zero invece di leggere una schermata rimasta in cache. Utile sui dispositivi dove l'app congela i valori tra una lettura e l'altra. Disattivato per impostazione predefinita — un riavvio a freddo è più lento. Ricarica dopo la modifica."
         }
       },
       "companion_pair": {
@@ -128,13 +86,6 @@
       }
     },
     "error": {
-      "no_obd_source": "Non è stato trovato nessun dispositivo dell'integrazione DrivePulse. Configura prima DrivePulse, poi riprova.",
-      "obd_device_in_use": "Questo dispositivo è già collegato a un'altra auto. Rimuovi prima quel collegamento o scegli un altro dispositivo.",
-      "abrp_credentials_required": "Per abilitare ABRP devi inserire sia la api_key sia il token per veicolo.",
-      "spritmonitor_token_refused": "Spritmonitor.de non ha accettato questo token API.",
-      "spritmonitor_app_refused": "Spritmonitor.de ha rifiutato questa versione di MyCupra Connect. Aggiorna l'integrazione.",
-      "spritmonitor_no_tank": "Il tuo account Spritmonitor.de non ha veicoli con un serbatoio elettrico. Aggiungi prima il veicolo, con il carburante Electricity.",
-      "spritmonitor_unreachable": "Impossibile raggiungere Spritmonitor.de. Riprova.",
       "companion_pair_code_invalid": "Il codice di accoppiamento deve avere esattamente sei cifre.",
       "companion_pair_address_invalid": "L'indirizzo di accoppiamento deve essere un indirizzo IPv4 con porta, per esempio 192.168.1.9:37215.",
       "companion_pair_failed": "Accoppiamento non riuscito. Assicurati che la schermata di accoppiamento del telefono sia aperta con un nuovo codice, che non ci sia già un telefono collegato e che l'add-on ADB Bridge sia aggiornato. Il sensore di stato dell'add-on mostra altri dettagli."
@@ -157,9 +108,6 @@
       "combustion_range_km": {
         "name": "Autonomia carburante"
       },
-      "total_range_km": {
-        "name": "Autonomia totale"
-      },
       "odometer_km": {
         "name": "Contachilometri"
       },
@@ -173,28 +121,6 @@
           "disconnected": "Scollegato"
         }
       },
-      "portal_health": {
-        "name": "Stato del feed del portale",
-        "state": {
-          "ok": "Attivo",
-          "waiting_for_portal_data": "In attesa dei dati del portale",
-          "empty_snapshots": "Snapshot vuoti",
-          "delivery_not_ready": "Consegna non pronta",
-          "portal_error": "Errore del portale",
-          "stale": "Obsoleto"
-        }
-      },
-      "minutes_since_last_snapshot": {
-        "name": "Minuti dall'ultimo snapshot"
-      },
-      "historical_export_state": {
-        "name": "Esportazione storica",
-        "state": {
-          "pending": "Richiesta — in preparazione",
-          "done": "Consegnato",
-          "timed_out": "Tempo scaduto"
-        }
-      },
       "target_soc": {
         "name": "Obiettivo di ricarica"
       },
@@ -204,20 +130,8 @@
       "charging_rate_kmh": {
         "name": "Velocità di ricarica"
       },
-      "charge_complete_eta": {
-        "name": "Ricarica completata entro"
-      },
-      "charging_type": {
-        "name": "Tipo di ricarica"
-      },
       "climatisation_state": {
         "name": "Climatizzazione"
-      },
-      "auxiliary_heating_status": {
-        "name": "Stato riscaldamento ausiliario"
-      },
-      "auxiliary_heating_remaining_min": {
-        "name": "Riscaldamento ausiliario, tempo rimanente"
       },
       "target_temperature": {
         "name": "Temperatura obiettivo"
@@ -228,134 +142,14 @@
       "service_km": {
         "name": "Prossimo tagliando"
       },
-      "service_due_at": {
-        "name": "Data del tagliando"
-      },
       "service_due_in_days": {
         "name": "Tagliando tra"
       },
       "oil_service_km": {
         "name": "Prossimo cambio olio"
       },
-      "oil_service_at": {
-        "name": "Data cambio olio"
-      },
       "oil_service_due_in_days": {
         "name": "Cambio olio tra"
-      },
-      "lights_count": {
-        "name": "Luci accese (numero)"
-      },
-      "max_charge_current_a": {
-        "name": "Corrente di ricarica max."
-      },
-      "vehicle_state": {
-        "name": "Stato veicolo"
-      },
-      "connection_state": {
-        "name": "Stato connessione"
-      },
-      "parking_address": {
-        "name": "Parcheggiato in"
-      },
-      "parking_city": {
-        "name": "Parcheggiato a"
-      },
-      "battery_temp": {
-        "name": "Temperatura batteria"
-      },
-      "voltage_12v": {
-        "name": "Batteria 12V"
-      },
-      "battery_12v_soc_pct": {
-        "name": "Carica batteria 12 V"
-      },
-      "battery_12v_temperature_c": {
-        "name": "Temperatura batteria 12 V"
-      },
-      "battery_12v_health_pct": {
-        "name": "Salute batteria 12 V"
-      },
-      "battery_12v_current_a": {
-        "name": "Corrente batteria 12 V"
-      },
-      "battery_12v_resistance_mohm": {
-        "name": "Resistenza interna batteria 12 V"
-      },
-      "battery_12v_resistance_reference_mohm": {
-        "name": "Resistenza interna di riferimento batteria 12 V"
-      },
-      "battery_12v_power_health_pct": {
-        "name": "Salute di potenza batteria 12 V"
-      },
-      "battery_12v_taught_capacity_ah": {
-        "name": "Capacità appresa batteria 12 V"
-      },
-      "outside_humidity_pct": {
-        "name": "Umidità esterna"
-      },
-      "outside_dew_point_c": {
-        "name": "Punto di rugiada esterno"
-      },
-      "hv_cell_voltage_max_mv": {
-        "name": "Tensione cella (max)"
-      },
-      "hv_cell_voltage_min_mv": {
-        "name": "Tensione cella (min)"
-      },
-      "hv_battery_coolant_return_temp_c": {
-        "name": "Temperatura ritorno refrigerante batteria"
-      },
-      "hv_battery_capacity_ah": {
-        "name": "Capacità batteria"
-      },
-      "hv_battery_recuperation_kwh": {
-        "name": "Energia recuperata"
-      },
-      "hv_battery_pack_voltage_v": {
-        "name": "Tensione batteria"
-      },
-      "hv_battery_current_a": {
-        "name": "Corrente batteria AT"
-      },
-      "hv_battery_consumption_kwh": {
-        "name": "Energia consumata batteria AT"
-      },
-      "hv_battery_coolant_feed_temp_c": {
-        "name": "Temperatura mandata refrigerante batteria AT"
-      },
-      "hv_coolant_temp_c": {
-        "name": "Temperatura refrigerante AT"
-      },
-      "hv_sac_temperature_c": {
-        "name": "Temperatura SAC AT"
-      },
-      "hv_coolant_pump_flow_lpm": {
-        "name": "Portata pompa refrigerante AT"
-      },
-      "climate_blower_target_v": {
-        "name": "Tensione target ventola clima"
-      },
-      "hv_battery_valve_1_state": {
-        "name": "Valvola refrigerante batteria AT 1"
-      },
-      "hv_battery_valve_2_state": {
-        "name": "Valvola refrigerante batteria AT 2"
-      },
-      "hv_cell_voltage_max_location": {
-        "name": "Posizione cella con tensione massima"
-      },
-      "hv_cell_voltage_min_location": {
-        "name": "Posizione cella con tensione minima"
-      },
-      "hv_battery_temp_max_location": {
-        "name": "Posizione sensore più caldo"
-      },
-      "hv_battery_temp_min_location": {
-        "name": "Posizione sensore più freddo"
-      },
-      "climate_heatpump_state": {
-        "name": "Climatizzazione e pompa di calore"
       },
       "last_trip_distance_km": {
         "name": "Distanza ultimo viaggio"
@@ -387,60 +181,6 @@
       "companion_long_trip_avg_electric_consumption_kwh_100km": {
         "name": "Consumo medio elettrico ultimo viaggio lungo"
       },
-      "software_version": {
-        "name": "Versione software"
-      },
-      "total_charged_energy_kwh": {
-        "name": "Energia caricata totale"
-      },
-      "last_charging_session_kwh": {
-        "name": "Energia ultima sessione di ricarica"
-      },
-      "last_charging_session_duration_min": {
-        "name": "Durata ultima sessione di ricarica"
-      },
-      "last_charging_session_start": {
-        "name": "Inizio ultima sessione di ricarica"
-      },
-      "last_charging_session_current_type": {
-        "name": "Tipo di corrente ultima sessione di ricarica"
-      },
-      "last_charging_power_curve_points": {
-        "name": "Punti curva di potenza ultima ricarica"
-      },
-      "active_charging_profile_name": {
-        "name": "Profilo di ricarica attivo"
-      },
-      "active_charging_profile_target_soc_pct": {
-        "name": "Profilo attivo — obiettivo di ricarica"
-      },
-      "next_charging_time": {
-        "name": "Prossimo orario di ricarica"
-      },
-      "eu_data_act_profile_current": {
-        "name": "Modalità di corrente dei profili di ricarica (EU Data Act)"
-      },
-      "eu_data_act_profiles": {
-        "name": "Dettagli dei profili di ricarica (EU Data Act)"
-      },
-      "eu_data_act_timer_slots": {
-        "name": "Timer e fasce di ricarica segnalati (EU Data Act)"
-      },
-      "eu_data_act_profile_soc": {
-        "name": "Profili di ricarica segnalati (EU Data Act)"
-      },
-      "charging_profiles_count": {
-        "name": "Numero profili di ricarica"
-      },
-      "battery_care_target_soc_pct": {
-        "name": "Protezione batteria — obiettivo di ricarica"
-      },
-      "driving_score": {
-        "name": "Punteggio di guida"
-      },
-      "driving_score_class": {
-        "name": "Classe punteggio di guida"
-      },
       "departure_timer_1_time": {
         "name": "Timer di partenza 1"
       },
@@ -462,9 +202,6 @@
       "last_updated_at": {
         "name": "Ultimo aggiornamento"
       },
-      "last_seen_at": {
-        "name": "Veicolo ultimo report"
-      },
       "last_vehicle_sync": {
         "name": "Ultima sincronizzazione del veicolo"
       },
@@ -478,170 +215,17 @@
       "adblue_range_km": {
         "name": "Autonomia AdBlue"
       },
-      "raw_api_fields": {
-        "name": "Campi API grezzi"
-      },
       "data_source_channel": {
         "name": "Canale sorgente dati"
       },
       "error_reporter_count": {
         "name": "Segnalatore errori"
       },
-      "requests_remaining_today": {
-        "name": "Richieste API rimanenti"
-      },
-      "license_plate": {
-        "name": "Targa"
-      },
-      "equipment_count": {
-        "name": "Numero equipaggiamenti"
-      },
-      "secondary_engine_range_km": {
-        "name": "Autonomia motore secondario"
-      },
-      "secondary_engine_type": {
-        "name": "Tipo motore secondario"
-      },
-      "secondary_engine_fuel_level_pct": {
-        "name": "Livello carburante motore secondario"
-      },
-      "subscription_expiry_at": {
-        "name": "Scadenza abbonamento"
-      },
-      "subscription_days_remaining": {
-        "name": "Giorni rimanenti abbonamento"
-      },
-      "battery_temp_max": {
-        "name": "Temperatura batteria (max)"
-      },
       "departure_timer_enabled_count": {
         "name": "Timer di partenza abilitati"
       },
-      "fuel_tank_capacity_liters": {
-        "name": "Capacità serbatoio carburante"
-      },
-      "fuel_level_liters": {
-        "name": "Livello carburante (litri)"
-      },
-      "climate_running_requests_count": {
-        "name": "Richieste clima in sospeso"
-      },
-      "active_warning_lights_count": {
-        "name": "Spie di avviso attive"
-      },
-      "last_lock_action": {
-        "name": "Ultima azione di chiusura"
-      },
-      "last_lock_action_at": {
-        "name": "Orario ultima azione di chiusura"
-      },
-      "maintenance_report_captured_at": {
-        "name": "Report manutenzione aggiornato"
-      },
-      "brake_fluid_change_due_at": {
-        "name": "Cambio liquido freni previsto"
-      },
-      "brake_pads_front_inspection_due_at": {
-        "name": "Controllo pastiglie freni anteriori previsto"
-      },
-      "brake_pads_rear_inspection_due_at": {
-        "name": "Controllo pastiglie freni posteriori previsto"
-      },
-      "preferred_workshop_name": {
-        "name": "Officina preferita"
-      },
-      "preferred_workshop_address": {
-        "name": "Indirizzo officina preferita"
-      },
-      "preferred_workshop_phone": {
-        "name": "Telefono officina preferita"
-      },
-      "primary_engine_fuel_level_pct": {
-        "name": "Livello carburante motore primario"
-      },
-      "car_type": {
-        "name": "Tipo di auto"
-      },
-      "climate_timer_enabled_count": {
-        "name": "Timer clima abilitati"
-      },
-      "primary_engine_type": {
-        "name": "Tipo motore primario"
-      },
-      "steering_wheel_position": {
-        "name": "Posizione volante"
-      },
-      "primary_engine_soc_pct": {
-        "name": "Carica batteria 12V"
-      },
-      "next_charging_timer_id": {
-        "name": "Prossimo timer (ID)"
-      },
-      "next_charging_timer_target_soc_reachable": {
-        "name": "Prossimo timer — obiettivo di ricarica raggiungibile"
-      },
-      "capabilities_count": {
-        "name": "Numero funzionalità"
-      },
-      "tire_pressure_front_left_bar": {
-        "name": "Pressione pneumatico anteriore sinistro"
-      },
-      "tire_pressure_front_right_bar": {
-        "name": "Pressione pneumatico anteriore destro"
-      },
-      "tire_pressure_rear_left_bar": {
-        "name": "Pressione pneumatico posteriore sinistro"
-      },
-      "tire_pressure_rear_right_bar": {
-        "name": "Pressione pneumatico posteriore destro"
-      },
-      "lifetime_distance_km": {
-        "name": "Distanza totale (vita del veicolo)"
-      },
-      "lifetime_avg_fuel_consumption_l_100km": {
-        "name": "Consumo medio carburante (vita del veicolo)"
-      },
-      "lifetime_avg_electric_consumption_kwh_100km": {
-        "name": "Consumo medio elettrico (vita del veicolo)"
-      },
-      "last_alarm_at": {
-        "name": "Ultimo allarme"
-      },
-      "heater_source": {
-        "name": "Sorgente riscaldamento"
-      },
-      "climate_ready_at": {
-        "name": "Clima pronto entro"
-      },
       "warning_messages": {
         "name": "Messaggi di avviso del veicolo"
-      },
-      "service_campaigns": {
-        "name": "Campagne di assistenza"
-      },
-      "adblue_level_pct": {
-        "name": "Livello AdBlue"
-      },
-      "cng_level_pct": {
-        "name": "Livello serbatoio CNG"
-      },
-      "cng_range_km": {
-        "name": "Autonomia CNG"
-      },
-      "primary_engine_range_km": {
-        "name": "Autonomia motore primario"
-      },
-      "charging_preferred_mode": {
-        "name": "Modalità di ricarica preferita"
-      },
-      "pending_action_id": {
-        "name": "ID azione in sospeso"
-      },
-      "pending_action_type": {
-        "name": "Tipo azione in sospeso"
-      },
-      "pending_action_status": {
-        "name": "Stato azione in sospeso"
       },
       "refuel_trip_distance_km": {
         "name": "Distanza dall'ultimo rifornimento"
@@ -658,260 +242,14 @@
       "refuel_trip_avg_electric_consumption_kwh_100km": {
         "name": "Consumo medio energia dall'ultimo rifornimento"
       },
-      "refuel_trip_total_fuel_consumption_l": {
-        "name": "Carburante totale dall'ultimo rifornimento"
-      },
-      "refuel_trip_total_electric_consumption_kwh": {
-        "name": "Energia totale dall'ultima ricarica"
-      },
-      "refuel_trip_recuperation_kwh": {
-        "name": "Recupero dall'ultima ricarica"
-      },
-      "refuel_trip_timestamp": {
-        "name": "Inizio ciclo di rifornimento"
-      },
-      "actual_charge_rate_kw": {
-        "name": "Velocità di ricarica effettiva"
-      },
-      "hv_battery_min_temperature_c": {
-        "name": "Temperatura batteria HV (min)"
-      },
-      "hv_battery_max_temperature_c": {
-        "name": "Temperatura batteria HV (max)"
-      },
-      "charge_max_ac_setting": {
-        "name": "Corrente AC max. (impostazione)"
-      },
-      "charge_max_ac_ampere": {
-        "name": "Corrente AC max. (erogabile)"
-      },
-      "auto_release_ac_connector_state": {
-        "name": "Stato sblocco automatico connettore"
-      },
-      "active_ventilation_state": {
-        "name": "Ventilazione attiva"
-      },
-      "active_ventilation_remaining_time_min": {
-        "name": "Ventilazione attiva rimanente"
-      },
-      "battery_support_state": {
-        "name": "Supporto batteria 12V"
-      },
       "evcc_charge_status": {
         "name": "Stato di carica evcc"
-      },
-      "connection_state_battery_power_level": {
-        "name": "Livello di carica batteria 12V"
-      },
-      "last_trip_total_fuel_consumption_l": {
-        "name": "Carburante totale ultimo viaggio"
-      },
-      "last_trip_total_electric_consumption_kwh": {
-        "name": "Energia totale ultimo viaggio"
-      },
-      "notifications_count": {
-        "name": "Numero notifiche"
-      },
-      "last_notification_subject": {
-        "name": "Oggetto ultima notifica"
-      },
-      "last_notification_severity": {
-        "name": "Gravità ultima notifica"
-      },
-      "engine_oil_temperature_c": {
-        "name": "Temperatura olio motore"
-      },
-      "engine_coolant_temperature_c": {
-        "name": "Temperatura liquido refrigerante"
-      },
-      "last_trip_reset_at": {
-        "name": "Ultimo reset viaggio"
-      },
-      "battery_temp_c": {
-        "name": "Temperatura batteria"
-      },
-      "charging_settings_pending": {
-        "name": "Impostazioni di ricarica in sospeso"
-      },
-      "charging_status_pending": {
-        "name": "Comandi di ricarica in sospeso"
-      },
-      "charging_mode_pending": {
-        "name": "Modifiche modalità di ricarica in sospeso"
-      },
-      "charging_care_pending": {
-        "name": "Modifiche protezione batteria in sospeso"
       },
       "climate_remaining_time_min": {
         "name": "Tempo clima rimanente"
       },
-      "climate_without_external_power": {
-        "name": "Clima senza alimentazione esterna"
-      },
-      "climate_zone_front_left": {
-        "name": "Zona clima anteriore sinistra"
-      },
-      "climate_zone_front_right": {
-        "name": "Zona clima anteriore destra"
-      },
-      "climate_zone_rear_left": {
-        "name": "Zona clima posteriore sinistra"
-      },
-      "climate_zone_rear_right": {
-        "name": "Zona clima posteriore destra"
-      },
-      "climatisation_settings_pending": {
-        "name": "Impostazioni clima in sospeso"
-      },
-      "climatisation_status_pending": {
-        "name": "Comandi clima in sospeso"
-      },
-      "connection_active": {
-        "name": "Connessione attiva"
-      },
-      "connection_battery_power_level": {
-        "name": "Livello di carica batteria (connessione)"
-      },
-      "daily_power_budget_warning": {
-        "name": "Avviso budget energetico giornaliero"
-      },
-      "insufficient_battery_level_warning": {
-        "name": "Avviso livello batteria insufficiente"
-      },
-      "nav_target_soc_pct": {
-        "name": "Obiettivo di ricarica navigazione"
-      },
-      "parking_map_url_dark": {
-        "name": "URL mappa parcheggio (scura)"
-      },
-      "parking_map_url_light": {
-        "name": "URL mappa parcheggio (chiara)"
-      },
-      "charge_power_limitation_reason": {
-        "name": "Motivo della limitazione della potenza di ricarica"
-      },
-      "plug_led_color": {
-        "name": "Colore LED presa"
-      },
-      "remaining_charge_time_nav_min": {
-        "name": "Tempo di ricarica navigazione"
-      },
-      "vehicle_nickname": {
-        "name": "Soprannome veicolo"
-      },
-      "lifetime_avg_speed_kmh": {
-        "name": "Velocità media (vita del veicolo)"
-      },
-      "lifetime_travel_time_min": {
-        "name": "Tempo di guida (vita del veicolo)"
-      },
-      "monthly_mileage_km": {
-        "name": "Chilometraggio mensile"
-      },
       "remaining_charge_time_min": {
         "name": "Tempo di ricarica rimanente"
-      },
-      "charging_scenario": {
-        "name": "Scenario di ricarica"
-      },
-      "immediate_charge_action_state": {
-        "name": "Azione di ricarica immediata"
-      },
-      "profile_charge_reason": {
-        "name": "Motivo della ricarica"
-      },
-      "charge_session_energy_kwh": {
-        "name": "Energia caricata"
-      },
-      "remaining_charge_time_bulk_min": {
-        "name": "Tempo rimanente all'80% (bulk)"
-      },
-      "odometer_state": {
-        "name": "Stato contachilometri"
-      },
-      "instrument_cluster_time": {
-        "name": "Orologio del veicolo"
-      },
-      "hv_battery_state": {
-        "name": "Stato batteria HV"
-      },
-      "data_error_detail": {
-        "name": "Errore dati"
-      },
-      "error_reason": {
-        "name": "Codice motivo errore"
-      },
-      "external_power_supply_state": {
-        "name": "Alimentazione esterna"
-      },
-      "charging_reason": {
-        "name": "Motivo della ricarica"
-      },
-      "charging_error_code": {
-        "name": "Codice errore ricarica"
-      },
-      "remaining_time_target_soc": {
-        "name": "Obiettivo di ricarica a tempo rimanente"
-      },
-      "charge_led_color": {
-        "name": "Colore LED presa di ricarica"
-      },
-      "charge_led_pattern": {
-        "name": "Sequenza LED presa di ricarica"
-      },
-      "last_report_id": {
-        "name": "ID report"
-      },
-      "climate_energy_consumption_kwh": {
-        "name": "Consumo energia clima"
-      },
-      "residual_energy_consumption_kwh": {
-        "name": "Consumo elettronica di bordo"
-      },
-      "battery_climatization_energy_kwh": {
-        "name": "Consumo energia climatizzazione batteria"
-      },
-      "last_trip_avg_recuperation_kwh_100km": {
-        "name": "Recupero viaggio (media)"
-      },
-      "lifetime_avg_recuperation_kwh_100km": {
-        "name": "Recupero (media, vita del veicolo)"
-      },
-      "last_trip_avg_aux_consumption_kwh_100km": {
-        "name": "Consumo ausiliari ultimo viaggio (media)"
-      },
-      "lifetime_avg_aux_consumption_kwh_100km": {
-        "name": "Consumo ausiliari (media, vita del veicolo)"
-      },
-      "lifetime_avg_gas_consumption_kg_100km": {
-        "name": "Consumo gas (media, vita del veicolo)"
-      },
-      "lifetime_range_gain_km": {
-        "name": "Autonomia guadagnata (vita del veicolo)"
-      },
-      "lifetime_zero_emission_km": {
-        "name": "Distanza a zero emissioni (vita del veicolo)"
-      },
-      "last_trip_avg_gas_consumption_kg_100km": {
-        "name": "Consumo gas ultimo viaggio (media)"
-      },
-      "last_trip_range_gain_km": {
-        "name": "Autonomia guadagnata ultimo viaggio"
-      },
-      "last_trip_zero_emission_km": {
-        "name": "Distanza a zero emissioni ultimo viaggio"
-      },
-      "charger_update_trigger": {
-        "name": "Trigger aggiornamento caricatore"
-      },
-      "report_trigger": {
-        "name": "Trigger report"
-      },
-      "portal_delivery_trigger": {
-        "name": "Trigger della consegna dati"
-      },
-      "climate_mode": {
-        "name": "Modalità clima"
       },
       "climate_start_mode": {
         "name": "Modalità di avvio climatizzazione",
@@ -920,579 +258,8 @@
           "window_heating": "Riscaldamento cristalli"
         }
       },
-      "active_target_soc": {
-        "name": "Obiettivo di ricarica attivo"
-      },
-      "charge_time_display": {
-        "name": "Dettagli tempo di ricarica"
-      },
-      "eu_data_act_cruising_ranges": {
-        "name": "Autonomie motore riportate (EU Data Act)"
-      },
-      "eu_data_act_plug_details": {
-        "name": "Dettagli delle prese di ricarica segnalati (EU Data Act)"
-      },
-      "eu_data_act_consumption_values": {
-        "name": "Valori di consumo segnalati (EU Data Act)"
-      },
-      "charging_plug1_flap_lock_state": {
-        "name": "Blocco sportello presa di ricarica 1"
-      },
-      "charging_plug1_flap_state": {
-        "name": "Sportello presa di ricarica 1"
-      },
-      "charging_plug1_infrastructure_state": {
-        "name": "Stato stazione presa di ricarica 1"
-      },
-      "charging_plug1_lock_state": {
-        "name": "Blocco spina presa di ricarica 1"
-      },
-      "flap_state": {
-        "name": "Sportello ricarica/carburante"
-      },
-      "flap_lock_state": {
-        "name": "Blocco sportello"
-      },
-      "flap_error_state": {
-        "name": "Stato errore sportello"
-      },
-      "plug_lock_state": {
-        "name": "Blocco spina di ricarica"
-      },
-      "charging_plug2_connectionstate": {
-        "name": "Connessione presa di ricarica 2"
-      },
-      "charging_plug2_flap_lock_state": {
-        "name": "Blocco sportello presa di ricarica 2"
-      },
-      "charging_plug2_flap_state": {
-        "name": "Sportello presa di ricarica 2"
-      },
-      "charging_plug2_infrastructure_state": {
-        "name": "Stato stazione presa di ricarica 2"
-      },
-      "charging_plug2_lock_state": {
-        "name": "Blocco spina presa di ricarica 2"
-      },
-      "battery_available_kwh": {
-        "name": "Energia batteria disponibile"
-      },
-      "battery_cap_kwh": {
-        "name": "Capacità batteria (energia)"
-      },
-      "battery_soh_pct": {
-        "name": "Salute batteria (State of Health)"
-      },
-      "trip_total_cost": {
-        "name": "Costo totale viaggio"
-      },
-      "trip_fuel_cost": {
-        "name": "Costo carburante viaggio"
-      },
-      "trip_electricity_cost": {
-        "name": "Costo elettricità viaggio"
-      },
-      "trip_cng_cost": {
-        "name": "Costo CNG viaggio"
-      },
-      "oil_level_pct": {
-        "name": "Livello olio (percentuale)"
-      },
-      "dataset_key": {
-        "name": "Chiave dataset"
-      },
-      "charge_mode_selection": {
-        "name": "Modalità di ricarica selezionata"
-      },
       "max_charge_current_ac": {
         "name": "Corrente di ricarica AC max."
-      },
-      "auto_unlock_charge_port": {
-        "name": "Sblocco automatico presa di ricarica"
-      },
-      "charge_bulk_threshold_pct": {
-        "name": "Soglia di ricarica rapida"
-      },
-      "charge_rate_unit": {
-        "name": "Unità velocità di ricarica"
-      },
-      "lifetime_trip_distance_km": {
-        "name": "Distanza viaggio a lungo termine"
-      },
-      "lifetime_trip_start_odometer_km": {
-        "name": "Contachilometri iniziale viaggio a lungo termine"
-      },
-      "lifetime_trip_total_electric_consumption_kwh": {
-        "name": "Consumo elettrico totale del viaggio a lungo termine"
-      },
-      "lifetime_trip_total_fuel_consumption_l": {
-        "name": "Consumo di carburante totale del viaggio a lungo termine"
-      },
-      "last_trip_start_odometer_km": {
-        "name": "Contachilometri iniziale ultimo viaggio"
-      },
-      "oil_level_liters": {
-        "name": "Livello olio (litri)"
-      },
-      "oil_level_additional_pct": {
-        "name": "Livello olio aggiuntivo"
-      },
-      "tyre_pressure_diff_fl": {
-        "name": "Scostamento pressione pneumatico anteriore sinistro"
-      },
-      "tyre_pressure_diff_fr": {
-        "name": "Scostamento pressione pneumatico anteriore destro"
-      },
-      "tyre_pressure_diff_rl": {
-        "name": "Scostamento pressione pneumatico posteriore sinistro"
-      },
-      "tyre_pressure_diff_rr": {
-        "name": "Scostamento pressione pneumatico posteriore destro"
-      },
-      "tyre_pressure_diff_spare": {
-        "name": "Scostamento pressione ruota di scorta"
-      },
-      "tyre_pressure_actual_fl": {
-        "name": "Pressione pneumatico anteriore sinistro"
-      },
-      "tyre_pressure_actual_fr": {
-        "name": "Pressione pneumatico anteriore destro"
-      },
-      "tyre_pressure_actual_rl": {
-        "name": "Pressione pneumatico posteriore sinistro (effettiva)"
-      },
-      "tyre_pressure_actual_rr": {
-        "name": "Pressione pneumatico posteriore destro (effettiva)"
-      },
-      "tyre_pressure_actual_spare": {
-        "name": "Pressione ruota di scorta (effettiva)"
-      },
-      "tyre_pressure_required_fl": {
-        "name": "Pressione pneumatico anteriore sinistro (obiettivo)"
-      },
-      "tyre_pressure_required_fr": {
-        "name": "Pressione pneumatico anteriore destro (obiettivo)"
-      },
-      "tyre_pressure_required_rl": {
-        "name": "Pressione pneumatico posteriore sinistro (obiettivo)"
-      },
-      "tyre_pressure_required_rr": {
-        "name": "Pressione pneumatico posteriore destro (obiettivo)"
-      },
-      "tyre_pressure_required_spare": {
-        "name": "Pressione ruota di scorta (obiettivo)"
-      },
-      "parking_lights_state": {
-        "name": "Luci di posizione"
-      },
-      "aux_battery_energy_pct": {
-        "name": "Livello batteria ausiliaria"
-      },
-      "aux_battery_bem_alert_at": {
-        "name": "Ora di allerta batteria ausiliaria"
-      },
-      "current_speed_kmh": {
-        "name": "Velocità"
-      },
-      "ignition_state": {
-        "name": "Accensione"
-      },
-      "brake_pressure_indication": {
-        "name": "Indicazione pressione freni"
-      },
-      "dashboard_warnings_raw": {
-        "name": "Avvisi del cruscotto (grezzi)"
-      },
-      "dashboard_warnings_last_at": {
-        "name": "Ultima registrazione delle spie"
-      },
-      "climate_error_code": {
-        "name": "Codice errore clima"
-      },
-      "window_heating_error_code": {
-        "name": "Codice errore riscaldamento vetri"
-      },
-      "lpg_range_km": {
-        "name": "Autonomia GPL"
-      },
-      "engine_status": {
-        "name": "Stato motore"
-      },
-      "trip_avg_aux_consumption_kwh": {
-        "name": "Consumo medio ausiliari"
-      },
-      "departure_charge_kwh": {
-        "name": "Carica alla partenza"
-      },
-      "tire_pressure_fl_state": {
-        "name": "Stato pneumatico anteriore sinistro"
-      },
-      "tire_pressure_fl_errorcode": {
-        "name": "Codice errore pneumatico anteriore sinistro"
-      },
-      "tire_pressure_fr_state": {
-        "name": "Stato pneumatico anteriore destro"
-      },
-      "tire_pressure_fr_errorcode": {
-        "name": "Codice errore pneumatico anteriore destro"
-      },
-      "tire_pressure_rl_state": {
-        "name": "Stato pneumatico posteriore sinistro"
-      },
-      "tire_pressure_rl_errorcode": {
-        "name": "Codice errore pneumatico posteriore sinistro"
-      },
-      "tire_pressure_rr_state": {
-        "name": "Stato pneumatico posteriore destro"
-      },
-      "tire_pressure_rr_errorcode": {
-        "name": "Codice errore pneumatico posteriore destro"
-      },
-      "next_charge_timer_start_at": {
-        "name": "Prossimo inizio ricarica"
-      },
-      "next_charge_timer_finish_at": {
-        "name": "Prossima fine ricarica"
-      },
-      "next_charge_target_reachability": {
-        "name": "Raggiungibilità obiettivo di ricarica"
-      },
-      "next_charge_timer_number": {
-        "name": "Numero prossimo timer di ricarica"
-      },
-      "ascent_slope_consumption": {
-        "name": "Consumo in pendenza (salita)"
-      },
-      "descent_slope_consumption": {
-        "name": "Consumo in pendenza (discesa)"
-      },
-      "report_type": {
-        "name": "Tipo di report"
-      },
-      "result_app": {
-        "name": "Risultato dati app"
-      },
-      "result_master": {
-        "name": "Risultato dati master"
-      },
-      "update_reason": {
-        "name": "Motivo ultimo aggiornamento"
-      },
-      "start_stop_action": {
-        "name": "Azione avvio/arresto ricarica"
-      },
-      "start_stop_modification": {
-        "name": "Modifica avvio/arresto"
-      },
-      "bidi_max_charge_level_pct": {
-        "name": "Livello massimo di carica ricarica bidirezionale"
-      },
-      "bidi_min_charge_level_pct": {
-        "name": "Livello minimo di carica ricarica bidirezionale"
-      },
-      "bidi_energy_used": {
-        "name": "Energia bidirezionale utilizzata"
-      },
-      "bidi_energy_used_threshold": {
-        "name": "Limite energia bidirezionale utilizzata"
-      },
-      "bidi_cycles": {
-        "name": "Cicli di ricarica bidirezionale"
-      },
-      "bidi_cycles_threshold": {
-        "name": "Limite cicli di ricarica bidirezionale"
-      },
-      "bidi_operating_hours": {
-        "name": "Ore di funzionamento bidirezionale"
-      },
-      "bidi_operating_hours_threshold": {
-        "name": "Limite ore di funzionamento bidirezionale"
-      },
-      "bidi_quota": {
-        "name": "Quota di ricarica bidirezionale"
-      },
-      "bidi_quota_threshold": {
-        "name": "Limite quota di ricarica bidirezionale"
-      },
-      "sunroof_position_pct": {
-        "name": "Posizione tetto apribile"
-      },
-      "spoiler_position_pct": {
-        "name": "Posizione spoiler"
-      },
-      "battery_care_score": {
-        "name": "Punteggio cura batteria"
-      },
-      "battery_care_score_threshold": {
-        "name": "Soglia punteggio cura batteria"
-      },
-      "cyclic_trip_distance_km": {
-        "name": "Distanza dall'ultimo rifornimento"
-      },
-      "cyclic_trip_avg_speed_kmh": {
-        "name": "Velocità media dall'ultimo rifornimento"
-      },
-      "cyclic_trip_duration_min": {
-        "name": "Durata dall'ultimo rifornimento"
-      },
-      "cyclic_trip_start_mileage_km": {
-        "name": "Contachilometri al rifornimento"
-      },
-      "cyclic_trip_avg_fuel_consumption_l_100km": {
-        "name": "Consumo medio carburante dall'ultimo rifornimento"
-      },
-      "cyclic_trip_avg_electric_consumption_kwh_100km": {
-        "name": "Consumo medio elettrico dall'ultimo rifornimento"
-      },
-      "cyclic_trip_avg_aux_consumption_kwh_100km": {
-        "name": "Consumo medio ausiliari dall'ultimo rifornimento"
-      },
-      "cyclic_trip_avg_gas_consumption_kg_100km": {
-        "name": "Consumo medio gas dall'ultimo rifornimento"
-      },
-      "cyclic_trip_avg_recuperation_kwh_100km": {
-        "name": "Recupero medio dall'ultimo rifornimento"
-      },
-      "cyclic_trip_range_gain_km": {
-        "name": "Autonomia guadagnata dall'ultimo rifornimento"
-      },
-      "cyclic_trip_zero_emission_km": {
-        "name": "Distanza a zero emissioni dall'ultimo rifornimento"
-      },
-      "terminal_state": {
-        "name": "Stato morsetti"
-      },
-      "terminal_15_state": {
-        "name": "Morsetto 15 (accensione)"
-      },
-      "terminal_s_state": {
-        "name": "Morsetto S (accessori)"
-      },
-      "climatisation_duration_raw": {
-        "name": "Durata climatizzazione (grezza)"
-      },
-      "battery_care_notification": {
-        "name": "Notifica cura batteria"
-      },
-      "cabin_temp": {
-        "name": "Temperatura abitacolo"
-      },
-      "charge_target_time": {
-        "name": "Orario obiettivo di ricarica"
-      },
-      "max_number_users": {
-        "name": "Numero massimo di utenti"
-      },
-      "charging_profiles_pending": {
-        "name": "Modifiche profilo di ricarica in sospeso"
-      },
-      "climatisation_timers_pending": {
-        "name": "Modifiche timer clima in sospeso"
-      },
-      "calibration_need_detected": {
-        "name": "Calibrazione batteria necessaria"
-      },
-      "calibration_request_initial": {
-        "name": "Richiesta di calibrazione"
-      },
-      "calibration_request_escalation_1": {
-        "name": "Promemoria calibrazione"
-      },
-      "calibration_request_escalation_2": {
-        "name": "Ultimo promemoria calibrazione"
-      },
-      "calibration_request_method": {
-        "name": "Metodo di calibrazione"
-      },
-      "calibration_failure": {
-        "name": "Errore di calibrazione"
-      },
-      "calibration_failure_reason": {
-        "name": "Motivo dell'errore di calibrazione"
-      },
-      "preferred_charge_mode": {
-        "name": "Modalità di ricarica preferita"
-      },
-      "last_refuel_quantity": {
-        "name": "Quantità ultimo rifornimento"
-      },
-      "last_refuel_cost": {
-        "name": "Costo ultimo rifornimento"
-      },
-      "last_refuel_currency": {
-        "name": "Valuta ultimo rifornimento"
-      },
-      "last_refuel_fuel_type": {
-        "name": "Ultimo carburante"
-      },
-      "last_refuel_station": {
-        "name": "Ultima stazione"
-      },
-      "last_refuel_at": {
-        "name": "Ora ultimo rifornimento"
-      },
-      "parking_location": {
-        "name": "Luogo di parcheggio"
-      },
-      "parking_cost": {
-        "name": "Costo del parcheggio"
-      },
-      "parking_currency": {
-        "name": "Valuta del parcheggio"
-      },
-      "parking_started_at": {
-        "name": "Inizio parcheggio"
-      },
-      "parking_ended_at": {
-        "name": "Fine parcheggio"
-      },
-      "reminder_technical_inspection": {
-        "name": "Promemoria ispezione"
-      },
-      "reminder_seasonal_tyre_change": {
-        "name": "Promemoria cambio gomme"
-      },
-      "reminder_first_aid_kit": {
-        "name": "Promemoria kit pronto soccorso"
-      },
-      "reminder_tyre_repair_kit": {
-        "name": "Promemoria kit riparazione gomme"
-      },
-      "brake_pads_prediction": {
-        "name": "Previsione usura pastiglie freno"
-      },
-      "exterior_color": {
-        "name": "Colore esterno"
-      },
-      "engine_power": {
-        "name": "Potenza motore"
-      },
-      "engine_torque_nm": {
-        "name": "Coppia motore"
-      },
-      "engine_cylinders": {
-        "name": "Cilindri"
-      },
-      "engine_displacement_ccm": {
-        "name": "Cilindrata"
-      },
-      "engine_code": {
-        "name": "Codice motore"
-      },
-      "fuel_type": {
-        "name": "Tipo di carburante"
-      },
-      "data_captured_at": {
-        "name": "Dati aggiornati al"
-      },
-      "window_position_front_left": {
-        "name": "Posizione finestrino anteriore sinistro"
-      },
-      "window_position_front_right": {
-        "name": "Posizione finestrino anteriore destro"
-      },
-      "window_position_rear_left": {
-        "name": "Posizione finestrino posteriore sinistro"
-      },
-      "window_position_rear_right": {
-        "name": "Posizione finestrino posteriore destro"
-      },
-      "transmission": {
-        "name": "Trasmissione"
-      },
-      "interior_color": {
-        "name": "Colore interni"
-      },
-      "drive_train": {
-        "name": "Alimentazione"
-      },
-      "csid": {
-        "name": "ID assistenza clienti"
-      },
-      "parked_since": {
-        "name": "Parcheggiata da"
-      },
-      "cloud_service_end_date": {
-        "name": "Data di chiusura del servizio cloud"
-      },
-      "last_trip_eco_score": {
-        "name": "Eco-score dell'ultimo viaggio"
-      },
-      "last_trip_intake_air_temp_c": {
-        "name": "Temperatura aria aspirata ultimo viaggio"
-      },
-      "trip_count": {
-        "name": "Viaggi registrati"
-      },
-      "score_points_total": {
-        "name": "Punti punteggio conducente"
-      },
-      "last_refuel_liters_added": {
-        "name": "Carburante aggiunto"
-      },
-      "last_refuel_tank_before_l": {
-        "name": "Serbatoio prima del rifornimento"
-      },
-      "last_refuel_tank_after_l": {
-        "name": "Serbatoio dopo il rifornimento"
-      },
-      "last_refuel_odometer_km": {
-        "name": "Contachilometri al rifornimento"
-      },
-      "data_request_created_at": {
-        "name": "Richiesta dati creata"
-      },
-      "last_snapshot_at": {
-        "name": "Ultimo snapshot ricevuto"
-      },
-      "last_dataset_created_at": {
-        "name": "File del portale creato"
-      },
-      "newer_empty_portal_files": {
-        "name": "File vuoti del portale più recenti"
-      },
-      "last_no_data_at": {
-        "name": "Ultimo sondaggio senza dati"
-      },
-      "no_data_count": {
-        "name": "Sondaggi senza dati"
-      },
-      "tpms_status": {
-        "name": "Monitoraggio pressione pneumatici",
-        "state": {
-          "measured": "Misurata (per ruota)",
-          "indirect": "Indiretto (nessun valore di pressione)"
-        }
-      },
-      "readiness_software_update_status": {
-        "name": "Stato aggiornamento software"
-      },
-      "connectivity_sunset_impact": {
-        "name": "Impatto dello spegnimento 2G/3G"
-      },
-      "battery_capacity_spec_kwh": {
-        "name": "Capacità della batteria (scheda tecnica)"
-      },
-      "max_charging_power_kw": {
-        "name": "Potenza di ricarica massima"
-      },
-      "short_term_avg_electric_consumption_kwh_100km": {
-        "name": "Consumo elettrico medio a breve termine"
-      },
-      "engine_starts_count": {
-        "name": "Avviamenti motore"
-      },
-      "short_term_avg_fuel_consumption_l_100km": {
-        "name": "Consumo medio carburante (breve termine)"
-      },
-      "heading": {
-        "name": "Direzione di marcia"
-      },
-      "battery_soc_charge_report": {
-        "name": "Livello batteria (ultimo rapporto di ricarica)"
-      },
-      "alarm_reason": {
-        "name": "Motivo dell'allarme"
       },
       "companion_charge_mode": {
         "name": "Modalità di ricarica",
@@ -1634,36 +401,6 @@
       "charging_location_5_timer_3_weekdays": {
         "name": "Luogo di ricarica 5 timer 3 giorni della settimana"
       },
-      "tyre_sensor_life_fl": {
-        "name": "Durata sensore di pressione anteriore sinistro"
-      },
-      "tyre_sensor_life_fr": {
-        "name": "Durata sensore di pressione anteriore destro"
-      },
-      "tyre_sensor_life_rl": {
-        "name": "Durata sensore di pressione posteriore sinistro"
-      },
-      "tyre_sensor_life_rr": {
-        "name": "Durata sensore di pressione posteriore destro"
-      },
-      "climate_humidity_pct": {
-        "name": "Umidità sensore clima"
-      },
-      "climate_power_w": {
-        "name": "Potenza climatizzazione"
-      },
-      "hv_dc_charging_profile": {
-        "name": "Profilo di carica CC"
-      },
-      "hv_battery_warning": {
-        "name": "Avviso batteria AT"
-      },
-      "hv_charging_signal_active": {
-        "name": "Segnale di carica AT"
-      },
-      "outside_temp_sensor_status": {
-        "name": "Stato sensore temperatura esterna"
-      },
       "companion_addon_status": {
         "name": "Stato dell'add-on ADB Bridge",
         "state": {
@@ -1679,20 +416,8 @@
       }
     },
     "binary_sensor": {
-      "mbb_two_way_available": {
-        "name": "MBB bidirezionale disponibile"
-      },
       "doors_locked": {
         "name": "Porte chiuse"
-      },
-      "doors_open": {
-        "name": "Porte aperte"
-      },
-      "driver_braking_active": {
-        "name": "Frenata conducente"
-      },
-      "windows_open": {
-        "name": "Finestrini aperti"
       },
       "plug_connected": {
         "name": "Cavo di ricarica collegato"
@@ -1703,68 +428,11 @@
       "climatisation_active": {
         "name": "Climatizzazione attiva"
       },
-      "is_driving": {
-        "name": "In marcia"
-      },
-      "is_online": {
-        "name": "Veicolo raggiungibile"
-      },
-      "connector_locked": {
-        "name": "Cavo di ricarica bloccato"
-      },
-      "trunk_locked": {
-        "name": "Bagagliaio chiuso"
-      },
-      "sunroof_open": {
-        "name": "Tetto apribile aperto"
-      },
       "window_heating_front": {
         "name": "Riscaldamento vetro anteriore"
       },
-      "window_heating_back": {
-        "name": "Riscaldamento vetro posteriore"
-      },
-      "lights_on": {
-        "name": "Luci accese"
-      },
       "warning_active": {
         "name": "Avviso attivo"
-      },
-      "warning_engine": {
-        "name": "Avviso motore"
-      },
-      "warning_oil": {
-        "name": "Avviso livello olio"
-      },
-      "warning_tyre": {
-        "name": "Avviso pressione pneumatici"
-      },
-      "warning_brakes": {
-        "name": "Avviso freni"
-      },
-      "oil_level_warning": {
-        "name": "Livello olio"
-      },
-      "brake_fluid_warning": {
-        "name": "Liquido freni"
-      },
-      "hibernation_mode": {
-        "name": "Modalità ibernazione"
-      },
-      "hv_battery_consumption_overflow": {
-        "name": "Contatore consumo in overflow"
-      },
-      "safelock_active": {
-        "name": "Safelock attivo"
-      },
-      "hv_battery_recuperation_overflow": {
-        "name": "Contatore recupero in overflow"
-      },
-      "warning_12v_low": {
-        "name": "Batteria 12V scarica"
-      },
-      "ota_update_available": {
-        "name": "Aggiornamento software disponibile"
       },
       "battery_care_enabled": {
         "name": "Protezione batteria attiva"
@@ -1778,26 +446,8 @@
       "window_heating_enabled": {
         "name": "Riscaldamento vetri abilitato"
       },
-      "air_conditioning_without_external_power": {
-        "name": "AC senza alimentazione esterna"
-      },
-      "subscription_active": {
-        "name": "Abbonamento attivo"
-      },
       "ignition_on": {
         "name": "Accensione"
-      },
-      "daily_power_budget_available": {
-        "name": "Budget energetico giornaliero disponibile"
-      },
-      "vehicle_at_saved_location": {
-        "name": "In posizione salvata"
-      },
-      "battery_protection_limit_on": {
-        "name": "Protezione batteria 12V"
-      },
-      "tire_pressure_warning": {
-        "name": "Avviso pressione pneumatici"
       },
       "departure_timer_1_enabled": {
         "name": "Timer di partenza 1 abilitato"
@@ -1817,165 +467,6 @@
       "departure_timer_3_repeat": {
         "name": "Timer di partenza 3 ripeti"
       },
-      "alarm_active": {
-        "name": "Allarme attivo"
-      },
-      "siren_active": {
-        "name": "Sirena attiva"
-      },
-      "camping_mode": {
-        "name": "Modalità campeggio"
-      },
-      "seat_heating": {
-        "name": "Riscaldamento sedili"
-      },
-      "parking_light": {
-        "name": "Luce di posizione"
-      },
-      "external_power": {
-        "name": "Alimentazione esterna disponibile"
-      },
-      "battery_care": {
-        "name": "Modalità protezione batteria"
-      },
-      "energy_flow": {
-        "name": "Flusso di energia attivo"
-      },
-      "area_alarm": {
-        "name": "Allarme geofence"
-      },
-      "auto_release_ac_connector": {
-        "name": "Sblocco automatico connettore AC"
-      },
-      "optimised_battery_use": {
-        "name": "Uso ottimizzato della batteria"
-      },
-      "sunroof_rear_closed": {
-        "name": "Tetto apribile posteriore"
-      },
-      "roof_cover_closed": {
-        "name": "Copertura tetto"
-      },
-      "permission_is_owner": {
-        "name": "L'account è il proprietario principale"
-      },
-      "permission_can_command": {
-        "name": "L'account può inviare comandi"
-      },
-      "external_power_available": {
-        "name": "Alimentazione esterna disponibile"
-      },
-      "hood_open": {
-        "name": "Cofano aperto"
-      },
-      "trunk_open": {
-        "name": "Bagagliaio aperto"
-      },
-      "warning_inspection": {
-        "name": "Tagliando previsto"
-      },
-      "parking_brake_engaged": {
-        "name": "Freno di stazionamento"
-      },
-      "parking_light_left": {
-        "name": "Luce di posizione (sinistra)"
-      },
-      "parking_light_right": {
-        "name": "Luce di posizione (destra)"
-      },
-      "energy_flow_active": {
-        "name": "Flusso di energia"
-      },
-      "battery_care_mode_active": {
-        "name": "Modalità protezione batteria"
-      },
-      "bonnet_locked": {
-        "name": "Cofano bloccato"
-      },
-      "closures_secured": {
-        "name": "Tutte le chiusure assicurate"
-      },
-      "service_hatch_open": {
-        "name": "Sportello di servizio aperto"
-      },
-      "spoiler_open": {
-        "name": "Spoiler esteso"
-      },
-      "oil_dipstick_active": {
-        "name": "Astina olio attiva"
-      },
-      "fuel_level_estimated": {
-        "name": "Livello carburante stimato"
-      },
-      "climatisation_at_unlock": {
-        "name": "Climatizzazione allo sblocco"
-      },
-      "mirror_heating_enabled": {
-        "name": "Riscaldamento specchietti"
-      },
-      "climate_zone_front_left_enabled": {
-        "name": "Zona clima anteriore sinistra"
-      },
-      "climate_zone_front_right_enabled": {
-        "name": "Zona clima anteriore destra"
-      },
-      "mirror_heating_active": {
-        "name": "Riscaldamento specchietti attivo"
-      },
-      "climate_zone_active_front_left": {
-        "name": "Zona clima anteriore sinistra attiva"
-      },
-      "climate_zone_active_front_right": {
-        "name": "Zona clima anteriore destra attiva"
-      },
-      "climate_zone_active_rear_left": {
-        "name": "Zona clima posteriore sinistra attiva"
-      },
-      "climate_zone_active_rear_right": {
-        "name": "Zona clima posteriore destra attiva"
-      },
-      "abrp_data_changed": {
-        "name": "Dati ABRP cambiati"
-      },
-      "climatisation_without_hv_power": {
-        "name": "Climatizzazione senza alimentazione esterna"
-      },
-      "door_front_left": {
-        "name": "Porta anteriore sinistra"
-      },
-      "door_front_right": {
-        "name": "Porta anteriore destra"
-      },
-      "door_rear_left": {
-        "name": "Porta posteriore sinistra"
-      },
-      "door_rear_right": {
-        "name": "Porta posteriore destra"
-      },
-      "door_trunk": {
-        "name": "Bagagliaio"
-      },
-      "door_bonnet": {
-        "name": "Cofano"
-      },
-      "light_left": {
-        "name": "Luce sinistra"
-      },
-      "light_right": {
-        "name": "Luce destra"
-      },
-      "window_front_left": {
-        "name": "Finestrino anteriore sinistro"
-      },
-      "window_front_right": {
-        "name": "Finestrino anteriore destro"
-      },
-      "window_rear_left": {
-        "name": "Finestrino posteriore sinistro"
-      },
-      "window_rear_right": {
-        "name": "Finestrino posteriore destro"
-      },
       "climate_zone_front_left": {
         "name": "Zona clima anteriore sinistra"
       },
@@ -1991,32 +482,8 @@
       "climate_without_external_power": {
         "name": "Clima senza alimentazione esterna"
       },
-      "connection_active": {
-        "name": "Connessione attiva"
-      },
-      "daily_power_budget_warning": {
-        "name": "Avviso budget energetico giornaliero"
-      },
-      "insufficient_battery_level_warning": {
-        "name": "Avviso livello batteria insufficiente"
-      },
-      "mandatory_consent_given": {
-        "name": "Consenso obbligatorio dato"
-      },
-      "marketing_consent_given": {
-        "name": "Consenso marketing dato"
-      },
-      "workshop_mode": {
-        "name": "Modalità officina"
-      },
       "data_source": {
         "name": "Fonte: {source}"
-      },
-      "data_stale": {
-        "name": "Dati obsoleti"
-      },
-      "connect_contract_active": {
-        "name": "Contratto Connect attivo"
       },
       "charging_location_1_active": {
         "name": "Luogo di ricarica 1 attivo"
@@ -2107,20 +574,11 @@
       },
       "charging_location_5_timer_3_enabled": {
         "name": "Luogo di ricarica 5 timer 3 abilitato"
-      },
-      "trailer_connected": {
-        "name": "Rimorchio collegato"
       }
     },
     "switch": {
       "charging_switch": {
         "name": "Ricarica"
-      },
-      "ventilation_switch": {
-        "name": "Ventilazione abitacolo"
-      },
-      "aux_heating_switch": {
-        "name": "Riscaldamento ausiliario"
       },
       "departure_timer_1_switch": {
         "name": "Timer di partenza 1"
@@ -2134,12 +592,6 @@
       "battery_care_switch": {
         "name": "Cura della batteria"
       },
-      "camping_switch": {
-        "name": "Modalità campeggio"
-      },
-      "auto_unlock_plug_switch": {
-        "name": "Sblocco automatico della presa di ricarica"
-      },
       "climate_at_unlock_switch": {
         "name": "Clima allo sblocco"
       },
@@ -2151,9 +603,6 @@
       },
       "climate_zone_front_right_switch": {
         "name": "Zona clima anteriore destra"
-      },
-      "active_ventilation_switch": {
-        "name": "Ventilazione attiva"
       },
       "companion_read_charge_detail": {
         "name": "Leggi dettagli ricarica"
@@ -2181,32 +630,8 @@
       }
     },
     "number": {
-      "target_soc_number": {
-        "name": "Obiettivo di ricarica"
-      },
-      "climate_temp_number": {
-        "name": "Temperatura desiderata"
-      },
       "target_soc": {
         "name": "Obiettivo di ricarica"
-      },
-      "target_temperature": {
-        "name": "Temperatura desiderata"
-      },
-      "min_soc": {
-        "name": "Livello minimo di carica (ibrido)"
-      },
-      "max_charge_current": {
-        "name": "Corrente di ricarica max."
-      },
-      "auxheat_duration": {
-        "name": "Durata riscaldamento ausiliario"
-      },
-      "auxheat_target_temp": {
-        "name": "Temperatura obiettivo riscaldamento ausiliario"
-      },
-      "battery_care_target": {
-        "name": "Obiettivo cura batteria"
       },
       "scan_interval": {
         "name": "Intervallo di polling"
@@ -2255,26 +680,6 @@
         "name": "Posizione"
       }
     },
-    "select": {
-      "charge_mode_select": {
-        "name": "Modalità di ricarica",
-        "state": {
-          "manual": "Manuale",
-          "timer": "Timer",
-          "preferred_charging_times": "Orari di ricarica preferiti",
-          "only_own_current": "Solo energia propria",
-          "immediate_discharging": "Scarica ora",
-          "timer_charging_climatization": "Ricarica a timer con climatizzazione"
-        }
-      },
-      "companion_climate_start_mode": {
-        "name": "Modalità di avvio clima desiderata",
-        "state": {
-          "air_conditioning": "Aria condizionata",
-          "window_heating": "Solo riscaldamento cristalli"
-        }
-      }
-    },
     "time": {
       "departure_timer_1_time_set": {
         "name": "Timer di partenza 1 — Orario"
@@ -2286,48 +691,9 @@
         "name": "Timer di partenza 3 — Orario"
       }
     },
-    "image": {
-      "render_icon": {
-        "name": "Vista 3/4 (icona)"
-      },
-      "render_small": {
-        "name": "Vista 3/4 (piccola)"
-      },
-      "render_medium": {
-        "name": "Vista 3/4 (media)"
-      },
-      "render_side_sm": {
-        "name": "Vista laterale (piccola)"
-      },
-      "render_side_lg": {
-        "name": "Vista laterale (grande)"
-      },
-      "render_angle_hd": {
-        "name": "Vista 3/4 (HD)"
-      },
-      "render_angle_lg": {
-        "name": "Vista 3/4 (grande)"
-      },
-      "vehicle_render": {
-        "name": "Render del veicolo"
-      }
-    },
     "lock": {
       "door_lock": {
         "name": "Chiusura centralizzata"
-      }
-    },
-    "update": {
-      "software_update": {
-        "name": "Aggiornamento software"
-      }
-    },
-    "calendar": {
-      "charging_schedule": {
-        "name": "Programmazione ricarica"
-      },
-      "service": {
-        "name": "Programmazione assistenza"
       }
     }
   },
@@ -2335,26 +701,12 @@
     "error_reporter_findings": {
       "title": "Segnalatore errori — {count} errore/i recente/i su {brand}",
       "description": "Il Segnalatore errori ha catturato **{count}** errore/i recente/i dell'integrazione per {brand}.\n\nSegnalarli ci aiuta a trovare bug che si manifestano solo su veicoli o versioni firmware specifici.\n\n**Segnalazione con 1 clic:**\n📤 Clicca su **Scopri di più** qui sotto per aprire un issue GitHub precompilato.\n\n**Per Facebook / forum:** apri Impostazioni → Dispositivi → MyCupra Connect → Diagnostica → Scarica — il report è incluso con VIN e token mascherati.\n\n_Privacy: VIN mascherati, token Bearer/JWT/UUID/email rimossi da messaggi e traceback. Non sono incluse credenziali._"
-    },
-    "stale_data": {
-      "title": "{car}: i dati del veicolo non si aggiornano da {age}h",
-      "description": "Gli ultimi dati trasmessi dalla tua auto risalgono a circa **{age} ore fa**, anche se l'integrazione continua a interrogarla correttamente. Questa età corrisponde al momento di rilevazione di `{field}` (fonte: {source}). Le cause possono essere due: l'auto potrebbe semplicemente essere parcheggiata e in stand-by (è normale, non devi fare nulla), oppure la fonte da cui viene letta ha smesso di fornire letture aggiornate.\n\nI valori che vedi ora sono gli ultimi noti, non quelli attuali.\n\nControlla sul telefono se l'app stessa mostra valori aggiornati.\n\nQuesto avviso scompare automaticamente non appena arriva una lettura più recente."
     }
   },
   "services": {
-    "unlock_trunk": {
-      "name": "Sblocca il bagagliaio (Porsche, sperimentale)",
-      "description": "Sblocca solo il portellone della Porsche indicata — le portiere restano bloccate. Solo Porsche; le altre marche rifiutano la chiamata. Richiede il S-PIN. Sperimentale: dedotto dall’app My Porsche e non ancora verificato su un’auto reale.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN del veicolo."
-        }
-      }
-    },
     "start_climate_control": {
-      "name": "Avvia climatizzazione (Rich)",
-      "description": "Avvia il precondizionamento con riscaldamento sedili individuale, riscaldamento vetri, modalità clima e comportamento allo sblocco. Si applica solo ad Audi e VW EU (CARIAD BFF). Le altre marche ricadono sul servizio di base `start_climatisation`. Tutti i campi del payload tranne `device_id` sono opzionali - i campi omessi mantengono l'impostazione predefinita della marca.",
+      "name": "Avvia la climatizzazione con temperatura",
+      "description": "Avvia la preclimatizzazione, facoltativamente con una temperatura desiderata.",
       "fields": {
         "device_id": {
           "name": "Veicolo",
@@ -2363,56 +715,6 @@
         "temp_c": {
           "name": "Temperatura obiettivo (C)",
           "description": "Temperatura obiettivo dell'abitacolo in gradi Celsius (da 15 a 30, passo 0.5)."
-        },
-        "glass_heating": {
-          "name": "Riscaldamento vetri",
-          "description": "Abilita il riscaldamento del parabrezza e del lunotto insieme al precondizionamento dell'abitacolo."
-        },
-        "seat_fl": {
-          "name": "Riscaldamento sedile anteriore sinistro",
-          "description": "Abilita il riscaldamento del sedile anteriore sinistro."
-        },
-        "seat_fr": {
-          "name": "Riscaldamento sedile anteriore destro",
-          "description": "Abilita il riscaldamento del sedile anteriore destro."
-        },
-        "seat_rl": {
-          "name": "Riscaldamento sedile posteriore sinistro",
-          "description": "Abilita il riscaldamento del sedile posteriore sinistro."
-        },
-        "seat_rr": {
-          "name": "Riscaldamento sedile posteriore destro",
-          "description": "Abilita il riscaldamento del sedile posteriore destro."
-        },
-        "climatisation_at_unlock": {
-          "name": "Continua il clima allo sblocco",
-          "description": "Mantieni il precondizionamento in funzione dopo che il veicolo è stato sbloccato."
-        },
-        "climatisation_mode": {
-          "name": "Modalità di climatizzazione",
-          "description": "Comfort (piena potenza) o economy (potenza ridotta, durata maggiore)."
-        }
-      }
-    },
-    "update_charging_settings": {
-      "name": "Aggiorna impostazioni di ricarica (SEAT/CUPRA)",
-      "description": "Aggiorna il piano di ricarica SEAT/CUPRA in un'unica chiamata. Imposta qualsiasi combinazione di stato di carica obiettivo, corrente di ricarica AC massima e il flag di sblocco automatico a ricarica completata. Le altre marche vengono rifiutate a livello di dispatch del coordinatore.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN del veicolo da aggiornare."
-        },
-        "target_soc": {
-          "name": "Stato di carica obiettivo (%)",
-          "description": "Stato di carica obiettivo tra 20 e 100 percento."
-        },
-        "max_charge_current": {
-          "name": "Corrente di ricarica AC massima",
-          "description": "Enum del backend, maximum o reduced."
-        },
-        "auto_unlock_charge": {
-          "name": "Sblocca la spina a ricarica completa",
-          "description": "Se true, il connettore si sblocca da solo una volta completata la ricarica."
         }
       }
     },
@@ -2427,104 +729,6 @@
         "action": {
           "name": "Azione",
           "description": "Quale azione smistare."
-        }
-      }
-    },
-    "open_app": {
-      "description": "Emette l'evento `mycupra_connect_open_app` sul bus eventi di HA con i campi payload `vin`, `brand`, `deeplink_url` e `action` così che una card Lovelace possa aprire l'app mobile nativa della marca (myAudi, WeConnect, MyŠkoda, MySEAT, MyCUPRA, My Porsche o VW US) sul dispositivo chiamante. L'integrazione non può aprire URL su un telefono da sola; la card della dashboard è responsabile di navigare `window.location.href = deeplink_url` su iOS / Android.",
-      "fields": {
-        "action": {
-          "description": "Segmento di percorso opzionale aggiunto al deeplink così che l'app della marca instradi direttamente a una sezione. Il valore predefinito `open` apre l'app alla sua schermata iniziale.",
-          "name": "Azione app"
-        },
-        "vin": {
-          "description": "VIN del veicolo la cui app della marca deve aprirsi.",
-          "name": "VIN"
-        }
-      },
-      "name": "Apri l'app nativa della marca (deeplink)"
-    },
-    "abrp_send": {
-      "name": "Invia telemetria ad ABRP",
-      "description": "Costruisce e invia la telemetria attuale del veicolo ad A Better Routeplanner.",
-      "fields": {
-        "device_id": {
-          "name": "Veicolo",
-          "description": "Il veicolo da caricare (oppure usa vin)."
-        },
-        "vin": {
-          "name": "VIN",
-          "description": "VIN del veicolo (alternativa al dispositivo)."
-        },
-        "api_key": {
-          "name": "override api_key",
-          "description": "Facoltativo. Sostituisce la chiave sviluppatore salvata. Mai registrata nei log."
-        },
-        "token": {
-          "name": "override token",
-          "description": "Facoltativo. Sostituisce il token per veicolo salvato. Mai registrato nei log."
-        }
-      }
-    },
-    "set_location_target_soc": {
-      "name": "Imposta obiettivo di carica per posizione",
-      "description": "Imposta l'obiettivo di carica di un profilo di ricarica specifico (Škoda, in base alla posizione).",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN del veicolo."
-        },
-        "profile_id": {
-          "name": "ID profilo",
-          "description": "ID del profilo di ricarica (dal sensore dei profili di ricarica)."
-        },
-        "target": {
-          "name": "Obiettivo di carica (%)",
-          "description": "Obiettivo di carica tra 20 e 100 percento."
-        }
-      }
-    },
-    "set_seat_heating": {
-      "name": "Imposta riscaldamento sedili",
-      "description": "Attiva il riscaldamento per sedile (Škoda). Cambiano solo i sedili indicati.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN del veicolo."
-        },
-        "front_left": {
-          "name": "Anteriore sinistro"
-        },
-        "front_right": {
-          "name": "Anteriore destro"
-        },
-        "rear_left": {
-          "name": "Posteriore sinistro"
-        },
-        "rear_right": {
-          "name": "Posteriore destro"
-        }
-      }
-    },
-    "ask_assistant": {
-      "name": "Chiedi all'assistente IA Škoda (Laura)",
-      "description": "Invia un prompt in testo libero all'assistente IA MyŠkoda \"Laura\" (solo Škoda) e restituisce la risposta tramite response_variable (summary = testo della risposta, session_id per il seguito). Solo consultivo: pianificazione percorsi + domande sul prodotto, nessun comando al veicolo.",
-      "fields": {
-        "vin": {
-          "name": "VIN",
-          "description": "VIN dell'account."
-        },
-        "prompt": {
-          "name": "Domanda / prompt",
-          "description": "Testo libero per l'assistente."
-        },
-        "timezone": {
-          "name": "Fuso orario",
-          "description": "Opzionale (IANA, es. Europe/Zurich). Predefinito: fuso del sistema HA."
-        },
-        "session_id": {
-          "name": "ID sessione",
-          "description": "Opzionale. Da una risposta precedente, per continuare lo stesso contesto."
         }
       }
     }
@@ -2544,15 +748,6 @@
     },
     "spin_required": {
       "message": "L'S-PIN è richiesto per questa azione. Configuralo in Impostazioni → Dispositivi e servizi → MyCupra Connect → Configura."
-    },
-    "feature_not_supported": {
-      "message": "La funzione {feature} non è supportata dal tuo veicolo o dal client API attuale. L'azione non è stata inviata."
-    },
-    "wake_budget_exhausted": {
-      "message": "Budget giornaliero di risvegli esaurito ({count}/{budget}). Per proteggere la batteria 12V, non vengono inviate ulteriori richieste di risveglio fino a mezzanotte UTC."
-    },
-    "wake_cooldown_active": {
-      "message": "Periodo di attesa risveglio attivo ({remaining_s}s rimanenti). Per proteggere la batteria 12V, i risvegli sono limitati a uno ogni {cooldown_min} minuti per veicolo."
     },
     "read_only_mode_active": {
       "message": "La modalità sola lettura è abilitata nelle opzioni dell'integrazione. Disabilitala in Impostazioni → Dispositivi e servizi → MyCupra Connect → Configura se vuoi inviare comandi al veicolo."
@@ -2582,14 +777,8 @@
         "stop_climatisation": "Arresta climatizzazione",
         "start_charging": "Avvia ricarica",
         "stop_charging": "Arresta ricarica",
-        "flash_lights": "Lampeggia i fari",
         "start_window_heating": "Avvia riscaldamento vetri",
-        "stop_window_heating": "Arresta riscaldamento vetri",
-        "wake_vehicle": "Risveglia il veicolo",
-        "start_aux_heating": "Avvia riscaldamento ausiliario",
-        "stop_aux_heating": "Arresta riscaldamento ausiliario",
-        "start_ventilation": "Avvia ventilazione",
-        "stop_ventilation": "Arresta ventilazione"
+        "stop_window_heating": "Arresta riscaldamento vetri"
       }
     }
   },

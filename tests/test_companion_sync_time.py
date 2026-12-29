@@ -196,7 +196,6 @@ async def test_the_time_reaches_vehicle_data():
                                        wall_clock_fn=lambda: T0.timestamp())
     data = await client.get_status(client._vin)
     assert data.companion_app_synced_at == T0 - timedelta(minutes=33)
-    assert data.last_seen_at is None  # the cloud streams own last_seen_at
 
 
 # ── across a restart: the restored time is the floor ──────────────────────────

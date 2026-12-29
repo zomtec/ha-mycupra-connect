@@ -77,14 +77,3 @@ def test_missing_map_is_not_an_error() -> None:
 def test_entity_without_data_key_has_no_source() -> None:
     coord = _coord({"battery_soc": "companion_adb"})
     assert _entity(coord, "")._field_source is None
-
-
-def test_image_url_attribute_still_works() -> None:
-    # No regression on the Lovelace-card attribute that already lived here.
-    coord = _coord(
-        {"battery_soc": "companion_adb"},
-        image_urls={"front": "https://example.invalid/car.png"},
-    )
-    attrs = _entity(coord, "battery_soc").extra_state_attributes or {}
-    assert "image_url" in attrs
-    assert attrs["source"] == "Companion app (ADB)"  # friendly (raw token via _field_source)

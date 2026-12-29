@@ -49,10 +49,10 @@ def _run(coord, entries):
 
 
 def test_orphaned_connectivity_entity_is_removed():
-    # The car's current channels are the phone (relay) + a linked dongle.
+    # The car's current channels are the phone (relay) + another one.
     coord = _coord({
         VIN: {"channel_status": {
-            "drivepulse": {"armed": True},
+            "companion_agent": {"armed": True},
             "companion_relay": {"armed": True},
         }},
     })
@@ -89,7 +89,7 @@ def test_only_the_matching_vin_is_reconciled():
     # Two cars; only VIN's channels are known. A connectivity entity belonging to
     # VIN2 (unknown channel set) must not be touched by VIN's reconcile.
     coord = _coord({
-        VIN: {"channel_status": {"drivepulse": {"armed": True}}},
+        VIN: {"channel_status": {"companion_agent": {"armed": True}}},
         VIN2: {"battery_level": 60},  # no channel_status
     })
     vin_orphan = _entry(
@@ -107,7 +107,7 @@ def test_only_the_matching_vin_is_reconciled():
 
 def test_registry_failure_is_swallowed():
     # entity_registry.async_get blowing up must never propagate into the poll.
-    coord = _coord({VIN: {"channel_status": {"drivepulse": {"armed": True}}}})
+    coord = _coord({VIN: {"channel_status": {"companion_agent": {"armed": True}}}})
     with patch(
         "homeassistant.helpers.entity_registry.async_get",
         side_effect=RuntimeError("boom"),

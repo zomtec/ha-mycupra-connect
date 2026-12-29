@@ -21,7 +21,6 @@ def _make_coordinator(vehicles=None):
     coord.is_read_only = MagicMock(return_value=False)
     # v2.26.0 — same reason: a bare MagicMock's is_companion() is truthy, which
     # would send button setup down the companion (reset-only) branch.
-    coord.is_companion = MagicMock(return_value=False)
     # #923 — pin the portal-channel predicate False so a command-primary
     # coordinator doesn't also spawn the EU-Data-Act portal buttons on a truthy
     # bare MagicMock (portal buttons have their own gating test).
@@ -60,25 +59,14 @@ def _make_coordinator(vehicles=None):
             "charging_rate_kmh": None,
             "charge_complete_eta": None,
             "charging_type": None,
-            "charging_station_name": None,
-            "charging_station_address": None,
-            "charging_station_kw": None,
-            "charging_station_operator": None,
-            "is_driving": False,
             "is_online": True,
             "connector_locked": False,
-            "auto_unlock_charge": False,
             "max_charge_current": 16.0,
             "latitude": 48.137,
             "longitude": 11.576,
-            "parking_address": "Marienplatz 1, München",
-            "parking_city": "München",
-            "heading": 270,
-            "vehicle_state": "PARKED",
             "connection_state": "ONLINE",
             "battery_temp": 22.0,
             "battery_cap_kwh": 77.0,
-            "license_plate": "M-AB 1234",
             "last_updated_at": None,
             "service_km": 8000,
             "service_due_at": None,
@@ -105,8 +93,6 @@ def _make_coordinator(vehicles=None):
     coord.async_stop_climatisation = AsyncMock()
     coord.async_start_charging = AsyncMock()
     coord.async_stop_charging = AsyncMock()
-    coord.async_flash_lights = AsyncMock()
-    coord.async_wake_vehicle = AsyncMock()
     coord.async_start_window_heating = AsyncMock()
     coord.async_stop_window_heating = AsyncMock()
     coord.async_set_departure_timer = AsyncMock()
@@ -208,14 +194,6 @@ class TestEntityBase:
         name = _device_name(v, "volkswagen")
         assert "123456" in name
 
-    def test_device_info_sw_version(self):
-        from custom_components.mycupra_connect.entity_base import VagConnectEntity
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        e = VagConnectEntity(coord, vin, "test")
-        assert _device_info_dict(e.device_info).get("sw_version") == "3.2.1"
-
-
 # ── sensor ─────────────────────────────────────────────────────────────────────
 
 class TestSensor:
@@ -290,28 +268,6 @@ class TestBinarySensor:
         desc = VagBinarySensorDescription(key="is_driving", data_key="is_driving")
         b = VagConnectBinarySensor(coord, vin, desc)
         assert b.is_on is None
-
-    def test_door_sensor_is_on(self):
-        from custom_components.mycupra_connect.binary_sensor import VagDoorSensor
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        coord.data[vin]["doors_individual"] = {"frontLeft": True}
-        d = VagDoorSensor(coord, vin, "frontLeft")
-        assert d.is_on is True
-
-    def test_setup_creates_door_sensors(self):
-        import asyncio
-        from custom_components.mycupra_connect.binary_sensor import async_setup_entry
-        coord = _make_coordinator()
-        entry = _make_entry(coord)
-        added = []
-        def _collect(entities, **kw): added.extend(entities)
-        asyncio.run(
-            async_setup_entry(MagicMock(), entry, _collect)
-        )
-        keys = [getattr(e, '_key', '') for e in added]
-        assert any("door_" in k for k in keys)
-
 
 # ── lock ───────────────────────────────────────────────────────────────────────
 
@@ -436,17 +392,6 @@ class TestNumber:
         asyncio.run(n.async_set_native_value(90))
         coord.async_set_target_soc.assert_called_once_with(vin, 90)
 
-    def test_set_clim_temperature(self):
-        import asyncio
-        from custom_components.mycupra_connect.number import VagConnectNumber, VagNumberDescription
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        desc = VagNumberDescription(key="target_temperature", data_key="target_temperature")
-        n = VagConnectNumber(coord, vin, desc)
-        asyncio.run(n.async_set_native_value(22.5))
-        coord.async_set_climatisation_temperature.assert_called_once_with(vin, 22.5)
-
-
 # ── device_tracker ─────────────────────────────────────────────────────────────
 
 class TestDeviceTracker:
@@ -527,18 +472,6 @@ class TestClimate:
         c = VagClimate(coord, vin)
         assert c.hvac_mode == HVACMode.HEAT_COOL
 
-    def test_current_temperature(self):
-        from custom_components.mycupra_connect.climate import VagClimate
-        coord = _make_coordinator()
-        vin = list(coord.data.keys())[0]
-        c = VagClimate(coord, vin)
-        # #2068 — current_temperature is the CABIN temperature, never the outside
-        # one. The fixture carries outside_temp=10.0 but no cabin reading, so the
-        # attribute is omitted (None) rather than reporting the outside value.
-        assert c.current_temperature is None
-        coord.data[vin]["cabin_temp_c"] = 21.5
-        assert c.current_temperature == 21.5
-
     def test_target_temperature(self):
         from custom_components.mycupra_connect.climate import VagClimate
         coord = _make_coordinator()
@@ -547,12 +480,10 @@ class TestClimate:
         assert c.target_temperature == 21.0
 
 
-# ── repairs ────────────────────────────────────────────────────────────────────
-
 # ── diagnostics ────────────────────────────────────────────────────────────────
 
 class TestDiagnostics:
-    def test_redacts_password_and_gps(self):
+    def test_redacts_the_phone_connection(self):
         import asyncio
         from custom_components.mycupra_connect.diagnostics import async_get_config_entry_diagnostics
         coord = _make_coordinator()
@@ -561,18 +492,15 @@ class TestDiagnostics:
         entry.runtime_data = coord
         entry.data = {
             "brand": "audi",
-            "username": "u@a.de",
-            "password": "secret",
-            "spin": "1234",
+            "adb_host": "192.0.2.10",
+            "companion_addon_token": "secret",
         }
         entry.options = {}
         result = asyncio.run(
             async_get_config_entry_diagnostics(MagicMock(), entry)
         )
-        assert result["config"]["password"] == "**REDACTED**"
-        assert result["config"]["spin"] == "**REDACTED**"
-        # diagnostics.py also redacts the username (privacy default since v1.x)
-        assert result["config"]["username"] == "**REDACTED**"
+        assert result["config"]["companion_addon_token"] == "**REDACTED**"
+        assert result["config"]["adb_host"] == "**REDACTED**"
 
     def test_gps_redacted_in_vehicle(self):
         import asyncio
@@ -596,7 +524,6 @@ class TestDiagnostics:
         assert veh.get("latitude") == "**REDACTED**"
         assert veh.get("longitude") == "**REDACTED**"
         assert veh.get("vin") == "**REDACTED**"
-        assert veh.get("parking_address") == "**REDACTED**"
         assert "_vehicle" not in veh
 
     def test_mask_vin_helper(self):
@@ -845,23 +772,6 @@ class TestCoordinatorActions:
             )
         mock_log.warning.assert_not_called()  # Already logged before, not again
 
-    def test_stale_device_removal_when_data_is_none(self):
-        """_async_remove_stale_devices returns early when data is None."""
-        import asyncio
-        self.coord.data = None
-        # Should not raise
-        asyncio.run(
-            self.coord._async_remove_stale_devices({"VIN123"})
-        )
-
-    def test_stale_device_removal_no_stale(self):
-        """Same VINs as before — nothing removed."""
-        import asyncio
-        self.coord.data = {"VIN123": {}}
-        # Should complete without error when no stale VINs
-        asyncio.run(
-            self.coord._async_remove_stale_devices({"VIN123"})
-        )
         # No assertion needed — just verifying no exception raised
 
 
@@ -992,12 +902,6 @@ class TestRunCommand:
         asyncio.run(coord.async_stop_charging("VIN1"))
         coord._cariad_client.command_stop_charging.assert_awaited()
 
-    def test_async_flash_lights(self):
-        import asyncio
-        coord, _ = self._make_coord()
-        asyncio.run(coord.async_flash_lights("VIN1"))
-        coord._cariad_client.command_flash.assert_awaited()
-
     def test_async_start_window_heating(self):
         import asyncio
         coord, _ = self._make_coord()
@@ -1009,27 +913,6 @@ class TestRunCommand:
         coord, _ = self._make_coord()
         asyncio.run(coord.async_stop_window_heating("VIN1"))
         coord._cariad_client.command_stop_window_heating.assert_awaited()
-
-    def test_async_wake_vehicle(self):
-        import asyncio
-        coord, _ = self._make_coord()
-        asyncio.run(coord.async_wake_vehicle("VIN1"))
-        coord._cariad_client.command_wake.assert_awaited()
-
-    def test_async_set_max_charge_current_dispatches(self):
-        """v1.12.0 (#91 follow-up): max_charge_current is now wired to a
-        real CARIAD command (was raise ServiceValidationError pre-1.12.0).
-        """
-        import asyncio
-        from unittest.mock import AsyncMock
-        coord, _ = self._make_coord()
-        coord._cariad_client.command_set_max_charge_current = AsyncMock()
-        asyncio.run(
-            coord.async_set_max_charge_current("VIN1", 16)
-        )
-        coord._cariad_client.command_set_max_charge_current.assert_awaited_once_with(
-            "VIN1", ampere=16,
-        )
 
     def test_async_update_data_returns_vehicles_when_not_started(self):
         import asyncio
@@ -1088,8 +971,6 @@ class TestInitHelpers:
         assert _get_coordinator(hass, "VIN_C") is None
 
 
-# ── Switch exception paths + write-through ───────────────────────────────────
-
 # ── Coordinator set_departure_timer ──────────────────────────────────────────
 
 class TestDepartureTimerAction:
@@ -1122,8 +1003,6 @@ class TestDepartureTimerAction:
         coord._cariad_client.command_set_departure_timer.assert_awaited_once_with(
             "VIN1", timer_id=1, enabled=True, departure_time="07:30",
             recurring_on=None,
-            # v4.7.11 — rich fields always forwarded (None here), CARIAD-only.
-            charging=None, climatisation=None, target_soc_pct=None,
             one_off_day=None,
         )
         coord.async_request_refresh.assert_awaited()
@@ -1137,7 +1016,6 @@ class TestDepartureTimerAction:
         coord._cariad_client.command_set_departure_timer.assert_awaited_once_with(
             "VIN1", timer_id=2, enabled=False, departure_time=None,
             recurring_on=None,
-            charging=None, climatisation=None, target_soc_pct=None,
             one_off_day=None,
         )
 
@@ -1154,6 +1032,5 @@ class TestDepartureTimerAction:
         coord._cariad_client.command_set_departure_timer.assert_awaited_once_with(
             "VIN1", timer_id=3, enabled=True, departure_time="06:30",
             recurring_on=["MONDAY", "TUESDAY", "WEDNESDAY"],
-            charging=None, climatisation=None, target_soc_pct=None,
             one_off_day=None,
         )

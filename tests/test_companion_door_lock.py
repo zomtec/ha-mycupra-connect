@@ -21,8 +21,7 @@ from custom_components.mycupra_connect.companion.screen import parse_ui_dump
 from custom_components.mycupra_connect.companion.transport import CompanionTransportError
 from custom_components.mycupra_connect.const import (
     CONF_COMPANION_ALLOW_LOCK,
-    CONF_SPIN,
-    CONF_STRATEGY,
+        CONF_STRATEGY,
     STRATEGY_COMPANION_ADB,
 )
 from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
@@ -246,7 +245,7 @@ def _coordinator(options=None, **data):
 
 @pytest.mark.parametrize(("data", "options", "allowed"), [
     ({}, {}, False),
-    ({CONF_SPIN: SPIN}, {}, False),  # a stored S-PIN alone allows nothing
+    ({"spin": SPIN}, {}, False),  # a stored S-PIN alone allows nothing
     ({CONF_COMPANION_ALLOW_LOCK: True}, {}, True),
     ({CONF_COMPANION_ALLOW_LOCK: True}, {CONF_COMPANION_ALLOW_LOCK: False}, False),
 ])
@@ -263,7 +262,7 @@ async def test_the_entity_asks_for_a_code_and_shows_only_what_the_app_shows(
     service, stored, typed, used,
 ):
     locks = service == "lock"
-    coordinator = _coordinator(**{CONF_SPIN: stored})
+    coordinator = _coordinator(**{"spin": stored})
     coordinator.vehicles = {"VIN": {}}
     calls, pushed = [], []
     entity = object.__new__(VagDoorLock)
@@ -290,7 +289,7 @@ async def test_the_entity_asks_for_a_code_and_shows_only_what_the_app_shows(
 async def test_the_companion_never_uses_a_stored_spin(service):
     """#968 — a stored S-PIN (e.g. configured for the API path) is never typed by the
     companion: with no code entered the entity refuses rather than falling back to it."""
-    coordinator = _coordinator(**{CONF_SPIN: SPIN})
+    coordinator = _coordinator(**{"spin": SPIN})
     coordinator.vehicles = {"VIN": {}}
     calls: list = []
 
@@ -322,7 +321,7 @@ async def test_the_companion_service_path_refuses_without_a_typed_code(service):
     coordinator._cariad_cmd = command
     with pytest.raises(ServiceValidationError):
         await getattr(coordinator, service)("VIN")        # no stored S-PIN → refuse
-    coordinator.entry.data[CONF_SPIN] = SPIN
+    coordinator.entry.data["spin"] = SPIN
     with pytest.raises(ServiceValidationError):
         await getattr(coordinator, service)("VIN")        # stored S-PIN → still refuse (never used)
     assert calls == []

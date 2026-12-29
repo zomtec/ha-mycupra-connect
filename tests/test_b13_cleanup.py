@@ -17,8 +17,8 @@ from custom_components.mycupra_connect.const import DOMAIN
 # ── platinum parallel-updates rule is declared at MODULE level on every platform
 
 _PLATFORMS = [
-    "binary_sensor", "button", "calendar", "climate", "device_tracker",
-    "image", "lock", "number", "select", "sensor", "switch", "time", "update",
+    "binary_sensor", "button", "climate", "device_tracker",
+    "lock", "number", "sensor", "switch", "time",
 ]
 
 
@@ -64,6 +64,3 @@ def test_lookup_falls_back_on_old_core() -> None:
         identifiers={(DOMAIN, "WVWZZZ1KZAM000001")}
     )
     assert out == "OLD"
-
-
-# ── the 401 auth-state debug capture is safe + redacted ───────────────────────

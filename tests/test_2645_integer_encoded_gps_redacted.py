@@ -63,14 +63,7 @@ def test_scrub_redacts_an_integer_coordinate_under_an_unknown_name() -> None:
         "eu_data_act.vehicleGeoLat": "8123456",
         "eu_data_act.odometer": "123456",   # not a coordinate name — kept
     }
-    out = _scrub(raw, gps_round=False)
+    out = _scrub(raw)
     assert out["eu_data_act.somePosition"] == "**REDACTED**"
     assert out["eu_data_act.vehicleGeoLat"] == "**REDACTED**"
     assert out["eu_data_act.odometer"] == "123456"
-
-
-def test_scrub_integer_coordinate_is_redacted_even_when_gps_round_is_on() -> None:
-    # Rounding needs the scale, which an integer microdegree does not carry, so
-    # the opt-in round mode must still redact rather than emit a bogus number.
-    out = _scrub({"eu_data_act.someLatitude": "48123456"}, gps_round=True)
-    assert out["eu_data_act.someLatitude"] == "**REDACTED**"

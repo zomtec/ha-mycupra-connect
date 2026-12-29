@@ -145,29 +145,3 @@ class TestCrossLangParity:
             assert len(extra) < 10, (
                 f"{lang}.json has unexpected extra entity keys: {sorted(extra)}"
             )
-
-
-class TestStringsJsonInSync:
-    """strings.json (en fallback) must agree with en.json for the touched keys."""
-
-    _TOUCHED = [
-        "active_charging_profile_target_soc_pct",
-        "battery_care_target_soc_pct",
-        "primary_engine_soc_pct",
-        "next_charging_timer_id",
-        "next_charging_timer_target_soc_reachable",
-    ]
-
-    def test_strings_and_en_agree(self) -> None:
-        strings = _load(_COMPONENT_ROOT / "strings.json")
-        en = _load(_TRANSLATIONS / "en.json")
-        for key in self._TOUCHED:
-            s = strings["entity"]["sensor"][key]["name"]
-            e = en["entity"]["sensor"][key]["name"]
-            assert s == e, (
-                f"strings.json and en.json disagree on `{key}`: "
-                f"strings={s!r} en={e!r}"
-            )
-            assert "SoC" not in s, (
-                f"strings.json still has SoC in {key}: {s}"
-            )

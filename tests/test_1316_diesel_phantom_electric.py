@@ -30,32 +30,6 @@ class TestPhantomCacheHeal:
     carry-forward field, so reconcile would re-latch the phantom forever. The
     heal drops a cached electric range that contradicts the drivetrain."""
 
-    def test_reconcile_drops_contradictory_cached_electric_range(self) -> None:
-        from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
-
-        previous = {  # what the pre-fix build left in .storage after one post-fix poll
-            "electric_range_km": 710,
-            "range_km": 710,
-            "total_range_km": 710,
-            "combustion_range_km": 790,
-            "has_battery": False,   # fresh (fixed) value already won here
-            "is_hybrid": False,
-            "is_electric": False,
-            "has_combustion": True,
-        }
-        fresh = {  # the fixed mapper's fresh poll — no electric range
-            "electric_range_km": None,
-            "range_km": 710,
-            "combustion_range_km": 790,
-            "has_battery": False,
-            "is_hybrid": False,
-            "is_electric": False,
-            "has_combustion": True,
-        }
-        merged, _notes = reconcile(previous, fresh)
-        assert merged.get("electric_range_km") is None
-        assert merged.get("combustion_range_km") == 790
-
     def test_reconcile_keeps_real_ev_carried_electric_range(self) -> None:
         """Regression lock: a genuine EV's cached electric range (has_battery
         True) is still carried forward across a partial poll — the heal must not

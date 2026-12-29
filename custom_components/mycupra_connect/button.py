@@ -1,6 +1,6 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Button entities for MyCupra Connect (flash lights, force refresh, wake)."""
+"""Button entities for MyCupra Connect (refresh and reset)."""
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
@@ -10,19 +10,6 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import VagConnectCoordinator
 from .entity_base import VagConnectEntity, register_dynamic_spawner
-
-# v1.13.0 (#56 Phase 3) — capability filtering moved to coordinator's
-# ``command_capability_supported(vin, command_id)`` helper, which uses
-# the per-brand mapping in ``cariad/_capabilities.py``. This replaces
-# the brand-allowlist + cap-id-string approach below.
-#
-# Phase 2 (v1.9.1) brand-allowlist (now superseded but kept for reference):
-#   Pre-1.13.0 only SEAT/CUPRA were gated because we had verified their
-#   OLA capability vocabulary. v1.13.0 ships verified vocabularies for
-#   VW EU + Audi + Skoda (via the new Skoda capabilities endpoint) so
-#   the allowlist becomes the implicit "any brand with a registered
-#   command-id mapping in CAPABILITY_MAP".
-
 
 # b13 — platinum parallel-updates rule: the coordinator's background poll
 # loop owns every API request, so entity updates need no throttling. HA reads

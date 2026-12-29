@@ -87,7 +87,6 @@ def test_scrub_redacts_altitude_heading_and_suffix_under_dotted_keys() -> None:
             _LAT: "38123456 (uuid x-y)",
             "eu_data_act.location.latitude.value2": "48.137",  # lone decimal, strong
         },
-        gps_round=False,
     )
     assert out[_ALT] == "**REDACTED**"
     assert out[_HDG] == "**REDACTED**"
@@ -96,12 +95,12 @@ def test_scrub_redacts_altitude_heading_and_suffix_under_dotted_keys() -> None:
 
 
 def test_scrub_keeps_a_distance_decimal_under_a_generic_location_container() -> None:
-    out = _scrub({"eu_data_act.charging_location.distance_km": "12.34"}, gps_round=False)
+    out = _scrub({"eu_data_act.charging_location.distance_km": "12.34"})
     assert out["eu_data_act.charging_location.distance_km"] == "12.34"
 
 
 def test_scrub_redacts_a_nested_altitude_or_heading_by_name() -> None:
-    out = _scrub({"location": {"altitude": "512.3", "heading": 270}}, gps_round=False)
+    out = _scrub({"location": {"altitude": "512.3", "heading": 270}})
     assert out["location"]["altitude"] == "**REDACTED**"
     assert out["location"]["heading"] == "**REDACTED**"
 

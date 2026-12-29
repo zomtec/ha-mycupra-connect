@@ -130,31 +130,6 @@ def test_every_gate_claim_holds(fname: str) -> None:
     assert liars == [], "\n".join(liars)
 
 
-def test_the_quota_trio_stays_out_of_the_gate() -> None:
-    """A decision, pinned deliberately.
-
-    These three are fed by the X-RateLimit-* response headers. They are NOT in
-    the set and should not be: the set's own docstring says it is for fields
-    that "simply doesn't publish", and warns that "most existing sensors
-    legitimately start as None and populate later, so they should NOT be gated
-    this way". A rate-limit header is transport metadata that can appear on the
-    first response carrying it — the populate-later case exactly.
-
-    Phantom entities are already prevented by ``hide_empty`` (default on). The
-    only users this would change are those who turned hide_empty off, i.e. who
-    explicitly asked to see everything.
-
-    If someone adds them anyway, this fails and they have to say why here.
-    """
-    members, _ = _members(_ROOT / "sensor.py")
-    for key in ("requests_remaining_today", "requests_limit_today", "requests_reset_at"):
-        assert key not in members, (
-            f"{key} was added to {_GATE}. That overrides hide_empty=False for "
-            f"users who asked to see everything — say why, and fix the comment "
-            f"above the description, which documents the opposite decision."
-        )
-
-
 def test_hide_empty_is_the_gate_that_actually_hides_them() -> None:
     """The mechanism the comment now names must still be there and default on."""
     src = (_ROOT / "sensor.py").read_text(encoding="utf-8")

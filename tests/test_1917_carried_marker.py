@@ -178,28 +178,6 @@ def test_a_poll_with_no_previous_snapshot_is_returned_untouched() -> None:
     assert "field_carried_since" not in merged
 
 
-def test_an_energy_derived_state_of_charge_is_not_marked_carried() -> None:
-    """The recorded charge level (90 %) rides the first carry step, then the
-    pack energy of THIS poll (30 of 60 kWh = 50 %) replaces it. The value is
-    this poll's own computation, so it must not be marked as carried."""
-    previous = {"battery_soc": 90, "range_km": 300}
-    fresh = {
-        "vin": "X",
-        "battery_soc": None,
-        "range_km": None,
-        "battery_available_kwh": 30.0,
-        "battery_cap_kwh": 60.0,
-        "is_charging": False,
-    }
-    merged, _ = reconcile(previous, fresh)
-    assert merged["battery_soc"] == 50  # the derived value won
-    since = merged.get("field_carried_since") or {}
-    assert "battery_soc" not in since
-    # a field that really was carried in the same poll keeps its marker
-    assert merged["range_km"] == 300
-    assert set(since) == {"range_km"}
-
-
 def test_the_optimistic_hold_does_not_touch_the_carried_marker() -> None:
     import inspect
 
@@ -208,16 +186,3 @@ def test_the_optimistic_hold_does_not_touch_the_carried_marker() -> None:
     assert "_clear_carried_marker" not in inspect.getsource(
         VagConnectCoordinator._apply_optimistic_hold
     )
-
-
-def test_a_value_imported_from_the_export_is_not_marked_carried() -> None:
-    previous = {
-        "odometer_km": 1000,
-        "field_sources": {"odometer_km": "eu_data_act"},
-        "field_captured_ts": {"odometer_km": "2026-10-09T02:15:00Z"},
-        "field_imported_from_export": ["odometer_km"],
-    }
-    merged, _ = reconcile(previous, {"vin": "X", "odometer_km": None})
-    assert merged["odometer_km"] == 1000
-    assert "field_carried_since" not in merged
-    assert merged["field_sources"]["odometer_km"] == "eu_data_act"

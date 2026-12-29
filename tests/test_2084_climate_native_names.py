@@ -39,22 +39,20 @@ _HAS_NATIVE = "native_current_temperature" in vars(ClimateEntity)
 _needs_native = pytest.mark.skipif(
     not _HAS_NATIVE, reason="Home Assistant before 2026.11 has no native climate names",
 )
-_NATIVE = ("_attr_native_temperature_unit", "native_current_temperature",
-           "native_target_temperature")
-_OLD = ("_attr_temperature_unit", "current_temperature", "target_temperature")
+_NATIVE = ("_attr_native_temperature_unit", "native_target_temperature")
+_OLD = ("_attr_temperature_unit", "target_temperature")
 
 
 def _coord(vehicle: dict) -> MagicMock:
     coord = MagicMock()
     coord.command_method_available = MagicMock(return_value=True)
-    coord.is_companion = MagicMock(return_value=False)
     coord.data = {VIN: dict(vehicle)}
     return coord
 
 
 def _entity() -> climate_mod.VagClimate:
     return climate_mod.VagClimate(
-        _coord({"cabin_temp": 19.5, "target_temperature": 22}), VIN,
+        _coord({"target_temperature": 22}), VIN,
     )
 
 
@@ -69,8 +67,6 @@ def test_both_name_sets_are_defined_on_the_class() -> None:
 
 def test_old_names_return_the_native_values() -> None:
     e = _entity()
-    assert e.native_current_temperature == 19.5
-    assert e.current_temperature == e.native_current_temperature
     assert e.native_target_temperature == 22.0
     assert e.target_temperature == e.native_target_temperature
     assert e._attr_native_temperature_unit == UnitOfTemperature.CELSIUS
@@ -82,7 +78,6 @@ def test_state_attributes_carry_the_vehicle_values() -> None:
     e.hass = MagicMock()
     e.hass.config.units = METRIC_SYSTEM
     attrs = e.state_attributes
-    assert attrs["current_temperature"] == 19.5
     assert attrs["temperature"] == 22.0
 
 

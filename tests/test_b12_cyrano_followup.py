@@ -22,12 +22,6 @@ from unittest.mock import MagicMock
 
 
 
-# ── the distinct exception ───────────────────────────────────────────────────
-
-# ── the session-expired case bypasses the generic ValueError repair route ────
-
-# ── vw_eu enumeration retry raises the distinct exception on the 2nd 401 ──────
-
 # ── diagnostics guard on setup_error (runtime_data is None) ───────────────────
 
 def test_diagnostics_returns_partial_when_setup_incomplete() -> None:
@@ -37,7 +31,7 @@ def test_diagnostics_returns_partial_when_setup_incomplete() -> None:
     hass = MagicMock()
     entry = MagicMock()
     entry.runtime_data = None  # setup never completed
-    entry.data = {"brand": "audi", "username": "me@example.com", "password": "secret"}
+    entry.data = {"brand": "audi", "companion_addon_token": "secret"}
     entry.options = {}
     entry.state = "setup_error"
 
@@ -47,4 +41,4 @@ def test_diagnostics_returns_partial_when_setup_incomplete() -> None:
     assert "config" in result
     assert result["entry_state"] == "setup_error"
     # secrets stay redacted even on the partial path (reuses _scrub)
-    assert result["config"].get("password") != "secret"
+    assert result["config"]["companion_addon_token"] == "**REDACTED**"

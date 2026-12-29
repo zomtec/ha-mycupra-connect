@@ -122,13 +122,6 @@ class TestResetCooldown:
         c.async_request_refresh.assert_awaited_once()
 
 
-# ── is_companion helper ──────────────────────────────────────────────────────
-
-class TestIsCompanion:
-    def test_true_for_companion(self) -> None:
-        c = _coord(entry_data={CONF_STRATEGY: STRATEGY_COMPANION_ADB})
-        assert c.is_companion() is True
-
 # ── button platform: companion gets the reset button, not the portal one ─────
 
 def _companion_button_coord(brand: str):

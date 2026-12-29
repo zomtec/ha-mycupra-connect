@@ -17,43 +17,6 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-import pytest
-
-
-class TestAsyncMigrateEntryStub:
-    """The stub returns True for every entry version (cap at VERSION=1
-    today). Future v2 migration will add real logic here."""
-
-    @pytest.mark.asyncio
-    async def test_stub_returns_true_for_v1(self) -> None:
-        from custom_components.mycupra_connect import async_migrate_entry
-        hass = MagicMock()
-        entry = MagicMock()
-        entry.version = 1
-        result = await async_migrate_entry(hass, entry)
-        assert result is True
-
-    @pytest.mark.asyncio
-    async def test_stub_returns_true_for_unknown_version(self) -> None:
-        """Even if HA inserts a future-version entry (shouldn't happen
-        but defensive), the stub doesn't crash."""
-        from custom_components.mycupra_connect import async_migrate_entry
-        hass = MagicMock()
-        entry = MagicMock()
-        entry.version = 99
-        result = await async_migrate_entry(hass, entry)
-        assert result is True
-
-    @pytest.mark.asyncio
-    async def test_stub_returns_true_when_version_attr_missing(self) -> None:
-        """Pre-HA-2024.10 entries may lack ``version`` attribute.
-        ``getattr(entry, "version", 1)`` covers this — stub must not crash."""
-        from custom_components.mycupra_connect import async_migrate_entry
-        hass = MagicMock()
-        # MagicMock auto-creates attributes; force missing via spec
-        entry = MagicMock(spec=[])
-        result = await async_migrate_entry(hass, entry)
-        assert result is True
 
 
 class TestRuntimeDataLookup:

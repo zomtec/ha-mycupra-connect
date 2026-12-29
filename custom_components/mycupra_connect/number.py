@@ -1,9 +1,8 @@
 # Copyright 2026 Prash Balan (@its-me-prash) — GNU AGPL v3.0-or-later
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Number entities for MyCupra Connect (target SOC, climatisation temperature)."""
+"""Number entities for MyCupra Connect (charge target, poll and sync interval)."""
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
 
 from homeassistant.components.number import (
     NumberDeviceClass,
@@ -15,8 +14,6 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
-    UnitOfElectricCurrent,
-    UnitOfTemperature,
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant
@@ -37,25 +34,17 @@ from .const import (
     MIN_SCAN_INTERVAL,
     SCAN_INTERVAL_LIMIT,
 )
-from .companion.entity_twins import drop_retired_climate
 from .coordinator import VagConnectCoordinator
 from .entity_base import (
     VagConnectEntity,
-    drop_unsendable_controls,
     register_dynamic_spawner,
 )
-
-if TYPE_CHECKING:
-    pass
 
 
 @dataclass(frozen=True)
 class VagNumberDescription(NumberEntityDescription):
     data_key: str = ""
-    condition: str | None = None  # "electric" | "auxheat" | "battery_care" | None
-    # v4.0.0 grounding wave — optional capability-id (or tuple of variants);
-    # None = ungated. See coordinator.read_capability_hidden.
-    capability: "str | tuple[str, ...] | None" = None
+    condition: str | None = None  # "electric" | None
 
 
 NUMBER_DESCRIPTIONS: tuple[VagNumberDescription, ...] = (
@@ -70,111 +59,7 @@ NUMBER_DESCRIPTIONS: tuple[VagNumberDescription, ...] = (
         native_step=5,
         mode=NumberMode.SLIDER,
         icon="mdi:battery-charging-high",
-        entity_category=EntityCategory.CONFIG,
         condition="electric",
-    ),
-    # v2.18.0 — battery-care top-charge target. Backend accepts 50-100 and
-    # rejects the rest; the slider mirrors that rather than letting the user
-    # pick a value the car will refuse.
-    VagNumberDescription(
-        key="battery_care_target",
-        translation_key="battery_care_target",
-        data_key="battery_care_target_soc_pct",
-        native_unit_of_measurement=PERCENTAGE,
-        device_class=NumberDeviceClass.BATTERY,
-        native_min_value=50,
-        native_max_value=100,
-        native_step=5,
-        mode=NumberMode.SLIDER,
-        icon="mdi:battery-heart-variant",
-        entity_category=EntityCategory.CONFIG,
-        condition="battery_care",
-    ),
-    VagNumberDescription(
-        key="target_temperature",
-        translation_key="target_temperature",
-        data_key="target_temperature",
-        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        device_class=NumberDeviceClass.TEMPERATURE,
-        native_min_value=16,
-        native_max_value=30,
-        native_step=0.5,
-        mode=NumberMode.SLIDER,
-        icon="mdi:thermometer",
-        entity_category=EntityCategory.CONFIG,
-    ),
-    VagNumberDescription(
-        key="min_soc",
-        translation_key="min_soc",
-        data_key="min_soc",
-        native_unit_of_measurement=PERCENTAGE,
-        device_class=NumberDeviceClass.BATTERY,
-        native_min_value=0,
-        native_max_value=100,
-        native_step=5,
-        mode=NumberMode.SLIDER,
-        icon="mdi:battery-charging-low",
-        entity_category=EntityCategory.CONFIG,
-        condition="electric",
-    ),
-    # v1.12.0 (#91 follow-up) — writeable max AC charge current.
-    # The CARIAD command was wired in v1.12.0 (vw_eu.py:
-    # command_set_max_charge_current), so the Number entity returns.
-    # Range 6-32 A covers all common chargers; step=2 matches the values
-    # most VW EU vehicles accept (6, 8, 10, 12, 14, 16, 32). Values
-    # outside the vehicle's capability list will be rejected by the
-    # backend with a 4xx — surfaced via ServiceValidationError through
-    # the standard _cariad_cmd → classify_command_failure pipeline.
-    VagNumberDescription(
-        key="max_charge_current",
-        translation_key="max_charge_current",
-        data_key="max_charge_current",
-        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
-        device_class=NumberDeviceClass.CURRENT,
-        native_min_value=6,
-        native_max_value=32,
-        native_step=2,
-        mode=NumberMode.SLIDER,
-        icon="mdi:current-ac",
-        entity_category=EntityCategory.CONFIG,
-        condition="electric",
-    ),
-    # v2.8.0 - Auxiliary heating runtime preset (Audi + VW EU only).
-    # Stored in entry.options under "auxheat_duration"; the aux heating
-    # switch reads it at start-time so the user can set "always preheat
-    # for 25 min" once and never touch it again. Not a live data value,
-    # purely a setting, so condition="auxheat" restricts the entity to
-    # the two brands that ship the Cariad-BFF aux-heating endpoint.
-    VagNumberDescription(
-        key="auxheat_duration",
-        translation_key="auxheat_duration",
-        data_key="auxheat_duration",
-        native_unit_of_measurement=UnitOfTime.MINUTES,
-        native_min_value=5,
-        native_max_value=60,
-        native_step=5,
-        mode=NumberMode.SLIDER,
-        icon="mdi:timer-sand",
-        entity_category=EntityCategory.CONFIG,
-        condition="auxheat",
-    ),
-    # v2.8.0 - Auxiliary heating cabin target temperature preset
-    # (Audi + VW EU only). Stored in entry.options under
-    # "auxheat_target_temp"; the aux heating switch passes it through
-    # to the Cariad-BFF endpoint (converted to Kelvin).
-    VagNumberDescription(
-        key="auxheat_target_temp",
-        translation_key="auxheat_target_temp",
-        data_key="auxheat_target_temp",
-        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        device_class=NumberDeviceClass.TEMPERATURE,
-        native_min_value=16,
-        native_max_value=30,
-        native_step=0.5,
-        mode=NumberMode.SLIDER,
-        icon="mdi:thermometer-lines",
-        entity_category=EntityCategory.CONFIG,
-        condition="auxheat",
     ),
 )
 
@@ -206,49 +91,17 @@ async def async_setup_entry(
     if _companion_can_sync(coordinator, entry):
         async_add_entities([VagConnectAppSyncIntervalNumber(coordinator, entry)])
 
-    _CMD_ID = {
-        "target_soc": "command_set_target_soc",
-        "target_temperature": "command_set_climate_temperature",
-        "min_soc": "command_set_min_soc",
-        "max_charge_current": "command_set_max_charge_current",
-        # v2.8.0 - aux heating sliders are settings (no live command),
-        # so gate via the start command's capability so the slider only
-        # appears for VINs whose backend can actually consume the value.
-        "auxheat_duration": "command_start_aux_heating",
-        "auxheat_target_temp": "command_start_aux_heating",
-    }
-
     def _build_for_vin(vin: str, vehicle: dict) -> list:
-        entities: list = []
-        drop_retired_climate(hass, coordinator, "number", vin)
-        drop_unsendable_controls(hass, coordinator, "number", vin)
+        # The client must map the command: a companion client has only the
+        # controls its brand preset confirms.
+        if not coordinator.command_method_available("command_set_target_soc"):
+            return []
         has_battery = vehicle.get("has_battery", False)
-        for desc in NUMBER_DESCRIPTIONS:
-            if desc.condition == "electric" and not has_battery:
-                continue
-            # v2.18.0 — gate on the READ having produced a value rather than on
-            # the brand: a car that reports a care target has the feature.
-            # #2122 — and the client must be able to send the setting: Škoda
-            # reports the target but only inherits the placeholder, and the
-            # official Škoda API has no command for it at all.
-            if desc.condition == "battery_care" and (
-                vehicle.get("battery_care_target_soc_pct") is None
-                or not coordinator.command_method_available(
-                    "command_set_battery_care_target"
-                )
-            ):
-                continue
-            cmd_id = _CMD_ID.get(desc.key)
-            # v3.0.0a1 — the client must implement the command, else the number
-            # raises AttributeError on set (companion/ADB has no target-SoC etc.).
-            if cmd_id and not coordinator.command_method_available(cmd_id):
-                continue
-            if desc.key == "target_temperature":
-                # Companion: the climate entity holds the temperature for the
-                # next Start; see entity_twins.
-                continue
-            entities.append(VagConnectNumber(coordinator, vin, desc))
-        return entities
+        return [
+            VagConnectNumber(coordinator, vin, desc)
+            for desc in NUMBER_DESCRIPTIONS
+            if desc.condition != "electric" or has_battery
+        ]
 
     register_dynamic_spawner(entry, coordinator, async_add_entities, _build_for_vin)
 
@@ -259,22 +112,10 @@ class VagConnectNumber(VagConnectEntity, NumberEntity):
     def __init__(self, coordinator: VagConnectCoordinator, vin: str, description: VagNumberDescription) -> None:
         super().__init__(coordinator, vin, description.key)
         self.entity_description = description
-        if description.key == "target_soc":
-            self._attr_entity_category = None
-
-    # v2.8.0 - default values for the aux heating sliders when the user
-    # has not picked one yet. Mirrors the coordinator-side fallbacks in
-    # ``async_start_aux_heating`` so the UI and the wire payload agree.
-    _AUXHEAT_DEFAULTS: dict[str, float] = {
-        "auxheat_duration": 30.0,
-        "auxheat_target_temp": 21.0,
-    }
 
     def _client_bounds(self) -> tuple[float, float, float] | None:
         """(min, max, step) when the client's control is narrower than the
         description's, e.g. the companion's 50 … 100 % slider in 10 % steps."""
-        if self.entity_description.key != "target_soc":
-            return None
         client = getattr(self.coordinator, "_cariad_client", None)
         bounds = getattr(client, "target_soc_bounds", None)
         return bounds if isinstance(bounds, tuple) and len(bounds) == 3 else None
@@ -296,33 +137,6 @@ class VagConnectNumber(VagConnectEntity, NumberEntity):
 
     @property
     def native_value(self) -> float | None:
-        key = self.entity_description.key
-        # v2.8.0 - aux heating sliders are settings, not telemetry. Read
-        # them from entry.options so the value persists across HA
-        # restarts. Fall back to the spec defaults when the user has
-        # not changed the slider yet.
-        if key in self._AUXHEAT_DEFAULTS:
-            # v2.18.0 — options THEN data. The setter below writes to
-            # entry.options, but the update-listener folds options into
-            # entry.data and blanks entry.options (__init__.py), so an
-            # options-only read never saw the stored value and the slider
-            # snapped straight back to the spec default.
-            entry = self.coordinator.entry
-            # v2.18.0 (#806, lucson) — entry.data/.options are MappingProxyType,
-            # not dict, so the isinstance(..., dict) checks below silently failed
-            # on every real HA instance and this always returned the default.
-            # Normalise to a real dict once; keep the isinstance guards as a
-            # belt against a None/odd entry.
-            options = dict(getattr(entry, "options", None) or {})
-            data = dict(getattr(entry, "data", None) or {})
-            dkey = self.entity_description.data_key
-            val = options.get(dkey) if isinstance(options, dict) else None
-            if val is None and isinstance(data, dict):
-                val = data.get(dkey)
-            try:
-                return float(val) if val is not None else self._AUXHEAT_DEFAULTS[key]
-            except (TypeError, ValueError):
-                return self._AUXHEAT_DEFAULTS[key]
         val = self._vehicle.get(self.entity_description.data_key)
         try:
             return float(val) if val is not None else None
@@ -330,37 +144,8 @@ class VagConnectNumber(VagConnectEntity, NumberEntity):
             return None
 
     async def async_set_native_value(self, value: float) -> None:
-        """Set slider value — dispatches to the appropriate coordinator action."""
-        key = self.entity_description.key
-        if key == "target_soc":
-            await self.coordinator.async_set_target_soc(self._vin, int(value))
-        elif key == "battery_care_target":
-            await self.coordinator.async_set_battery_care_target(self._vin, int(value))
-        elif key == "target_temperature":
-            await self.coordinator.async_set_climatisation_temperature(self._vin, value)
-        elif key == "min_soc":
-            await self.coordinator.async_set_min_soc(self._vin, int(value))
-        elif key == "max_charge_current":
-            # v1.12.0 (#91 follow-up) — wired to the new
-            # vw_eu:command_set_max_charge_current command.
-            await self.coordinator.async_set_max_charge_current(self._vin, int(value))
-        elif key in self._AUXHEAT_DEFAULTS:
-            # v2.8.0 - persist aux heating preset into entry.options.
-            # The number is a *setting*, not a backend command, so we
-            # write to the config entry instead of calling a coordinator
-            # method. The aux heating switch reads these on start.
-            entry = self.coordinator.entry
-            current = dict(entry.options or {})
-            stored: float | int = (
-                int(value) if key == "auxheat_duration" else float(value)
-            )
-            current[self.entity_description.data_key] = stored
-            self.coordinator.hass.config_entries.async_update_entry(
-                entry, options=current,
-            )
-            # Trigger an entity state update so the slider reflects the
-            # new value immediately without waiting for the next poll.
-            self.async_write_ha_state()
+        """Send the new charge target."""
+        await self.coordinator.async_set_target_soc(self._vin, int(value))
 
 
 class VagConnectScanIntervalNumber(NumberEntity):

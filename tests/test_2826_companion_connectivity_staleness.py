@@ -36,7 +36,6 @@ def _companion_coord(addon_status: object) -> VagConnectCoordinator:
         _source_channel=TOKEN,
         _supplementary_authproxy=None,
         _supplementary_eu_portal=None,
-        _supplementary_tibber=None,
         _supplementary_official=None,
     )
     coord._channel_last_active = {}

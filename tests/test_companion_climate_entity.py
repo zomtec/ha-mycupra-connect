@@ -36,7 +36,6 @@ def _client() -> CompanionClient:
 
 def _coord(client: CompanionClient, vehicle: dict | None = None):
     coord = MagicMock()
-    coord.is_companion = MagicMock(return_value=True)
     coord.command_method_available = MagicMock(return_value=True)
     coord._cariad_client = client
     coord.data = {VIN: dict(vehicle or {})}

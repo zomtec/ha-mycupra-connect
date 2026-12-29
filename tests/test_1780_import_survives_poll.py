@@ -30,30 +30,6 @@ def _prev_imported() -> dict:
     }
 
 
-def test_imported_body_state_survives_a_poll_that_omits_it() -> None:
-    """FAILS BEFORE THE FIX: doors_open / trunk_locked come back None."""
-    merged, _ = reconcile(
-        _prev_imported(),
-        {"vin": "X", "odometer_km": 101, "doors_open": None, "trunk_locked": None},
-    )
-    assert merged["doors_open"] is False
-    assert merged["trunk_locked"] is True
-    # Freshness stays honest: the import's capture time is carried, not faked.
-    assert merged["field_captured_ts"]["doors_open"] == TS
-
-
-def test_a_live_reading_wins_and_drops_the_import_marker() -> None:
-    merged, _ = reconcile(
-        _prev_imported(),
-        {"vin": "X", "doors_open": True, "trunk_locked": None},
-    )
-    assert merged["doors_open"] is True  # a live reading always wins
-    assert "doors_open" not in merged.get("field_imported_from_export", [])
-    # trunk_locked had no live value this poll, so it is still carried.
-    assert merged["trunk_locked"] is True
-    assert "trunk_locked" in merged.get("field_imported_from_export", [])
-
-
 def test_non_imported_volatile_state_is_not_carried() -> None:
     """The deliberate volatile-state rule is untouched for state that did NOT
     come from an export: no marker -> no carry (fresh-or-unknown holds)."""
@@ -62,23 +38,6 @@ def test_non_imported_volatile_state_is_not_carried() -> None:
         {"vin": "X", "odometer_km": 101, "doors_open": None},
     )
     assert merged.get("doors_open") is None
-
-
-def test_an_imported_carry_forward_field_keeps_its_import_provenance() -> None:
-    # Review finding: battery_soc is in CARRY_FORWARD_FIELDS, so its VALUE
-    # carries anyway — but the live-detector must be the fresh poll, not `merged`
-    # (already set by the carry-forward loop), or the import's capture time/source
-    # is dropped and the #1195 SoC guard reads it without provenance.
-    prev = {
-        "battery_soc": 55,
-        "field_sources": {"battery_soc": "eu_data_act"},
-        "field_captured_ts": {"battery_soc": TS},
-        "field_imported_from_export": ["battery_soc"],
-    }
-    merged, _ = reconcile(prev, {"vin": "X", "battery_soc": None})
-    assert merged["battery_soc"] == 55
-    assert merged["field_captured_ts"]["battery_soc"] == TS
-    assert merged["field_sources"]["battery_soc"] == "eu_data_act"
 
 
 def test_reconcile_does_not_mutate_the_fresh_polls_nested_dicts() -> None:

@@ -113,7 +113,7 @@ def test_downward_move_still_held_by_the_monotonic_guard() -> None:
     fresh = {"odometer_km": 27668, "last_seen_at": _T15M}
     merged, notes = reconcile(previous, fresh)
     assert merged["odometer_km"] == 100663  # unchanged: the existing monotonic rule
-    assert any("went backwards" in n for n in notes)
+    assert any("odometer_km" in n for n in notes)
 
 
 def test_first_poll_without_previous_is_returned_untouched() -> None:

@@ -99,9 +99,6 @@ def test_every_enum_sensor_is_covered_not_just_the_reported_one() -> None:
     # forces a decision instead of being silently absorbed.
     assert set(covered) >= {
         "plug_state",
-        "portal_health",
-        "historical_export_state",
-        "tpms_status",
         "climate_start_mode",
     }, f"an enum sensor is not covered by the normaliser: {sorted(covered)}"
 

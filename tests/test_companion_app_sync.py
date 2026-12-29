@@ -862,40 +862,6 @@ async def test_the_charge_sheet_is_still_read_during_the_request_limit_pause():
 
 # ── opt-in: off by default, and a stored choice survives the upgrade ─────────
 
-def _setup_entry(data=None, options=None, strategy=STRATEGY_COMPANION_ADB):
-    entry = SimpleNamespace(data={CONF_STRATEGY: strategy, **(data or {})}, options=options or {})
-    hass = MagicMock()
-    hass.config_entries.async_update_entry = MagicMock(
-        side_effect=lambda e, data: setattr(e, "data", data)
-    )
-    return hass, entry
-
-
-def test_setup_pins_the_sync_off_for_a_companion_entry_without_a_value():
-    from custom_components.mycupra_connect import _pin_companion_app_sync_off
-
-    hass, entry = _setup_entry()
-    _pin_companion_app_sync_off(hass, entry)
-    assert entry.data[CONF_COMPANION_APP_SYNC_INTERVAL] == 0
-    hass.config_entries.async_update_entry.reset_mock()
-    _pin_companion_app_sync_off(hass, entry)  # once only
-    hass.config_entries.async_update_entry.assert_not_called()
-
-
-@pytest.mark.parametrize(("data", "options"), [
-    ({}, {CONF_COMPANION_APP_SYNC_INTERVAL: 240}),
-    ({CONF_COMPANION_APP_SYNC_INTERVAL: 240}, {}),
-    ({CONF_COMPANION_APP_SYNC_INTERVAL: 180}, {CONF_COMPANION_APP_SYNC_INTERVAL: 240}),
-])
-def test_setup_keeps_a_value_the_user_set(data, options):
-    from custom_components.mycupra_connect import _pin_companion_app_sync_off
-
-    hass, entry = _setup_entry(data, options)
-    _pin_companion_app_sync_off(hass, entry)
-    hass.config_entries.async_update_entry.assert_not_called()
-    assert _coord(data=entry.data, options=entry.options).companion_app_sync_interval_s() == 14400
-
-
 @pytest.mark.asyncio
 async def test_loop_never_syncs_with_the_default_config(monkeypatch):
     import custom_components.mycupra_connect.coordinator as mod

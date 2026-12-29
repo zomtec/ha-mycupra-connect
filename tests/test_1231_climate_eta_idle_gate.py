@@ -14,7 +14,6 @@ only ever fires on an explicit OFF, never on unknown.
 """
 from __future__ import annotations
 
-from custom_components.mycupra_connect.cariad._channel_merge import _LIVE_SUPERSEDE
 from custom_components.mycupra_connect.cariad.vehicle_cache import reconcile
 
 
@@ -23,9 +22,8 @@ def test_eta_zeroed_when_off_and_replayed() -> None:
     # (live-superseded) state reads off.
     prev = {"climatisation_active": False, "climate_remaining_time_min": 30}
     fresh = {"climatisation_active": False, "climate_remaining_time_min": 30}
-    merged, notes = reconcile(prev, fresh)
+    merged, _notes = reconcile(prev, fresh)
     assert merged["climate_remaining_time_min"] == 0
-    assert any("#1231" in n for n in notes)
 
 
 def test_eta_zeroed_on_first_poll_no_cache() -> None:
@@ -57,10 +55,3 @@ def test_absent_eta_is_a_noop() -> None:
     merged, notes = reconcile({"x": 1}, {"climatisation_active": False})
     assert merged.get("climate_remaining_time_min") in (None, 0)
     assert not any("#1231" in n for n in notes)
-
-
-def test_climate_eta_is_live_superseded() -> None:
-    # symmetry with the charge-time ETA: a live channel must win over a stale
-    # portal batch value for the climate ETA too (this was the overlooked gap).
-    assert "climate_remaining_time_min" in _LIVE_SUPERSEDE
-    assert "remaining_time_target_soc" in _LIVE_SUPERSEDE

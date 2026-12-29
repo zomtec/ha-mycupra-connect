@@ -9,43 +9,28 @@ import contextlib
 import ipaddress
 import logging
 import secrets
-from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant import config_entries
 from homeassistant.core import callback
-from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     BooleanSelector,
-    DeviceSelector,
-    DeviceSelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
-    SelectOptionDict,
-    SelectSelector,
-    SelectSelectorConfig,
-    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
 )
 
-from . import spritmonitor as sm
 from ._vol import vol
 from .companion.addon_transport import AddOnAdbTransport
 from .companion.presets import PRESETS
 from .companion.transport import CompanionTransportError, NetworkAdbTransport
 from .const import (
     COMPANION_MIN_TOKEN_LEN,
-    CONF_ABRP_API_KEY,
-    CONF_ABRP_ENABLE,
-    CONF_ABRP_USER_TOKEN,
     CONF_ADB_HOST,
     CONF_ADB_PORT,
-    CONF_AUTO_UTILITY_METERS,
-    CONF_BATTERY_NOMINAL_KWH,
     CONF_BRAND,
     CONF_COMPANION_ADDON_TOKEN,
     CONF_COMPANION_AGENT_TOKEN,
@@ -53,12 +38,9 @@ from .const import (
     CONF_COMPANION_USE_ADDON,
     CONF_COMPANION_USE_RELAY,
     CONF_COMPANION_WAKE_SLEEP,
-    CONF_DRIVEPULSE_LINKS,
-    CONF_ENABLE_REVERSE_GEOCODING,
     CONF_HIDE_EMPTY_ENTITIES,
     CONF_READ_ONLY,
     CONF_SCAN_INTERVAL,
-    CONF_SPRITMONITOR,
     CONF_STALE_THRESHOLD_HOURS,
     CONF_STRATEGY,
     CONF_VIN,
@@ -71,12 +53,9 @@ from .const import (
     MIN_SCAN_INTERVAL,
     MIN_STALE_THRESHOLD_HOURS,
     SCAN_INTERVAL_LIMIT,
-    SPRITMONITOR_BRANDS,
     STRATEGY_COMPANION_ADB,
-    is_companion_entry_data,
 )
 from .coordinator import _self_update_entry
-from .utility_meter import any_source_sensor_present
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -91,15 +70,6 @@ _INTERVAL_SELECTOR = NumberSelector(
         unit_of_measurement="min",
     )
 )
-_KWH_SELECTOR = NumberSelector(
-    NumberSelectorConfig(
-        min=0,
-        max=250,
-        step=0.1,
-        mode=NumberSelectorMode.BOX,
-        unit_of_measurement="kWh",
-    )
-)
 _STALE_HOURS_SELECTOR = NumberSelector(
     NumberSelectorConfig(
         min=MIN_STALE_THRESHOLD_HOURS,
@@ -110,7 +80,7 @@ _STALE_HOURS_SELECTOR = NumberSelector(
     )
 )
 _BOOL_SELECTOR = BooleanSelector()
-# API keys and tokens are never offered to a password manager.
+# Tokens are never offered to a password manager.
 _SECRET_SELECTOR = TextSelector(
     TextSelectorConfig(type=TextSelectorType.PASSWORD, autocomplete="off")
 )
@@ -387,67 +357,22 @@ class VagConnectOptionsFlow(config_entries.OptionsFlow):
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         self._config_entry = config_entry
-        # Options stashed while a sub-step runs.
-        self._oobd_pending_options: dict[str, Any] = {}
+        # Options stashed while the pairing step runs.
         self._ocp_pending_options: dict[str, Any] = {}
-        self._osm_pending_options: dict[str, Any] = {}
-        # What the first Spritmonitor step read.
-        self._osm_token: str = ""
-        self._osm_targets: list[Any] = []
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
-        """Show the settings and branch into the sub-step that was ticked."""
-        errors: dict[str, str] = {}
+        """Show the settings and branch into the pairing step if it was ticked."""
         if user_input is not None:
-            # An emptied text field is missing from the input. Store it as empty,
-            # otherwise the old value stays in the entry.
-            for key in (CONF_ABRP_API_KEY, CONF_ABRP_USER_TOKEN):
-                user_input.setdefault(key, "")
-            # ABRP: with the master switch on, both keys must be set, else the
-            # sender can't authenticate and would stay silently dormant.
-            if user_input.get(CONF_ABRP_ENABLE) and not (
-                (user_input.get(CONF_ABRP_API_KEY) or "").strip()
-                and (user_input.get(CONF_ABRP_USER_TOKEN) or "").strip()
-            ):
-                errors["base"] = "abrp_credentials_required"
-            else:
-                return await self._save(user_input)
+            # The switch starts a step and is never stored as an option.
+            pair = user_input.pop("companion_pair", False)
+            if pair and self._companion_addon_entry():
+                self._ocp_pending_options = dict(user_input)
+                return await self.async_step_companion_pair()
+            return self.async_create_entry(title="", data=user_input)
 
-        return self.async_show_form(
-            step_id="init", data_schema=self._init_schema(), errors=errors
-        )
-
-    async def _save(
-        self, user_input: dict[str, Any]
-    ) -> config_entries.ConfigFlowResult:
-        """Store the options, or keep them until a ticked sub-step is done."""
-        # The action switches are popped before any branch can return, so none
-        # of them is ever stored as an option.
-        link_obd = user_input.pop("link_obd_source", False)
-        remove_obd = user_input.pop("remove_obd_source", False)
-        pair = user_input.pop("companion_pair", False)
-        spritmonitor = user_input.pop("spritmonitor_setup", False)
-        # Applied right here: a sub-step below returns early, and the request
-        # must not be lost with it.
-        if remove_obd and CONF_DRIVEPULSE_LINKS in self._config_entry.data:
-            data = {**self._config_entry.data}
-            data.pop(CONF_DRIVEPULSE_LINKS)
-            self.hass.config_entries.async_update_entry(self._config_entry, data=data)
-            self.hass.async_create_task(
-                self.hass.config_entries.async_reload(self._config_entry.entry_id)
-            )
-        if spritmonitor and self._spritmonitor_possible():
-            self._osm_pending_options = dict(user_input)
-            return await self.async_step_spritmonitor()
-        if pair and self._companion_addon_entry():
-            self._ocp_pending_options = dict(user_input)
-            return await self.async_step_companion_pair()
-        if link_obd:
-            self._oobd_pending_options = dict(user_input)
-            return await self.async_step_link_obd_source()
-        return self.async_create_entry(title="", data=user_input)
+        return self.async_show_form(step_id="init", data_schema=self._init_schema())
 
     def _init_schema(self) -> Any:
         """Return the settings form, filled with the stored values."""
@@ -458,18 +383,11 @@ class VagConnectOptionsFlow(config_entries.OptionsFlow):
             """Options, then data: the update listener folds options into data."""
             return options.get(key, data.get(key, default))
 
-        def current_text(key: str) -> str:
-            value = current(key, "")
-            return value if isinstance(value, str) else ""
-
         schema: dict[Any, Any] = {
             vol.Optional(
                 CONF_SCAN_INTERVAL,
                 default=current(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
             ): _INTERVAL_SELECTOR,
-            vol.Optional(
-                CONF_BATTERY_NOMINAL_KWH, default=current(CONF_BATTERY_NOMINAL_KWH, 0)
-            ): _KWH_SELECTOR,
             vol.Optional(
                 CONF_STALE_THRESHOLD_HOURS,
                 default=current(
@@ -477,27 +395,12 @@ class VagConnectOptionsFlow(config_entries.OptionsFlow):
                 ),
             ): _STALE_HOURS_SELECTOR,
             vol.Optional(
-                CONF_ENABLE_REVERSE_GEOCODING,
-                default=current(CONF_ENABLE_REVERSE_GEOCODING, False),
-            ): _BOOL_SELECTOR,
-            vol.Optional(
                 CONF_READ_ONLY, default=current(CONF_READ_ONLY, False)
             ): _BOOL_SELECTOR,
             vol.Optional(
                 CONF_HIDE_EMPTY_ENTITIES,
                 default=current(CONF_HIDE_EMPTY_ENTITIES, True),
             ): _BOOL_SELECTOR,
-            vol.Optional(
-                CONF_ABRP_ENABLE, default=current(CONF_ABRP_ENABLE, False)
-            ): _BOOL_SELECTOR,
-            vol.Optional(
-                CONF_ABRP_API_KEY,
-                description={"suggested_value": current_text(CONF_ABRP_API_KEY)},
-            ): _SECRET_SELECTOR,
-            vol.Optional(
-                CONF_ABRP_USER_TOKEN,
-                description={"suggested_value": current_text(CONF_ABRP_USER_TOKEN)},
-            ): _SECRET_SELECTOR,
             vol.Optional(
                 CONF_COMPANION_WAKE_SLEEP,
                 default=current(CONF_COMPANION_WAKE_SLEEP, False),
@@ -508,268 +411,13 @@ class VagConnectOptionsFlow(config_entries.OptionsFlow):
             ): _BOOL_SELECTOR,
         }
         # Offered only when the step behind the switch can be completed.
-        for key, possible in (
-            ("link_obd_source", self._obd_link_possible()),
-            ("remove_obd_source", bool(data.get(CONF_DRIVEPULSE_LINKS))),
-            ("spritmonitor_setup", self._spritmonitor_possible()),
-            ("companion_pair", self._companion_addon_entry()),
-        ):
-            if possible:
-                schema[vol.Optional(key, default=False)] = _BOOL_SELECTOR
-        # The monthly meters are helpers the user has to remove by hand, so the
-        # switch only shows when there is a sensor to wrap.
-        vins = self._vins()
-        if vins and any_source_sensor_present(self.hass, vins, companion=True):
-            schema[
-                vol.Optional(
-                    CONF_AUTO_UTILITY_METERS,
-                    default=current(CONF_AUTO_UTILITY_METERS, False),
-                )
-            ] = _BOOL_SELECTOR
+        if self._companion_addon_entry():
+            schema[vol.Optional("companion_pair", default=False)] = _BOOL_SELECTOR
         return vol.Schema(schema)
-
-    def _vins(self) -> list[str]:
-        """Return the cars of the loaded entry."""
-        coordinator = getattr(self._config_entry, "runtime_data", None)
-        vehicles = getattr(coordinator, "vehicles", None)
-        return [str(vin) for vin in vehicles] if isinstance(vehicles, dict) else []
-
-    def _obd_source_device_ids(self) -> set[str]:
-        """Device ids of the DrivePulse integration in the device registry."""
-        registry = dr.async_get(self.hass)
-        ids: set[str] = set()
-        # The devices of every DrivePulse entry. Asked per entry, because newer
-        # Home Assistant deprecates both older ways: reading
-        # ``DeviceEntry.config_entries`` (breaks 2027.10.0) and using
-        # ``registry.devices`` as a mapping, ``.values()`` included (breaks
-        # 2027.9.0). async_entries_for_config_entry exists unchanged from our
-        # minimum 2026.6.0 on.
-        for ent in self.hass.config_entries.async_entries("drivepulse"):
-            for dev in dr.async_entries_for_config_entry(registry, ent.entry_id):
-                ids.add(dev.id)
-        # Plus any device that carries a DrivePulse identifier. Iterating
-        # ``registry.devices`` is supported on every version, but it yields
-        # device ids on 2026.6 (a mapping) and devices on newer versions (a
-        # view), hence the untyped local and the lookup for an id.
-        registry_devices: Any = registry.devices
-        for item in registry_devices:
-            device = registry.async_get(item) if isinstance(item, str) else item
-            if device is not None and any(
-                i[0] == "drivepulse" for i in (device.identifiers or ())
-            ):
-                ids.add(device.id)
-        return ids
-
-    def _obd_link_possible(self) -> bool:
-        """Return whether a DrivePulse device and a car both exist."""
-        try:
-            if not self._obd_source_device_ids():
-                return False
-        except Exception:
-            return False
-        return bool(self._vins())
-
-    def _obd_device_linked_elsewhere(self, dev_id: str) -> bool:
-        """Return whether another entry of this integration links *dev_id*.
-
-        Two entries would otherwise both take the same dongle's readings, and
-        one of the two cars would show the other's.
-        """
-        for other in self.hass.config_entries.async_entries(DOMAIN):
-            if other.entry_id == self._config_entry.entry_id:
-                continue
-            other_links = other.data.get(CONF_DRIVEPULSE_LINKS)
-            if isinstance(other_links, dict) and dev_id in other_links.values():
-                return True
-        return False
-
-    async def async_step_link_obd_source(
-        self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.ConfigFlowResult:
-        """Pick one of this entry's cars and the OBD device that belongs to it.
-
-        The source knows no VIN, so the pairing is by hand. A device may serve
-        only one car; a car has at most one device (a new pick replaces it).
-        """
-        errors: dict[str, str] = {}
-        devices = self._obd_source_device_ids()
-        links_raw = self._config_entry.data.get(CONF_DRIVEPULSE_LINKS)
-        links: dict[str, str] = dict(links_raw) if isinstance(links_raw, dict) else {}
-        if user_input is not None:
-            vin = str(user_input.get("vehicle", "")).strip().upper()
-            dev_id = str(user_input.get("obd_device", "")).strip()
-            if not devices or dev_id not in devices:
-                errors["base"] = "no_obd_source"
-            elif any(
-                v == dev_id and k != vin for k, v in links.items()
-            ) or self._obd_device_linked_elsewhere(dev_id):
-                errors["base"] = "obd_device_in_use"
-            else:
-                links[vin] = dev_id
-                self.hass.config_entries.async_update_entry(
-                    self._config_entry,
-                    data={**self._config_entry.data, CONF_DRIVEPULSE_LINKS: links},
-                )
-                self.hass.async_create_task(
-                    self.hass.config_entries.async_reload(self._config_entry.entry_id)
-                )
-                return self.async_create_entry(
-                    title="", data=self._oobd_pending_options
-                )
-        elif not devices:
-            errors["base"] = "no_obd_source"
-        vins = self._vins()
-        return self.async_show_form(
-            step_id="link_obd_source",
-            data_schema=vol.Schema(
-                {
-                    vol.Required("vehicle"): SelectSelector(
-                        SelectSelectorConfig(
-                            options=vins,
-                            mode=SelectSelectorMode.DROPDOWN,
-                        )
-                    ),
-                    vol.Required("obd_device"): DeviceSelector(
-                        DeviceSelectorConfig(integration="drivepulse")
-                    ),
-                }
-            ),
-            errors=errors,
-        )
-
-    def _spritmonitor_possible(self) -> bool:
-        """Return whether the brand reports finished sessions and a car exists."""
-        if self._config_entry.data.get(CONF_BRAND) not in SPRITMONITOR_BRANDS:
-            return False
-        return bool(self._vins())
-
-    def _spritmonitor_save(self, stored: dict[str, Any] | None) -> None:
-        new_data = {**self._config_entry.data}
-
-        if stored is None:
-            new_data.pop(CONF_SPRITMONITOR, None)
-        else:
-            new_data[CONF_SPRITMONITOR] = stored
-        self.hass.config_entries.async_update_entry(self._config_entry, data=new_data)
-        self.hass.async_create_task(
-            self.hass.config_entries.async_reload(self._config_entry.entry_id)
-        )
-
-    async def async_step_spritmonitor(
-        self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.ConfigFlowResult:
-        """Ask for the Spritmonitor API token. Empty switches the log off."""
-        stored = self._config_entry.data.get(CONF_SPRITMONITOR)
-        stored = stored if isinstance(stored, dict) else {}
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            token = str(user_input.get("spritmonitor_token") or "").strip()
-            if not token:
-                # No token: nothing is sent for any car of this entry.
-                self._spritmonitor_save(None)
-                return self.async_create_entry(title="", data=self._osm_pending_options)
-            result, targets = await sm.async_targets(
-                async_get_clientsession(self.hass), token=token
-            )
-            if result is sm.Result.REJECTED:
-                errors["base"] = "spritmonitor_token_refused"
-            elif result is sm.Result.APP_REFUSED:
-                errors["base"] = "spritmonitor_app_refused"
-            elif result is not sm.Result.OK:
-                errors["base"] = "spritmonitor_unreachable"
-            elif not targets:
-                errors["base"] = "spritmonitor_no_tank"
-            else:
-                self._osm_token = token
-                self._osm_targets = targets
-                return await self.async_step_spritmonitor_vehicle()
-        return self.async_show_form(
-            step_id="spritmonitor",
-            data_schema=vol.Schema(
-                {
-                    vol.Optional(
-                        "spritmonitor_token",
-                        description={"suggested_value": str(stored.get("token") or "")},
-                    ): _SECRET_SELECTOR,
-                }
-            ),
-            errors=errors,
-        )
-
-    async def async_step_spritmonitor_vehicle(
-        self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.ConfigFlowResult:
-        """One car: whether it sends, and to which Spritmonitor vehicle.
-
-        Like the OBD link, one car per pass. Switching a car on, or moving it
-        to another Spritmonitor vehicle, starts from now: charges before that
-        are never sent.
-        """
-        stored = self._config_entry.data.get(CONF_SPRITMONITOR)
-        stored = stored if isinstance(stored, dict) else {}
-        cars_raw = stored.get("cars")
-        cars: dict[str, Any] = dict(cars_raw) if isinstance(cars_raw, dict) else {}
-        targets = {target.key: target for target in self._osm_targets}
-        vins = self._vins()
-        if user_input is not None:
-            vin = str(user_input.get("vehicle", "")).strip().upper()
-            send = bool(user_input.get("spritmonitor_send", False))
-            target = targets.get(str(user_input.get("spritmonitor_vehicle", "")))
-            if vin in vins:
-                if send and target is not None:
-                    before = cars.get(vin)
-                    same = isinstance(before, dict) and (
-                        f"{before.get('vehicle')}:{before.get('tank')}" == target.key
-                    )
-                    since = (
-                        before.get("since")
-                        if same and isinstance(before, dict) and before.get("since")
-                        else datetime.now(tz=UTC).isoformat()
-                    )
-                    cars[vin] = {**target.as_dict(), "since": since}
-                else:
-                    cars.pop(vin, None)
-            self._spritmonitor_save({"token": self._osm_token, "cars": cars})
-            return self.async_create_entry(title="", data=self._osm_pending_options)
-        first_vin = vins[0] if vins else ""
-        current = cars.get(first_vin) if isinstance(cars.get(first_vin), dict) else None
-        current_key = (
-            f"{current.get('vehicle')}:{current.get('tank')}" if current else ""
-        )
-        default_target = current_key if current_key in targets else next(iter(targets))
-        return self.async_show_form(
-            step_id="spritmonitor_vehicle",
-            data_schema=vol.Schema(
-                {
-                    vol.Required("vehicle", default=first_vin): SelectSelector(
-                        SelectSelectorConfig(
-                            options=vins, mode=SelectSelectorMode.DROPDOWN
-                        )
-                    ),
-                    vol.Optional(
-                        "spritmonitor_send", default=current is not None or not cars
-                    ): _BOOL_SELECTOR,
-                    vol.Required(
-                        "spritmonitor_vehicle", default=default_target
-                    ): SelectSelector(
-                        SelectSelectorConfig(
-                            options=[
-                                SelectOptionDict(value=key, label=target.label)
-                                for key, target in targets.items()
-                            ],
-                            mode=SelectSelectorMode.DROPDOWN,
-                        )
-                    ),
-                }
-            ),
-        )
 
     def _companion_addon_entry(self) -> bool:
         """Return whether the entry reaches the phone via the add-on."""
-        data = self._config_entry.data
-        return bool(
-            is_companion_entry_data(data) and data.get(CONF_COMPANION_USE_ADDON)
-        )
+        return bool(self._config_entry.data.get(CONF_COMPANION_USE_ADDON))
 
     async def async_step_companion_pair(
         self, user_input: dict[str, Any] | None = None

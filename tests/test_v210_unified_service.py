@@ -4,7 +4,7 @@
 
 Coverage:
 
-1. ``EXECUTE_VEHICLE_ACTION_MAP`` has the expected 14 action keys and
+1. ``EXECUTE_VEHICLE_ACTION_MAP`` has the expected action keys and
    every key maps to a method that exists on ``VagConnectCoordinator``.
 2. The service is registered on ``hass.services`` after
    ``_register_services`` runs.
@@ -54,14 +54,8 @@ class TestExecuteVehicleActionMap:
         "stop_climatisation",
         "start_charging",
         "stop_charging",
-        "flash_lights",
         "start_window_heating",
         "stop_window_heating",
-        "wake_vehicle",
-        "start_aux_heating",
-        "stop_aux_heating",
-        "start_ventilation",
-        "stop_ventilation",
     }
 
     def test_map_has_expected_keys(self) -> None:
@@ -137,14 +131,8 @@ def _make_hass_with_device(
         "async_stop_climatisation",
         "async_start_charging",
         "async_stop_charging",
-        "async_flash_lights",
         "async_start_window_heating",
         "async_stop_window_heating",
-        "async_wake_vehicle",
-        "async_start_aux_heating",
-        "async_stop_aux_heating",
-        "async_start_ventilation",
-        "async_stop_ventilation",
     ):
         setattr(coordinator, method_name, AsyncMock())
 
@@ -223,7 +211,7 @@ async def test_execute_vehicle_action_dispatches_lock_to_coordinator() -> None:
 
 
 @pytest.mark.asyncio
-async def test_execute_vehicle_action_dispatches_start_ventilation() -> None:
+async def test_execute_vehicle_action_dispatches_start_charging() -> None:
     """Smoke-test a non-lock action so we know the dispatch is generic."""
     vin = "WSKODATEST00001"
     hass, coord, _dr = _make_hass_with_device(vin)
@@ -232,10 +220,10 @@ async def test_execute_vehicle_action_dispatches_start_ventilation() -> None:
     handler = hass._registered_services["execute_vehicle_action"]  # type: ignore[attr-defined]
 
     call = MagicMock()
-    call.data = {"device_id": "dev-1", "action": "start_ventilation"}
+    call.data = {"device_id": "dev-1", "action": "start_charging"}
     await handler(call)
 
-    coord.async_start_ventilation.assert_awaited_once_with(vin)
+    coord.async_start_charging.assert_awaited_once_with(vin)
     coord.async_lock.assert_not_called()
 
 

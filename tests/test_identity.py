@@ -35,13 +35,11 @@ def test_texts_do_not_use_the_names_of_the_original(path: Path) -> None:
 
 
 def test_code_does_not_use_the_names_of_the_original() -> None:
-    """Cover log messages and titles, only two comments name the original."""
-    credits = {"cariad/auth/_token_storage.py", "spritmonitor.py"}
+    """Cover log messages and titles."""
     offenders = [
-        name
+        path.relative_to(INTEGRATION_DIR).as_posix()
         for path in INTEGRATION_DIR.rglob("*.py")
-        if (name := path.relative_to(INTEGRATION_DIR).as_posix()) not in credits
-        and any(old in path.read_text(encoding="utf-8") for old in OLD_NAMES)
+        if any(old in path.read_text(encoding="utf-8") for old in OLD_NAMES)
     ]
     assert offenders == []
 

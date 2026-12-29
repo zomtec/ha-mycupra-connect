@@ -547,9 +547,6 @@ async def test_command_maps_the_service_fields():
 @pytest.mark.asyncio
 async def test_command_refuses_what_the_page_does_not_have():
     phone = DeparturePhone()
-    with pytest.raises(VehicleCommandError, match="no charging"):
-        await _client(phone).command_set_departure_timer("VIN", timer_id=1, enabled=True,
-                                                         departure_time=None, target_soc_pct=80)
     with pytest.raises(VehicleCommandError, match="next\\s+seven days"):
         await _client(phone).command_set_departure_timer("VIN", timer_id=1, enabled=True,
                                                          departure_time=None, one_off_day="1999-01-01")

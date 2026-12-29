@@ -34,7 +34,7 @@ def _sensor(key: str, **vehicle):
     return s
 
 
-IDLE_KEYS = ("charging_power_kw", "charging_rate_kmh", "actual_charge_rate_kw")
+IDLE_KEYS = ("charging_power_kw", "charging_rate_kmh")
 
 
 def test_stale_rate_zeroed_on_idle_portal_car() -> None:

@@ -381,11 +381,10 @@ CHARGE_MODE_LABEL = "acc_range_modal_label_charge_mode"
 CHARGE_MODES = {
     "immediate_charging": "manual",
     "departure_time": "timer",
-    "departure_time_charge_air_condition": "timerChargingWithClimatisation",
-    "preferred_times": "preferredChargingTimes",
-    "solar_power": "onlyOwnCurrent",
-    "discharge": "immediateDischarging",
-    "bidirectional_charging": "homeStorageCharging",
+    "departure_time_charge_air_condition": "timer_charging_climatization",
+    "preferred_times": "preferred_charging_times",
+    "solar_power": "only_own_current",
+    "discharge": "immediate_discharging",
 }
 
 

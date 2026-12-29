@@ -3,7 +3,7 @@
 """b14 (experimental) — vehicle state-transition detection for the named-trigger
 platform (``trigger.py``).
 
-Kept OUT of the 8000-line coordinator so the edge logic is unit-testable in
+Kept out of the coordinator so the edge logic is unit-testable in
 isolation and HA-version-independent. The coordinator feeds each REAL (push /
 poll) data snapshot into :meth:`VehicleTransitionDetector.feed`; the detector
 compares it against the previous snapshot and fires edge callbacks that the
@@ -22,8 +22,6 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from typing import Any
-
-from .cariad._channel_merge import is_held_source
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -49,14 +47,6 @@ _TRACKED_FIELDS: tuple[str, ...] = (
 )
 
 _Listener = Callable[[dict[str, Any]], None]
-
-
-def _soc_held(veh: dict[str, Any]) -> bool:
-    """True when ``battery_soc`` is owned by a held push source."""
-    sources = veh.get("field_sources")
-    return isinstance(sources, dict) and is_held_source(
-        sources.get("battery_soc")
-    )
 
 
 class VehicleTransitionDetector:
@@ -90,9 +80,7 @@ class VehicleTransitionDetector:
             if prev is not None:
                 for event_key in self._detect(prev, veh):
                     self._fire(event_key, vin)
-            snap = {k: veh.get(k) for k in _TRACKED_FIELDS}
-            snap["_soc_held"] = _soc_held(veh)
-            self._prev[vin] = snap
+            self._prev[vin] = {k: veh.get(k) for k in _TRACKED_FIELDS}
 
     def _detect(self, prev: dict[str, Any], cur: dict[str, Any]) -> list[str]:
         events: list[str] = []
@@ -108,11 +96,8 @@ class VehicleTransitionDetector:
         po, pn, tgt = (
             prev.get("battery_soc"), cur.get("battery_soc"), cur.get("target_soc")
         )
-        # An owner switch of battery_soc from or to a held push source is a
-        # change of reading, not a charging movement, so it never counts.
         if (
-            not prev.get("_soc_held") and not _soc_held(cur)
-            and isinstance(po, int) and isinstance(pn, int) and isinstance(tgt, int)
+            isinstance(po, int) and isinstance(pn, int) and isinstance(tgt, int)
             and not isinstance(po, bool) and not isinstance(pn, bool)
             and po < tgt <= pn
         ):

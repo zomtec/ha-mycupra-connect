@@ -86,18 +86,10 @@ class ClimateTargets:
 
 
 def climate_targets_of(coordinator: Any) -> ClimateTargets | None:
-    """The companion client's held climate targets, or None for any other entry."""
-    if not coordinator.is_companion():
-        return None
+    """The companion client's held climate targets, or None before it is connected."""
     targets = getattr(getattr(coordinator, "_cariad_client", None), "climate_targets", None)
     return targets if isinstance(targets, ClimateTargets) else None
 
-
-# start_climate_control fields the Air Conditioning sheet has no control for.
-_RICH_CLIMATE_ONLY = (
-    "glass_heating", "seat_fl", "seat_fr", "seat_rl", "seat_rr",
-    "climatisation_at_unlock", "climatisation_mode",
-)
 
 # Sent only while the options allow it.
 _LOCK_COMMANDS = ("command_lock", "command_unlock")
@@ -374,20 +366,8 @@ class CompanionClient:
         await self._climate_command("command_start_climate", self._start_with_targets)
 
     async def command_start_climate_control(
-        self, vin: str, *_a: Any, temp_c: float | None = None, **kwargs: Any
+        self, vin: str, temp_c: float | None = None
     ) -> None:
-        from ..cariad.exceptions import VehicleCommandError  # noqa: PLC0415
-
-        # The sheet has a mode, a dial and Start: the rest of the rich payload
-        # has no control there, so a call that sets any of it is refused.
-        unsupported = [key for key in _RICH_CLIMATE_ONLY if kwargs.get(key) is not None]
-        if unsupported:
-            raise VehicleCommandError(
-                "command_start_climate_control",
-                f"the companion (ADB) channel cannot set {', '.join(unsupported)}; "
-                "nothing was sent",
-            )
-
         async def run() -> None:
             # temp_c becomes the held temperature, which Start then applies.
             if temp_c is not None:
@@ -537,11 +517,7 @@ class CompanionClient:
         enabled: bool | None = None,
         departure_time: str | None = None,
         recurring_on: list[str] | None = None,
-        charging: bool | None = None,
-        climatisation: bool | None = None,
-        target_soc_pct: int | None = None,
         one_off_day: str | None = None,
-        **_k: Any,
     ) -> None:
         """One Departure times timer, through the VW app's own screens.
 
@@ -549,8 +525,7 @@ class CompanionClient:
         ISO datetime, the car's local time), ``recurring_on`` (weekdays, with
         Repeat on) and ``one_off_day`` (a date within the next week, Repeat
         off: the app's one-time timer is a weekday, not a date) are set on
-        the timer's page. Charging, climatisation and target charge level are
-        not on that page in app 4.6.4, so they are refused, not ignored.
+        the timer's page.
         """
         from ..cariad.exceptions import VehicleCommandError  # noqa: PLC0415
 
@@ -558,12 +533,6 @@ class CompanionClient:
         if not self.supports_command(command):
             raise VehicleCommandError(
                 command, "this command is not available on the companion (ADB) channel"
-            )
-        if charging is not None or climatisation is not None or target_soc_pct is not None:
-            raise VehicleCommandError(
-                command,
-                "the app's departure timer page has no charging, climatisation or "
-                "target charge level setting; leave those empty on the companion channel",
             )
         if recurring_on and one_off_day:
             raise VehicleCommandError(command, "give either recurring_on or one_off_day, not both")

@@ -63,37 +63,3 @@ class TestReadOnlyOverride:
         c = _coord({CONF_READ_ONLY: False, "brand": "volkswagen"})
         c._active_strategy = "cariad"
         assert c.is_read_only() is False
-
-
-class TestAuxHeatNumber:
-    """The Number entity read its stored value via isinstance(dict) → default."""
-
-    def _number(self, key: str, data: dict):
-        from custom_components.mycupra_connect.number import VagConnectNumber
-
-        n = VagConnectNumber.__new__(VagConnectNumber)
-        n.coordinator = MagicMock()
-        n.coordinator.entry = MagicMock()
-        n.coordinator.entry.data = MappingProxyType(data)
-        n.coordinator.entry.options = MappingProxyType({})
-        desc = MagicMock()
-        desc.key = key       # must be in _AUXHEAT_DEFAULTS to take the settings path
-        desc.data_key = key  # the value is stored under the same key
-        n.entity_description = desc
-        return n
-
-    def test_saved_value_survives_the_real_type(self) -> None:
-        from custom_components.mycupra_connect.number import VagConnectNumber
-
-        # A real aux-heat key + a non-default value; it must come back, not the default.
-        key, default = next(iter(VagConnectNumber._AUXHEAT_DEFAULTS.items()))
-        saved = float(default) + 5.0
-        n = self._number(key, {key: saved})
-        assert n.native_value == saved, "saved value was masked by the default"
-
-    def test_absent_value_still_uses_default(self) -> None:
-        from custom_components.mycupra_connect.number import VagConnectNumber
-
-        key, default = next(iter(VagConnectNumber._AUXHEAT_DEFAULTS.items()))
-        n = self._number(key, {})
-        assert n.native_value == float(default)

@@ -33,63 +33,12 @@ from typing import Any
 from unittest.mock import MagicMock
 
 
-from custom_components.mycupra_connect.binary_sensor import (
-    BINARY_DESCRIPTIONS,
-    VagConnectBinarySensor,
-)
 from custom_components.mycupra_connect.entity_base import VagConnectEntity
 
 _PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components/mycupra_connect"
 
-_DOOR_TS = "2026-10-27T15:36:00+00:00"
 _FRESH_TS = "2026-10-27T19:58:16+00:00"
 
-
-def _desc(key: str):
-    """The REAL shipped description for ``key`` — not a stand-in.
-
-    A hand-built description would pass even if the real one lost its
-    ``data_key``, which is the whole hinge of the gate.
-    """
-    for d in BINARY_DESCRIPTIONS:
-        if d.key == key:
-            return d
-    raise AssertionError(f"no shipped binary description for {key!r}")
-
-
-def _entity(cls: type, description: Any, vehicle: dict) -> Any:
-    """A real entity of ``cls`` with its real description, constructor bypassed.
-
-    ``__init__`` wants a live coordinator; the property under test wants only
-    ``coordinator.data``, ``_vin``, ``_key`` and ``entity_description``. Going
-    through ``__new__`` keeps the class, the MRO and the real description
-    genuine while leaving the constructor out of the measurement.
-    """
-    ent = cls.__new__(cls)
-    ent.coordinator = MagicMock()
-    ent.coordinator.data = {"V": vehicle}
-    ent._vin = "V"
-    ent._key = getattr(description, "key", "k")
-    ent.entity_description = description
-    return ent
-
-
-class TestTheGateStillLimitsItself:
-    def test_a_live_channel_door_carries_no_freshness_at_all(self) -> None:
-        """A live read's poll time IS its capture time, so the attributes would
-        say nothing. This is why no platform needed a hand-picked entity list."""
-        ent = _entity(
-            VagConnectBinarySensor,
-            _desc("doors_open"),
-            {
-                "doors_open": False,
-                "field_sources": {"doors_open": "mbb"},
-                "field_captured_ts": {"doors_open": _DOOR_TS},
-            },
-        )
-        attrs = ent.extra_state_attributes or {}
-        assert "data_captured_at" not in attrs
-        assert "freshness_source" not in attrs
 
 class TestNothingElseChanged:
 
@@ -131,15 +80,6 @@ class TestTheDeliveryClockClaimIsGone:
             "stamp on every channel that writes it, never a delivery clock"
         )
         assert "the delivery sighting, i.e. the previous behaviour" not in text
-
-    def test_the_docstring_says_what_it_actually_is(self) -> None:
-        text = (_PKG / "coordinator.py").read_text(encoding="utf-8")
-        # Single-line anchors on purpose: a multi-line anchor also pins the
-        # line wrapping, so reflowing the paragraph would fail a test that has
-        # nothing to say about wrapping.
-        assert "delivery clock." in text
-        assert "takes a CAPTURE stamp" in text
-        assert "the car's freshest capture across channels" in text
 
     def test_no_writer_of_last_seen_at_uses_a_wall_clock(self) -> None:
         """The claim the docstring now makes, measured instead of asserted.
