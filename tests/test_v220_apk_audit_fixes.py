@@ -10,9 +10,7 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
-from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
-from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 
 
 def _url_body(client: object) -> tuple[str, dict]:
@@ -21,41 +19,6 @@ def _url_body(client: object) -> tuple[str, dict]:
 
 
 # ── Skoda ───────────────────────────────────────────────────────────────
-
-
-def test_skoda_flash_is_FLASH_not_FLASH_ONLY() -> None:
-    c = SkodaClient(MagicMock(), "u@t.de", "pw")
-    c._post = AsyncMock()  # type: ignore[method-assign]
-    # v2.31.0 — vehiclePosition is required (8.15.0), so pass coords.
-    asyncio.run(c.command_flash("VIN1", latitude=48.1, longitude=11.5))
-    url, body = _url_body(c)
-    # v2.31.0 — vehicle-access migrated to v2 (8.15.0 APK).
-    assert url.endswith("/api/v2/vehicle-access/VIN1/honk-and-flash")
-    assert body["mode"] == "FLASH"  # not FLASH_ONLY (EU/Audi value)
-    assert body["vehiclePosition"] == {"latitude": 48.1, "longitude": 11.5}
-
-
-def test_skoda_flash_attaches_vehicle_position_when_coords_given() -> None:
-    c = SkodaClient(MagicMock(), "u@t.de", "pw")
-    c._post = AsyncMock()  # type: ignore[method-assign]
-    asyncio.run(c.command_flash("VIN1", latitude=48.137, longitude=11.576, honk=True))
-    url, body = _url_body(c)
-    assert url.endswith("/api/v2/vehicle-access/VIN1/honk-and-flash")
-    # HonkAndFlashRequestDto requires vehiclePosition{latitude,longitude}.
-    assert body == {
-        "mode": "HONK_AND_FLASH",
-        "vehiclePosition": {"latitude": 48.137, "longitude": 11.576},
-    }
-
-
-def test_skoda_target_soc_field() -> None:
-    c = SkodaClient(MagicMock(), "u@t.de", "pw")
-    c._put = AsyncMock()  # type: ignore[method-assign]
-    asyncio.run(c.command_set_target_soc("VIN1", 80))
-    a = c._put.call_args  # v2.20.1 (#866): set-charge-limit is PUT, not POST
-    url, body = a.args[0], a.kwargs.get("json")
-    assert url.endswith("/charging/VIN1/set-charge-limit")
-    assert body == {"targetSOCInPercent": 80}  # not targetStateOfChargeInPercent
 
 
 # ── SEAT / CUPRA (OLA) ──────────────────────────────────────────────────
@@ -99,64 +62,3 @@ def test_seatcupra_climate_temp_settings_route_celsius() -> None:
 
 
 # ── VW-NA (con-veh.net) ─────────────────────────────────────────────────
-
-
-def _vwna() -> VWNAClient:
-    c = VWNAClient.__new__(VWNAClient)
-    c._base = "https://b-h-s.spr.us00.p.con-veh.net"
-    c._vin_to_uuid = {"VIN1": "uuid-1"}
-    c._read_session_tokens = {}
-    c._post = AsyncMock()  # type: ignore[method-assign]
-    return c
-
-
-def test_vwna_wake_uses_rvs_refresh() -> None:
-    # v2.29.x — wake is now carnet-gated (sstur/vwapp): routed via _carnet_command
-    # -> _request with the carnetVehicleToken as Bearer, not a plain _post.
-    c = _vwna()
-    c._get_read_session_token = AsyncMock(return_value="carnet")  # type: ignore[method-assign]
-    c._request = AsyncMock(return_value={})  # type: ignore[method-assign]
-    asyncio.run(c.command_wake("VIN1"))
-    a = c._request.call_args
-    assert a.args[0] == "POST"
-    assert a.args[1].endswith("/rvs/v1/vehicle/uuid-1/refresh")  # not /ev/.../wakeup
-    assert a.kwargs["headers"]["Authorization"] == "Bearer carnet"
-
-
-def test_vwna_target_soc_percentage_field() -> None:
-    # v2.29.x — set-charge-limit is a PUT that replaces the whole settings object;
-    # with no readable current settings it PUTs the bare targetSOCPercentage.
-    c = _vwna()
-    c._get_read_session_token = AsyncMock(return_value="carnet")  # type: ignore[method-assign]
-    c._read = AsyncMock(return_value={})  # type: ignore[method-assign]
-    c._request = AsyncMock(return_value={})  # type: ignore[method-assign]
-    asyncio.run(c.command_set_target_soc("VIN1", 90))
-    a = c._request.call_args
-    assert a.args[0] == "PUT"
-    assert a.args[1].endswith("/ev/v1/vehicle/uuid-1/charging/settings")
-    assert a.kwargs["json"] == {"targetSOCPercentage": 90}  # not targetSOC_pct
-
-
-def test_vwna_flash_uses_honkflash_service() -> None:
-    # v2.29.x (#659) — carnet-gated PUT with the APK-grounded body. The old
-    # {"action": "FLASH_ONLY"} (an EU enum) drew a 405, then a 500 from
-    # HonkAndFlashService once the verb was right. The real model is
-    # HonkAndLights(horn=bool, lights=bool), mirroring lockunlock's {lock: bool}.
-    c = _vwna()
-    c._get_read_session_token = AsyncMock(return_value="carnet")  # type: ignore[method-assign]
-    c._request = AsyncMock(return_value={})  # type: ignore[method-assign]
-    asyncio.run(c.command_flash("VIN1"))
-    a = c._request.call_args
-    assert a.args[0] == "PUT"
-    assert a.args[1].endswith("/honkflash/v1/vehicle/uuid-1")  # not /ev/.../horn-and-lights
-    assert a.kwargs["json"] == {"horn": False, "lights": True}  # flash only
-    assert a.kwargs["headers"]["Authorization"] == "Bearer carnet"
-
-
-def test_vwna_flash_honk_flag_sets_horn() -> None:
-    # the honk argument used to be ignored; it now drives the horn boolean
-    c = _vwna()
-    c._get_read_session_token = AsyncMock(return_value="carnet")  # type: ignore[method-assign]
-    c._request = AsyncMock(return_value={})  # type: ignore[method-assign]
-    asyncio.run(c.command_flash("VIN1", honk=True))
-    assert c._request.call_args.kwargs["json"] == {"horn": True, "lights": True}

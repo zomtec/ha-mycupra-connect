@@ -51,7 +51,8 @@ import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _IDK_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "auth" / "idk.py"
-_VW_NA_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_na.py"
+
+
 _VW_EU_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "api" / "vw_eu.py"
 _MODELS_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "models.py"
 _SENSOR_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "sensor.py"
@@ -115,74 +116,6 @@ class TestIDKAuthOverrides:
         # Two fallback sites (identifier + authenticate) — both must use override.
         assert "{self._signin_base}/{self._signin_client_id}/login/identifier" in src
         assert "{self._signin_base}/{self._signin_client_id}/login/authenticate" in src
-
-
-class TestVWNAUsesNAOverrides:
-    """vw_na.py must construct IDKAuth with the 4 matpoulin-correct overrides."""
-
-    def test_na_idp_base_constant(self) -> None:
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert '_NA_IDP_BASE = "https://identity.na.vwgroup.io"' in src
-
-    def test_na_signin_guid_is_dormant_not_wired(self) -> None:
-        """b14 (#503): matpoulin's old browser-client GUID is DORMANT — kept
-        documented but NOT passed to IDKAuth. With it, NA login dead-ended at
-        ``signin-service/v1/b680e751… → "no code"`` even after the b13 scope
-        revert; the current flow uses the MYVW_ANDROID client throughout."""
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert "_NA_SIGNIN_CLIENT_GUID_DORMANT" in src       # kept for the record
-        assert "signin_client_id_override" not in src        # but NOT wired in
-
-    def test_idkauth_constructed_with_authorize_override(self) -> None:
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        # v2.29.x (#915/#990/#659) — the authorize URL is the PER-COUNTRY con-veh
-        # host (self._base: ca00 for CA, us00 for US). Live probe: ca00 authorize
-        # 302s to the en-CA sign-in with the CA client; the old fixed-us00 proxy
-        # landed CA accounts on the US sign-in whose password POST 500s for CA.
-        assert 'authorize_url_override=f"{self._base}/oidc/v1/authorize"' in src
-
-    def test_idkauth_constructed_with_token_override(self) -> None:
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert 'token_url_override=f"{self._base}/oidc/v1/token"' in src
-
-    def test_idkauth_constructed_with_idk_base_override(self) -> None:
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert "idk_base_override=_NA_IDP_BASE" in src
-
-    def test_idkauth_NOT_constructed_with_signin_guid_override(self) -> None:
-        """b14 (#503): the signin client_id override is removed, so IDKAuth
-        falls back to ``brand.client_id`` (the per-country MYVW_ANDROID client)
-        for the signin-service URL — matching the live MyVW app + a working US
-        implementation. Re-adding the override regresses NA login to "no code"."""
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert "signin_client_id_override" not in src
-
-    def test_scope_stays_bare_openid(self) -> None:
-        """REGRESSION PIN (#269 / #503): BRAND_VW_NA.scope MUST be bare
-        "openid". NA tester roberttco hit a live HTTP 400 (#269) when the
-        EU-style "openid profile cars vin" chain was requested against the
-        NA IDP. v2.11.0 re-widened it from a source-read (never live-tested
-        against NA) and silently regressed NA login to "no code" (#503).
-
-        Do NOT re-widen this from another project's source without a live
-        NA login test — that is exactly how it regressed. Two scopes are
-        live-verified: bare "openid" works; the full EU chain 400s.
-        """
-        src = _VW_NA_PY.read_text(encoding="utf-8")
-        assert 'scope="openid"' in src
-        assert 'scope="openid profile cars vin"' not in src
-        # The wider EU-style scope chain must also stay absent.
-        assert 'scope="openid profile email offline_access mbb vin cars dealers"' not in src
-
-    def test_models_brand_scope_matches_bare_openid(self) -> None:
-        """models.BRAND_VW_NA_MODEL.scope must stay in sync with
-        BRAND_VW_NA.scope at bare "openid" (see #269/#503 above)."""
-        src = _MODELS_PY.read_text(encoding="utf-8")
-        idx = src.find("BRAND_VW_NA_MODEL = BrandConfig(")
-        assert idx > 0
-        block = src[idx : idx + 600]
-        assert 'scope="openid"' in block
-        assert 'scope="openid profile cars vin"' not in block
 
 
 # ──────────────────────────────────────────────────────────────────────

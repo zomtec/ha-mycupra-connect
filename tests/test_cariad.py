@@ -32,19 +32,7 @@ def _mock_session(status: int = 200, json_data: dict | None = None, text: str = 
 class TestModels:
     def test_brand_configs_all_present(self):
         from custom_components.mycupra_connect.cariad.models import BRANDS
-        assert set(BRANDS.keys()) == {
-            "volkswagen",
-            # #1316 — VW Commercial Vehicles (Nutzfahrzeuge): separate EU-DA realm.
-            "volkswagen_commercial",
-            "audi", "skoda", "seat", "cupra",
-            "volkswagen_na", "porsche",
-            # v2.14.11 — Bentley wired (Audi IDK tenant; login+read).
-            "bentley",
-            # v2.19.0 — Audi US/CA (CARIAD-BFF NA login foundation).
-            "audi_na",
-            # plug&play OBD-dongle cloud reader (Audi acpp; read-only silo).
-            "audi_acpp",
-        }
+        assert set(BRANDS) == {"volkswagen", "seat", "cupra"}
 
     def test_brand_vw_client_id(self):
         from custom_components.mycupra_connect.cariad.models import BRAND_VW_EU
@@ -56,11 +44,6 @@ class TestModels:
         assert "09b6cbec" in BRAND_AUDI.client_id
         assert BRAND_AUDI.redirect_uri == "myaudi:///"
 
-    def test_brand_skoda_client_id(self):
-        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
-        assert "7f045eee" in BRAND_SKODA.client_id
-        assert "skoda-auto.cz" in BRAND_SKODA.api_base
-
     def test_brand_seat_client_id(self):
         from custom_components.mycupra_connect.cariad.models import BRAND_SEAT
         assert "99a5b77d" in BRAND_SEAT.client_id
@@ -69,11 +52,6 @@ class TestModels:
         from custom_components.mycupra_connect.cariad.models import BRAND_CUPRA
         assert "3c756d46" in BRAND_CUPRA.client_id
         assert BRAND_CUPRA.redirect_uri == "cupra://oauth-callback"
-
-    def test_brand_app_prefix(self):
-        from custom_components.mycupra_connect.cariad.models import BRAND_AUDI, BRAND_SKODA
-        assert BRAND_AUDI.app_prefix == "myaudi"
-        assert BRAND_SKODA.app_prefix == "myskoda"
 
     def test_vehicle_data_defaults(self):
         from custom_components.mycupra_connect.cariad.models import VehicleData
@@ -415,19 +393,6 @@ class TestFactory:
         client = CariadClientFactory.create("volkswagen", MagicMock(), "u@t.de", "pw")
         assert isinstance(client, VWEUClient)
         assert client.brand.name == "volkswagen"
-
-    def test_creates_audi_client(self):
-        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
-        client = CariadClientFactory.create("audi", MagicMock(), "u@t.de", "pw")
-        assert isinstance(client, AudiClient)
-        assert client.brand.name == "audi"
-
-    def test_creates_skoda_client(self):
-        from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        client = CariadClientFactory.create("skoda", MagicMock(), "u@t.de", "pw")
-        assert isinstance(client, SkodaClient)
 
     def test_creates_seat_client(self):
         from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
@@ -813,43 +778,6 @@ class TestVWEUStatusParsing:
 
 # ── AudiClient ─────────────────────────────────────────────────────────────────
 
-class TestAudiClient:
-    def test_brand_is_audi(self):
-        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
-        client = AudiClient(MagicMock(), "u@t.de", "pw")
-        assert client.brand.name == "audi"
-
-    def test_redirect_uri_is_myaudi(self):
-        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
-        client = AudiClient(MagicMock(), "u@t.de", "pw")
-        assert client.brand.redirect_uri == "myaudi:///"
-
-
-class TestSkodaClient:
-    def test_brand_is_skoda(self):
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        client = SkodaClient(MagicMock(), "u@t.de", "pw")
-        assert client.brand.name == "skoda"
-
-    def test_get_vehicles_parses_garage(self):
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        from custom_components.mycupra_connect.cariad.models import TokenSet
-
-        session = _mock_session(json_data={"vehicles": [
-            {"vin": "TMBJB7NE5M3001234"},
-            {"vin": "TMBJB7NE5M3005678"},
-        ]})
-        client = SkodaClient(session, "u@t.de", "pw")
-        client._tokens = TokenSet("acc", "ref", "id")
-
-        vins = asyncio.run(client.get_vehicles())
-        assert "TMBJB7NE5M3001234" in vins
-
-    def test_api_base_is_skoda(self):
-        from custom_components.mycupra_connect.cariad.api.skoda import _BASE
-        assert "skoda-auto.cz" in _BASE
-
-
 # ── SEAT/CUPRA client ──────────────────────────────────────────────────────────
 
 class TestSeatCupraClient:
@@ -965,26 +893,6 @@ class TestIDKAuthFlow:
         with pytest.raises(TokenExpiredError):
             asyncio.run(auth.refresh("expired_token"))
 
-    def test_exchange_code_skoda_proprietary(self):
-        """Škoda uses proprietary JSON API, not standard OAuth."""
-        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
-        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
-
-        token_resp = self._make_resp(200, json_data={
-            "access_token": "skoda_acc",
-            "refresh_token": "skoda_ref",
-            "id_token": "skoda_id",
-        })
-
-        session = MagicMock()
-        session.post = MagicMock(return_value=token_resp)
-
-        auth = IDKAuth(session, BRAND_SKODA)
-        result = asyncio.run(
-            auth._exchange_code("AUTH_CODE_XYZ", "verifier_abc")
-        )
-        assert result.access_token == "skoda_acc"
-
     def test_exchange_code_audi_standard(self):
         """Audi uses standard OAuth via CARIAD BFF."""
         from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
@@ -1068,26 +976,6 @@ class TestIDKAuthFlow:
                     "weconnect://authenticated",
                 )
             )
-
-    def test_follow_redirect_direct_to_app(self):
-        """302 directly to app URI — no additional requests needed."""
-        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
-        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
-
-        resp = self._make_resp(302, location="myskoda://redirect/login/?code=SKODA_CODE&state=xyz")
-        session = MagicMock()
-        session.post = MagicMock(return_value=resp)
-
-        auth = IDKAuth(session, BRAND_SKODA)
-        result = asyncio.run(
-            auth._follow_to_app_redirect(
-                "https://idp/authenticate",
-                {},
-                "myskoda://redirect/login/",
-            )
-        )
-        assert result is not None
-        assert "SKODA_CODE" in result
 
     def test_base_headers_contain_user_agent(self):
         from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
@@ -1646,259 +1534,6 @@ class TestBaseClientHardening:
 
 
 # ── Škoda get_status ──────────────────────────────────────────────────────────
-
-class TestSkodaGetStatus:
-    def _client(self, json_data=None):
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        from custom_components.mycupra_connect.cariad.models import TokenSet
-
-        resp = AsyncMock()
-        resp.status = 200
-        resp.headers = {"Content-Type": "application/json"}
-        resp.json = AsyncMock(return_value=json_data or {})
-        resp.text = AsyncMock(return_value="")
-        resp.__aenter__ = AsyncMock(return_value=resp)
-        resp.__aexit__ = AsyncMock(return_value=False)
-
-        session = MagicMock()
-        session.request = MagicMock(return_value=resp)
-        client = SkodaClient(session, "u@t.de", "pw")
-        client._tokens = TokenSet("acc", "ref", "id")
-        return client
-
-    def test_get_status_returns_vehicle_data(self):
-        client = self._client({"status": {"charging": {"state": "CHARGING"}}})
-        result = asyncio.run(client.get_status("TMBTEST"))
-        assert result.vin == "TMBTEST"
-
-    def test_get_status_empty_responses(self):
-        client = self._client({})
-        result = asyncio.run(client.get_status("TMB123"))
-        assert result.vin == "TMB123"
-        assert result.battery_soc is None
-
-    def test_skoda_commands(self):
-        client = self._client()
-        for cmd in ["lock", "unlock", "start_climate", "stop_climate",
-                    "start_charging", "stop_charging", "wake"]:
-            fn = getattr(client, f"command_{cmd}")
-            asyncio.run(fn("TMBTEST"))
-        # flash needs the required vehiclePosition (8.15.0)
-        asyncio.run(client.command_flash("TMBTEST", latitude=48.1, longitude=11.5))
-        asyncio.run(client.command_set_target_soc("TMBTEST", 80))
-        asyncio.run(client.command_set_climate_temperature("TMBTEST", 21.0))
-
-    def test_skoda_status_with_battery_data(self):
-        client = self._client({
-            "status": {
-                "battery": {"stateOfChargeInPercent": 75},
-                "state": "READY",
-                "chargePowerInKw": 11.0,
-                "chargingRateInKilometersPerHour": 45,
-                "access": {"overallStatus": "LOCKED"},
-            },
-            "settings": {"targetStateOfChargeInPercent": 80},
-            "maintenanceReport": {
-                "mileageInKm": 25000,
-                "inspectionDueInKm": 8000,
-                "inspectionDueInDays": 120,
-                "oilServiceDueInKm": 5000,
-                "oilServiceDueInDays": 90,
-            },
-        })
-        result = asyncio.run(client.get_status("TMB_EV"))
-        assert result.vin == "TMB_EV"
-
-    # ── v1.8.11 Session 3S: connection-state via carCapturedTimestamp ─────
-
-    def _url_routing_client(self, by_path: dict):
-        """Returns a SkodaClient whose session.request routes by URL substring.
-        Lets each Skoda endpoint return a different JSON body."""
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        from custom_components.mycupra_connect.cariad.models import TokenSet
-
-        def _resp(json_data):
-            r = AsyncMock()
-            r.status = 200
-            r.headers = {"Content-Type": "application/json"}
-            r.json = AsyncMock(return_value=json_data)
-            r.text = AsyncMock(return_value="")
-            r.__aenter__ = AsyncMock(return_value=r)
-            r.__aexit__ = AsyncMock(return_value=False)
-            return r
-
-        empty = _resp({})
-
-        def side_effect(method, url, **kwargs):
-            for pattern, body in by_path.items():
-                if pattern in url:
-                    return _resp(body)
-            return empty
-
-        session = MagicMock()
-        session.request = MagicMock(side_effect=side_effect)
-        client = SkodaClient(session, "u@t.de", "pw")
-        client._tokens = TokenSet("acc", "ref", "id")
-        return client
-
-    def test_v1811_connection_state_online_when_recent(self):
-        """v1.8.11 (Session 3S, closes #54): carCapturedTimestamp <30min ago
-        → connection_state="online"."""
-        from datetime import datetime, timezone, timedelta
-        recent = (datetime.now(tz=timezone.utc) - timedelta(minutes=10)).isoformat()
-        client = self._url_routing_client({
-            "/api/v2/vehicle-status/": {"carCapturedTimestamp": recent},
-        })
-        result = asyncio.run(
-            client.get_status("TMB_TEST"))
-        assert result.connection_state == "online"
-        assert result.last_seen_at is not None
-
-    def test_v1811_connection_state_standby_under_24h(self):
-        """v1.8.11: carCapturedTimestamp <24h ago → standby (wakeable)."""
-        from datetime import datetime, timezone, timedelta
-        hours_ago = (datetime.now(tz=timezone.utc) - timedelta(hours=5)).isoformat()
-        client = self._url_routing_client({
-            "/api/v2/vehicle-status/": {"carCapturedTimestamp": hours_ago},
-        })
-        result = asyncio.run(
-            client.get_status("TMB_TEST"))
-        assert result.connection_state == "standby"
-
-    def test_v1811_connection_state_offline_over_24h(self):
-        """v1.8.11: carCapturedTimestamp >=24h ago → offline (12V flat etc.)."""
-        from datetime import datetime, timezone, timedelta
-        days_ago = (datetime.now(tz=timezone.utc) - timedelta(days=2)).isoformat()
-        client = self._url_routing_client({
-            "/api/v2/vehicle-status/": {"carCapturedTimestamp": days_ago},
-        })
-        result = asyncio.run(
-            client.get_status("TMB_TEST"))
-        assert result.connection_state == "offline"
-
-    def test_v1811_connection_state_none_when_no_timestamp(self):
-        """v1.8.11: missing carCapturedTimestamp → connection_state stays None.
-        Verified pattern from skodaconnect/myskoda PR #565: the field is NOT
-        guaranteed to be present (e.g. SoftwareStatus NO_UPDATE_AVAILABLE
-        doesn't include it). Must not crash, must not invent a value."""
-        client = self._url_routing_client({
-            "/api/v2/vehicle-status/": {"overall": {"locked": "YES"}},
-        })
-        result = asyncio.run(
-            client.get_status("TMB_TEST"))
-        assert result.connection_state is None
-        assert result.last_seen_at is None
-
-    def test_v1811_freshest_timestamp_across_subobjects(self):
-        """v1.8.11: when multiple sub-objects each carry their own
-        carCapturedTimestamp, the freshest one wins. Pattern verified
-        in myskoda PR #536 (process_charging_event compares against
-        snapshot timestamp)."""
-        from datetime import datetime, timezone, timedelta
-        old = (datetime.now(tz=timezone.utc) - timedelta(hours=10)).isoformat()
-        fresh = (datetime.now(tz=timezone.utc) - timedelta(minutes=5)).isoformat()
-        client = self._url_routing_client({
-            "/api/v2/vehicle-status/": {"carCapturedTimestamp": old},
-            "/api/v1/charging/":       {"carCapturedTimestamp": fresh},
-        })
-        result = asyncio.run(
-            client.get_status("TMB_TEST"))
-        # Fresh charging timestamp wins → online
-        assert result.connection_state == "online"
-
-    def test_v1811_detail_block_sunroof_trunk_bonnet(self):
-        """v1.8.11 (CC-skoda issue #50, Kodiaq iV 2026 Live-Response):
-        vehicle-status.detail = {sunroof, trunk, bonnet} with values
-        CLOSED/OPEN/UNSUPPORTED. Pre-v1.8.11 these never populated for
-        any Skoda."""
-        client = self._url_routing_client({
-            "/api/v2/vehicle-status/": {
-                "detail": {
-                    "sunroof": "OPEN",
-                    "trunk":   "CLOSED",
-                    "bonnet":  "CLOSED",
-                },
-            },
-        })
-        result = asyncio.run(
-            client.get_status("TMB_TEST"))
-        assert result.sunroof_open is True
-        assert result.trunk_open is False
-        assert result.hood_open is False  # bonnet → hood
-
-    def test_v1811_detail_unsupported_stays_none(self):
-        """v1.8.11: 'UNSUPPORTED' must NOT be parsed as True or False —
-        the field doesn't apply to this vehicle (e.g. Karoq Diesel
-        without sunroof should not show a sunroof_open=False entity)."""
-        client = self._url_routing_client({
-            "/api/v2/vehicle-status/": {
-                "detail": {"sunroof": "UNSUPPORTED", "trunk": "CLOSED"},
-            },
-        })
-        result = asyncio.run(
-            client.get_status("TMB_TEST"))
-        assert result.sunroof_open is None
-        assert result.trunk_open is False
-
-    def test_v1811_reliable_lock_status_preferred(self):
-        """v1.8.11 (CC-skoda #50): overall.reliableLockStatus is the
-        trustworthy lock field on Kodiaq 2026+ — prefer it over
-        doorsLocked which can lag."""
-        client = self._url_routing_client({
-            "/api/v2/vehicle-status/": {
-                "overall": {
-                    "doorsLocked": "NO",        # stale
-                    "reliableLockStatus": "LOCKED",  # truth
-                },
-            },
-        })
-        result = asyncio.run(
-            client.get_status("TMB_TEST"))
-        assert result.doors_locked is True
-
-    def test_v1811_charging_fully_charged_at_iso_timestamp(self):
-        """v1.8.11 (CC-skoda #50): charging.fullyChargedAt is an absolute
-        ISO timestamp — prefer it over remainingTimeToFullyChargedInMinutes
-        (which drifts because it's car-side computed and we receive it
-        with poll latency)."""
-        from datetime import datetime
-        eta = "2026-12-31T23:59:00Z"
-        client = self._url_routing_client({
-            "/api/v1/charging/": {
-                "status": {
-                    "state": "CHARGING",
-                    "fullyChargedAt": eta,
-                    "remainingTimeToFullyChargedInMinutes": 99999,  # ignored
-                    "battery": {"stateOfChargeInPercent": 50},
-                },
-            },
-        })
-        result = asyncio.run(
-            client.get_status("TMB_TEST"))
-        assert result.charge_complete_eta is not None
-        # Absolute timestamp used, NOT now()+99999min
-        expected = datetime.fromisoformat(eta.replace("Z", "+00:00"))
-        assert result.charge_complete_eta == expected
-
-    def test_v1811_charging_interrupted_state_not_charging(self):
-        """v1.8.11 (myskoda issue #503): CHARGING_INTERRUPTED is a new
-        ChargingState added Feb 2026. Our `is_charging = state == "CHARGING"`
-        is correct-by-design — interrupted ≠ active charging. Test exists
-        so a future refactor doesn't accidentally treat interrupted as
-        active."""
-        client = self._url_routing_client({
-            "/api/v1/charging/": {
-                "status": {
-                    "state": "CHARGING_INTERRUPTED",
-                    "battery": {"stateOfChargeInPercent": 50},
-                },
-            },
-        })
-        result = asyncio.run(
-            client.get_status("TMB_TEST"))
-        assert result.charging_state == "CHARGING_INTERRUPTED"
-        assert result.is_charging is False  # NOT True
-
 
 # ── SEAT/CUPRA get_status ──────────────────────────────────────────────────────
 
@@ -3065,63 +2700,6 @@ class TestIDKAuthAdditional:
                 auth._follow_to_app_redirect("https://idp/auth", {}, "myaudi:///")
             )
 
-    def test_refresh_5xx_raises_upstream_unavailable(self):
-        """v2.12.4 (#438): a transient 5xx on refresh → UpstreamUnavailableError
-        (server-side outage), NOT AuthenticationError — the latter wrongly
-        triggered the HA reauth flow + Error-Reporter spam for a VW-side blip."""
-        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
-        from custom_components.mycupra_connect.cariad.exceptions import (
-            UpstreamUnavailableError,
-        )
-        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
-
-        oidc = self._resp(200, json_data={"token_endpoint": "https://idp/token"})
-        bad = self._resp(503, text="Service Unavailable")
-        session = MagicMock()
-        session.get = MagicMock(return_value=oidc)
-        session.post = MagicMock(return_value=bad)
-        auth = IDKAuth(session, BRAND_SKODA)
-        with pytest.raises(UpstreamUnavailableError, match="503"):
-            asyncio.run(auth.refresh("old_token"))
-
-    def test_refresh_401_is_retryable_not_auth(self):
-        """b10 — a 401 ``invalid_client`` on refresh is a transient client-auth
-        wobble, NOT a dead grant (that is 400 → TokenExpiredError). It must raise
-        TokenRefreshRetryError so the coordinator self-heals next poll instead of
-        hard-bouncing the user into reauth — matching our device-grant/MBB refresh
-        siblings and the audi_connect #835/#840/#843 finding. A 403 still raises
-        AuthenticationError (see below); only 401 is the evidenced-transient case."""
-        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
-        from custom_components.mycupra_connect.cariad.exceptions import (
-            TokenRefreshRetryError,
-        )
-        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
-
-        oidc = self._resp(200, json_data={"token_endpoint": "https://idp/token"})
-        bad = self._resp(401, text="Unauthorized")
-        session = MagicMock()
-        session.get = MagicMock(return_value=oidc)
-        session.post = MagicMock(return_value=bad)
-        auth = IDKAuth(session, BRAND_SKODA)
-        with pytest.raises(TokenRefreshRetryError):
-            asyncio.run(auth.refresh("old_token"))
-
-    def test_refresh_403_still_raises_auth(self):
-        """b10 — only 401 flips to transient; 403 (and any other non-200) stays a
-        genuine AuthenticationError, unchanged from #438."""
-        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
-        from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
-        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
-
-        oidc = self._resp(200, json_data={"token_endpoint": "https://idp/token"})
-        bad = self._resp(403, text="Forbidden")
-        session = MagicMock()
-        session.get = MagicMock(return_value=oidc)
-        session.post = MagicMock(return_value=bad)
-        auth = IDKAuth(session, BRAND_SKODA)
-        with pytest.raises(AuthenticationError, match="403"):
-            asyncio.run(auth.refresh("old_token"))
-
     def test_idk_auth_hmac_extraction_from_js(self):
         """CSRF parser falls back to regex for JavaScript-injected hmac."""
         from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
@@ -3603,29 +3181,6 @@ class TestVWEUStatusAdditional:
 
 # ── audi.py remaining paths ───────────────────────────────────────────────────
 
-class TestAudiClientAdditional:
-
-
-    def test_audi_get_vehicles(self):
-        """get_vehicles uses VW EU endpoint."""
-        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
-        from custom_components.mycupra_connect.cariad.models import TokenSet
-
-        resp = AsyncMock()
-        resp.status = 200
-        resp.headers = {"Content-Type": "application/json"}
-        resp.json = AsyncMock(return_value={"data": [{"vin": "WAUZZZ4G5KN000001"}]})
-        resp.__aenter__ = AsyncMock(return_value=resp)
-        resp.__aexit__ = AsyncMock(return_value=False)
-        session = MagicMock()
-        session.request = MagicMock(return_value=resp)
-
-        client = AudiClient(session, "u@t.de", "pw")
-        client._tokens = TokenSet("acc", "ref", "id")
-        vins = asyncio.run(client.get_vehicles())
-        assert "WAUZZZ4G5KN000001" in vins
-
-
 # ── idk.py redirect chain coverage ───────────────────────────────────────────
 
 class TestIDKRedirectChain:
@@ -3678,21 +3233,6 @@ class TestIDKRedirectChain:
         with pytest.raises(TwoFactorRequiredError):
             asyncio.run(
                 auth._follow_to_app_redirect("https://idp/auth", {}, "myaudi:///")
-            )
-
-    def test_2fa_keyword_also_triggers(self):
-        """200 with '2fa' in body raises TwoFactorRequiredError."""
-        from custom_components.mycupra_connect.cariad.auth.idk import IDKAuth
-        from custom_components.mycupra_connect.cariad.exceptions import TwoFactorRequiredError
-        from custom_components.mycupra_connect.cariad.models import BRAND_SKODA
-
-        resp = self._resp(200, text="2fa required for this operation")
-        session = MagicMock()
-        session.post = MagicMock(return_value=resp)
-        auth = IDKAuth(session, BRAND_SKODA)
-        with pytest.raises(TwoFactorRequiredError):
-            asyncio.run(
-                auth._follow_to_app_redirect("https://idp/auth", {}, "myskoda://redirect/login/")
             )
 
     def test_200_unexpected_raises_auth_error(self):
@@ -4726,26 +4266,6 @@ class TestCariadBffGetCapabilities:
             client.get_capabilities("VIN")
         )
         assert result == {}
-
-    def test_porsche_returns_empty_dict_no_endpoint(self):
-        """Porsche PPA has no capabilities endpoint — must not raise."""
-        import asyncio
-        from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
-        client = PorscheClient.__new__(PorscheClient)
-        result = asyncio.run(
-            client.get_capabilities("VIN")
-        )
-        assert result == {}
-
-    def test_vw_na_returns_empty_dict_no_endpoint(self):
-        import asyncio
-        from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
-        client = VWNAClient.__new__(VWNAClient)
-        result = asyncio.run(
-            client.get_capabilities("VIN")
-        )
-        assert result == {}
-
 
 # ── Session 3A: CommandProfile + v1/v2 endpoint fallback ──────────────────────
 

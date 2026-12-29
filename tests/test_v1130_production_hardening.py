@@ -362,34 +362,3 @@ class TestDiagnosticsPolish:
 # ─────────────────────────────────────────────────────────────────────────────
 # E) Skoda capabilities endpoint
 # ─────────────────────────────────────────────────────────────────────────────
-
-
-class TestSkodaCapabilities:
-    def test_skoda_capabilities_url(self):
-        """v2.31.0 (8.15.0 APK) — the standalone vehicle-access capabilities GET
-        is gone; capabilities now come from the garage vehicle document
-        ``/api/v2/garage/vehicles/{vin}`` → VehicleDto.capabilities."""
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-
-        client = SkodaClient.__new__(SkodaClient)
-        client._get = AsyncMock(return_value={
-            "capabilities": {"capabilities": [], "errors": []},
-        })
-
-        asyncio.run(
-            client.get_capabilities("VINX")
-        )
-        called_url = client._get.await_args.args[0]
-        assert "/api/v2/garage/vehicles/VINX" in called_url
-        assert "/api/v1/vehicle-access/VINX/capabilities" not in called_url
-
-    def test_skoda_capabilities_returns_dict_on_non_dict(self):
-        """Defensive: garbage response → empty dict, never crash."""
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-
-        client = SkodaClient.__new__(SkodaClient)
-        client._get = AsyncMock(return_value=["not a dict"])
-        result = asyncio.run(
-            client.get_capabilities("VINX")
-        )
-        assert result == {}

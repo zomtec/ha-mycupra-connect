@@ -23,7 +23,6 @@ from custom_components.mycupra_connect.cariad.auth._device_grant import (
     _IDP_DEVICE_AUTH_URL,
     _IDP_TOKEN_URL,
 )
-from custom_components.mycupra_connect.cariad.models import BRANDS, BRAND_AUDI_NA
 
 
 def test_audi_na_is_dag_eligible() -> None:
@@ -41,21 +40,6 @@ def test_dag_idp_urls_switches_na_vs_eu() -> None:
     # every other brand keeps the EU IDP
     for eu in ("audi", "seat", "cupra"):
         assert dag_idp_urls(eu) == (_IDP_DEVICE_AUTH_URL, _IDP_TOKEN_URL)
-
-
-def test_audi_na_client_id_resolves_from_brands() -> None:
-    assert BRANDS["audi_na"] is BRAND_AUDI_NA
-    assert BRANDS["audi_na"].client_id.startswith("7c6b4634-")
-
-
-def test_device_grant_accepts_url_overrides() -> None:
-    dev, tok = dag_idp_urls("audi_na")
-    grant = DeviceAuthorizationGrant(
-        MagicMock(), BRAND_AUDI_NA.client_id,
-        scope="openid", device_auth_url=dev, token_url=tok,
-    )
-    assert grant._device_auth_url == dev
-    assert grant._token_url == tok
 
 
 def test_device_grant_defaults_to_eu_urls() -> None:

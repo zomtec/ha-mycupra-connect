@@ -24,7 +24,6 @@ import pytest
 from homeassistant.exceptions import HomeAssistantError
 
 VIN = "TMBJJ7NE0J0123456"
-OTHER_VIN = "TMBJJ7NE0J0999999"
 
 
 # ── fixtures ────────────────────────────────────────────────────────────────
@@ -194,28 +193,6 @@ async def test_any_kwarg_blocks_the_fallback() -> None:
     assert not isinstance(caught.value, TypeError)
 
 
-def test_every_covered_official_method_takes_vin_only() -> None:
-    """Contract test: a signature drift on the official client fails here rather
-    than as a TypeError in front of a user."""
-    import inspect
-
-    from custom_components.mycupra_connect.cariad.api.skoda_official import (
-        SkodaOfficialClient,
-    )
-    from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
-
-    for name in VagConnectCoordinator._SKODA_OFFICIAL_COMMANDS:
-        fn = getattr(SkodaOfficialClient, name, None)
-        assert fn is not None, f"{name} is gone from the official client"
-        params = list(inspect.signature(fn).parameters.values())
-        required = [
-            p for p in params[2:]  # skip self, vin
-            if p.default is inspect.Parameter.empty
-            and p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)
-        ]
-        assert not required, f"{name} now needs {[p.name for p in required]}"
-
-
 # ── the gates that are easy to get wrong ────────────────────────────────────
 
 
@@ -272,78 +249,4 @@ async def test_no_armed_official_channel_changes_nothing() -> None:
 # ── the shared quota ────────────────────────────────────────────────────────
 
 
-def _skoda_client(**official_attrs: Any):
-    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-
-    c = SkodaClient.__new__(SkodaClient)
-    off = MagicMock()
-    # #2165 — the command path asks the budget of this VIN's key.
-    off.over_rate_limit_for = MagicMock(
-        return_value=official_attrs.get("over_rate_limit", False))
-    off.rate_limit_remaining_for = MagicMock(
-        return_value=official_attrs.get("rate_limit_remaining", None))
-    off.has_key_for = MagicMock(
-        return_value=official_attrs.get("has_key", True))
-    c._supplementary_official = off
-    return c, off
-
-
-def test_an_exhausted_quota_refuses_the_command_channel() -> None:
-    """The reads skip at the same guard; a command must not breach it either."""
-    c, _ = _skoda_client(over_rate_limit=True)
-    assert c.official_command_connector(VIN) is None
-
-
-@pytest.mark.parametrize("remaining,expected", [(3, False), (4, True), (None, True)])
-def test_headroom_is_reserved_for_the_reads(remaining, expected: bool) -> None:
-    c, off = _skoda_client(rate_limit_remaining=remaining)
-    assert (c.official_command_connector(VIN) is off) is expected
-
-
-def test_a_vin_without_a_key_is_refused_before_any_request() -> None:
-    """``_headers`` would raise anyway; refusing here keeps a mysmob failure from
-    turning into a confusing authentication error."""
-    c, _ = _skoda_client(has_key=False)
-    assert c.official_command_connector(VIN) is None
-
-
-def test_no_official_channel_armed_yields_nothing() -> None:
-    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-
-    c = SkodaClient.__new__(SkodaClient)
-    c._supplementary_official = None
-    assert c.official_command_connector(VIN) is None
-
-
 # ── the companion fix, without which the fallback blinds the reads ──────────
-
-
-def test_a_stale_retry_after_no_longer_blocks_the_read_channel() -> None:
-    """``retry_after_s`` is set on a 429 and never cleared. Deciding the
-    self-block from the attribute meant a later routine 403 — which a command
-    fallback produces more of — re-armed the old 429's window and parked the
-    READ channel with it."""
-    from custom_components.mycupra_connect.cariad.api.skoda_official import (
-        SkodaOfficialClient,
-    )
-
-    c = SkodaOfficialClient(MagicMock(), VIN, "key")
-
-    throttled = MagicMock()
-    throttled.status = 429
-    throttled.headers = {"Retry-After": "600"}
-    c._note_rate_limit(throttled, "key")
-    assert c.over_rate_limit is True, "a real 429 must still block"
-    assert c.over_rate_limit_for(VIN) is True
-
-    # The 429's window has run out (simulated), then a routine 403 arrives.
-    c._blocked_until = 0.0
-    c._blocked_until_by_key.clear()
-    refusal = MagicMock()
-    refusal.status = 403
-    refusal.headers = {}  # no Retry-After of its own
-    c._note_rate_limit(refusal, "key")
-
-    assert c.over_rate_limit is False
-    assert c.over_rate_limit_for(VIN) is False
-    assert c.retry_after_s == 600, "the last-seen value stays for diagnostics"

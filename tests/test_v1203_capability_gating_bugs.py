@@ -129,33 +129,6 @@ class TestSwitchHasattrGate:
         client_has_method = True
         assert (cap_supported and client_has_method) is False
 
-    def test_seat_cupra_only_methods_not_on_vw_audi_clients(self):
-        """Document which methods are SEAT/CUPRA-only — relevant to
-        the user-report (VWEUClient AttributeError on
-        command_start_ventilation)."""
-        from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
-        from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-        from custom_components.mycupra_connect.cariad.api.audi import AudiClient
-
-        # Methods exclusive to SEAT/CUPRA OLA backend (not in VW/Audi).
-        # NOTE: aux_heating commands were SEAT/CUPRA-only through v2.7.x.
-        # v2.8.0 (quick win A) added them to VW EU + Audi via the
-        # Cariad BFF /vehicle/v1/vehicles/{vin}/auxiliary-heating route.
-        # Ventilation stays SEAT/CUPRA-only because the Cariad BFF
-        # routes ventilation through climatisation-start with a special
-        # payload variant, not a dedicated endpoint.
-        seat_cupra_only = [
-            "command_start_ventilation",
-            "command_stop_ventilation",
-        ]
-        for method in seat_cupra_only:
-            assert hasattr(SeatCupraClient, method), f"SEAT/CUPRA missing {method}"
-            assert not hasattr(VWEUClient, method), \
-                f"VWEUClient unexpectedly has {method} — switch.py gate may be unnecessary"
-            assert not hasattr(AudiClient, method), \
-                f"AudiClient unexpectedly has {method}"
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Bug 2: Audi/VW wake graceful-fail (dual-404 → CommandFailedError)
 # ─────────────────────────────────────────────────────────────────────────────

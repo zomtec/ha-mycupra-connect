@@ -50,7 +50,7 @@ _PASSWORD = "a-real-password"
 # whose refresh takes the ordinary branch. Audi North America is one of them:
 # its client is built on the same base and signs in at the provider's North
 # American host, which is under the same cookie domain.
-_BRANDS = ["audi", "audi_na", "volkswagen", "bentley", "seat", "cupra", "skoda"]
+_BRANDS = ["volkswagen", "seat", "cupra"]
 
 _IDP = URL("https://identity.vwgroup.io/")
 _COOKIE = "remembered-device"

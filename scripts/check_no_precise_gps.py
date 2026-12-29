@@ -47,7 +47,7 @@ value is arbitrary, while a false negative publishes where a stranger parks.
 
 **It gates what a change ADDS, not what the tree already holds.** That is the
 first sentence of this docstring and it is also the only version that works.
-Measured when this was written: the tracked tree holds **13** pairs that are not
+Measured when this was written: the tracked tree held **13** pairs that are not
 visibly synthetic, and every one of them is a public landmark used as a test
 input — Vienna Stephansplatz, Munich Marienplatz, central Zurich, and one
 deliberately mis-signed Sydney longitude. Normalising them would have meant

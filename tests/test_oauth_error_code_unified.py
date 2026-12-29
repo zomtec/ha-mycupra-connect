@@ -146,21 +146,3 @@ def test_the_porsche_refresh_expiry_branch_still_sees_invalid_grant() -> None:
     assert oauth_error_code(
         '{"error":"invalid_grant","error_description":"Unknown or invalid refresh token."}'
     ) == "invalid_grant"
-
-
-def test_both_auth_modules_use_the_shared_helper_and_keep_no_copy() -> None:
-    """Guard against the duplicate coming back: neither module may define its
-    own extractor again."""
-    import inspect
-
-    from custom_components.mycupra_connect.cariad._util import (
-        oauth_error_code as shared,
-    )
-    from custom_components.mycupra_connect.cariad.auth import idk, porsche
-
-    for mod in (idk, porsche):
-        src = inspect.getsource(mod)
-        assert "def _oauth_error_code" not in src, (
-            f"{mod.__name__} defines its own extractor again"
-        )
-        assert mod.oauth_error_code is shared, f"{mod.__name__} is not using the shared one"

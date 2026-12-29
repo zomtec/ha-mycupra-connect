@@ -112,13 +112,6 @@ class TestBrandCoverageMatrix:
     """After this PR, climate_timer_enabled_count is populated by
     at least 2 brand parsers (Skoda + VW EU/Audi)."""
 
-    def test_skoda_parser_assigns_field(self) -> None:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import skoda
-
-        assert "climate_timer_enabled_count" in inspect.getsource(skoda)
-
     def test_vw_eu_parser_assigns_field(self) -> None:
         import inspect
 

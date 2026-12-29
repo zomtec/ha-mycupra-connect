@@ -122,37 +122,3 @@ class TestCupraSeatInheritsBreakerMixin:
             inspect.getattr_static(CupraSeatPushManager, "strike_count"),
             property,
         )
-
-
-class TestParityWithSkodaWiring:
-    """The CUPRA/SEAT wiring shape MUST match the Skoda wiring shape
-    so behaviour is identical across brands. Source-level comparison."""
-
-    def test_both_brands_have_same_hook_count(self) -> None:
-        from custom_components.mycupra_connect.cariad.push import (
-            cupra_seat_fcm,
-            skoda_mqtt,
-        )
-
-        skoda_src = inspect.getsource(skoda_mqtt)
-        cupra_src = inspect.getsource(cupra_seat_fcm)
-
-        # 3 _record_failure call sites (start-deps + connect-loop +
-        # maybe future-third), 1 _record_success call site
-        assert skoda_src.count("self._record_failure(") == cupra_src.count(
-            "self._record_failure("
-        )
-        assert skoda_src.count("self._record_success()") == cupra_src.count(
-            "self._record_success()"
-        )
-
-    def test_both_brands_short_circuit_tripped_state(self) -> None:
-        from custom_components.mycupra_connect.cariad.push import (
-            cupra_seat_fcm,
-            skoda_mqtt,
-        )
-
-        # Both must have the same TRIPPED short-circuit pattern in start()
-        marker = "if self.state == PushManagerState.TRIPPED"
-        assert marker in inspect.getsource(skoda_mqtt)
-        assert marker in inspect.getsource(cupra_seat_fcm)

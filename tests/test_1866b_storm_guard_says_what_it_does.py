@@ -45,14 +45,12 @@ from typing import Any
 import pytest
 
 from custom_components.mycupra_connect.cariad.api import base as _base
-from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
 from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
 from custom_components.mycupra_connect.cariad.auth import _mbboauth
 from custom_components.mycupra_connect.cariad.exceptions import AuthenticationError
 from custom_components.mycupra_connect.cariad.models import TokenSet
 
 _BASE_LOGGER = "custom_components.mycupra_connect.cariad.api.base"
-_PORSCHE_LOGGER = "custom_components.mycupra_connect.cariad.api.porsche"
 
 
 class _Sess:
@@ -253,37 +251,6 @@ def test_the_raised_error_does_not_promise_reauth_either() -> None:
 
 
 # ── the Porsche copy ───────────────────────────────────────────────────────
-
-
-def _porsche() -> PorscheClient:
-    p = PorscheClient(_Sess(), "u@t.de", "pw")
-    p._tokens = TokenSet(
-        access_token="A", refresh_token="RT", id_token="i", expires_at=0.0,
-    )
-    return p
-
-
-def test_porsche_guard_also_reports_once_and_says_what_it_does(caplog) -> None:
-    """``PorscheClient`` is not a subclass of ``CariadBaseClient`` — it holds
-    its own copy of this guard, so fixing only the base would have left
-    Porsche owners with the old behaviour."""
-    p = _porsche()
-    now = time.monotonic()
-    p._refresh_history = [now - 50 * 60] * _base._REFRESH_MAX_PER_HOUR
-
-    with caplog.at_level(logging.DEBUG, logger=_PORSCHE_LOGGER):
-        for _ in range(5):
-            with pytest.raises(AuthenticationError):
-                asyncio.run(p._refresh())
-
-    errors = _lines(caplog, logging.ERROR)
-    debugs = [m for m in _lines(caplog, logging.DEBUG) if "budget" in m]
-    assert len(errors) == 1
-    assert len(debugs) == 4
-    msg = errors[0].lower()
-    assert "pausing" not in msg
-    assert "please reauthenticate" not in msg
-    assert "about 10 min" in errors[0]
 
 
 # ── no forgotten copy ──────────────────────────────────────────────────────

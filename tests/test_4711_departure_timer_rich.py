@@ -113,73 +113,9 @@ class TestVwEuCohortGating:
 # vw_na / porsche — accept kwargs, never emit the guessed fields
 # ---------------------------------------------------------------------------
 
-class TestOtherBrandsIgnoreRich:
-    def test_vw_na_accepts_and_ignores_rich(self):
-        from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
-
-        client = VWNAClient.__new__(VWNAClient)
-        client._base = "https://na.example.test"
-        client._vin_to_uuid = {"VWNA0000000000001": "uuid-na"}
-        client._carnet_command = AsyncMock()  # type: ignore[method-assign]
-
-        asyncio.run(client.command_set_departure_timer(
-            "VWNA0000000000001", 1, True, "07:30",
-            charging=True, climatisation=True, target_soc_pct=70,
-            one_off_day="2026-09-20",
-        ))
-        assert client._carnet_command.await_count == 1
-        body = client._carnet_command.await_args.kwargs["json"]
-        assert body == {"id": 1, "enabled": True,
-                        "departureTime": {"time": "07:30"}}
-        for k in ("charging", "climatisation",
-                  "targetBatteryStateOfChargeInPercent", "singleTimer"):
-            assert k not in body
-
-    def test_porsche_accepts_and_ignores_rich(self):
-        from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
-
-        client = PorscheClient.__new__(PorscheClient)
-        client._command = AsyncMock()  # type: ignore[method-assign]
-        # My Porsche 21.26.46: DEPARTURES_EDIT sends the whole DEPARTURES list
-        # back with one entry changed (see test_porsche_paket_b.py).
-        entry = {"id": 1, "isEnabled": False,
-                 "triggerDateTimeWithOffset": "2026-09-20T07:00:00+02:00",
-                 "chargingOption": {"type": "ENABLED"},
-                 "isClimatizationEnabled": False}
-        client._get = AsyncMock(return_value={"measurements": [  # type: ignore[method-assign]
-            {"key": "DEPARTURES", "status": {"isEnabled": True},
-             "value": {"list": [entry]}},
-        ]})
-
-        asyncio.run(client.command_set_departure_timer(
-            "PORS0000000000001", 1, True, "08:00",
-            charging=True, target_soc_pct=100, one_off_day="2026-09-20",
-        ))
-        assert client._command.await_count == 1
-        # _command(vin, key, payload)
-        payload = client._command.await_args.args[2]
-        assert payload == {"spin": None, "list": [{
-            "id": 1, "isEnabled": True,
-            "triggerDateTimeWithOffset": "2026-09-20T08:00:00+02:00",
-            "chargingOption": {"type": "ENABLED"},
-            "isClimatizationEnabled": False,
-        }]}
-        for k in ("charging", "climatisation", "targetBatteryStateOfChargeInPercent"):
-            assert k not in payload["list"][0]
-
-
 # ---------------------------------------------------------------------------
 # Škoda stays read-only (no grounded write route → no setter)
 # ---------------------------------------------------------------------------
-
-class TestSkodaReadOnly:
-    def test_skoda_has_no_departure_timer_setter(self):
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-
-        assert not hasattr(SkodaClient, "command_set_departure_timer")
-        # The read side is present and untouched.
-        assert hasattr(SkodaClient, "get_departure_timers")
-
 
 # ---------------------------------------------------------------------------
 # service schema accepts / rejects

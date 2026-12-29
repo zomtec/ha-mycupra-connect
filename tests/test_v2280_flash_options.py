@@ -23,14 +23,8 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import AsyncMock
 
-import pytest
 
-from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-
-# Škoda honk-and-flash requires vehiclePosition (8.15.0) — pass real coords.
-_LL = {"latitude": 48.1, "longitude": 11.5}
-
 
 def _vw() -> tuple[VWEUClient, AsyncMock]:
     c = VWEUClient.__new__(VWEUClient)
@@ -66,61 +60,7 @@ class TestVolkswagenAudi:
         }
 
 
-class TestSkoda:
-    def _client(self) -> tuple[SkodaClient, AsyncMock]:
-        c = SkodaClient.__new__(SkodaClient)
-        post = AsyncMock()
-        c._post = post  # type: ignore[method-assign]
-        return c, post
-
-    def test_flash_only_keeps_skodas_own_enum_value(self) -> None:
-        """Skoda's value is FLASH, not the VW-EU FLASH_ONLY (that mismatch was
-        a real bug once). vehiclePosition is required (8.15.0)."""
-        c, post = self._client()
-        asyncio.run(c.command_flash("VIN", **_LL))
-        body = post.await_args.kwargs["json"]
-        assert body["mode"] == "FLASH"
-        assert body["vehiclePosition"] == _LL
-
-    def test_horn_is_grounded_here_too(self) -> None:
-        c, post = self._client()
-        asyncio.run(c.command_flash("VIN", honk=True, **_LL))
-        assert post.await_args.kwargs["json"]["mode"] == "HONK_AND_FLASH"
-
-    def test_duration_is_ignored_not_invented(self) -> None:
-        """Skoda's DTO has no duration field, so we must not add one."""
-        c, post = self._client()
-        asyncio.run(c.command_flash("VIN", duration_s=30, **_LL))
-        assert "duration_s" not in post.await_args.kwargs["json"]
-
-    def test_flash_without_position_raises_not_400_body(self) -> None:
-        """8.15.0 makes vehiclePosition required — with no cached GPS we fail
-        with an actionable error instead of emitting the doomed position-less
-        body (matches the VW-EU sibling)."""
-        c, post = self._client()
-        with pytest.raises(ValueError, match="GPS"):
-            asyncio.run(c.command_flash("VIN"))
-        post.assert_not_awaited()
-
-
 class TestWiring:
-    def test_every_brand_accepts_the_arguments(self) -> None:
-        """Signature compatibility: the coordinator passes both to whichever
-        client the entry has, so none may raise TypeError."""
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import (
-            base, porsche, seat_cupra, skoda, vw_eu, vw_na,
-        )
-
-        for mod in (base, porsche, seat_cupra, skoda, vw_eu, vw_na):
-            for _name, obj in inspect.getmembers(mod, inspect.isclass):
-                fn = obj.__dict__.get("command_flash")
-                if fn is None:
-                    continue
-                params = inspect.signature(fn).parameters
-                assert "duration_s" in params, f"{mod.__name__} missing duration_s"
-                assert "honk" in params, f"{mod.__name__} missing honk"
 
     def test_service_is_registered_with_the_new_schema(self) -> None:
         import pathlib

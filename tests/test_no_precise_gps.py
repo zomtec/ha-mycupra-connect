@@ -145,10 +145,6 @@ _BASELINE = {
     "custom_components/mycupra_connect/companion/presets.py": 3,
     "tests/test_923_authproxy_parkingposition_prep.py": 1,
     "tests/test_968_companion_id3_nav.py": 5,
-    "tests/test_porsche_command_protocol.py": 1,
-    "tests/test_porsche_measurement_keys.py": 1,
-    "tests/test_skoda_send_destination.py": 1,
-    "tests/test_v1242_porsche_vw_na_parity.py": 1,
 }
 
 
@@ -199,7 +195,7 @@ def test_the_instrument_still_sees_the_baseline() -> None:
     # The two biggest holders are the ones to notice disappearing silently.
     assert counts.get("tests/test_968_companion_id3_nav.py", 0) >= 1
     assert counts.get("custom_components/mycupra_connect/companion/presets.py", 0) >= 1
-    assert sum(counts.values()) >= 10, counts
+    assert sum(counts.values()) >= 9, counts
 
 
 def test_the_guard_does_not_exempt_its_own_test() -> None:
@@ -214,7 +210,7 @@ class TestTheGateIsActuallyWired:
     and no hook — a guard whose only reader was its own unit test. Its sibling
     ``check_no_real_vins.py`` has sat in ``ci.yml`` since it was written, and
     the difference was not a decision: the VIN tree scans clean, so the audit
-    form works there, while this tree holds 13 deliberate pairs and an audit
+    form works there, while this tree holds deliberate pairs and an audit
     run would fail on every commit. A required check that always fails gets
     deleted, so the gate needed the ``--base`` form before it could be required.
 
@@ -248,13 +244,13 @@ class TestTheGateIsActuallyWired:
         )
 
     def test_every_invocation_passes_a_baseline(self) -> None:
-        """Without ``--base`` the run is an audit and fails on the 13 known
+        """Without ``--base`` the run is an audit and fails on the known
         pairs, every time, on every branch. That is the shape that gets a step
         commented out a week later."""
         for ln in self._invocations():
             assert "--base" in ln, (
                 f"invoked without a baseline: {ln.strip()!r}. The tracked tree "
-                "holds 13 deliberate pairs (public landmarks, named in the "
+                "holds deliberate pairs (public landmarks, named in the "
                 "script's docstring), so an audit run cannot pass."
             )
 

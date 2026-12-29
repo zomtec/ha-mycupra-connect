@@ -316,14 +316,3 @@ class TestModuleExports:
             CupraSeatPushManager,
         )
         assert CupraSeatPushManager is not None
-
-    def test_both_managers_share_pushmanager_base(self):
-        from custom_components.mycupra_connect.cariad.push.cupra_seat_fcm import (
-            CupraSeatPushManager,
-        )
-        from custom_components.mycupra_connect.cariad.push.skoda_mqtt import (
-            SkodaPushManager,
-        )
-        from custom_components.mycupra_connect.cariad.push.base import PushManager
-        assert issubclass(CupraSeatPushManager, PushManager)
-        assert issubclass(SkodaPushManager, PushManager)

@@ -33,14 +33,11 @@ from __future__ import annotations
 import base64
 import copy
 import json
-import time
 from typing import Any
 
 import pytest
 
-from custom_components.mycupra_connect.cariad.api import porsche as porsche_api
 from custom_components.mycupra_connect.cariad.api.factory import CariadClientFactory
-from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
 from custom_components.mycupra_connect.cariad.auth import _audi_market_config
 from custom_components.mycupra_connect.cariad.auth import _device_grant
 from custom_components.mycupra_connect.cariad.auth._token_storage import TokenStorage
@@ -217,82 +214,12 @@ def test_nothing_to_keep_leaves_the_set_as_it_came(previous: TokenSet | None) ->
 # ── 2. Volkswagen North America, through the real refresh and storage ────────
 
 
-def _vwna(wire: _Wire, token_file: _TokenFile) -> tuple[VWNAClient, TokenStorage]:
-    client = VWNAClient(wire, "owner@example.invalid", "pw", "", country="us")  # type: ignore[arg-type]
-    storage = TokenStorage(token_file)
-    client.on_tokens_changed = storage.save
-    return client, storage
-
-
-@pytest.mark.parametrize("id_token_in_refresh", [False, True])
-async def test_vw_na_writes_the_refreshed_set_and_a_restart_renews_with_it(
-    id_token_in_refresh: bool,
-) -> None:
-    token_file = _TokenFile()
-    wire = _Wire(id_token_in_refresh=id_token_in_refresh)
-    client, _ = _vwna(wire, token_file)
-    await client.authenticate()
-
-    wire.reads_401 = 1  # the access token has run out
-    assert await client.get_vehicles() == [_VIN]
-
-    expected_id = _REFRESH_ID if id_token_in_refresh else _SIGN_IN_ID
-    # The file first: before the change it kept the sign-in's set, because
-    # the storage refused the refreshed one.
-    stored = token_file.tokens()
-    assert stored.get("refresh_token") == "refresh-refresh1"
-    assert stored.get("id_token") == expected_id
-    assert client._tokens is not None and client._tokens.id_token == expected_id
-
-    # A restart takes the stored set and renews with the refresh token the
-    # last refresh brought, not with the one from the sign-in.
-    restarted, storage = _vwna(wire, token_file)
-    restarted.set_persisted_tokens(await storage.load())
-    wire.reads_401 = 1
-    assert await restarted.get_vehicles() == [_VIN]
-    assert wire.presented == ["refresh-signin", "refresh-refresh1"]
-
-
 # ── 3. Volkswagen North America: an expired id token starts no S-PIN session ─
-
-
-def _spin_client(id_token: str, wire: _Wire) -> VWNAClient:
-    client = VWNAClient(wire, "owner@example.invalid", "pw", "1234", country="us")  # type: ignore[arg-type]
-    client._tokens = TokenSet(access_token="a", refresh_token="r", id_token=id_token)
-    client._user_id = _SUB
-    return client
-
-
-async def test_vw_na_does_not_send_an_expired_id_token_to_the_s_pin_session() -> None:
-    wire = _Wire(id_token_in_refresh=True)
-    client = _spin_client(_jwt({"sub": _SUB, "exp": int(time.time()) - 3600}), wire)
-    assert await client._get_read_session_token(_VIN) is None
-    assert not [u for u in wire.urls if "/challenge" in u], wire.urls
-    assert not getattr(client, "_spin_read_session_disabled", False)
-
-
-@pytest.mark.parametrize("claims", [
-    {"sub": _SUB, "exp": int(time.time()) + 3600},  # still valid
-    {"sub": _SUB},                                   # no exp claim: as before
-])
-async def test_vw_na_still_starts_the_s_pin_session_with_a_usable_id_token(
-    claims: dict[str, Any],
-) -> None:
-    wire = _Wire(id_token_in_refresh=True)
-    client = _spin_client(_jwt(claims), wire)
-    await client._get_read_session_token(_VIN)
-    assert [u for u in wire.urls if "/challenge" in u], wire.urls
-
-
-def test_an_id_token_that_cannot_be_read_counts_as_not_expired() -> None:
-    assert VWNAClient._id_token_expired("not-a-jwt") is False
-    assert VWNAClient._id_token_expired(_jwt({"exp": "soon"})) is False
-    assert VWNAClient._id_token_expired(_jwt({"exp": True})) is False
 
 
 # ── 4. the ordinary refresh of the base client ───────────────────────────────
 
-_BASE_BRANDS = ["audi", "volkswagen", "seat", "cupra", "skoda"]
+_BASE_BRANDS = ["volkswagen", "seat", "cupra"]
 
 
 async def _base_client(brand: str, wire: _Wire, token_file: _TokenFile) -> Any:
@@ -361,36 +288,3 @@ async def test_the_portal_device_grant_refresh_keeps_the_id_token(
 
 
 # ── 6. Porsche ───────────────────────────────────────────────────────────────
-
-
-@pytest.mark.parametrize("id_token_in_refresh", [False, True])
-async def test_porsche_refresh_keeps_the_id_token_and_writes_the_set(
-    monkeypatch: pytest.MonkeyPatch, id_token_in_refresh: bool,
-) -> None:
-    async def _porsche_refresh(self: Any, refresh_token: str) -> TokenSet:
-        return TokenSet(
-            access_token="access-porsche-2",
-            refresh_token="refresh-porsche-2",
-            id_token=_REFRESH_ID if id_token_in_refresh else "",
-        )
-
-    monkeypatch.setattr(porsche_api.PorscheAuth, "refresh", _porsche_refresh)
-    token_file = _TokenFile()
-    client = porsche_api.PorscheClient(
-        _Wire(id_token_in_refresh=False), "owner@example.invalid", "pw",  # type: ignore[arg-type]
-    )
-    client._tokens = TokenSet(
-        access_token="access-porsche-1",
-        refresh_token="refresh-porsche-1",
-        id_token=_SIGN_IN_ID,
-        strategy="porsche",
-    )
-    client.on_tokens_changed = TokenStorage(token_file).save
-
-    await client._refresh()
-
-    expected_id = _REFRESH_ID if id_token_in_refresh else _SIGN_IN_ID
-    assert client._tokens.id_token == expected_id
-    stored = token_file.tokens()
-    assert stored.get("refresh_token") == "refresh-porsche-2"
-    assert stored.get("id_token") == expected_id

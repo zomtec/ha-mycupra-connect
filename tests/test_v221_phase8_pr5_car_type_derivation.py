@@ -227,11 +227,8 @@ class TestBrandParserWiring:
     @pytest.mark.parametrize(
         "module_name",
         [
-            "skoda",
             "vw_eu",
             "seat_cupra",
-            "porsche",
-            "vw_na",
         ],
     )
     def test_parser_calls_derive_helper(self, module_name: str) -> None:

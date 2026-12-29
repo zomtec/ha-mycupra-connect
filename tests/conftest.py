@@ -50,6 +50,11 @@ _HA_AVAILABLE = importlib.util.find_spec("homeassistant") is not None
 if _HA_AVAILABLE and "homeassistant" not in sys.modules:
     import homeassistant  # noqa: F401
 
+# Load this repository's package first. Home Assistant's test plugin brings a
+# ``custom_components`` of its own, which would win for a test that only imports
+# the integration while it runs.
+import custom_components  # noqa: E402, F401
+
 
 # #465 — the EU Data Act login now starts at the portal's brand-login servlet
 # (``_portal_authorize_url``). These modules' stubs model the HTTP sequence AFTER
@@ -107,17 +112,6 @@ def pytest_configure(config):
         "markers",
         "ha_required: test needs the homeassistant package installed",
     )
-
-
-@pytest.fixture(autouse=True)
-def _no_porsche_settle_delay(monkeypatch):
-    """v4.7.8 (#1337) — the Porsche login sleeps 2.5 s after the password POST
-    (reference-client settle delay). Never pay that in unit tests."""
-    try:
-        from custom_components.mycupra_connect.cariad.auth import porsche as _p
-        monkeypatch.setattr(_p, "_POST_PASSWORD_SETTLE_S", 0, raising=False)
-    except Exception:  # noqa: BLE001 — module import problems surface elsewhere
-        pass
 
 
 @pytest.fixture

@@ -8,12 +8,10 @@ separate PATCH/Repair flow, never these reads.
 """
 from __future__ import annotations
 
-import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 from custom_components.mycupra_connect.coordinator import (
     _parse_consents,
     _parse_departure_timers,
@@ -54,19 +52,6 @@ def test_consents_bools_and_link() -> None:
     assert out["mandatory_consent_link"] == "https://x/tc"
     assert out["marketing_consent_given"] is True
     assert _parse_consents({}) == {}
-
-
-def test_client_routes() -> None:
-    c = SkodaClient(MagicMock(), "u@t.de", "pw")
-    c._get = AsyncMock(return_value={})  # type: ignore[method-assign]
-    asyncio.run(c.get_predictive_maintenance("VIN1"))
-    assert c._get.call_args.args[0].endswith("/api/v2/predictive-maintenance/vehicles/VIN1")
-    asyncio.run(c.get_departure_timers("VIN1"))
-    assert c._get.call_args.args[0].endswith("/api/v1/vehicle-automatization/VIN1/departure/timers")
-    asyncio.run(c.get_consents())
-    urls = [call.args[0] for call in c._get.call_args_list]
-    assert any(u.endswith("/api/v2/consents/mandatory") for u in urls)
-    assert any(u.endswith("/api/v2/consents/marketing") for u in urls)
 
 
 @pytest.mark.asyncio

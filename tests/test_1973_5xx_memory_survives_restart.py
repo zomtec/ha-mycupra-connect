@@ -18,8 +18,6 @@ drop-retry budget, and restored defensively at setup. The rules pinned here:
 """
 from __future__ import annotations
 
-import asyncio
-import json
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -41,55 +39,8 @@ def retry_memory_to_cache(*a: Any) -> Any:
     return vehicle_cache.retry_memory_to_cache(*a)
 
 
-# Synthetic VIN, see tests/test_no_real_vins.py.
-_VIN = "WVWZZZAUZFW000000"
-_READINESS = f"https://mysmob.api.connect.skoda-auto.cz/api/v2/connection-status/{_VIN}/readiness"
-_UPDATE = (
-    "https://mysmob.api.connect.skoda-auto.cz/api/v1/vehicle-information/"
-    f"{_VIN}/software-version/update-status"
-)
 _NOW = 1_800_000_000.0
 _DAY = 24 * 3600.0
-
-
-class _Resp:
-    def __init__(self, status: int) -> None:
-        self.status = status
-        self.headers: dict[str, str] = {"Content-Type": "application/json"}
-
-    async def text(self, **_kw: Any) -> str:
-        return "upstream said 500"
-
-    async def json(self, **_kw: Any) -> Any:
-        return {"ok": True}
-
-    async def __aenter__(self) -> _Resp:
-        return self
-
-    async def __aexit__(self, *_exc: Any) -> None:
-        return None
-
-
-class _Session:
-    def __init__(self, default: int = 500) -> None:
-        self.default = default
-        self.calls: list[str] = []
-
-    def request(self, method: str, url: str, **_kw: Any) -> _Resp:
-        self.calls.append(url)
-        return _Resp(self.default)
-
-    def count(self, url: str) -> int:
-        return sum(1 for u in self.calls if u == url)
-
-
-def _client(session: _Session) -> Any:
-    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-
-    c = SkodaClient(session, "u@t.invalid", "pw")  # type: ignore[arg-type]
-    c._session = session  # type: ignore[assignment]
-    c._tokens = SimpleNamespace(access_token="tok")  # type: ignore[assignment]
-    return c
 
 
 @pytest.fixture(autouse=True)
@@ -105,95 +56,9 @@ def _no_real_sleeping(monkeypatch: pytest.MonkeyPatch) -> list[float]:
     return waits
 
 
-def _get(c: Any, url: str) -> Any:
-    from custom_components.mycupra_connect.cariad.exceptions import APIError
-
-    try:
-        return asyncio.new_event_loop().run_until_complete(c._request("GET", url))
-    except APIError as err:
-        return err
-
-
-def _through_the_store(c: Any) -> Any:
-    """What the .storage round trip does to the value: JSON, nothing else."""
-    return json.loads(json.dumps(c.export_5xx_memory()))
-
-
 # --------------------------------------------------------------------------
 # The reported scenario, end to end through a client.
 # --------------------------------------------------------------------------
-
-class TestARestartDoesNotRefillTheBudget:
-    def test_the_first_poll_after_a_restart_is_one_attempt(
-        self, _no_real_sleeping: list[float],
-    ) -> None:
-        before = _Session()
-        old = _client(before)
-        _get(old, _READINESS)
-        assert before.count(_READINESS) == 4, "positive control: full ladder"
-
-        saved = _through_the_store(old)
-
-        after = _Session()
-        fresh = _client(after)
-        _no_real_sleeping.clear()
-        assert fresh.restore_5xx_memory(saved) == 1
-        _get(fresh, _READINESS)
-        assert after.count(_READINESS) == 1
-        assert _no_real_sleeping == [], "a withheld retry must not wait either"
-
-    def test_without_the_restore_the_ladder_comes_back(self) -> None:
-        """The negative control: this is the bug, kept as a measurement."""
-        after = _Session()
-        _get(_client(after), _READINESS)
-        assert after.count(_READINESS) == 4
-
-    def test_an_endpoint_that_was_never_spent_still_gets_its_ladder(self) -> None:
-        old = _client(_Session())
-        _get(old, _READINESS)
-        saved = _through_the_store(old)
-
-        after = _Session()
-        fresh = _client(after)
-        fresh.restore_5xx_memory(saved)
-        _get(fresh, _UPDATE)
-        assert after.count(_UPDATE) == 4
-
-    def test_a_success_clears_a_restored_entry(self) -> None:
-        old = _client(_Session())
-        _get(old, _READINESS)
-        saved = _through_the_store(old)
-
-        ok = _Session(default=200)
-        fresh = _client(ok)
-        fresh.restore_5xx_memory(saved)
-        _get(fresh, _READINESS)
-        assert fresh.export_5xx_memory() == {}, "a good answer withdraws the mark"
-        # and the next outage spends the full budget again
-        ok.default = 500
-        before = ok.count(_READINESS)
-        _get(fresh, _READINESS)
-        assert ok.count(_READINESS) - before == 4
-
-    def test_a_still_failing_restored_entry_stays_suppressed(self) -> None:
-        old = _client(_Session())
-        _get(old, _READINESS)
-        saved = _through_the_store(old)
-
-        after = _Session()
-        fresh = _client(after)
-        fresh.restore_5xx_memory(saved)
-        for _ in range(3):
-            _get(fresh, _READINESS)
-        assert after.count(_READINESS) == 3
-
-    def test_the_saved_form_carries_no_secret_beyond_the_path(self) -> None:
-        old = _client(_Session())
-        _get(old, _READINESS)
-        text = json.dumps(old.export_5xx_memory())
-        assert "tok" not in text and "pw" not in text and "u@t.invalid" not in text
-        assert "?" not in text, "the query is stripped from the key"
-
 
 class TestAnAgedEntryIsDropped:
     def test_older_than_a_day_is_not_restored(self) -> None:
@@ -223,40 +88,7 @@ class TestAnAgedEntryIsDropped:
             {"GET /a": {"spent": 1, "at": _NOW + 10 * _DAY}}, _NOW, _DAY)
         assert got == {"GET /a": (1, _NOW)}
 
-    def test_through_a_client_an_old_entry_gives_the_full_ladder(self) -> None:
-        old = _client(_Session())
-        _get(old, _READINESS)
-        saved = _through_the_store(old)
-        for entry in saved.values():
-            entry["at"] = entry["at"] - 2 * _DAY
-
-        after = _Session()
-        fresh = _client(after)
-        assert fresh.restore_5xx_memory(saved) == 0
-        _get(fresh, _READINESS)
-        assert after.count(_READINESS) == 4
-
-
 class TestRestoreNeverRaises:
-    @pytest.mark.parametrize("raw", [
-        None, 0, 1.5, "x", [], [1, 2], {"GET /a": 1}, {"GET /a": "x"},
-        {"GET /a": None}, {"GET /a": {}}, {"GET /a": {"spent": "2", "at": _NOW}},
-        {"GET /a": {"spent": 2, "at": "now"}}, {"GET /a": {"spent": 2}},
-        {"GET /a": {"spent": True, "at": _NOW}},
-        {"GET /a": {"spent": 0, "at": _NOW}},
-        {"GET /a": {"spent": -3, "at": _NOW}},
-        {"GET /a": {"spent": 2, "at": True}},
-        {"GET /a": {"spent": 2, "at": float("nan")}},
-        {"GET /a": {"spent": 2, "at": float("inf")}},
-        {"": {"spent": 1, "at": _NOW}},
-        {7: {"spent": 1, "at": _NOW}},
-        {"x" * 5000: {"spent": 1, "at": _NOW}},
-    ])
-    def test_malformed_input_restores_nothing(self, raw: Any) -> None:
-        assert retry_memory_from_cache(raw, _NOW, _DAY) == {}
-        c = _client(_Session())
-        assert c.restore_5xx_memory(raw) == 0
-        assert c.export_5xx_memory() == {}
 
     def test_one_bad_entry_does_not_cost_the_good_one(self) -> None:
         raw = {
@@ -275,37 +107,6 @@ class TestRestoreNeverRaises:
         got = retry_memory_from_cache(
             {"GET /a": {"spent": 10**12, "at": _NOW}}, _NOW, _DAY)
         assert 1 <= got["GET /a"][0] <= 1000
-
-    def test_restore_does_not_overwrite_what_the_live_client_already_knows(self) -> None:
-        c = _client(_Session())
-        _get(c, _READINESS)
-        _get(c, _READINESS)  # suppressed poll; count is 1
-        key = next(iter(c.export_5xx_memory()))
-        c.restore_5xx_memory({key: {"spent": 9, "at": _NOW}})
-        assert c.export_5xx_memory()[key]["spent"] == 1
-
-
-class TestOtherClientsAreUnaffected:
-    def test_a_client_that_never_saw_a_5xx_exports_nothing(self) -> None:
-        assert _client(_Session(default=200)).export_5xx_memory() == {}
-
-    def test_a_client_built_without_init_still_exports_and_restores(self) -> None:
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-
-        c = SkodaClient.__new__(SkodaClient)
-        assert c.export_5xx_memory() == {}
-        assert c.restore_5xx_memory({"GET /a": {"spent": 1, "at": _NOW - 1}}) in (0, 1)
-
-    def test_the_shared_base_is_the_only_owner(self) -> None:
-        """Every client built on the base gets the same two methods; the ones
-        that are not (Porsche, VW NA, companion) are skipped by the coordinator
-        through ``getattr``, so a brand without the memory is not touched."""
-        from custom_components.mycupra_connect.cariad.api.base import CariadBaseClient
-        from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
-
-        assert hasattr(CariadBaseClient, "export_5xx_memory")
-        assert not hasattr(PorscheClient, "export_5xx_memory")
-
 
 # --------------------------------------------------------------------------
 # Wiring: the coordinator has to write what it later reads.
@@ -339,12 +140,3 @@ def test_the_snapshot_helper_survives_a_client_without_the_memory() -> None:
         raise RuntimeError("x")
 
     assert _retry_5xx_snapshot(SimpleNamespace(export_5xx_memory=_boom)) == {}
-
-
-def test_the_snapshot_helper_passes_the_clients_memory_through() -> None:
-    from custom_components.mycupra_connect.coordinator import _retry_5xx_snapshot
-
-    c = _client(_Session())
-    _get(c, _READINESS)
-    snap = _retry_5xx_snapshot(c)
-    assert snap and json.loads(json.dumps(snap)) == snap

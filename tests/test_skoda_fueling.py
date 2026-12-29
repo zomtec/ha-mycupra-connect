@@ -9,13 +9,10 @@ test pins that invariant.
 """
 from __future__ import annotations
 
-import asyncio
-import inspect
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
 from custom_components.mycupra_connect.coordinator import _parse_fueling
 
 _SESSION = {
@@ -49,14 +46,6 @@ def test_parse_empty_is_empty() -> None:
     assert _parse_fueling({"state": "IN_PROGRESS"}) == {}  # no consumption yet
 
 
-def test_client_read_hits_latest_route() -> None:
-    c = SkodaClient(MagicMock(), "u@t.de", "pw")
-    c._get = AsyncMock(return_value=_SESSION)  # type: ignore[method-assign]
-    out = asyncio.run(c.get_latest_fueling())
-    assert c._get.call_args.args[0].endswith("/api/v2/fueling/sessions/latest")
-    assert out["fuelName"] == "Diesel"
-
-
 @pytest.mark.asyncio
 async def test_refresh_is_skoda_only_and_merges() -> None:
     from custom_components.mycupra_connect.coordinator import VagConnectCoordinator
@@ -80,15 +69,3 @@ async def test_refresh_is_skoda_only_and_merges() -> None:
     c2._cariad_client.get_latest_fueling = AsyncMock(return_value=_SESSION)
     await c2.refresh_fueling("V")
     c2._cariad_client.get_latest_fueling.assert_not_awaited()
-
-
-def test_no_fueling_write_method_exists() -> None:
-    # House rule: never a method that starts/pays a fueling session (financial).
-    for name, _ in inspect.getmembers(SkodaClient, predicate=inspect.isfunction):
-        low = name.lower()
-        if "fuel" in low:
-            assert "get" in low or "latest" in low, (
-                f"SkodaClient.{name} looks like a fueling write — the POST "
-                f"session is a prohibited financial transaction"
-            )
-        assert "pay" not in low and "checkout" not in low

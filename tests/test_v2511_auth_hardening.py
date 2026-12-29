@@ -53,21 +53,6 @@ class TestBrandConfigAndroidPackageName:
         assert BRAND_VW_EU.android_package_name == "com.volkswagen.weconnect"
         assert BRAND_VW_EU.android_package_name != "de.myaudi.mobile.assistant"
 
-    def test_seat_cupra_skoda_have_distinct_package_names(self) -> None:
-        from custom_components.mycupra_connect.cariad.models import (
-            BRAND_SEAT, BRAND_CUPRA, BRAND_SKODA,
-        )
-        names = {
-            BRAND_SEAT.android_package_name,
-            BRAND_CUPRA.android_package_name,
-            BRAND_SKODA.android_package_name,
-        }
-        # All three must be distinct
-        assert len(names) == 3
-        # And none of them should be Audi (the pre-v2.5.11 bug value)
-        assert "de.myaudi.mobile.assistant" not in names
-
-
 class TestCariadTokenHeaders:
     """``_cariad_token_headers()`` accepts ``android_package_name``."""
 

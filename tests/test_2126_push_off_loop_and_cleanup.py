@@ -32,10 +32,6 @@ _PUSH = "custom_components.mycupra_connect.cariad.push"
 _MANAGERS = [
     ("cupra_seat_fcm", "CupraSeatPushManager", {"brand": "cupra"},
      {"firebase_messaging"}),
-    ("audi_vw_fcm", "AudiVWPushManager", {"brand": "audi"},
-     {"firebase_messaging"}),
-    ("skoda_mqtt", "SkodaPushManager", {},
-     {"aiomqtt", "firebase_messaging"}),
 ]
 _IDS = [m[0] for m in _MANAGERS]
 
@@ -202,7 +198,7 @@ def fake_firebase(monkeypatch):
     return _FakeFcmClient
 
 
-_FCM_MANAGERS = [m for m in _MANAGERS if m[0] != "skoda_mqtt"]
+_FCM_MANAGERS = _MANAGERS
 _FCM_IDS = [m[0] for m in _FCM_MANAGERS]
 
 
@@ -260,64 +256,6 @@ async def test_clean_stop_still_stops_a_started_client(
     assert client.stops == 1
     assert m._fcm_client is None
     assert m._state == PushManagerState.STOPPED
-
-
-async def test_skoda_failed_token_registration_closes_the_register_session(
-    fake_firebase,
-):
-    m = _make("skoda_mqtt", "SkodaPushManager", {})
-    with pytest.raises(RuntimeError, match="Google Cloud Messaging"):
-        await m._register_fcm_token()
-    (client,) = fake_firebase.instances
-    assert client.register is not None
-    assert client.register.closed == 1
-    assert m._fcm_token is None
-
-
-async def test_skoda_token_registration_still_returns_the_token(fake_firebase):
-    fake_firebase.fail_registration = False
-    m = _make("skoda_mqtt", "SkodaPushManager", {})
-    assert await m._register_fcm_token() == "fcm-token"
-    assert m._fcm_token == "fcm-token"
-
-
-async def test_skoda_tls_context_is_built_off_the_event_loop(monkeypatch):
-    """``SSLContext.load_default_certs`` reads the certificate store; Home
-    Assistant reports it as blocking when it runs on the loop."""
-    aiomqtt = types.ModuleType("aiomqtt")
-    paho = types.ModuleType("paho")
-    paho_mqtt = types.ModuleType("paho.mqtt")
-    pkt = types.ModuleType("paho.mqtt.packettypes")
-    pkt.PacketTypes = types.SimpleNamespace(CONNECT=1)
-    props = types.ModuleType("paho.mqtt.properties")
-
-    class _Properties:
-        def __init__(self, ptype) -> None:
-            self.UserProperty = None
-
-    props.Properties = _Properties
-    for name, mod in (("aiomqtt", aiomqtt), ("paho", paho),
-                      ("paho.mqtt", paho_mqtt),
-                      ("paho.mqtt.packettypes", pkt),
-                      ("paho.mqtt.properties", props)):
-        monkeypatch.setitem(sys.modules, name, mod)
-
-    m = _make("skoda_mqtt", "SkodaPushManager", {})
-    monkeypatch.setattr(m, "_register_fcm_token", AsyncMock(return_value="tok"))
-    loop_thread = threading.get_ident()
-    built_on: list[int] = []
-
-    class _Stop(Exception):
-        pass
-
-    def recording_build():
-        built_on.append(threading.get_ident())
-        raise _Stop
-
-    monkeypatch.setattr(m, "_build_ssl_context", recording_build)
-    with pytest.raises(_Stop):
-        await m._connect_and_listen()
-    assert built_on and built_on[0] != loop_thread
 
 
 # ---------------------------------------------------------------------------

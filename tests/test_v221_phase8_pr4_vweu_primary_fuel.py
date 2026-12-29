@@ -222,13 +222,6 @@ class TestCrossBrandCoverageMatrix:
     """After this PR, primary_engine_fuel_level_pct should be wired
     by at least 2 brand parsers (Skoda + VW EU/Audi)."""
 
-    def test_field_referenced_in_skoda(self) -> None:
-        import inspect
-
-        from custom_components.mycupra_connect.cariad.api import skoda
-
-        assert "primary_engine_fuel_level_pct" in inspect.getsource(skoda)
-
     def test_field_referenced_in_vw_eu(self) -> None:
         import inspect
 

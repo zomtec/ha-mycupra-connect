@@ -36,11 +36,6 @@ def _seatcupra(brand="cupra"):
     return SeatCupraClient(MagicMock(), brand, "u@t.de", "pw")
 
 
-def _skoda():
-    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-    return SkodaClient(MagicMock(), "u@t.de", "pw")
-
-
 class TestSeatCupraPortalRouting:
     def test_get_vehicles_routes_through_portal(self):
         client = _seatcupra("cupra")
@@ -65,24 +60,6 @@ class TestSeatCupraPortalRouting:
         client._get = AsyncMock(return_value={"vehicles": [{"vin": "NATIVE0001"}]})
         vins = asyncio.run(client.get_vehicles())
         assert "NATIVE0001" in vins
-
-
-class TestSkodaPortalRouting:
-    def test_get_vehicles_routes_through_portal(self):
-        client = _skoda()
-        portal = _portal(vins=["VINPORTAL03"])
-        client._eu_portal = portal
-        vins = asyncio.run(client.get_vehicles())
-        assert vins == ["VINPORTAL03"]
-        portal.list_vehicle_vins.assert_awaited_once()
-
-    def test_get_status_routes_through_portal(self):
-        client = _skoda()
-        portal = _portal(vin="VINPORTAL04")
-        client._eu_portal = portal
-        data = asyncio.run(client.get_status("VINPORTAL04"))
-        assert data.vin == "VINPORTAL04"
-        portal.get_vehicle_data.assert_awaited_once_with("VINPORTAL04")
 
 
 class TestSeatCupraRuntimeArming:

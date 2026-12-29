@@ -15,7 +15,7 @@
 from __future__ import annotations
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 from custom_components.mycupra_connect.binary_sensor import BINARY_DESCRIPTIONS
 from custom_components.mycupra_connect.image import _RENDER_TKEYS
@@ -23,56 +23,6 @@ from custom_components.mycupra_connect.sensor import SENSOR_DESCRIPTIONS
 
 
 # ── vw_na robust recursive garage walk ───────────────────────────────────────
-
-def _vwna_client():
-    from custom_components.mycupra_connect.cariad.api.vw_na import VWNAClient
-    c = VWNAClient.__new__(VWNAClient)
-    c._base = "https://x"
-    c._vin_to_uuid = {}
-    c._vin_to_nickname = {}
-    c._vin_to_model = {}
-    return c
-
-
-def test_vwna_finds_vin_under_deep_nesting() -> None:
-    # vrouleau's CA account: vehicles are NOT at data.data.vehicles — the old
-    # rigid path returned [] and raised "no vehicles". A vin-bearing dict nested
-    # anywhere must now be found.
-    c = _vwna_client()
-    c._get = AsyncMock(return_value={  # type: ignore[method-assign]
-        "data": {"garage": {"enrolledVehicles": [
-            {"vehicle": {"vin": "WVWZZZ7AZRE000123", "vehicleId": "uuid-1",
-                         "vehicleNickName": "Nick", "modelName": "ID.4"}},
-        ]}}
-    })
-    vins = asyncio.run(c.get_vehicles())
-    assert vins == ["WVWZZZ7AZRE000123"]
-    assert c._vin_to_uuid["WVWZZZ7AZRE000123"] == "uuid-1"
-    assert c._vin_to_nickname["WVWZZZ7AZRE000123"] == "Nick"
-    assert c._vin_to_model["WVWZZZ7AZRE000123"] == "ID.4"
-
-
-def test_vwna_still_handles_old_flat_shape() -> None:
-    c = _vwna_client()
-    c._get = AsyncMock(return_value={  # type: ignore[method-assign]
-        "data": {"vehicles": [{"vin": "WVWZZZ7AZRE000999", "uuid": "u9"}]}
-    })
-    assert asyncio.run(c.get_vehicles()) == ["WVWZZZ7AZRE000999"]
-
-
-def test_vwna_empty_garage_returns_empty() -> None:
-    c = _vwna_client()
-    c._get = AsyncMock(return_value={"data": {}})  # type: ignore[method-assign]
-    assert asyncio.run(c.get_vehicles()) == []
-
-
-def test_vwna_ignores_non_17char_vin() -> None:
-    c = _vwna_client()
-    c._get = AsyncMock(return_value={  # type: ignore[method-assign]
-        "data": {"placeholder": {"vin": "SHORT"}}
-    })
-    assert asyncio.run(c.get_vehicles()) == []
-
 
 # ── select.py read-only guard ────────────────────────────────────────────────
 

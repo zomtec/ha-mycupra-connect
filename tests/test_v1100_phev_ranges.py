@@ -197,51 +197,6 @@ class TestVWEUParseRanges:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class TestSkodaParseRangesUnit:
-    """Pure unit-level checks on the new Skoda range parsing block.
-
-    The full SkodaClient.get_status pipeline is exercised in the existing
-    skoda fixture-based tests; this just verifies the v1.10.0 output
-    fields against the documented payload shapes."""
-
-    def test_phev_kodiaq_shape(self):
-        """Driving-range endpoint with both electric + combustion +
-        total. Sample paths verified against myskoda fixtures."""
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        from custom_components.mycupra_connect.cariad.models import VehicleData
-
-        # Stub attributes _parse_status path expects.
-        client = SkodaClient.__new__(SkodaClient)
-        client._vehicle_metadata = {}
-
-        # Directly exercise the driving-range branch by running the
-        # relevant slice. We construct the inputs the way get_status does.
-        d = VehicleData(vin="V1")
-        d.has_battery = True
-        v = client._val
-        driving_range = {
-            "electricRange": {"distanceInKm": 50},
-            "combustionRange": {"distanceInKm": 480},
-            "totalRangeInKm": 530,
-        }
-        # Recreate the driving-range parsing block inline (mirror of skoda.py
-        # v1.10.0 logic) — keeps the test tight without spinning the whole
-        # asyncio.gather pipeline.
-        electric = v(driving_range, "electricRange", "distanceInKm")
-        total = v(driving_range, "totalRangeInKm")
-        combustion = v(driving_range, "combustionRange", "distanceInKm")
-        if electric is not None:
-            d.electric_range_km = int(electric)
-        if combustion is not None:
-            d.combustion_range_km = int(combustion)
-        if total is not None:
-            d.total_range_km = int(total)
-
-        assert d.electric_range_km == 50
-        assert d.combustion_range_km == 480
-        assert d.total_range_km == 530
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Sensor gating — no phantom entities
 # ─────────────────────────────────────────────────────────────────────────────

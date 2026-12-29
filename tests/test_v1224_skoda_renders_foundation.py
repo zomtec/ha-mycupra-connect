@@ -31,9 +31,7 @@ INTERIOR_{SIDE,FRONT,BOOT}.
 from __future__ import annotations
 
 from typing import Any
-from unittest.mock import AsyncMock
 
-import pytest
 
 
 # Shared fixture mimicking the upstream Enyaq 2021 example payload.
@@ -134,75 +132,9 @@ class TestModelField:
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class TestSkodaApiMethod:
-    @pytest.mark.asyncio
-    async def test_get_vehicle_renders_happy(self):
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        client = SkodaClient.__new__(SkodaClient)
-        client._get = AsyncMock(return_value=_RENDERS_PAYLOAD)  # type: ignore[method-assign]
-        out = await client.get_vehicle_renders("V")
-        assert out == _RENDERS_PAYLOAD
-        client._get.assert_awaited_once()
-        url = client._get.await_args.args[0]
-        assert url.endswith("/api/v1/vehicle-information/V/renders")
-
-    @pytest.mark.asyncio
-    async def test_get_vehicle_renders_404_returns_empty(self):
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        client = SkodaClient.__new__(SkodaClient)
-        client._get = AsyncMock(side_effect=Exception("404"))  # type: ignore[method-assign]
-        out = await client.get_vehicle_renders("V")
-        assert out == {}
-
-    @pytest.mark.asyncio
-    async def test_get_vehicle_renders_garbage_returns_empty(self):
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        client = SkodaClient.__new__(SkodaClient)
-        client._get = AsyncMock(return_value="not-a-dict")  # type: ignore[method-assign]
-        out = await client.get_vehicle_renders("V")
-        assert out == {}
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # C) Static-info gather includes renders
 # ─────────────────────────────────────────────────────────────────────────────
-
-
-class TestGatherIntegration:
-    @pytest.mark.asyncio
-    async def test_static_info_includes_renders_key(self):
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        client = SkodaClient.__new__(SkodaClient)
-        client.get_vehicle_info = AsyncMock(return_value={"model": "Enyaq"})  # type: ignore[method-assign]
-        client.get_vehicle_equipment = AsyncMock(return_value={"equipment": []})  # type: ignore[method-assign]
-        client.get_vehicle_renders = AsyncMock(return_value=_RENDERS_PAYLOAD)  # type: ignore[method-assign]
-        out = await client.get_vehicle_static_info("V")
-        assert "renders" in out
-        assert out["renders"] == _RENDERS_PAYLOAD
-
-    @pytest.mark.asyncio
-    async def test_static_info_omits_renders_when_empty(self):
-        """404 / empty → key omitted (not present as ``{}``)."""
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        client = SkodaClient.__new__(SkodaClient)
-        client.get_vehicle_info = AsyncMock(return_value={"model": "Enyaq"})  # type: ignore[method-assign]
-        client.get_vehicle_equipment = AsyncMock(return_value={"equipment": []})  # type: ignore[method-assign]
-        client.get_vehicle_renders = AsyncMock(return_value={})  # type: ignore[method-assign]
-        out = await client.get_vehicle_static_info("V")
-        assert "renders" not in out
-
-    @pytest.mark.asyncio
-    async def test_static_info_renders_failure_does_not_block_others(self):
-        """An exception inside renders fetch must not break info/equip."""
-        from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-        client = SkodaClient.__new__(SkodaClient)
-        client.get_vehicle_info = AsyncMock(return_value={"model": "Enyaq"})  # type: ignore[method-assign]
-        client.get_vehicle_equipment = AsyncMock(return_value={"equipment": []})  # type: ignore[method-assign]
-        client.get_vehicle_renders = AsyncMock(side_effect=RuntimeError("boom"))  # type: ignore[method-assign]
-        out = await client.get_vehicle_static_info("V")
-        # info/equipment still present; renders absent
-        assert out.get("info") == {"model": "Enyaq"}
-        assert "renders" not in out
 
 
 # ─────────────────────────────────────────────────────────────────────────────

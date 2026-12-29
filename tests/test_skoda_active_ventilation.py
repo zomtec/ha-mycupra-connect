@@ -59,14 +59,3 @@ def test_coordinator_routes_to_the_skoda_command() -> None:
     args, kwargs = c._cariad_cmd_optimistic.call_args
     assert args[:2] == (VIN, "command_stop_active_ventilation")
     assert kwargs["optimistic"] == {"active_ventilation_state": "off"}
-
-
-def test_no_duplicate_switch_by_construction() -> None:
-    """The no-duplicate guarantee reduces to which client owns which method."""
-    from custom_components.mycupra_connect.cariad.api.seat_cupra import SeatCupraClient
-    from custom_components.mycupra_connect.cariad.api.skoda import SkodaClient
-
-    assert hasattr(SkodaClient, "command_start_active_ventilation")
-    assert not hasattr(SkodaClient, "command_start_ventilation")
-    assert hasattr(SeatCupraClient, "command_start_ventilation")
-    assert not hasattr(SeatCupraClient, "command_start_active_ventilation")
