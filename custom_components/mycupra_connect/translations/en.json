@@ -23,6 +23,22 @@
           "enable_mbb_commands": "Enable durable two-way commands (MBB) — Car-Net Volkswagen / legacy Audi"
         }
       },
+      "reconfigure_companion": {
+        "title": "Change the phone connection",
+        "description": "Change how Home Assistant reaches the companion phone. The connection is checked before it is saved. Brand and VIN stay the same.",
+        "data": {
+          "adb_host": "Phone IP address",
+          "adb_port": "ADB port",
+          "companion_use_addon": "Connect through the ADB Bridge add-on",
+          "companion_addon_token": "Add-on token"
+        },
+        "data_description": {
+          "adb_host": "The phone's address on your network, e.g. 192.168.1.42.",
+          "adb_port": "Usually 5555 for ADB over Wi-Fi.",
+          "companion_use_addon": "Tick this for an Android 11 or newer phone, which only offers wireless debugging. Then enter the ADD-ON's address above instead of the phone's.",
+          "companion_addon_token": "Leave empty to keep the stored token. It must match the api_token of the add-on."
+        }
+      },
       "mfa": {
         "title": "Two-factor confirmation",
         "description": "A confirmation code has been sent to **{username}**.\n\nEnter the code from your email or authenticator app.",
@@ -275,7 +291,8 @@
       "porsche_captcha_credentials": "Porsche refused the sign-in at this step, so that captcha is used up — but the captcha was not the problem: the e-mail or password was not accepted. Check them, then start the Porsche login again. Do not retry in a loop: repeated failed attempts have caused Porsche to lock accounts. If the credentials are definitely correct, please report it so we can fix it (attach diagnostics): {report_url}",
       "porsche_captcha_cooldown": "Too many captcha attempts. Repeated tries can make Porsche temporarily lock the account or flag your network, so this stopped to keep your account safe. Wait a few minutes before trying again. If you can, please report it so we can fix it (attach diagnostics): {report_url}",
       "reconfigure_failed": "Reconfigure failed: the configuration entry could not be found. Please try again.",
-      "reauth_failed": "Re-authentication failed: the configuration entry could not be found. Please try again."
+      "reauth_failed": "Re-authentication failed: the configuration entry could not be found. Please try again.",
+      "companion_agent_no_address": "This entry uses the companion agent app. The phone calls Home Assistant, so there is no phone address to change."
     },
     "progress": {
       "awaiting_browser_login": "Open {verification_uri} in any browser, sign in with your Brand ID account, and confirm the code {user_code}.",

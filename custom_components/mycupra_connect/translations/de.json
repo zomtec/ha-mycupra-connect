@@ -23,6 +23,22 @@
           "enable_mbb_commands": "Dauerhafte Zwei-Wege-Befehle (MBB) aktivieren — Car-Net Volkswagen / ältere Audi"
         }
       },
+      "reconfigure_companion": {
+        "title": "Verbindung zum Smartphone ändern",
+        "description": "Ändere, wie Home Assistant das Begleit-Smartphone erreicht. Die Verbindung wird vor dem Speichern geprüft. Marke und VIN bleiben gleich.",
+        "data": {
+          "adb_host": "IP-Adresse des Smartphones",
+          "adb_port": "ADB-Port",
+          "companion_use_addon": "Über das ADB-Bridge-Add-on verbinden",
+          "companion_addon_token": "Add-on-Token"
+        },
+        "data_description": {
+          "adb_host": "Die Adresse des Smartphones in deinem Netzwerk, z. B. 192.168.1.42.",
+          "adb_port": "Normalerweise 5555 für ADB über Wi-Fi.",
+          "companion_use_addon": "Aktiviere dies für ein Smartphone mit Android 11 oder neuer, das nur drahtloses Debugging bietet. Gib dann oben die Adresse des ADD-ONS statt die des Smartphones ein.",
+          "companion_addon_token": "Leer lassen, um den gespeicherten Token zu behalten. Er muss mit dem api_token des Add-ons übereinstimmen."
+        }
+      },
       "mfa": {
         "title": "Zwei-Faktor-Bestätigung",
         "description": "Ein Bestätigungscode wurde an **{username}** gesendet.\n\nGib den Code aus deiner E-Mail oder Authenticator-App ein.",
@@ -275,7 +291,8 @@
       "porsche_captcha_credentials": "Porsche hat die Anmeldung in diesem Schritt abgelehnt, damit ist das Captcha verbraucht — es war aber nicht das Problem: E-Mail oder Passwort wurden nicht akzeptiert. Prüfe beides und starte die Porsche-Anmeldung neu. Nicht in einer Schleife wiederholen: wiederholte Fehlversuche haben schon zu gesperrten Porsche-Konten geführt. Wenn die Zugangsdaten sicher stimmen, melde es bitte, damit wir es beheben können (Diagnose anhängen): {report_url}",
       "porsche_captcha_cooldown": "Zu viele Captcha-Versuche. Wiederholte Versuche können dazu führen, dass Porsche das Konto vorübergehend sperrt oder dein Netzwerk markiert – daher wurde hier gestoppt, um dein Konto zu schützen. Warte ein paar Minuten, bevor du es erneut versuchst. Wenn möglich, melde es bitte, damit wir es beheben können (Diagnose anhängen): {report_url}",
       "reconfigure_failed": "Neukonfiguration fehlgeschlagen: Der Konfigurationseintrag wurde nicht gefunden. Bitte versuche es erneut.",
-      "reauth_failed": "Erneute Anmeldung fehlgeschlagen: Der Konfigurationseintrag wurde nicht gefunden. Bitte versuche es erneut."
+      "reauth_failed": "Erneute Anmeldung fehlgeschlagen: Der Konfigurationseintrag wurde nicht gefunden. Bitte versuche es erneut.",
+      "companion_agent_no_address": "Dieser Eintrag nutzt die Companion-Agent-App. Das Smartphone ruft Home Assistant auf, daher gibt es keine Adresse des Smartphones, die geändert werden kann."
     },
     "progress": {
       "awaiting_browser_login": "Öffne {verification_uri} in einem Browser, melde dich mit deinem Brand-ID-Konto an und bestätige den Code {user_code}.",

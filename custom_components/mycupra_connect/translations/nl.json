@@ -71,6 +71,22 @@
           "enable_mbb_commands": "Duurzame tweerichtingscommando's (MBB) inschakelen — Car-Net Volkswagen / oudere Audi"
         }
       },
+      "reconfigure_companion": {
+        "title": "Verbinding met de telefoon wijzigen",
+        "description": "Wijzig hoe Home Assistant de reservetelefoon bereikt. De verbinding wordt gecontroleerd voordat ze wordt opgeslagen. Merk en VIN blijven gelijk.",
+        "data": {
+          "adb_host": "IP-adres van de telefoon",
+          "adb_port": "ADB-poort",
+          "companion_use_addon": "Verbinden via de ADB Bridge-add-on",
+          "companion_addon_token": "Add-on-token"
+        },
+        "data_description": {
+          "adb_host": "Het adres van de telefoon in je netwerk, bijv. 192.168.1.42.",
+          "adb_port": "Meestal 5555 voor ADB via Wi-Fi.",
+          "companion_use_addon": "Vink dit aan voor een telefoon met Android 11 of nieuwer, die alleen draadloos debuggen biedt. Voer dan hierboven het adres van de ADD-ON in in plaats van dat van de telefoon.",
+          "companion_addon_token": "Laat leeg om het opgeslagen token te behouden. Het moet overeenkomen met het api_token van de add-on."
+        }
+      },
       "mfa": {
         "title": "Tweestapsverificatie",
         "description": "Er is een bevestigingscode verzonden naar **{username}**.\n\nVoer de code in uit uw e-mail of authenticator-app.",
@@ -275,7 +291,8 @@
       "porsche_captcha_credentials": "Porsche heeft het aanmelden in deze stap geweigerd, dus de captcha is nu verbruikt — maar de captcha was niet het probleem: het e-mailadres of wachtwoord is niet geaccepteerd. Controleer ze en start het Porsche-aanmelden opnieuw. Probeer het niet telkens opnieuw: herhaalde mislukte pogingen hebben ertoe geleid dat Porsche accounts blokkeert. Als de inloggegevens zeker juist zijn, meld het dan zodat we het kunnen oplossen (diagnostische gegevens bijvoegen): {report_url}",
       "porsche_captcha_cooldown": "Te veel captcha-pogingen. Herhaalde pogingen kunnen ertoe leiden dat Porsche het account tijdelijk blokkeert of je netwerk markeert; daarom is dit gestopt om je account te beschermen. Wacht een paar minuten voordat je het opnieuw probeert. Meld het als je kunt, zodat we het kunnen oplossen (diagnostische gegevens bijvoegen): {report_url}",
       "reconfigure_failed": "Herconfiguratie mislukt: het configuratie-item kon niet worden gevonden. Probeer het opnieuw.",
-      "reauth_failed": "Herauthenticatie mislukt: het configuratie-item kon niet worden gevonden. Probeer het opnieuw."
+      "reauth_failed": "Herauthenticatie mislukt: het configuratie-item kon niet worden gevonden. Probeer het opnieuw.",
+      "companion_agent_no_address": "Deze vermelding gebruikt de companion-agent-app. De telefoon belt Home Assistant, dus er is geen telefoonadres om te wijzigen."
     },
     "progress": {
       "awaiting_browser_login": "Open {verification_uri} in een willekeurige browser, meld je aan met je Brand ID-account en bevestig de code {user_code}.",

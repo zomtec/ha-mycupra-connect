@@ -71,6 +71,22 @@
           "enable_mbb_commands": "Zapnout trvalé obousměrné příkazy (MBB) — Car-Net Volkswagen / starší Audi"
         }
       },
+      "reconfigure_companion": {
+        "title": "Změnit připojení telefonu",
+        "description": "Změňte, jak se Home Assistant připojuje k doprovodnému telefonu. Připojení se před uložením ověří. Značka a VIN zůstanou stejné.",
+        "data": {
+          "adb_host": "IP adresa telefonu",
+          "adb_port": "Port ADB",
+          "companion_use_addon": "Připojit přes doplněk ADB Bridge",
+          "companion_addon_token": "Token doplňku"
+        },
+        "data_description": {
+          "adb_host": "Adresa telefonu ve vaší síti, např. 192.168.1.42.",
+          "adb_port": "Obvykle 5555 pro ADB přes Wi-Fi.",
+          "companion_use_addon": "Zaškrtněte u telefonu s Androidem 11 nebo novějším, který nabízí pouze bezdrátové ladění. Poté výše zadejte adresu DOPLŇKU místo adresy telefonu.",
+          "companion_addon_token": "Ponechte prázdné, chcete-li zachovat uložený token. Musí odpovídat hodnotě api_token v doplňku."
+        }
+      },
       "mfa": {
         "title": "Dvoufaktorové ověření",
         "description": "Potvrzovací kód byl odeslán na **{username}**.\n\nZadejte kód z e-mailu nebo aplikace pro ověřování.",
@@ -275,7 +291,8 @@
       "porsche_captcha_credentials": "Porsche v tomto kroku přihlášení odmítlo, captcha je tím spotřebovaná — nebyla ale problém: e-mail nebo heslo nebyly přijaty. Zkontroluj je a spusť přihlášení Porsche znovu. Neopakuj to ve smyčce: opakované neúspěšné pokusy už vedly k zablokování účtů Porsche. Pokud jsou přihlašovací údaje určitě správné, nahlas to prosím, ať to můžeme opravit (přilož diagnostiku): {report_url}",
       "porsche_captcha_cooldown": "Příliš mnoho pokusů o captcha. Opakované pokusy mohou vést k tomu, že Porsche účet dočasně zablokuje nebo označí tvou síť, proto bylo přihlašování zastaveno kvůli ochraně účtu. Než to zkusíš znovu, počkej několik minut. Pokud můžeš, nahlas to prosím, ať to můžeme opravit (přilož diagnostiku): {report_url}",
       "reconfigure_failed": "Změna konfigurace selhala: konfigurační záznam nebyl nalezen. Zkus to prosím znovu.",
-      "reauth_failed": "Opětovné ověření selhalo: konfigurační záznam nebyl nalezen. Zkus to prosím znovu."
+      "reauth_failed": "Opětovné ověření selhalo: konfigurační záznam nebyl nalezen. Zkus to prosím znovu.",
+      "companion_agent_no_address": "Tato položka používá aplikaci agenta. Telefon volá Home Assistant, takže není žádná adresa telefonu, kterou by šlo změnit."
     },
     "progress": {
       "awaiting_browser_login": "Otevřete {verification_uri} v libovolném prohlížeči, přihlaste se pomocí účtu Brand ID a potvrďte kód {user_code}.",

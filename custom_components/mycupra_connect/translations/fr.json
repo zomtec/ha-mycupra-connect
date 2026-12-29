@@ -71,6 +71,22 @@
           "enable_mbb_commands": "Activer les commandes bidirectionnelles durables (MBB) — Volkswagen Car-Net / anciennes Audi"
         }
       },
+      "reconfigure_companion": {
+        "title": "Modifier la connexion du téléphone",
+        "description": "Modifiez la façon dont Home Assistant joint le téléphone compagnon. La connexion est vérifiée avant l'enregistrement. La marque et le VIN restent inchangés.",
+        "data": {
+          "adb_host": "Adresse IP du téléphone",
+          "adb_port": "Port ADB",
+          "companion_use_addon": "Se connecter via le module complémentaire ADB Bridge",
+          "companion_addon_token": "Jeton du module complémentaire"
+        },
+        "data_description": {
+          "adb_host": "L'adresse du téléphone sur votre réseau, par ex. 192.168.1.42.",
+          "adb_port": "Généralement 5555 pour ADB par Wi-Fi.",
+          "companion_use_addon": "Cochez cette case pour un téléphone Android 11 ou plus récent, qui ne propose que le débogage sans fil. Saisissez ensuite l'adresse du MODULE COMPLÉMENTAIRE ci-dessus, et non celle du téléphone.",
+          "companion_addon_token": "Laissez vide pour conserver le jeton enregistré. Il doit correspondre à l'api_token du module complémentaire."
+        }
+      },
       "mfa": {
         "title": "Confirmation en deux étapes",
         "description": "Un code de confirmation a été envoyé à **{username}**.\n\nSaisissez le code de votre e-mail ou application d'authentification.",
@@ -275,7 +291,8 @@
       "porsche_captcha_credentials": "Porsche a refusé la connexion à cette étape, le captcha est donc épuisé — mais le captcha n'était pas le problème : l'adresse e-mail ou le mot de passe n'a pas été accepté. Vérifiez-les, puis relancez la connexion Porsche. N'essayez pas en boucle : des tentatives échouées répétées ont conduit Porsche à verrouiller des comptes. Si les identifiants sont certainement corrects, merci de le signaler pour que nous puissions corriger le problème (joindre les diagnostics) : {report_url}",
       "porsche_captcha_cooldown": "Trop de tentatives de captcha. Des essais répétés peuvent amener Porsche à verrouiller temporairement le compte ou à signaler votre réseau ; l'opération a donc été arrêtée pour protéger votre compte. Attendez quelques minutes avant de réessayer. Si possible, merci de le signaler pour que nous puissions corriger le problème (joindre les diagnostics) : {report_url}",
       "reconfigure_failed": "Échec de la reconfiguration : l'entrée de configuration est introuvable. Veuillez réessayer.",
-      "reauth_failed": "Échec de la ré-authentification : l'entrée de configuration est introuvable. Veuillez réessayer."
+      "reauth_failed": "Échec de la ré-authentification : l'entrée de configuration est introuvable. Veuillez réessayer.",
+      "companion_agent_no_address": "Cette entrée utilise l'application agent. Le téléphone appelle Home Assistant, il n'y a donc aucune adresse de téléphone à modifier."
     },
     "progress": {
       "awaiting_browser_login": "Ouvrez {verification_uri} dans n'importe quel navigateur, connectez-vous avec votre compte Brand ID et confirmez le code {user_code}.",

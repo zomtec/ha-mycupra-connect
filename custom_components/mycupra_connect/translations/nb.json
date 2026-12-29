@@ -23,6 +23,22 @@
           "enable_mbb_commands": "Aktiver varige toveiskommandoer (MBB) — Car-Net Volkswagen / eldre Audi"
         }
       },
+      "reconfigure_companion": {
+        "title": "Endre tilkoblingen til telefonen",
+        "description": "Endre hvordan Home Assistant når den ekstra telefonen. Tilkoblingen kontrolleres før den lagres. Merke og VIN forblir de samme.",
+        "data": {
+          "adb_host": "Telefonens IP-adresse",
+          "adb_port": "ADB-port",
+          "companion_use_addon": "Koble til via ADB Bridge-tillegget",
+          "companion_addon_token": "Token for tillegget"
+        },
+        "data_description": {
+          "adb_host": "Telefonens adresse på nettverket ditt, f.eks. 192.168.1.42.",
+          "adb_port": "Vanligvis 5555 for ADB over Wi-Fi.",
+          "companion_use_addon": "Kryss av her for en telefon med Android 11 eller nyere, som bare tilbyr trådløs feilsøking. Skriv da inn TILLEGGETS adresse ovenfor i stedet for telefonens.",
+          "companion_addon_token": "La feltet stå tomt for å beholde det lagrede tokenet. Det må samsvare med api_token i tillegget."
+        }
+      },
       "mfa": {
         "title": "Tofaktorbekreftelse",
         "description": "En bekreftelseskode er sendt til **{username}**.\n\nSkriv inn koden fra e-posten din eller autentiseringsappen.",
@@ -275,7 +291,8 @@
       "porsche_captcha_credentials": "Porsche avviste innloggingen i dette trinnet, så captchaen er brukt opp — men captchaen var ikke problemet: e-postadressen eller passordet ble ikke godtatt. Sjekk dem, og start Porsche-innloggingen på nytt. Ikke prøv om og om igjen: gjentatte mislykkede forsøk har ført til at Porsche låser kontoer. Hvis påloggingsinformasjonen helt sikkert er riktig, rapporter det gjerne så vi kan fikse det (legg ved diagnostikk): {report_url}",
       "porsche_captcha_cooldown": "For mange captcha-forsøk. Gjentatte forsøk kan føre til at Porsche midlertidig låser kontoen eller flagger nettverket ditt, så dette ble stoppet for å beskytte kontoen din. Vent noen minutter før du prøver igjen. Hvis du kan, rapporter det gjerne så vi kan fikse det (legg ved diagnostikk): {report_url}",
       "reconfigure_failed": "Rekonfigurering mislyktes: konfigurasjonsoppføringen ble ikke funnet. Prøv igjen.",
-      "reauth_failed": "Reautentisering mislyktes: konfigurasjonsoppføringen ble ikke funnet. Prøv igjen."
+      "reauth_failed": "Reautentisering mislyktes: konfigurasjonsoppføringen ble ikke funnet. Prøv igjen.",
+      "companion_agent_no_address": "Denne oppføringen bruker companion-agent-appen. Telefonen ringer Home Assistant, så det finnes ingen telefonadresse å endre."
     },
     "progress": {
       "awaiting_browser_login": "Åpne {verification_uri} i hvilken som helst nettleser, logg inn med Brand ID-kontoen din, og bekreft koden {user_code}.",

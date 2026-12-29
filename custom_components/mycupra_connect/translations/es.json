@@ -71,6 +71,22 @@
           "enable_mbb_commands": "Activar comandos bidireccionales duraderos (MBB) — Volkswagen Car-Net / Audi antiguos"
         }
       },
+      "reconfigure_companion": {
+        "title": "Cambiar la conexión del teléfono",
+        "description": "Cambia cómo Home Assistant se conecta al teléfono auxiliar. La conexión se comprueba antes de guardarla. La marca y el VIN no cambian.",
+        "data": {
+          "adb_host": "Dirección IP del teléfono",
+          "adb_port": "Puerto ADB",
+          "companion_use_addon": "Conectar a través del complemento ADB Bridge",
+          "companion_addon_token": "Token del complemento"
+        },
+        "data_description": {
+          "adb_host": "La dirección del teléfono en tu red, p. ej. 192.168.1.42.",
+          "adb_port": "Normalmente 5555 para ADB por Wi-Fi.",
+          "companion_use_addon": "Marca esta opción para un teléfono con Android 11 o posterior, que solo ofrece depuración inalámbrica. Luego introduce arriba la dirección del COMPLEMENTO en lugar de la del teléfono.",
+          "companion_addon_token": "Déjalo vacío para conservar el token guardado. Debe coincidir con el api_token del complemento."
+        }
+      },
       "mfa": {
         "title": "Confirmación en dos pasos",
         "description": "Se ha enviado un código de confirmación a **{username}**.\n\nIntroduce el código de tu correo o app de autenticación.",
@@ -275,7 +291,8 @@
       "porsche_captcha_credentials": "Porsche rechazó el inicio de sesión en este paso, así que el captcha ya está caducado — pero el captcha no era el problema: no se aceptaron el correo electrónico o la contraseña. Compruébalos y vuelve a iniciar el acceso de Porsche. No lo repitas en bucle: los intentos fallidos repetidos han provocado que Porsche bloquee cuentas. Si las credenciales son correctas con seguridad, notifícalo para que podamos solucionarlo (adjunta los diagnósticos): {report_url}",
       "porsche_captcha_cooldown": "Demasiados intentos de captcha. Los intentos repetidos pueden hacer que Porsche bloquee temporalmente la cuenta o marque tu red, por lo que se detuvo para proteger tu cuenta. Espera unos minutos antes de volver a intentarlo. Si puedes, notifícalo para que podamos solucionarlo (adjunta los diagnósticos): {report_url}",
       "reconfigure_failed": "Error al reconfigurar: no se encontró la entrada de configuración. Inténtalo de nuevo.",
-      "reauth_failed": "Error en la reautenticación: no se encontró la entrada de configuración. Inténtalo de nuevo."
+      "reauth_failed": "Error en la reautenticación: no se encontró la entrada de configuración. Inténtalo de nuevo.",
+      "companion_agent_no_address": "Esta entrada usa la app de agente. El teléfono llama a Home Assistant, por lo que no hay ninguna dirección del teléfono que cambiar."
     },
     "progress": {
       "awaiting_browser_login": "Abre {verification_uri} en cualquier navegador, inicia sesión con tu cuenta Brand ID y confirma el código {user_code}.",

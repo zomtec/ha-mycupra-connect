@@ -905,7 +905,6 @@ class VagConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: i
             CONF_STRATEGY,
             CONF_VIN,
             DEFAULT_ADB_PORT,
-            DEFAULT_COMPANION_ADDON_PORT,
             STRATEGY_COMPANION_ADB,
         )
         from .companion.presets import PRESETS  # noqa: PLC0415
@@ -914,23 +913,13 @@ class VagConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: i
 
         if user_input is not None:
             brand = user_input[CONF_BRAND]
-            host = (user_input.get(CONF_ADB_HOST) or "").strip()
-            use_addon = bool(user_input.get(CONF_COMPANION_USE_ADDON))
-            addon_token = (user_input.get(CONF_COMPANION_ADDON_TOKEN) or "").strip()
+            host, port, use_addon, addon_token = self._companion_adb_input(user_input)
             # v4.4.0 (#968) — relay mode. The phone's agent app calls Home
             # Assistant, so there is nothing here to dial and nothing to probe:
             # the token IS the binding, so new entries require a long, diverse
             # token. The entry then waits for the agent to check in.
             use_relay = bool(user_input.get(CONF_COMPANION_USE_RELAY))
             agent_token = (user_input.get(CONF_COMPANION_AGENT_TOKEN) or "").strip()
-            # The add-on serves its API on its own port, so a user who ticked
-            # the box and left the ADB default in place gets the right one.
-            _default_port = (
-                DEFAULT_COMPANION_ADDON_PORT if use_addon else DEFAULT_ADB_PORT
-            )
-            port = int(user_input.get(CONF_ADB_PORT) or _default_port)
-            if use_addon and port == DEFAULT_ADB_PORT:
-                port = DEFAULT_COMPANION_ADDON_PORT
             vin = user_input[CONF_VIN].strip().upper()
             spin = (user_input.get(CONF_SPIN) or "").strip()
 
@@ -943,15 +932,8 @@ class VagConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: i
                     > len(agent_token) // 2
                 ):
                     valid, reason = False, "companion_agent_token_weak"
-            elif not host:
-                valid, reason = False, "companion_host_required"
-            elif use_addon and not addon_token:
-                # The bridge permits tokenless access, but new setups must
-                # authenticate its phone-shell endpoint. Existing entries keep
-                # the transport's optional-token contract on reload.
-                valid, reason = False, "companion_addon_token_required"
             else:
-                valid, reason = await self._companion_probe(
+                valid, reason = await self._companion_check_adb(
                     brand, host, port, use_addon=use_addon, addon_token=addon_token
                 )
             if not valid:
@@ -1017,6 +999,46 @@ class VagConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: i
         )
         return self.async_show_form(
             step_id="companion_adb", data_schema=schema, errors=errors,
+        )
+
+    @staticmethod
+    def _companion_adb_input(
+        user_input: dict[str, Any],
+    ) -> tuple[str, int, bool, str]:
+        """Return host, port, use_addon and addon_token of a submitted form."""
+        from .const import (  # noqa: PLC0415
+            CONF_ADB_HOST,
+            CONF_ADB_PORT,
+            CONF_COMPANION_ADDON_TOKEN,
+            CONF_COMPANION_USE_ADDON,
+            DEFAULT_ADB_PORT,
+            DEFAULT_COMPANION_ADDON_PORT,
+        )
+
+        host = (user_input.get(CONF_ADB_HOST) or "").strip()
+        use_addon = bool(user_input.get(CONF_COMPANION_USE_ADDON))
+        addon_token = (user_input.get(CONF_COMPANION_ADDON_TOKEN) or "").strip()
+        # The add-on serves its API on its own port, so a user who ticked
+        # the box and left the ADB default in place gets the right one.
+        default_port = DEFAULT_COMPANION_ADDON_PORT if use_addon else DEFAULT_ADB_PORT
+        port = int(user_input.get(CONF_ADB_PORT) or default_port)
+        if use_addon and port == DEFAULT_ADB_PORT:
+            port = DEFAULT_COMPANION_ADDON_PORT
+        return host, port, use_addon, addon_token
+
+    async def _companion_check_adb(
+        self, brand: str, host: str, port: int, *, use_addon: bool, addon_token: str
+    ) -> tuple[bool, str]:
+        """Check the input and then the connection; returns (ok, error_key)."""
+        if not host:
+            return False, "companion_host_required"
+        if use_addon and not addon_token:
+            # The bridge permits tokenless access, but new setups must
+            # authenticate its phone-shell endpoint. Existing entries keep
+            # the transport's optional-token contract on reload.
+            return False, "companion_addon_token_required"
+        return await self._companion_probe(
+            brand, host, port, use_addon=use_addon, addon_token=addon_token
         )
 
     async def _companion_probe(
@@ -3507,12 +3529,88 @@ class VagConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: i
         await self.hass.config_entries.async_reload(entry.entry_id)
         return self.async_abort(reason="reauth_successful")
 
+    async def async_step_reconfigure_companion(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Change how Home Assistant reaches the phone of a companion entry.
+
+        Brand and VIN make up the unique id and stay as they are.
+        """
+        from .const import (  # noqa: PLC0415
+            CONF_ADB_HOST,
+            CONF_ADB_PORT,
+            CONF_COMPANION_ADDON_TOKEN,
+            CONF_COMPANION_USE_ADDON,
+            CONF_COMPANION_USE_RELAY,
+            DEFAULT_ADB_PORT,
+        )
+        from .coordinator import _self_update_entry  # noqa: PLC0415
+
+        entry = self._get_reconfigure_entry()
+        if entry.data.get(CONF_COMPANION_USE_RELAY):
+            return self.async_abort(reason="companion_agent_no_address")
+
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            host, port, use_addon, addon_token = self._companion_adb_input(user_input)
+            # The form does not show the stored token, so empty means unchanged.
+            addon_token = addon_token or entry.data.get(CONF_COMPANION_ADDON_TOKEN) or ""
+            valid, reason = await self._companion_check_adb(
+                entry.data[CONF_BRAND],
+                host,
+                port,
+                use_addon=use_addon,
+                addon_token=addon_token,
+            )
+            if valid:
+                new_data = {
+                    **entry.data,
+                    CONF_ADB_HOST: host,
+                    CONF_ADB_PORT: port,
+                    CONF_COMPANION_USE_ADDON: use_addon,
+                    CONF_COMPANION_ADDON_TOKEN: addon_token,
+                }
+                coordinator = getattr(entry, "runtime_data", None)
+                if coordinator is None:
+                    self.hass.config_entries.async_update_entry(entry, data=new_data)
+                else:
+                    # Keeps the update listener from polling the old address
+                    # while the reload below takes the entry down.
+                    _self_update_entry(coordinator, data=new_data)
+                self.hass.config_entries.async_schedule_reload(entry.entry_id)
+                return self.async_abort(reason="reconfigure_successful")
+            errors["base"] = reason
+
+        current = entry.data if user_input is None else user_input
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_ADB_HOST, default=current.get(CONF_ADB_HOST, "")
+                ): str,
+                vol.Required(
+                    CONF_ADB_PORT, default=current.get(CONF_ADB_PORT, DEFAULT_ADB_PORT)
+                ): int,
+                vol.Optional(
+                    CONF_COMPANION_USE_ADDON,
+                    default=bool(current.get(CONF_COMPANION_USE_ADDON)),
+                ): bool,
+                vol.Optional(CONF_COMPANION_ADDON_TOKEN, default=""): _SPIN_SELECTOR,
+            }
+        )
+        return self.async_show_form(
+            step_id="reconfigure_companion", data_schema=schema, errors=errors
+        )
+
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
         """Reconfigure without removing the integration."""
+        from .const import is_companion_entry_data  # noqa: PLC0415
+
         errors: dict[str, str] = {}
         entry = self.hass.config_entries.async_get_entry(self.context["entry_id"])
+        if entry is not None and is_companion_entry_data(entry.data):
+            return await self.async_step_reconfigure_companion()
 
         if user_input is not None and entry is not None:
             brand    = user_input[CONF_BRAND]
