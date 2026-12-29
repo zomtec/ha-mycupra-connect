@@ -7,7 +7,6 @@ import logging
 import time
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.exceptions import ServiceValidationError
@@ -20,7 +19,6 @@ from custom_components.mycupra_connect.companion.presets import PRESETS
 from custom_components.mycupra_connect.companion.relay_transport import AgentRelayTransport
 from custom_components.mycupra_connect.companion.screen import parse_ui_dump
 from custom_components.mycupra_connect.companion.transport import CompanionTransportError
-from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 from custom_components.mycupra_connect.const import (
     CONF_COMPANION_ALLOW_LOCK,
     CONF_SPIN,
@@ -328,32 +326,3 @@ async def test_the_companion_service_path_refuses_without_a_typed_code(service):
     with pytest.raises(ServiceValidationError):
         await getattr(coordinator, service)("VIN")        # stored S-PIN → still refuse (never used)
     assert calls == []
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize(("data", "offered"), [
-    ({CONF_STRATEGY: STRATEGY_COMPANION_ADB, "brand": "volkswagen"}, True),
-    ({CONF_STRATEGY: STRATEGY_COMPANION_ADB, "brand": "audi"}, False),  # no lock mapped
-    ({"brand": "volkswagen"}, False),
-])
-async def test_the_options_offer_it_switched_off(data, offered):
-    entry = MagicMock(entry_id="E1", data=data, options={}, runtime_data=None)
-    flow = VagConnectOptionsFlow(entry)
-    flow.hass = MagicMock()
-    flow.hass.config_entries.async_entries = MagicMock(return_value=[entry])
-    form = await flow.async_step_init(None)
-    keys = {str(key.schema): key for key in form["data_schema"].schema}
-    assert (CONF_COMPANION_ALLOW_LOCK in keys) is offered
-    if offered:
-        assert keys[CONF_COMPANION_ALLOW_LOCK].default() is False
-
-
-@pytest.mark.parametrize("path", [
-    INTEGRATION / "strings.json", *sorted((INTEGRATION / "translations").glob("*.json")),
-], ids=lambda p: p.name)
-def test_every_language_warns_about_a_stored_spin(path):
-    texts = json.loads(path.read_text(encoding="utf-8"))
-    init = texts["options"]["step"]["init"]
-    assert init["data"][CONF_COMPANION_ALLOW_LOCK]
-    setup = texts["config"]["step"]["companion_adb"]["data_description"]["spin"]
-    assert "⚠️" in init["data_description"][CONF_COMPANION_ALLOW_LOCK] and "⚠️" in setup

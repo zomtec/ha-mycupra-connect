@@ -92,7 +92,6 @@ extend-exclude = [
     "custom_components/mycupra_connect/companion/sync_time.py",
     "custom_components/mycupra_connect/companion/transport.py",
     "custom_components/mycupra_connect/condition.py",
-    "custom_components/mycupra_connect/config_flow.py",
     "custom_components/mycupra_connect/const.py",
     "custom_components/mycupra_connect/coordinator.py",
     "custom_components/mycupra_connect/device_tracker.py",

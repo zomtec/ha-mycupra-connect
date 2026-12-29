@@ -618,7 +618,7 @@ def _flow(brand: str = "skoda", data: dict[str, Any] | None = None) -> Any:
 def _flow_run(flow: Any, coro: Any, answers: dict[str, Any] | None = None) -> Any:
     session = _Session(answers or {})
     with patch(
-        "homeassistant.helpers.aiohttp_client.async_get_clientsession", return_value=session
+        "custom_components.mycupra_connect.config_flow.async_get_clientsession", return_value=session
     ), patch.object(flow, "async_create_entry", side_effect=lambda **kw: {"type": "create_entry", **kw}):
         return asyncio.run(coro)
 

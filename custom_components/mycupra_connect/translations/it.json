@@ -1,29 +1,29 @@
 {
   "config": {
     "step": {
-      "reauth_confirm": {
-        "title": "Autenticazione nuova — {brand}",
-        "description": "La sessione per **{username}** è scaduta.\n\nInserisci di nuovo la password.",
+      "companion_adb": {
+        "title": "Telefono di appoggio (ADB) — sperimentale",
+        "description": "Leggi i dati della tua CUPRA tramite l'app My CUPRA su un telefono Android aggiuntivo via ADB. La funzione è SPERIMENTALE e per ora in sola lettura. Serve un secondo telefono che resti connesso all'account nell'app, con ADB tramite Wi-Fi attivo. Un telefono meno recente (Android 10 o precedente) si collega qui direttamente; uno moderno (Android 11+, debug wireless) richiede l'add-on 'VW Group App ADB Bridge', di cui indicare qui l'indirizzo. Non viene eseguito alcun root e non vengono letti token dell'app — l'integrazione legge solo lo schermo e tocca i pulsanti.",
         "data": {
-          "username": "Indirizzo email",
-          "password": "Password",
-          "spin": "S-PIN"
+          "adb_host": "Indirizzo IP del telefono",
+          "adb_port": "Porta ADB",
+          "vin": "VIN (l'auto mostrata dall'app)",
+          "companion_use_addon": "Connetti tramite l'add-on ADB Bridge",
+          "companion_addon_token": "Token dell'add-on",
+          "companion_use_relay": "Usa l'app agent (è il telefono a chiamare Home Assistant)",
+          "companion_agent_token": "Token dell'agent"
+        },
+        "data_description": {
+          "adb_host": "L'indirizzo del telefono nella tua rete, ad es. 192.168.1.42.",
+          "adb_port": "Di solito 5555 per ADB su Wi-Fi.",
+          "vin": "Il VIN di 17 caratteri dell'auto mostrata nell'app.",
+          "companion_use_addon": "Seleziona questa opzione per un telefono Android 11 o più recente, che offre solo il debug wireless. Inserisci quindi qui sopra l'indirizzo dell'ADD-ON anziché quello del telefono.",
+          "companion_addon_token": "Required for new add-on connections. Set the same api_token in the add-on. The bridge uses plain HTTP; use a trusted network.",
+          "companion_use_relay": "Seleziona questa opzione se sul telefono gira l'app agent. Sarà il telefono a chiamare Home Assistant: niente ADB, niente debug wireless e nessun IP fisso — lascia vuoto il campo indirizzo.",
+          "companion_agent_token": "A random token is generated for you. Copy it into the agent app; use a different token for every vehicle. Custom tokens need at least 32 characters and 16 distinct characters, with no character making up more than half."
         }
       },
       "reconfigure": {
-        "title": "Riconfigura MyCupra Connect",
-        "description": "Modifica le credenziali o le impostazioni senza rimuovere l'integrazione.",
-        "data": {
-          "brand": "Marca del veicolo",
-          "username": "Indirizzo email",
-          "password": "Password",
-          "spin": "S-PIN",
-          "country": "Regione (solo Volkswagen USA/Canada)",
-          "scan_interval": "Intervallo di aggiornamento",
-          "enable_mbb_commands": "Attiva i comandi bidirezionali durevoli (MBB) — Volkswagen Car-Net / Audi legacy"
-        }
-      },
-      "reconfigure_companion": {
         "title": "Modifica la connessione del telefono",
         "description": "Modifica il modo in cui Home Assistant raggiunge il telefono di appoggio. La connessione viene verificata prima del salvataggio. Marca e VIN restano invariati.",
         "data": {
@@ -38,265 +38,21 @@
           "companion_use_addon": "Seleziona questa opzione per un telefono Android 11 o più recente, che offre solo il debug wireless. Inserisci quindi qui sopra l'indirizzo dell'ADD-ON anziché quello del telefono.",
           "companion_addon_token": "Lascia vuoto per mantenere il token salvato. Deve corrispondere all'api_token dell'add-on."
         }
-      },
-      "mfa": {
-        "title": "Conferma a due fattori",
-        "description": "Un codice di conferma è stato inviato a **{username}**.\n\nInserisci il codice ricevuto via email o dalla tua app di autenticazione.",
-        "data": {
-          "mfa_code": "Codice di conferma"
-        },
-        "data_description": {
-          "mfa_code": "Codice a 6 cifre — valido per alcuni minuti."
-        }
-      },
-      "porsche_captcha": {
-        "title": "Captcha richiesto",
-        "description": "Porsche richiede di risolvere un captcha per proseguire con l'accesso.\n\n{captcha_img}\n\nRisolvilo una sola volta con la tua ipotesi migliore: ripetuti tentativi falliti hanno già causato il blocco di account Porsche per attività sospetta.\n\nLa tua risposta viene inviata solo al servizio di accesso Porsche, mai a terzi né a questo progetto. Se l'immagine non si carica o continui a ricevere errori, puoi segnalarlo: {report_url}",
-        "data": {
-          "captcha_code": "Codice captcha"
-        },
-        "data_description": {
-          "captcha_code": "Inserisci i caratteri mostrati nell'immagine sopra."
-        }
-      },
-      "email_password": {
-        "title": "Accedi con email + password (legacy)",
-        "description": "Collega il tuo veicolo a Home Assistant.\n\nScegli la tua marca e inserisci le credenziali dell'app del produttore.",
-        "data": {
-          "brand": "Marca del veicolo",
-          "username": "Indirizzo email",
-          "password": "Password",
-          "spin": "S-PIN",
-          "country": "Regione (solo Volkswagen USA/Canada)",
-          "scan_interval": "Intervallo di aggiornamento",
-          "enable_mbb_commands": "Attiva i comandi bidirezionali durevoli (MBB) — Volkswagen Car-Net / Audi legacy"
-        },
-        "data_description": {
-          "enable_mbb_commands": "Il modo duraturo per inviare comandi remoti (blocca/sblocca, clima) a una Volkswagen — tramite il vecchio backend Car-Net/MBB, quindi sopravvive ai riavvii. Per le auto Car-Net (la maggior parte PHEV/termiche, precedenti a ID); i modelli più recenti ID/MEB non sono idonei, quindi lascialo disattivato per quelli. Le letture arrivano ancora dal portale qui sopra; questo aggiunge solo il canale dei comandi e una conferma una tantum nel browser (nessuna password aggiuntiva viene memorizzata).",
-          "brand": "Scegli la tua marca — myAudi, WeConnect ID, MyŠkoda, SEAT, CUPRA, VW USA/CA o Porsche.",
-          "username": "Indirizzo email dell'app del produttore.",
-          "password": "Password dell'app.",
-          "spin": "Necessario solo per la chiusura centralizzata. App → Sicurezza → S-PIN.",
-          "scan_interval": "Con quale frequenza vengono recuperati i dati. Predefinito: 5 min. Minimo: 3 min."
-        }
-      },
-      "user": {
-        "title": "Configura MyCupra Connect",
-        "description": "Come vuoi accedere?\n\n**Login via browser (consigliato)** — apri un URL sul telefono o sul laptop, accedi al tuo account Brand ID e approva il dispositivo. Nessuna password viene mai salvata in Home Assistant. Disponibile per Audi, SEAT e CUPRA.\n\n**Email + password (legacy)** — inserisci direttamente le credenziali Brand ID. Necessario per Volkswagen EU, Škoda e Porsche.",
-        "menu_options": {
-          "browser_login": "Login via browser (consigliato)",
-          "email_password": "Email + password (legacy)",
-          "website_authproxy": "Sito Volkswagen.de (beta — solo lettura)",
-          "mbb_login": "Volkswagen EU — Login duraturo (MBB, alpha bidirezionale)"
-        }
-      },
-      "mbb_login": {
-        "title": "Volkswagen EU — Login duraturo (MBB, BETA)",
-        "description": "**Sperimentale, opt-in — solo Volkswagen EU.** Una conferma via browser (nessuna password salvata in Home Assistant) genera un token duraturo e rinnovabile tramite il backend legacy MBB. A differenza del portale in sola lettura, questo sopravvive ai riavvii e supporta la chiusura/apertura remota bidirezionale. **Inserisci il tuo VIN** (il token MBB non può elencare da solo il tuo garage) e aggiungi il tuo S-PIN per abilitare chiusura/apertura. Nella schermata successiva vedrai un codice breve e un URL da aprire su qualsiasi dispositivo.",
-        "data": {
-          "mbb_vins": "VIN (numero di identificazione del veicolo)",
-          "spin": "S-PIN",
-          "scan_interval": "Intervallo di aggiornamento"
-        },
-        "data_description": {
-          "mbb_vins": "Il tuo VIN di 17 caratteri (sul parabrezza / libretto di circolazione). Più auto: separale con una virgola. Obbligatorio — il token duraturo MBB funziona per singolo VIN ma non può enumerare il tuo garage.",
-          "spin": "PIN di sicurezza opzionale a 4 cifre — necessario per la chiusura/apertura remota.",
-          "scan_interval": "Minuti tra un'interrogazione dei dati del veicolo e l'altra."
-        }
-      },
-      "website_authproxy": {
-        "title": "Sito Volkswagen.de (BETA, solo lettura)",
-        "description": "**Sperimentale, opt-in.** Legge il tuo Volkswagen tramite il login sul sito volkswagen.de invece che dal backend dell'app. Solo Volkswagen, sola lettura (nessun comando remoto). Accedi con l'email e la password del tuo Volkswagen ID. Se il tuo account usa la verifica via email, ti verrà chiesto il codice al passaggio successivo. **Requisito:** il tuo Volkswagen ID deve essere l'utente principale del veicolo — conferma la tua identità una volta su volkswagen.de (myVolkswagen → il tuo veicolo → “Conferma identità”). Senza questo il sito non restituisce dati del veicolo.",
-        "data": {
-          "username": "Indirizzo email",
-          "password": "Password",
-          "scan_interval": "Intervallo di aggiornamento"
-        },
-        "data_description": {
-          "username": "L'email del tuo account Volkswagen ID / myVolkswagen.",
-          "password": "La password del tuo Volkswagen ID.",
-          "scan_interval": "Con quale frequenza vengono recuperati i dati (minuti). Minimo: 5."
-        }
-      },
-      "website_authproxy_otp": {
-        "title": "Codice di verifica email",
-        "description": "Un codice di verifica è stato inviato all'email di **{username}**.\n\nInserisci il codice per completare l'accesso al canale del sito Volkswagen.de (beta).",
-        "data": {
-          "mfa_code": "Codice di verifica"
-        },
-        "data_description": {
-          "mfa_code": "Codice dalla tua casella di posta — valido per alcuni minuti."
-        }
-      },
-      "browser_login": {
-        "title": "Login via browser — scegli la tua marca",
-        "description": "Scegli la marca del veicolo che vuoi collegare. Nella schermata successiva vedrai un codice breve e un URL da visitare su qualsiasi dispositivo dotato di browser.",
-        "data": {
-          "brand": "Marca del veicolo",
-          "spin": "S-PIN",
-          "scan_interval": "Intervallo di aggiornamento",
-          "use_browser_auth0": "Sperimentale: accesso via browser (Auth0)"
-        },
-        "data_description": {
-          "brand": "Sono elencate solo le marche che supportano il login via browser. Usa 'Email + password' per Porsche.",
-          "scan_interval": "Minuti tra un'interrogazione dei dati del veicolo e l'altra.",
-          "spin": "PIN di sicurezza opzionale a 4 cifre per le azioni remote (chiusura, apertura, clima).",
-          "use_browser_auth0": "Solo SEAT e CUPRA: usa l'accesso via browser (Auth0) invece del login con codice dispositivo. Questo percorso non è ancora verificato per queste marche — tester, segnalate il vostro risultato. Audi lo usa sempre."
-        }
-      },
-      "browser_login_pending": {
-        "title": "Richiesta del codice di login…",
-        "description": "Richiesta all'IDP di un codice dispositivo monouso."
-      },
-      "browser_login_approve": {
-        "title": "Approva nel tuo browser",
-        "description": "Scansiona il codice QR con il telefono, oppure apri l'URL su qualsiasi dispositivo. Accedi al tuo account Brand ID se richiesto, conferma il codice, poi seleziona la casella qui sotto e clicca su Invia.",
-        "data": {
-          "qr_code": "Scansiona con la fotocamera del telefono per aprire la pagina di login",
-          "verification_url": "Oppure apri questo URL in un browser qualsiasi",
-          "user_code": "Codice da confermare nel browser",
-          "approved_in_browser": "Ho approvato nel browser"
-        },
-        "data_description": {
-          "qr_code": "Punta la fotocamera del telefono sul codice QR. La pagina di login si apre nel browser del telefono già precompilata con il codice qui sotto.",
-          "verification_url": "Se non riesci a scansionare: copia questo link, aprilo su qualsiasi dispositivo, accedi al tuo account Brand ID.",
-          "user_code": "Dopo aver effettuato l'accesso, conferma questo codice nel browser per approvare Home Assistant.",
-          "approved_in_browser": "Lascia la casella selezionata. Clicca su Invia solo dopo aver effettuato l'accesso e confermato il codice nel browser."
-        }
-      },
-      "companion_adb": {
-        "title": "Telefono di appoggio (ADB) — sperimentale",
-        "description": "Leggi e controlla la tua auto azionando l'app ufficiale su un telefono Android di riserva tramite ADB. Questa funzione è SPERIMENTALE e va attivata manualmente. Ti serve un secondo telefono che rimanga connesso all'app della marca, con ADB su Wi-Fi abilitato. Un telefono più vecchio (Android 10 o precedente) si collega qui direttamente; un telefono moderno (Android 11+, debug wireless) richiede l'add-on \"VW Group App ADB Bridge\", a cui poi far puntare questa integrazione. Volkswagen è verificato; le altre marche restano per ora in sola lettura finché non viene confermata una mappa delle schermate ricavata da un dispositivo reale. Nulla viene sottoposto a root e non viene letto alcun token dell'app — l'integrazione si limita a leggere lo schermo e premere i pulsanti.",
-        "data": {
-          "brand": "Marca del veicolo",
-          "adb_host": "Indirizzo IP del telefono",
-          "adb_port": "Porta ADB",
-          "vin": "VIN (l'auto mostrata dall'app)",
-          "spin": "S-PIN (facoltativo)",
-          "companion_use_addon": "Connetti tramite l'add-on ADB Bridge",
-          "companion_addon_token": "Token dell'add-on",
-          "companion_use_relay": "Usa l'app agent (è il telefono a chiamare Home Assistant)",
-          "companion_agent_token": "Token dell'agent"
-        },
-        "data_description": {
-          "adb_host": "L'indirizzo del telefono nella tua rete, ad es. 192.168.1.42.",
-          "adb_port": "Di solito 5555 per ADB su Wi-Fi.",
-          "vin": "Il VIN di 17 caratteri dell'auto mostrata nell'app.",
-          "spin": "Usato solo se consenti il blocco nelle opzioni. ⚠️ Viene salvato in chiaro nella configurazione e nei backup di Home Assistant, e l'auto può quindi essere sbloccata da Home Assistant senza codice. Lascia vuoto perché ti venga chiesto ogni volta.",
-          "companion_use_addon": "Seleziona questa opzione per un telefono Android 11 o più recente, che offre solo il debug wireless. Inserisci quindi qui sopra l'indirizzo dell'ADD-ON anziché quello del telefono.",
-          "companion_addon_token": "Required for new add-on connections. Set the same api_token in the add-on. The bridge uses plain HTTP; use a trusted network.",
-          "companion_use_relay": "Seleziona questa opzione se sul telefono gira l'app agent. Sarà il telefono a chiamare Home Assistant: niente ADB, niente debug wireless e nessun IP fisso — lascia vuoto il campo indirizzo.",
-          "companion_agent_token": "A random token is generated for you. Copy it into the agent app; use a different token for every vehicle. Custom tokens need at least 32 characters and 16 distinct characters, with no character making up more than half."
-        }
-      },
-      "audi_mbb_fallback": {
-        "title": "Audi — mantieni attivi i comandi a distanza (connessione di riserva)",
-        "description": "Aggiunge una connessione di riserva così i comandi a distanza del tuo Audi — blocca/sblocca, clima e ricarica — continuano a funzionare anche se un giorno Audi cambia il modo in cui l'app effettua l'accesso. Nel quotidiano non cambia nulla: il tuo Audi usa la sua connessione normale, e la riserva interviene solo se quella normale smette di accettare i comandi. Per configurarla basta una rapida conferma nel browser (nessuna password viene memorizzata). Scegli l'Audi che hai già aggiunto con il login QR / app. Funziona sulla maggior parte degli Audi a benzina, diesel e ibridi plug-in; alcuni dei modelli completamente elettrici più recenti non sono supportati e vengono rifiutati automaticamente.",
-        "data": {
-          "entry_id": "Quale Audi",
-          "mbb_vins": "ID del veicolo (VIN) — di solito lascia vuoto",
-          "spin": "S-PIN (necessaria solo per blocca/sblocca)"
-        },
-        "data_description": {
-          "mbb_vins": "Lascialo vuoto, a meno che la configurazione non lo richieda.",
-          "spin": "La S-PIN del tuo Audi — il codice che usi per bloccare e sbloccare a distanza."
-        }
-      },
-      "auth0": {
-        "title": "Accedi con {brand} nel browser",
-        "description": "{note}Questa integrazione non può più accedere a {brand} solo con e-mail e password: l'ultimo passaggio richiede ora un controllo del dispositivo che solo l'app ufficiale supera. La pagina di accesso del marchio funziona ancora:\n\n1. Apri questo link, preferibilmente in una finestra di navigazione privata: [{authorization_url}]({authorization_url})\n2. Accedi con il tuo account {brand}.\n3. Il browser viene poi reindirizzato a un indirizzo di callback che non può essere caricato. **Quell'errore di connessione è previsto.**\n4. Copia l'indirizzo completo dalla barra degli indirizzi del browser — oppure, se il browser non ne mostra nessuno, il valore di code — e incollalo qui sotto.\n\nIl link vale solo per questo tentativo; se fallisce, ne viene mostrato uno nuovo.",
-        "data": {
-          "callback_url": "Indirizzo dal browser, oppure il valore di code"
-        },
-        "data_description": {
-          "callback_url": "Contiene code= e state=."
-        }
-      },
-      "reauth_auth0": {
-        "title": "Accedi di nuovo con {brand} nel browser",
-        "description": "{note}Questa integrazione non può più accedere a {brand} solo con e-mail e password: l'ultimo passaggio richiede ora un controllo del dispositivo che solo l'app ufficiale supera. La pagina di accesso del marchio funziona ancora:\n\n1. Apri questo link, preferibilmente in una finestra di navigazione privata: [{authorization_url}]({authorization_url})\n2. Accedi con il tuo account {brand}.\n3. Il browser viene poi reindirizzato a un indirizzo di callback che non può essere caricato. **Quell'errore di connessione è previsto.**\n4. Copia l'indirizzo completo dalla barra degli indirizzi del browser — oppure, se il browser non ne mostra nessuno, il valore di code — e incollalo qui sotto.\n\nIl link vale solo per questo tentativo; se fallisce, ne viene mostrato uno nuovo.",
-        "data": {
-          "callback_url": "Indirizzo dal browser, oppure il valore di code"
-        },
-        "data_description": {
-          "callback_url": "Contiene code= e state=."
-        }
-      },
-      "reauth_auth0_menu": {
-        "title": "Accedi di nuovo",
-        "description": "L'accesso con e-mail + password non funziona più per questa marca (controllo del dispositivo). L'accesso tramite la pagina di login della marca in un browser funziona ancora. Come vuoi accedere di nuovo?",
-        "menu_options": {
-          "reauth_auth0": "Accedi tramite il browser (consigliato)",
-          "reauth_credentials": "Inserisci e-mail + password (solo portale EU Data Act)"
-        }
-      },
-      "audi_headless": {
-        "title": "Accedi con {brand}",
-        "description": "Inserisci l'indirizzo email e la password del tuo account {brand}. L'accesso avviene direttamente — nessuna finestra del browser da aprire e nessun indirizzo da incollare. Se {brand} mostra un captcha o una schermata di sicurezza aggiuntiva, vieni indirizzato automaticamente all'accesso dal browser. La password viene usata solo per questo accesso e non viene memorizzata.",
-        "data": {
-          "username": "Indirizzo email",
-          "password": "Password"
-        },
-        "data_description": {
-          "username": "L'indirizzo email del tuo account {brand}."
-        }
       }
     },
     "error": {
-      "cannot_connect": "Connessione fallita. Controlla le credenziali e la connessione a internet.",
-      "unknown": "Errore sconosciuto. Controlla i log.",
-      "terms_and_conditions": "I termini e le condizioni devono essere accettati. Accedi una volta all'app e conferma.",
-      "marketing_consent": "È richiesto un nuovo consenso privacy. Apri l'app: Profilo → Consensi.",
-      "two_factor_required": "Autenticazione a due fattori richiesta. Accedi manualmente all'app e conferma il codice ricevuto via email.",
-      "email_two_factor_required": "2FA via email richiesta. Controlla la tua casella di posta (e lo spam) per un codice a 6 cifre da VAG IDP, poi accedi manualmente all'app della marca una volta.",
-      "too_many_requests": "Account sospeso temporaneamente (troppi tentativi di accesso). Attendi 15 minuti.",
-      "invalid_credentials": "Indirizzo email o password errati.",
-      "invalid_otp": "Il codice ricevuto via e-mail non è stato accettato. Non è la password: era già stata verificata, ed è il motivo per cui hai ricevuto un codice. Richiedi un nuovo codice e riprova; se continua a fallire, accedi una volta su volkswagen.de da browser e poi riaggiungi il canale.",
-      "website_login_failed": "La tua email e la password non sono il problema — l'accesso a volkswagen.de le ha superate e si è interrotto in un passaggio successivo (per esempio sessione scaduta, ciclo di reindirizzamenti o una pagina non riconosciuta). Il motivo è nel log di Home Assistant. Cambiare password non serve; se continua, apri una segnalazione allegando quella riga di log.",
-      "website_consent_required": "L'accesso a volkswagen.de si è fermato su una domanda sul consenso del tuo account Volkswagen. La tua email e la password non sono il problema. Accedi una volta a volkswagen.de da un normale browser, rispondi alla domanda che compare e poi riprova qui.",
-      "upstream_unavailable": "Backend VW temporaneamente non disponibile. Si tratta di un problema lato server di VW, NON di un problema di credenziali. Attendi 5–15 minuti e riprova. NON riconfigurare l'integrazione.",
-      "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
-      "na_signin_attestation": "La tua email e la tua password sono corrette — Volkswagen North America ora blocca questo accesso dietro un controllo di attestazione del dispositivo di Google (Play Integrity) che solo l'app ufficiale su un telefono autentico può superare. Reinserire la password non serve a nulla; si tratta di un blocco lato server di VW, non di un problema di credenziali. (Vedi la issue #1165.)",
-      "porsche_login_wall": "La tua e-mail e la tua password sono corrette — l'accesso ha superato il passaggio della password, ma è poi arrivato a una schermata captcha/consenso di Porsche (vista su alcuni account su my.porsche.com) che un accesso automatico non può superare. Reinserire la password non aiuterà; è un blocco lato Porsche, non un problema di credenziali. Prova al massimo una volta — tentativi ripetuti hanno causato il blocco di account Porsche. (Tracciato: #1337.)",
-      "brand_not_dag_eligible": "La marca selezionata non supporta il login via browser. Usa invece la procedura con email + password.",
-      "skoda_qr_retired": "Il login senza password (QR) di Škoda è stato disattivato da Volkswagen e non funziona più. Torna indietro e scegli “Email + password (legacy)”, poi seleziona lì Škoda e accedi con l'email e la password del tuo MyŠkoda.",
-      "device_grant_retired": "L'accesso tramite dispositivo dell'app di questo marchio è stato disattivato dal produttore e non può più essere completato automaticamente: ora richiede la verifica dell'app sul dispositivo. Audi: torna indietro e scegli «Email + password», poi configura il portale EU Data Act in sola lettura, che funziona ancora. Porsche: non esiste ancora un'alternativa in sola lettura (tracciato in #1337).",
-      "portal_interaction_required": "Il portale EU Data Act richiede un'azione una tantum nel tuo browser o nell'app della marca (ad es. accettare i termini, confermare il consenso, completare l'onboarding/la selezione della regione) prima che l'accesso headless funzioni. Questo NON è un problema di password errata — apri il portale una volta in un browser, completa la richiesta, poi riprova.",
-      "still_waiting_browser": "In attesa dell'approvazione dal browser. Apri l'URL qui sopra, accedi, conferma il codice, poi clicca di nuovo su Invia.",
       "companion_cannot_connect": "Impossibile raggiungere il telefono tramite ADB. Verifica che sia connesso alla rete, che ADB su Wi-Fi sia attivo e che tu abbia accettato la richiesta di debug.",
       "companion_needs_addon": "Sembra un telefono con Android 11 o successivo che usa il debug wireless, che la connessione diretta qui non può utilizzare (richiede TLS + accoppiamento). Installa l'add-on 'VW Group App ADB Bridge' (github.com/its-me-prash/vwgroup-app-adb-bridge) e fai puntare il companion a quello. I telefoni più vecchi (Android 10 o precedenti) si collegano qui direttamente.",
       "companion_app_not_found": "Connessione al telefono riuscita, ma l'app della marca non è installata.",
-      "companion_unknown_brand": "Questa marca non ha ancora un preset per il telefono di appoggio.",
       "companion_agent_token_too_short": "The agent token is too short. Use a random token with at least 32 characters, such as the generated token.",
       "companion_host_required": "Inserisci l'indirizzo IP del telefono — oppure seleziona l'opzione agent se è il telefono a chiamare Home Assistant.",
-      "missing_captcha": "Inserisci i caratteri mostrati nell'immagine qui sopra.",
-      "captcha_retry": "Risolvi il captcha mostrato qui sopra per continuare.",
       "companion_addon_token_required": "An add-on token is required for new connections. Set api_token in the ADB Bridge add-on and enter the same token here.",
-      "companion_agent_token_weak": "The agent token is too predictable. Use the generated random token or a random token with at least 32 characters and 16 distinct characters, with no character making up more than half.",
-      "eu_signin_attestation": "La tua e-mail e la tua password sono corrette: l'accesso ha funzionato e il codice di autorizzazione è tornato. Volkswagen ora rifiuta l'ultimo passaggio, lo scambio di quel codice con un token, perché richiede un'attestazione del dispositivo firmata da Google (Play Integrity) che solo l'app ufficiale su un telefono autentico può produrre. Reinserire la password non aiuta, e nemmeno riprovare. Il portale EU Data Act in sola lettura, che di solito subentra in questo caso, non ha restituito nulla, e questo avviso non può dirti perché. Apri il portale in un browser: se si carica, verifica che la condivisione dei dati sia attiva per la tua auto. Se non si carica, è il portale stesso a essere fuori servizio e dalla tua parte non c'è nulla da cambiare. (Tracciato: #1712.) Audi: scegli Ripara e poi l'accesso nel browser con myAudi — supera questo blocco.",
-      "invalid_auth0_callback": "Questo non è l'indirizzo di questo tentativo di accesso. Incolla l'indirizzo completo localhost:8080/myaudi-callback dalla barra degli indirizzi, dopo aver effettuato l'accesso dal link qui sopra.",
-      "auth0_denied": "L'accesso è stato annullato o rifiutato sulla pagina di Audi. Riapri il link ed esegui l'accesso.",
-      "auth0_auth_failed": "Audi ha rifiutato il codice di accesso: un codice si può usare una sola volta. Apri il nuovo link qui sopra e accedi di nuovo."
+      "companion_agent_token_weak": "The agent token is too predictable. Use the generated random token or a random token with at least 32 characters and 16 distinct characters, with no character making up more than half."
     },
     "abort": {
-      "already_configured": "Questo account è già configurato.",
-      "reauth_successful": "Nuova autenticazione riuscita.",
+      "already_configured": "Questo veicolo è già configurato.",
       "reconfigure_successful": "Configurazione aggiornata correttamente.",
-      "mbb_not_eligible": "Il tuo veicolo non è idoneo al login duraturo MBB: il backend ha risposto \"Unknown user\", cioè l'auto non è registrata nel vecchio sistema Car-Net/MBB. È la risposta attesa per i modelli ID e MEB, ed è anche ciò che risponde un'auto più vecchia una volta che la marca l'ha spostata fuori da quel sistema, quindi non identifica la classe del modello. Usa il canale del portale EU Data Act (o il login con e-mail e password) per questi veicoli.",
-      "mbb_fallback_armed": "Connessione di riserva configurata. Se la connessione normale del tuo Audi dovesse mai smettere di accettare i comandi a distanza, blocca/sblocca, clima e ricarica passano automaticamente alla riserva. Nel quotidiano non cambia nulla.",
-      "no_devicegrant_audi": "Nessun Audi corrispondente trovato. Questa riserva vale solo per un Audi che hai aggiunto con il login QR / app e che non ce l'ha già. Aggiungi prima il tuo Audi in quel modo, poi torna qui.",
-      "porsche_login_wall": "Le tue credenziali sono corrette — l'accesso ha superato il passaggio della password, ma si è fermato a una schermata captcha/consenso di Porsche che non può completare automaticamente (vista su my.porsche.com). È un blocco lato Porsche, tracciato in #1337, non una password errata. Non riprovare in un ciclo — tentativi ripetuti hanno bloccato account Porsche. Se puoi, segnalalo così possiamo risolverlo (allega la diagnostica): {report_url}",
-      "porsche_portal_step": "Porsche ha inoltrato questo accesso al suo portale web (my.porsche.com) per un passaggio una tantum che l'integrazione non può completare da sola. Apri {portal_url} in un normale browser — preferibilmente sulla stessa rete di Home Assistant — accedi con lo stesso account, completa ciò che mostra (consenso, termini, avviso sui cookie), quindi torna qui e riprova. Non riprovare in un ciclo: tentativi falliti ripetuti hanno bloccato account Porsche. Ancora bloccato? Segnalalo qui: {report_url}",
-      "porsche_captcha_failed": "Impossibile verificare il captcha ed è ormai scaduto. Chiudi questa finestra e riavvia l'accesso Porsche per ottenerne uno nuovo. Se puoi, segnalalo così possiamo risolverlo (allega la diagnostica): {report_url}",
-      "porsche_captcha_credentials": "Porsche ha rifiutato l'accesso in questo passaggio, quindi il captcha è ormai scaduto — ma il captcha non era il problema: l'e-mail o la password non sono state accettate. Controllale e riavvia l'accesso Porsche. Non riprovare in continuazione: tentativi falliti ripetuti hanno portato Porsche a bloccare degli account. Se le credenziali sono certamente corrette, segnalalo così possiamo risolverlo (allega la diagnostica): {report_url}",
-      "porsche_captcha_cooldown": "Troppi tentativi di captcha. Tentativi ripetuti possono far bloccare temporaneamente l'account da parte di Porsche o segnalare la tua rete, quindi l'operazione è stata interrotta per proteggere il tuo account. Attendi qualche minuto prima di riprovare. Se puoi, segnalalo così possiamo risolverlo (allega la diagnostica): {report_url}",
-      "reconfigure_failed": "Riconfigurazione non riuscita: voce di configurazione non trovata. Riprova.",
-      "reauth_failed": "Ri-autenticazione non riuscita: voce di configurazione non trovata. Riprova.",
       "companion_agent_no_address": "Questa voce usa l'app agent. È il telefono a chiamare Home Assistant, quindi non c'è alcun indirizzo del telefono da modificare."
-    },
-    "progress": {
-      "awaiting_browser_login": "Apri {verification_uri} in un browser qualsiasi, accedi con il tuo account Brand ID e conferma il codice {user_code}.",
-      "requesting_device_code": "Richiesta di un codice di login monouso all'IDP…"
     }
   },
   "options": {
@@ -305,123 +61,34 @@
         "title": "MyCupra Connect — Impostazioni",
         "data": {
           "scan_interval": "Intervallo di aggiornamento",
-          "spin": "S-PIN",
           "battery_nominal_kwh": "Capacità nominale della batteria (kWh, per lo stato di salute)",
-          "fuel_tank_capacity": "Capacità serbatoio (litri, per % carburante)",
           "stale_threshold_hours": "Dati obsoleti dopo (ore)",
-          "confirm_timeout_s": "Timeout di conferma dei comandi (secondi)",
           "enable_reverse_geocoding": "Geocodifica inversa (indirizzo di parcheggio)",
           "read_only_mode": "Modalità sola lettura",
           "companion_wake_sleep": "Companion: accendi lo schermo per l'interrogazione, poi rimettilo in stop",
           "companion_close_app": "Companion: chiudi l'app auto dopo ogni lettura",
-          "companion_allow_lock": "Companion: consenti blocco e sblocco (SPERIMENTALE)",
-          "force_ppe_climate": "Body clima Audi PPE/PPC (Q6/A6 e-tron, RS e-tron GT Facelift, A3 2024+ PHEV)",
-          "enable_push_mqtt": "Aggiornamenti push Skoda (MQTT, SPERIMENTALE)",
-          "enable_push_fcm": "Aggiornamenti push CUPRA/SEAT (FCM, SPERIMENTALE)",
-          "enable_push_audi_vw": "Aggiornamenti push Audi/VW (Cariad FCM, Live (beta))",
-          "client_id_override": "Override OAuth client_id (utenti esperti)",
-          "eu_data_act_auto_kickoff": "EU Data Act: avvio automatico della Custom Data Request",
-          "supplementary_authproxy": "Aggiungi o aggiorna un canale di lettura Volkswagen.de (unisci dati extra)",
           "hide_empty_entities": "Nascondi le entità senza dati",
-          "supplementary_eu_portal": "Aggiungi o aggiorna un canale di lettura del portale EU Data Act",
-          "remove_supplementary_authproxy": "Rimuovi il canale di lettura vw.de",
-          "remove_supplementary_eu_portal": "Rimuovi il canale di lettura del portale EU Data Act",
-          "supplementary_tibber": "Aggiungi o aggiorna un canale di lettura Tibber (dati di ricarica dell'auto elettrica)",
-          "remove_supplementary_tibber": "Rimuovi il canale di lettura Tibber",
           "link_obd_source": "Collega un'auto a una fonte OBD locale (DrivePulse)",
           "remove_obd_source": "Rimuovi tutti i collegamenti alle fonti OBD locali",
           "abrp_enable": "Abilita l'invio di telemetria ad ABRP",
           "abrp_api_key": "ABRP api_key (chiave sviluppatore)",
           "abrp_user_token": "Token ABRP (per veicolo)",
-          "keep_raw_datasets": "Conserva i set di dati grezzi EU Data Act (diagnostica)",
-          "cache_render_images": "Salva copie delle immagini dell'auto per le schede della dashboard (/local/vehicles)",
           "auto_utility_meters": "Crea automaticamente contatori mensili (energia caricata, chilometraggio)",
-          "test_cohort": "Aiutaci a migliorare MyCupra Connect (gruppo di test ad adesione volontaria)",
-          "vwde_cred_relogin": "Volkswagen.de: accedi di nuovo con la password salvata quando la sessione web scade",
-          "vweu_device_grant": "Aggiungi VW EU Two-Way — comandi + letture in tempo reale (BETA)",
-          "mbb_eudp_command_optin_vins": "Abilita un VIN per i comandi remoti MBB (SPERIMENTALE)",
-          "remove_vweu_twoway": "Rimuovi VW EU Two-Way (torna al canale precedente)",
-          "skoda_official_api_key": "Chiave API ufficiale Škoda — aggiunge l'API ufficiale del costruttore come fonte dati in tempo reale (e failover)",
-          "clear_skoda_official_key": "Cancella la chiave API ufficiale Škoda memorizzata (ne viene creata una nuova automaticamente se il tuo accesso lo consente)",
-          "skoda_official_mode": "Modalità sorgente API ufficiale Škoda",
-          "switch_vwde_only": "Passa questa voce solo a Volkswagen.de (irreversibile, sola lettura)",
           "spritmonitor_setup": "Configura il registro delle ricariche su Spritmonitor.de",
           "companion_pair": "Accoppia il telefono di appoggio con l'add-on"
         },
         "data_description": {
           "stale_threshold_hours": "Quanto può invecchiare l'orario di rilevazione del veicolo prima che si attivino \"Dati obsoleti\" e lo stato del portale \"Obsoleto\". Predefinito 24 ore, da 1 a 168. Mai meno di 8 intervalli di aggiornamento. La riparazione per dati obsoleti mantiene un proprio minimo di 72 ore, quindi un valore più basso non la anticipa.",
-          "confirm_timeout_s": "Per quanto tempo attendere che il veicolo confermi un comando di blocco, sblocco, climatizzazione o ricarica prima che venga segnalato come non confermato. Predefinito 30 secondi, da 15 a 300. Il comando viene comunque restituito nel momento in cui il veicolo lo conferma o lo rifiuta, e non viene mai inviato di nuovo. Un valore più alto allunga solo l'attesa per un veicolo lento a svegliarsi.",
-          "scan_interval": "Con quale frequenza vengono recuperati i dati (minuti). Minimo: 3.",
-          "spin": "S-PIN per la chiusura delle porte. App → Sicurezza → S-PIN.",
+          "scan_interval": "Con quale frequenza viene letta l'app (minuti, 5–60).",
           "enable_reverse_geocoding": "Invia le coordinate GPS del parcheggio a OpenStreetMap Nominatim per risolvere via/città. Disattivato per impostazione predefinita per motivi di privacy.",
           "read_only_mode": "Quando abilitata, vengono creati solo i sensori di stato — nessun interruttore, pulsante, blocco, clima o cursore che invii comandi. Utile se vuoi la telemetria del veicolo senza alcun rischio di attivazione accidentale. Ricarica l'integrazione dopo aver modificato l'impostazione.",
           "companion_wake_sleep": "Solo Companion (ADB). Accende lo schermo del telefono prima di ogni interrogazione e lo rimette in stop subito dopo, così un telefono bloccato o in stop mostra l'app durante la lettura senza tenere il display sempre acceso. Disattivato per impostazione predefinita. Ricarica dopo aver modificato l'impostazione.",
           "companion_close_app": "Solo Companion (ADB). Forza l'arresto (chiude) dell'app auto dopo ogni lettura, così la lettura successiva la riavvia da zero invece di leggere una schermata rimasta in cache. Utile sui dispositivi dove l'app congela i valori tra una lettura e l'altra. Disattivato per impostazione predefinita — un riavvio a freddo è più lento. Ricarica dopo la modifica.",
-          "companion_allow_lock": "Solo Companion (ADB), app VW 4.12.3 in inglese. Disattivato per impostazione predefinita. Aggiunge una serratura che digita il tuo S-PIN nell'app. ⚠️ Se nel campo sopra è salvato un S-PIN, chiunque e qualunque cosa possa usare Home Assistant (persone, automazioni, assistenti vocali) può sbloccare l'auto senza codice, e l'S-PIN è in chiaro nella configurazione e nei backup di Home Assistant. Lascia il campo vuoto perché ti venga chiesto ogni volta; il database di Home Assistant registra comunque il codice digitato. Un S-PIN rifiutato non viene mai digitato di nuovo, perché Volkswagen lo blocca dopo diversi tentativi errati. Ricarica dopo l'attivazione. La disattivazione ha effetto immediato.",
-          "force_ppe_climate": "Solo per Audi. Forza il nuovo formato body PPE/PPC all'avvio del clima. Abilita solo se possiedi un Q6 e-tron, A6 e-tron, RS e-tron GT Facelift o A3 2024+ PHEV — altrimenti l'avvio del clima restituisce 400. Ricarica l'integrazione dopo aver modificato l'impostazione.",
-          "enable_push_mqtt": "SPERIMENTALE: solo per Skoda. Abilita il push MQTT in tempo reale dal backend Skoda mysmob (richiede i pacchetti Python aiomqtt + firebase-messaging — attualmente importati in lazy, non preinstallati). Fase di fondamenta in v1.18.0; l'attivazione live è in attesa della validazione dei tester della community. Se il push non è disponibile, l'integrazione ripiega silenziosamente sul polling. Ricarica l'integrazione dopo aver modificato l'impostazione.",
-          "enable_push_fcm": "SPERIMENTALE: solo CUPRA/SEAT. Abilita il push in tempo reale via Firebase Cloud Messaging dal backend OLA (richiede il pacchetto Python firebase-messaging — stesso lazy-import del toggle MQTT Skoda della v1.18.0). Fase di fondamenta in v1.19.0; l'attivazione live è in attesa della validazione dei tester della community. Se il push non è disponibile, l'integrazione ripiega silenziosamente sul polling. Ricarica l'integrazione dopo aver modificato l'impostazione.",
-          "enable_push_audi_vw": "Live (beta): solo Audi/VW. Abilita le notifiche push in tempo reale dal canale Cariad FCM (lo stesso usato dalle app mobili myAudi/WeConnect, copre gli esiti di chiusura/apertura, lo stato di ricarica, il clima, l'allarme). Gli eventi decodificati vengono emessi sul bus eventi di Home Assistant come ``mycupra_connect_push_event`` e attivano un aggiornamento del coordinatore. Richiede il pacchetto Python firebase-messaging (stesso lazy-import di Skoda MQTT + CUPRA/SEAT FCM). Attivazione live dalla v2.8.0 (Action #4); il resolver delle credenziali è ancora limitato ai tester finché il follow-up del task #40 non aggiungerà il sender_id Firebase di Cariad. Se il push non è disponibile, l'integrazione ripiega silenziosamente sul polling. Ricarica l'integrazione dopo aver modificato l'impostazione.",
-          "client_id_override": "Via di fuga per utenti esperti quando la community individua un OAuth client_id nuovo in un nuovo APK del gruppo VW prima che il nostro atlas builder giornaliero lo intercetti. Incolla qui la stringa UUID@apps_vw-dilab_com completa e il resolver la proverà PER PRIMA a ogni autenticazione, con tutti i client_id esistenti ancora nella catena come fallback. Lascia vuoto per il comportamento predefinito. Formato: 8-4-4-4-12 cifre esadecimali seguite da @apps_vw-dilab_com. I valori malformati vengono ignorati silenziosamente.",
-          "eu_data_act_auto_kickoff": "Ha senso solo quando l'integrazione opera in modalità portale EU Data Act in sola lettura (le strategie BFF live hanno fallito). Quando è ATTIVO, il coordinatore verifica all'avvio la presenza di una Custom Data Request attiva a 15 minuti per ogni VIN e ne crea una quando non ne esiste alcuna. L'avvio implica un abbonamento ai dati di 1 mese sul tuo account nel portale, quindi qui puoi disattivarlo. Il portale accetta AL MASSIMO UNA custom request attiva per VIN alla volta. Attivo per impostazione predefinita: disattivalo solo se preferisci gestire la richiesta tu stesso sul portale.",
           "abrp_enable": "Invia telemetria in tempo reale ad A Better Routeplanner. Richiede sia una api_key sia un token per veicolo qui sotto. Disattivato = nessuna chiamata in uscita.",
           "abrp_api_key": "Una chiave sviluppatore/partner che registri presso iternio (non ne forniamo una). Identifica l'integrazione. Mai registrata nei log.",
           "abrp_user_token": "Il token 'Generic' dell'app ABRP: Impostazioni -> la tua auto -> Live Data. Mai registrato nei log.",
-          "keep_raw_datasets": "Utile solo sul canale del portale EU Data Act. Se attivo, gli ultimi file ZIP di dati grezzi forniti dal portale vengono conservati su disco (in .storage, per veicolo e con un limite di dimensione) così un valore errato o mancante può essere riprodotto dai byte esatti inviati dalla tua auto. Questi file contengono la posizione GPS, il VIN e la telemetria, quindi è disattivato per impostazione predefinita: attivalo solo durante la risoluzione dei problemi.",
-          "cache_render_images": "Disattivato per impostazione predefinita. Se attivo, le copie delle immagini dell'auto vengono salvate nella cartella www/vehicles del tuo Home Assistant, così le tue schede della dashboard possono mostrarle all'indirizzo /local/vehicles/. Home Assistant serve quella cartella senza alcun accesso, quindi chiunque riesca a raggiungere il tuo Home Assistant può aprire questi file. Le entità immagine non hanno bisogno delle copie e funzionano in entrambi i casi. Se disattivato, non viene salvato nulla e le copie che questa integrazione aveva salvato in precedenza vengono rimosse. Una modifica ha effetto dopo il ricaricamento dell'integrazione o il riavvio di Home Assistant.",
           "auto_utility_meters": "Disattivato per impostazione predefinita. Quando è attivo, l'integrazione crea gli helper utility_meter di Home Assistant che sommano l'energia caricata e il chilometraggio per mese solare, uno per veicolo. L'interruttore compare solo quando esiste già un sensore di origine compatibile. Sono helper permanenti: disattivandolo di nuovo si smette di crearne di nuovi ma non si eliminano quelli già creati — rimuovili in Impostazioni → Dispositivi e servizi → Helper.",
-          "test_cohort": "Disattivato per impostazione predefinita. Attivalo per permettere all'integrazione di provare letture sperimentali sulla tua auto — come il tentativo, tuttora in corso, di recuperare la posizione GPS per le auto Volkswagen europee — e di mostrarti ogni tanto una notifica (che puoi chiudere) in cui ti chiede di condividere un file di diagnostica, così da confermare una nuova funzionalità per il tuo modello. 5.2.1+: non vengono mai inclusi VIN, GPS, token o indirizzo email. È così che si sbloccano nuove funzioni per la tua auto e per tutti quelli che guidano lo stesso modello, e puoi disattivarlo di nuovo in qualsiasi momento.",
-          "vwde_cred_relogin": "Disattivato per impostazione predefinita. Riguarda solo il canale di lettura Volkswagen.de. Quando il ripristino silenzioso della sessione fallisce, l'integrazione accede di nuovo con la password che hai già salvato invece di chiederti di aggiungere di nuovo il canale. Questo può far sì che Volkswagen invii al massimo un codice via e-mail ogni 15 minuti; se è richiesto un codice, non può essere inserito automaticamente e ti verrà chiesto di aggiungere di nuovo il canale.",
-          "vweu_device_grant": "Solo Volkswagen, BETA. Aggiunge il controllo bidirezionale (blocca/sblocca, clima, ricarica) e le letture CARIAD in tempo reale accedendo con il tuo Volkswagen ID. Qui Volkswagen rilascia solo un token di 1 ora, quindi la tua password viene memorizzata per rinnovarlo automaticamente — è inviata solo al server di login di Volkswagen e non viene mai scritta nei log o nella diagnostica. Se preferisci non memorizzare una password, usa invece i canali in sola lettura. Selezionando questa opzione si apre il passaggio di accesso.",
-          "mbb_eudp_command_optin_vins": "Solo Volkswagen/Car-Net, SPERIMENTALE. Per un'auto il cui elenco servizi proviene dall'host EU Data Act, i comandi remoti che richiedono il S-PIN restano bloccati per impostazione predefinita — un S-PIN errato su quell'host può bloccare il PIN del veicolo. Inserisci qui il VIN della tua auto (separa più VIN con spazi o virgole) per consentire i comandi con S-PIN, e solo per un'auto che puoi verificare di persona. Il comando di arresto che non richiede il S-PIN non viene mai bloccato e ignora questa opzione. Lascia vuoto per mantenere bloccati i comandi con S-PIN.",
           "spritmonitor_setup": "Registra ogni sessione di ricarica conclusa come voce nel registro del tuo veicolo su Spritmonitor.de. Non viene inviato nulla finché nei passaggi successivi non scegli un veicolo Spritmonitor per un'auto."
-        }
-      },
-      "add_vwde": {
-        "title": "Sito Volkswagen.de (BETA, solo lettura)",
-        "description": "**Sperimentale, opt-in.** Legge il tuo Volkswagen tramite il login sul sito volkswagen.de invece che dal backend dell'app. Solo Volkswagen, sola lettura (nessun comando remoto). Accedi con l'email e la password del tuo Volkswagen ID. Se il tuo account usa la verifica via email, ti verrà chiesto il codice al passaggio successivo. **Requisito:** il tuo Volkswagen ID deve essere l'utente principale del veicolo — conferma la tua identità una volta su volkswagen.de (myVolkswagen → il tuo veicolo → “Conferma identità”). Senza questo il sito non restituisce dati del veicolo.",
-        "data": {
-          "username": "Indirizzo email",
-          "password": "Password",
-          "scan_interval": "Intervallo di aggiornamento"
-        },
-        "data_description": {
-          "username": "L'email del tuo account Volkswagen ID / myVolkswagen.",
-          "password": "La password del tuo Volkswagen ID.",
-          "scan_interval": "Con quale frequenza vengono recuperati i dati (minuti). Minimo: 5."
-        }
-      },
-      "add_vwde_otp": {
-        "title": "Codice di verifica email",
-        "description": "Un codice di verifica è stato inviato all'email di **{username}**.\n\nInserisci il codice per completare l'accesso al canale del sito Volkswagen.de (beta).",
-        "data": {
-          "mfa_code": "Codice di verifica"
-        },
-        "data_description": {
-          "mfa_code": "Codice dalla tua casella di posta — valido per alcuni minuti."
-        }
-      },
-      "add_portal": {
-        "title": "Portale EU Data Act — canale di lettura",
-        "description": "Accedi al portale EU Data Act (email + password) per aggiungere letture di SoC, ricarica, contachilometri e assistenza, unite al tuo canale principale.",
-        "data": {
-          "username": "Email",
-          "password": "Password"
-        }
-      },
-      "add_tibber": {
-        "title": "Tibber — canale di lettura per auto elettriche (OAuth2)",
-        "description": "Aggiunge i dati di ricarica della tua auto elettrica dalla Data API ufficiale di Tibber come sorgente in sola lettura e a priorità più bassa — colma soltanto le lacune lasciate vuote dai canali propri della tua auto e non sovrascrive mai dati più recenti. Configurazione una tantum:\n\n1. Apri {manage_url} e crea un client OAuth2.\n2. Imposta il suo redirect URI esattamente su `{redirect_uri}`.\n3. Concedi gli scope di lettura (user, homes, vehicles).\n4. Incolla qui sotto il client ID e il client secret.\n\nSola lettura — Tibber non può inviare comandi alla tua auto. La tua auto deve già essere associata nell'app Tibber.",
-        "data": {
-          "tibber_client_id": "Client ID Tibber",
-          "tibber_client_secret": "Client secret Tibber"
-        }
-      },
-      "tibber_authorize": {
-        "title": "Tibber — autorizza l'accesso",
-        "description": "Apri questo URL in un browser, accedi a Tibber e consenti l'accesso:\n\n{authorize_url}\n\nDopo aver consentito l'accesso, il browser viene reindirizzato a una pagina my.home-assistant.io. Copia l'indirizzo COMPLETO dalla barra degli indirizzi (contiene ?code=…) e incollalo qui sotto.",
-        "data": {
-          "tibber_auth_response": "URL di reindirizzamento (o il codice)"
         }
       },
       "link_obd_source": {
@@ -431,22 +98,6 @@
           "vehicle": "Auto",
           "obd_device": "Dispositivo OBD"
         }
-      },
-      "add_vweu_twoway": {
-        "title": "VW EU Two-Way (comandi + letture in tempo reale, BETA)",
-        "description": "**Sperimentale, opt-in — solo Volkswagen.** Aggiunge il controllo bidirezionale (blocca/sblocca, clima, ricarica) e le letture CARIAD in tempo reale accedendo con il tuo Volkswagen ID. Poiché su questo percorso Volkswagen rilascia solo un token di 1 ora, la tua password viene **memorizzata** così che l'integrazione possa rinnovarlo automaticamente. È inviata solo al server di login di Volkswagen e non viene mai scritta nei log o nella diagnostica. Preferisci non memorizzare una password? Usa invece i canali in sola lettura. **Requisito:** il tuo Volkswagen ID deve essere l'utente principale del veicolo.",
-        "data": {
-          "username": "Indirizzo email",
-          "password": "Password"
-        },
-        "data_description": {
-          "username": "L'email del tuo account Volkswagen ID / myVolkswagen.",
-          "password": "La password del tuo Volkswagen ID. Usata solo per rinnovare il token di accesso di 1 ora sul server di login di Volkswagen; mai registrata nei log e oscurata dalla diagnostica."
-        }
-      },
-      "switch_vwde_only": {
-        "title": "Passa solo a Volkswagen.de",
-        "description": "Questa voce leggerà solo da volkswagen.de, con l'accesso a volkswagen.de salvato. Gli altri canali, come il portale EU Data Act, vengono disattivati. La voce diventa di sola lettura: i comandi a distanza non sono più disponibili. Veicoli ed entità restano uguali.\n\nQui non si può annullare. Per tornare indietro, aggiungi di nuovo il canale del portale o configura di nuovo la voce. Questa scelta non si può annullare qui: per tornare al portale EU Data Act come canale principale, occorre aggiungere di nuovo la voce."
       },
       "spritmonitor": {
         "title": "Registro delle ricariche su Spritmonitor.de",
@@ -480,25 +131,6 @@
       "no_obd_source": "Non è stato trovato nessun dispositivo dell'integrazione DrivePulse. Configura prima DrivePulse, poi riprova.",
       "obd_device_in_use": "Questo dispositivo è già collegato a un'altra auto. Rimuovi prima quel collegamento o scegli un altro dispositivo.",
       "abrp_credentials_required": "Per abilitare ABRP devi inserire sia la api_key sia il token per veicolo.",
-      "invalid_auth": "Accesso non riuscito. Controlla l'email e la password del tuo Volkswagen ID.",
-      "cannot_connect": "Impossibile raggiungere Volkswagen. Riprova.",
-      "invalid_credentials": "Indirizzo email o password errati.",
-      "vweu_mfa_unsupported": "Questo account richiede un codice via email o dall'app di autenticazione, che VW EU Two-Way non è ancora in grado di gestire. Usa invece i canali in sola lettura.",
-      "vweu_no_bff_data": "Accesso riuscito, ma Volkswagen non ha ancora restituito dati in tempo reale per quest'auto sul backend moderno, quindi VW EU Two-Way non è stato attivato e il tuo canale attuale resta invariato. Riprova più tardi, oppure condividi una diagnostica così possiamo esaminarla.",
-      "terms_and_conditions": "I termini e le condizioni devono essere accettati. Accedi una volta all'app e conferma.",
-      "website_login_failed": "La tua email e la password non sono il problema — l'accesso a volkswagen.de le ha superate e si è interrotto in un passaggio successivo (per esempio sessione scaduta, ciclo di reindirizzamenti o una pagina non riconosciuta). Il motivo è nel log di Home Assistant. Cambiare password non serve; se continua, apri una segnalazione allegando quella riga di log.",
-      "website_consent_required": "L'accesso a volkswagen.de si è fermato su una domanda sul consenso del tuo account Volkswagen. La tua email e la password non sono il problema. Accedi una volta a volkswagen.de da un normale browser, rispondi alla domanda che compare e poi riprova qui.",
-      "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
-      "brand_not_dag_eligible": "La marca selezionata non supporta il login via browser. Usa invece la procedura con email + password.",
-      "eu_signin_attestation": "La tua e-mail e la tua password sono corrette: l'accesso ha funzionato e il codice di autorizzazione è tornato. Volkswagen ora rifiuta l'ultimo passaggio, lo scambio di quel codice con un token, perché richiede un'attestazione del dispositivo firmata da Google (Play Integrity) che solo l'app ufficiale su un telefono autentico può produrre. Reinserire la password non aiuta, e nemmeno riprovare. Il portale EU Data Act in sola lettura, che di solito subentra in questo caso, non ha restituito nulla, e questo avviso non può dirti perché. Apri il portale in un browser: se si carica, verifica che la condivisione dei dati sia attiva per la tua auto. Se non si carica, è il portale stesso a essere fuori servizio e dalla tua parte non c'è nulla da cambiare. (Tracciato: #1712.) Audi: scegli Ripara e poi l'accesso nel browser con myAudi — supera questo blocco.",
-      "invalid_otp": "Il codice ricevuto via e-mail non è stato accettato. Non è la password: era già stata verificata, ed è il motivo per cui hai ricevuto un codice. Richiedi un nuovo codice e riprova; se continua a fallire, accedi una volta su volkswagen.de da browser e poi riaggiungi il canale.",
-      "marketing_consent": "È richiesto un nuovo consenso privacy. Apri l'app: Profilo → Consensi.",
-      "na_signin_attestation": "La tua email e la tua password sono corrette — Volkswagen North America ora blocca questo accesso dietro un controllo di attestazione del dispositivo di Google (Play Integrity) che solo l'app ufficiale su un telefono autentico può superare. Reinserire la password non serve a nulla; si tratta di un blocco lato server di VW, non di un problema di credenziali. (Vedi la issue #1165.)",
-      "porsche_login_wall": "La tua e-mail e la tua password sono corrette — l'accesso ha superato il passaggio della password, ma è poi arrivato a una schermata captcha/consenso di Porsche (vista su alcuni account su my.porsche.com) che un accesso automatico non può superare. Reinserire la password non aiuterà; è un blocco lato Porsche, non un problema di credenziali. Prova al massimo una volta — tentativi ripetuti hanno causato il blocco di account Porsche. (Tracciato: #1337.)",
-      "portal_interaction_required": "Il portale EU Data Act richiede un'azione una tantum nel tuo browser o nell'app della marca (ad es. accettare i termini, confermare il consenso, completare l'onboarding/la selezione della regione) prima che l'accesso headless funzioni. Questo NON è un problema di password errata — apri il portale una volta in un browser, completa la richiesta, poi riprova.",
-      "too_many_requests": "Account sospeso temporaneamente (troppi tentativi di accesso). Attendi 15 minuti.",
-      "two_factor_required": "Autenticazione a due fattori richiesta. Accedi manualmente all'app e conferma il codice ricevuto via email.",
-      "upstream_unavailable": "Backend VW temporaneamente non disponibile. Si tratta di un problema lato server di VW, NON di un problema di credenziali. Attendi 5–15 minuti e riprova. NON riconfigurare l'integrazione.",
       "spritmonitor_token_refused": "Spritmonitor.de non ha accettato questo token API.",
       "spritmonitor_app_refused": "Spritmonitor.de ha rifiutato questa versione di MyCupra Connect. Aggiorna l'integrazione.",
       "spritmonitor_no_tank": "Il tuo account Spritmonitor.de non ha veicoli con un serbatoio elettrico. Aggiungi prima il veicolo, con il carburante Electricity.",
@@ -506,11 +138,6 @@
       "companion_pair_code_invalid": "Il codice di accoppiamento deve avere esattamente sei cifre.",
       "companion_pair_address_invalid": "L'indirizzo di accoppiamento deve essere un indirizzo IPv4 con porta, per esempio 192.168.1.9:37215.",
       "companion_pair_failed": "Accoppiamento non riuscito. Assicurati che la schermata di accoppiamento del telefono sia aperta con un nuovo codice, che non ci sia già un telefono collegato e che l'add-on ADB Bridge sia aggiornato. Il sensore di stato dell'add-on mostra altri dettagli."
-    },
-    "abort": {
-      "not_volkswagen": "Questo canale è disponibile solo per Volkswagen.",
-      "vweu_twoway_vw_disabled": "Volkswagen ha disattivato il login usato da questo canale il 18/08/2026, quindi non può più essere configurato. Le letture in tempo reale continuano a funzionare tramite il portale EU Data Act, e un canale di comandi durevole tramite il backend classico Car-Net è in beta — vedi la issue #584.",
-      "vwde_only_switch_unavailable": "Questa voce non può essere cambiata: serve un canale di lettura Volkswagen.de salvato."
     }
   },
   "entity": {
@@ -3270,21 +2897,6 @@
         "stop_aux_heating": "Arresta riscaldamento ausiliario",
         "start_ventilation": "Avvia ventilazione",
         "stop_ventilation": "Arresta ventilazione"
-      }
-    },
-    "skoda_official_mode": {
-      "options": {
-        "auto": "Automatico (entrambe, ufficiale preferita)",
-        "prefer_official": "Preferisci l'API ufficiale",
-        "failover": "API ufficiale solo come failover",
-        "official_only": "Solo API ufficiale",
-        "mysmob_only": "Solo canale standard"
-      }
-    },
-    "read_priority": {
-      "options": {
-        "auto": "Automatico (consigliato)",
-        "prefer_website_authproxy": "Preferisci i dati live di vw.de"
       }
     }
   },

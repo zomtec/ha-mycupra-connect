@@ -1,29 +1,29 @@
 {
   "config": {
     "step": {
-      "reauth_confirm": {
-        "title": "Kirjaudu uudelleen — {brand}",
-        "description": "Käyttäjän **{username}** istunto on vanhentunut.\n\nAnna salasanasi uudelleen.",
+      "companion_adb": {
+        "title": "Apupuhelin (ADB) — kokeellinen",
+        "description": "Lue CUPRA-autosi tietoja My CUPRA -sovelluksesta ylimääräisessä Android-puhelimessa ADB:n kautta. Toiminto on KOKEELLINEN ja toistaiseksi vain lukeva. Tarvitset toisen puhelimen, joka pysyy kirjautuneena sovellukseen ja jossa ADB Wi-Fin kautta on käytössä. Vanhempi puhelin (Android 10 tai vanhempi) yhdistetään tässä suoraan; uudempi puhelin (Android 11+, langaton virheenkorjaus) tarvitsee \"VW Group App ADB Bridge\" -lisäosan, jonka osoite annetaan tässä. Mitään ei rootata eikä sovelluksen tokeneita lueta — integraatio vain lukee näyttöä ja napauttaa painikkeita.",
         "data": {
-          "username": "Sähköpostiosoite",
-          "password": "Salasana",
-          "spin": "S-PIN"
+          "adb_host": "Puhelimen IP-osoite",
+          "adb_port": "ADB-portti",
+          "vin": "VIN (sovelluksessa näkyvä auto)",
+          "companion_use_addon": "Yhdistä ADB Bridge -lisäosan kautta",
+          "companion_addon_token": "Lisäosan token",
+          "companion_use_relay": "Käytä companion-agenttisovellusta (puhelin soittaa Home Assistantille)",
+          "companion_agent_token": "Agentin tunnus"
+        },
+        "data_description": {
+          "adb_host": "Puhelimen osoite verkossasi, esim. 192.168.1.42.",
+          "adb_port": "Yleensä 5555, kun ADB toimii Wi-Fin yli.",
+          "vin": "Sovelluksessa näkyvän auton 17-merkkinen VIN.",
+          "companion_use_addon": "Valitse tämä Android 11:tä tai uudempaa puhelinta varten, joka tarjoaa vain langattoman virheenkorjauksen. Syötä sitten yllä LISÄOSAN osoite puhelimen osoitteen sijaan.",
+          "companion_addon_token": "Required for new add-on connections. Set the same api_token in the add-on. The bridge uses plain HTTP; use a trusted network.",
+          "companion_use_relay": "Valitse tämä, jos puhelimessa on companion-agenttisovellus. Silloin puhelin soittaa Home Assistantille: ADB:tä, langatonta vianjäljitystä tai kiinteää IP-osoitetta ei tarvita — jätä osoitekenttä tyhjäksi.",
+          "companion_agent_token": "A random token is generated for you. Copy it into the agent app; use a different token for every vehicle. Custom tokens need at least 32 characters and 16 distinct characters, with no character making up more than half."
         }
       },
       "reconfigure": {
-        "title": "Määritä MyCupra Connect uudelleen",
-        "description": "Vaihda kirjautumistiedot tai asetukset poistamatta integraatiota.",
-        "data": {
-          "brand": "Ajoneuvon merkki",
-          "username": "Sähköpostiosoite",
-          "password": "Salasana",
-          "spin": "S-PIN",
-          "country": "Alue (vain Volkswagen US/Kanada)",
-          "scan_interval": "Päivitysväli",
-          "enable_mbb_commands": "Ota käyttöön pysyvät kaksisuuntaiset komennot (MBB) — Car-Net Volkswagen / vanhat Audit"
-        }
-      },
-      "reconfigure_companion": {
         "title": "Muuta puhelimen yhteyttä",
         "description": "Muuta tapaa, jolla Home Assistant yhdistää apupuhelimeen. Yhteys tarkistetaan ennen tallennusta. Merkki ja VIN pysyvät samoina.",
         "data": {
@@ -38,265 +38,21 @@
           "companion_use_addon": "Valitse tämä Android 11:tä tai uudempaa puhelinta varten, joka tarjoaa vain langattoman virheenkorjauksen. Syötä sitten yllä LISÄOSAN osoite puhelimen osoitteen sijaan.",
           "companion_addon_token": "Jätä tyhjäksi, jos haluat säilyttää tallennetun tokenin. Sen on vastattava lisäosan api_token-arvoa."
         }
-      },
-      "mfa": {
-        "title": "Kaksivaiheinen vahvistus",
-        "description": "Vahvistuskoodi on lähetetty osoitteeseen **{username}**.\n\nSyötä koodi sähköpostistasi tai todennussovelluksestasi.",
-        "data": {
-          "mfa_code": "Vahvistuskoodi"
-        },
-        "data_description": {
-          "mfa_code": "6-numeroinen koodi — voimassa muutaman minuutin."
-        }
-      },
-      "porsche_captcha": {
-        "title": "Captcha vaaditaan",
-        "description": "Porsche vaatii captchan ratkaisemista kirjautumisen jatkamiseksi.\n\n{captcha_img}\n\nRatkaise se kerran parhaan arvauksesi mukaan — toistuvat epäonnistuneet yritykset ovat johtaneet Porsche-tilien lukitsemiseen epäilyttävän toiminnan vuoksi.\n\nVastauksesi lähetetään vain Porschen kirjautumispalveluun, ei koskaan kolmansille osapuolille tai tälle projektille. Jos kuva ei lataudu tai virheet toistuvat, voit ilmoittaa siitä: {report_url}",
-        "data": {
-          "captcha_code": "Captcha-koodi"
-        },
-        "data_description": {
-          "captcha_code": "Kirjoita yllä olevassa kuvassa näkyvät merkit."
-        }
-      },
-      "email_password": {
-        "title": "Kirjaudu sähköpostilla + salasanalla (vanha tapa)",
-        "description": "Yhdistä ajoneuvosi Home Assistantiin.\n\nValitse merkkisi ja syötä valmistajan sovelluksen kirjautumistiedot.",
-        "data": {
-          "brand": "Ajoneuvon merkki",
-          "username": "Sähköpostiosoite",
-          "password": "Salasana",
-          "spin": "S-PIN",
-          "country": "Alue (vain Volkswagen US/Kanada)",
-          "scan_interval": "Päivitysväli",
-          "enable_mbb_commands": "Ota käyttöön pysyvät kaksisuuntaiset komennot (MBB) — Car-Net Volkswagen / vanhat Audit"
-        },
-        "data_description": {
-          "enable_mbb_commands": "Pysyvä tapa lähettää etäkomentoja (lukitse/avaa, ilmastointi) Volkswagenille — vanhan Car-Net/MBB-taustajärjestelmän kautta, joten se säilyy uudelleenkäynnistyksissä. Car-Net-autoille (useimmat PHEV/polttomoottori, ennen ID:tä); uudemmat ID/MEB-mallit eivät ole tuettuja, joten jätä se niissä pois päältä. Lukemat tulevat edelleen yllä olevasta portaalista; tämä lisää vain komentokanavan ja kertaluonteisen selainvahvistuksen (ylimääräistä salasanaa ei tallenneta).",
-          "brand": "Valitse merkkisi — myAudi, WeConnect ID, MyŠkoda, SEAT, CUPRA, VW US/CA tai Porsche.",
-          "username": "Valmistajan sovelluksen sähköpostiosoite.",
-          "password": "Sovelluksen salasana.",
-          "spin": "Tarvitaan vain lukitsemiseen. Sovellus → Turvallisuus → S-PIN.",
-          "scan_interval": "Kuinka usein tietoja haetaan. Oletus: 5 min. Vähintään: 3 min."
-        }
-      },
-      "user": {
-        "title": "Määritä MyCupra Connect",
-        "description": "Miten haluat kirjautua?\n\n**Selainkirjautuminen (suositeltu)** — avaa URL-osoite puhelimellasi tai kannettavallasi, kirjaudu Brand ID -tiliisi ja hyväksy laite. Salasanaa ei koskaan tallenneta Home Assistantiin. Saatavilla merkeille Audi, SEAT ja CUPRA.\n\n**Sähköposti + salasana (vanha tapa)** — syötä Brand ID -kirjautumistietosi suoraan. Vaaditaan Volkswagen EU:lle, Škodalle ja Porschelle.",
-        "menu_options": {
-          "browser_login": "Selainkirjautuminen (suositeltu)",
-          "email_password": "Sähköposti + salasana (vanha tapa)",
-          "website_authproxy": "Volkswagen.de-verkkosivusto (beta — vain luku)",
-          "mbb_login": "Volkswagen EU — pysyvä kirjautuminen (MBB, kaksisuuntainen alfa)"
-        }
-      },
-      "mbb_login": {
-        "title": "Volkswagen EU — pysyvä kirjautuminen (MBB, ALFA)",
-        "description": "**Kokeellinen, valinnainen — vain Volkswagen EU.** Selainvahvistus (salasanaa ei tallenneta Home Assistantiin) luo pysyvän, päivitettävän tunnisteen vanhan MBB-taustajärjestelmän kautta. Toisin kuin vain lukemiseen tarkoitettu portaali, tämä kestää uudelleenkäynnistykset ja tukee kaksisuuntaista etälukitusta/-avausta. **Syötä VIN-numerosi** (MBB-tunniste ei voi itse listata autotalliasi), ja lisää S-PIN mahdollistaaksesi lukituksen/avauksen. Seuraavalla näytöllä näet lyhyen koodin ja URL-osoitteen, jonka voit avata millä tahansa laitteella.",
-        "data": {
-          "mbb_vins": "VIN (ajoneuvon valmistenumero)",
-          "spin": "S-PIN",
-          "scan_interval": "Päivitysväli"
-        },
-        "data_description": {
-          "mbb_vins": "17-merkkinen VIN-numerosi (tuulilasissa / rekisteriotteessa). Useita autoja: erota pilkulla. Pakollinen — pysyvä MBB-tunniste toimii VIN-kohtaisesti mutta ei voi luetella autotalliasi.",
-          "spin": "Valinnainen 4-numeroinen turva-PIN — vaaditaan etälukitukseen/-avaukseen.",
-          "scan_interval": "Minuutteja ajoneuvon tietojen kyselyjen välillä."
-        }
-      },
-      "website_authproxy": {
-        "title": "Volkswagen.de-verkkosivusto (BETA, vain luku)",
-        "description": "**Kokeellinen, valinnainen.** Lukee Volkswageniasi volkswagen.de-verkkosivuston kirjautumisen kautta sovelluksen taustajärjestelmän sijaan. Vain Volkswagen, vain luku (ei etäkomentoja). Kirjaudu Volkswagen ID -sähköpostillasi ja salasanallasi. Jos tilisi käyttää sähköpostivahvistusta, sinulta kysytään koodi seuraavaksi. **Edellytys:** Volkswagen ID:si on oltava ajoneuvon ensisijainen käyttäjä — vahvista henkilöllisyytesi kerran osoitteessa volkswagen.de (myVolkswagen → ajoneuvosi → ”Vahvista henkilöllisyys”). Ilman tätä verkkosivusto ei palauta ajoneuvon tietoja.",
-        "data": {
-          "username": "Sähköpostiosoite",
-          "password": "Salasana",
-          "scan_interval": "Päivitysväli"
-        },
-        "data_description": {
-          "username": "Volkswagen ID- / myVolkswagen-tilisi sähköposti.",
-          "password": "Volkswagen ID -salasanasi.",
-          "scan_interval": "Kuinka usein tietoja haetaan (minuutteja). Vähintään: 5."
-        }
-      },
-      "website_authproxy_otp": {
-        "title": "Sähköpostin vahvistuskoodi",
-        "description": "Vahvistuskoodi lähetettiin käyttäjän **{username}** sähköpostiin.\n\nSyötä koodi viimeistelläksesi kirjautumisen Volkswagen.de-verkkosivustokanavaan (beta).",
-        "data": {
-          "mfa_code": "Vahvistuskoodi"
-        },
-        "data_description": {
-          "mfa_code": "Koodi sähköpostilaatikostasi — voimassa muutaman minuutin."
-        }
-      },
-      "browser_login": {
-        "title": "Selainkirjautuminen — valitse merkkisi",
-        "description": "Valitse yhdistettävän ajoneuvon merkki. Seuraavalla näytöllä näet lyhyen koodin ja URL-osoitteen, jonka voit avata millä tahansa selaimella varustetulla laitteella.",
-        "data": {
-          "brand": "Ajoneuvon merkki",
-          "spin": "S-PIN",
-          "scan_interval": "Päivitysväli",
-          "use_browser_auth0": "Kokeellinen: selainkirjautuminen (Auth0)"
-        },
-        "data_description": {
-          "brand": "Vain selainkirjautumista tukevat merkit näytetään. Käytä 'Sähköposti + salasana' Porschelle.",
-          "scan_interval": "Minuutteja ajoneuvon tietojen kyselyjen välillä.",
-          "spin": "Valinnainen 4-numeroinen turva-PIN etätoiminnoille (lukitus, avaus, ilmastointi).",
-          "use_browser_auth0": "Vain SEAT ja CUPRA: käytä selainkirjautumista (Auth0) laitekoodikirjautumisen sijaan. Tätä reittiä ei ole vielä varmistettu niille — testaajat, kertokaa tuloksenne. Audi käyttää sitä aina."
-        }
-      },
-      "browser_login_pending": {
-        "title": "Pyydetään kirjautumiskoodia…",
-        "description": "Pyydetään IDP:ltä kertakäyttöistä laitekoodia."
-      },
-      "browser_login_approve": {
-        "title": "Hyväksy selaimessasi",
-        "description": "Skannaa QR-koodi puhelimellasi tai avaa URL-osoite millä tahansa laitteella. Kirjaudu Brand ID -tiliisi pyydettäessä, vahvista koodi, rastita sitten alla oleva ruutu ja napsauta Lähetä.",
-        "data": {
-          "qr_code": "Skannaa puhelimen kameralla avataksesi kirjautumissivun",
-          "verification_url": "Tai avaa tämä URL-osoite millä tahansa selaimella",
-          "user_code": "Selaimessa vahvistettava koodi",
-          "approved_in_browser": "Olen hyväksynyt selaimessa"
-        },
-        "data_description": {
-          "qr_code": "Suuntaa puhelimesi kamera QR-koodiin. Kirjautumissivu avautuu puhelimesi selaimeen alla oleva koodi valmiiksi täytettynä.",
-          "verification_url": "Jos et voi skannata: kopioi tämä linkki, avaa se millä tahansa laitteella ja kirjaudu Brand ID -tiliisi.",
-          "user_code": "Kirjautumisen jälkeen vahvista tämä koodi selaimessa hyväksyäksesi Home Assistantin.",
-          "approved_in_browser": "Jätä rastitetuksi. Napsauta Lähetä vasta, kun olet kirjautunut sisään ja vahvistanut koodin selaimessa."
-        }
-      },
-      "companion_adb": {
-        "title": "Apupuhelin (ADB) — kokeellinen",
-        "description": "Lue autosi tietoja ja ohjaa sitä käyttämällä virallista sovellusta ylimääräisessä Android-puhelimessa ADB:n kautta. Tämä on KOKEELLINEN ja erikseen käyttöön otettava ominaisuus. Tarvitset toisen puhelimen, joka pysyy kirjautuneena merkin sovellukseen ja jossa ADB Wi-Fin yli on käytössä. Vanhempi puhelin (Android 10 tai vanhempi) yhdistyy tähän suoraan; uudempi puhelin (Android 11+, langaton virheenkorjaus) tarvitsee \"VW Group App ADB Bridge\" -lisäosan, johon tämä sitten osoitetaan. Volkswagen on vahvistettu; muut merkit ovat toistaiseksi vain luettavissa, kunnes näyttökartta oikeasta laitteesta on vahvistettu. Mitään ei rootata eikä sovelluksen tunnuksia lueta — integraatio vain lukee näyttöä ja painaa painikkeita.",
-        "data": {
-          "brand": "Ajoneuvon merkki",
-          "adb_host": "Puhelimen IP-osoite",
-          "adb_port": "ADB-portti",
-          "vin": "VIN (sovelluksessa näkyvä auto)",
-          "spin": "S-PIN (valinnainen)",
-          "companion_use_addon": "Yhdistä ADB Bridge -lisäosan kautta",
-          "companion_addon_token": "Lisäosan token",
-          "companion_use_relay": "Käytä companion-agenttisovellusta (puhelin soittaa Home Assistantille)",
-          "companion_agent_token": "Agentin tunnus"
-        },
-        "data_description": {
-          "adb_host": "Puhelimen osoite verkossasi, esim. 192.168.1.42.",
-          "adb_port": "Yleensä 5555, kun ADB toimii Wi-Fin yli.",
-          "vin": "Sovelluksessa näkyvän auton 17-merkkinen VIN.",
-          "spin": "Käytetään vain, jos sallit lukituksen asetuksissa. ⚠️ Se tallennetaan selväkielisenä Home Assistantin asetuksiin ja varmuuskopioihin, ja auton lukitus voidaan silloin avata Home Assistantista ilman koodia. Jätä tyhjäksi, jos haluat, että koodi kysytään joka kerta.",
-          "companion_use_addon": "Valitse tämä Android 11:tä tai uudempaa puhelinta varten, joka tarjoaa vain langattoman virheenkorjauksen. Syötä sitten yllä LISÄOSAN osoite puhelimen osoitteen sijaan.",
-          "companion_addon_token": "Required for new add-on connections. Set the same api_token in the add-on. The bridge uses plain HTTP; use a trusted network.",
-          "companion_use_relay": "Valitse tämä, jos puhelimessa on companion-agenttisovellus. Silloin puhelin soittaa Home Assistantille: ADB:tä, langatonta vianjäljitystä tai kiinteää IP-osoitetta ei tarvita — jätä osoitekenttä tyhjäksi.",
-          "companion_agent_token": "A random token is generated for you. Copy it into the agent app; use a different token for every vehicle. Custom tokens need at least 32 characters and 16 distinct characters, with no character making up more than half."
-        }
-      },
-      "audi_mbb_fallback": {
-        "title": "Audi — pidä etäkomennot toiminnassa (varayhteys)",
-        "description": "Tämä lisää varayhteyden, jotta Audisi etäkomennot — lukitus/avaus, ilmastointi ja lataus — pysyvät toiminnassa, vaikka Audi joskus muuttaisi tapaa, jolla sovellus kirjautuu sisään. Arjessa mikään ei muutu: Audisi käyttää tavallista yhteyttään, ja varayhteys astuu kuvaan vain, jos tavallinen lakkaa hyväksymästä komentoja. Käyttöönotto vaatii yhden nopean selainvahvistuksen (salasanaa ei tallenneta). Valitse Audi, jonka lisäsit jo QR-/sovelluskirjautumisella. Toimii useimmissa bensiini-, diesel- ja lataushybridi-Audeissa; joitakin uusimpia täyssähkömalleja ei tueta, ja ne hylätään automaattisesti.",
-        "data": {
-          "entry_id": "Mikä Audi",
-          "mbb_vins": "Ajoneuvon tunnus (VIN) — jätä yleensä tyhjäksi",
-          "spin": "S-PIN (tarvitaan vain lukitukseen/avaukseen)"
-        },
-        "data_description": {
-          "mbb_vins": "Jätä tämä tyhjäksi, ellei käyttöönotto pyydä sitä.",
-          "spin": "Audi-S-PINisi — koodi, jota käytät etälukitukseen/-avaukseen."
-        }
-      },
-      "auth0": {
-        "title": "Kirjaudu {brand}-tilillä selaimessa",
-        "description": "{note}Tämä integraatio ei enää voi kirjautua {brand}-palveluun pelkällä sähköpostilla ja salasanalla — viimeinen vaihe vaatii nyt laitetarkistuksen, jonka vain virallinen sovellus läpäisee. Merkin oma kirjautumissivu toimii yhä:\n\n1. Avaa tämä linkki, mieluiten yksityisessä selainikkunassa: [{authorization_url}]({authorization_url})\n2. Kirjaudu {brand}-tililläsi.\n3. Selaimesi ohjataan sitten callback-osoitteeseen, jota ei voi ladata. **Tuo yhteysvirhe on odotettu.**\n4. Kopioi koko osoite selaimen osoiteriviltä — tai jos selain ei näytä sitä, sen code-arvo — ja liitä se alle.\n\nLinkki koskee vain tätä yritystä; jos se epäonnistuu, näytetään uusi.",
-        "data": {
-          "callback_url": "Osoite selaimesta tai code-arvo"
-        },
-        "data_description": {
-          "callback_url": "Sisältää code= ja state=."
-        }
-      },
-      "reauth_auth0": {
-        "title": "Kirjaudu uudelleen {brand}-tilillä selaimessa",
-        "description": "{note}Tämä integraatio ei enää voi kirjautua {brand}-palveluun pelkällä sähköpostilla ja salasanalla — viimeinen vaihe vaatii nyt laitetarkistuksen, jonka vain virallinen sovellus läpäisee. Merkin oma kirjautumissivu toimii yhä:\n\n1. Avaa tämä linkki, mieluiten yksityisessä selainikkunassa: [{authorization_url}]({authorization_url})\n2. Kirjaudu {brand}-tililläsi.\n3. Selaimesi ohjataan sitten callback-osoitteeseen, jota ei voi ladata. **Tuo yhteysvirhe on odotettu.**\n4. Kopioi koko osoite selaimen osoiteriviltä — tai jos selain ei näytä sitä, sen code-arvo — ja liitä se alle.\n\nLinkki koskee vain tätä yritystä; jos se epäonnistuu, näytetään uusi.",
-        "data": {
-          "callback_url": "Osoite selaimesta tai code-arvo"
-        },
-        "data_description": {
-          "callback_url": "Sisältää code= ja state=."
-        }
-      },
-      "reauth_auth0_menu": {
-        "title": "Kirjaudu uudelleen",
-        "description": "Sähköposti + salasana -kirjautuminen ei enää toimi tälle merkille (laitetarkistus). Kirjautuminen merkin omalla kirjautumissivulla selaimessa toimii yhä. Miten haluat kirjautua uudelleen?",
-        "menu_options": {
-          "reauth_auth0": "Kirjaudu selaimessa (suositus)",
-          "reauth_credentials": "Syötä sähköposti + salasana (vain EU Data Act -portaali)"
-        }
-      },
-      "audi_headless": {
-        "title": "Kirjaudu sisään tunnuksella {brand}",
-        "description": "Anna {brand}-tilisi sähköpostiosoite ja salasana. Kirjautuminen tapahtuu suoraan — selainikkunaa ei tarvitse avata eikä osoitetta liittää mihinkään. Jos {brand} näyttää captchan tai ylimääräisen suojausvaiheen, sinut ohjataan automaattisesti selaimessa tapahtuvaan kirjautumiseen. Salasanaa käytetään vain tähän kirjautumiseen, eikä sitä tallenneta.",
-        "data": {
-          "username": "Sähköpostiosoite",
-          "password": "Salasana"
-        },
-        "data_description": {
-          "username": "{brand}-tilisi sähköpostiosoite."
-        }
       }
     },
     "error": {
-      "cannot_connect": "Yhteys epäonnistui. Tarkista kirjautumistiedot ja internetyhteys.",
-      "unknown": "Tuntematon virhe. Tarkista lokit.",
-      "terms_and_conditions": "Käyttöehdot on hyväksyttävä. Kirjaudu sovellukseen kerran ja vahvista.",
-      "marketing_consent": "Uusi tietosuojasuostumus vaaditaan. Avaa sovellus: Profiili → Suostumukset.",
-      "two_factor_required": "Kaksivaiheinen todennus vaaditaan. Kirjaudu manuaalisesti sovellukseen ja vahvista sähköpostikoodi.",
-      "email_two_factor_required": "Sähköpostin 2FA vaaditaan. Tarkista postilaatikkosi (ja roskaposti) 6-numeroisen VAG IDP -koodin varalta, kirjaudu sitten manuaalisesti merkin sovellukseen kerran.",
-      "too_many_requests": "Tili tilapäisesti jäädytetty (liikaa kirjautumisyrityksiä). Odota 15 minuuttia.",
-      "invalid_credentials": "Sähköpostiosoite tai salasana väärin.",
-      "invalid_otp": "Tätä sähköpostikoodia ei hyväksytty. Salasanasta ei ole kyse — se on jo tarkistettu, ja juuri siksi koodi yleensäkään lähetettiin. Pyydä uusi koodi ja yritä uudelleen; jos se epäonnistuu yhä, kirjaudu kerran volkswagen.de-sivustolle selaimessa ja lisää kanava sen jälkeen uudelleen.",
-      "website_login_failed": "Sähköpostiosoitteesi ja salasanasi eivät ole ongelma — volkswagen.de-kirjautuminen pääsi niistä ohi ja kaatui vasta myöhemmässä vaiheessa (esimerkiksi vanhentunut istunto, uudelleenohjaussilmukka tai sivu jota ei tunnistettu). Syy löytyy Home Assistantin lokista. Salasanan vaihtaminen ei auta; jos tämä jatkuu, avaa issue ja liitä kyseinen lokirivi.",
-      "website_consent_required": "Kirjautuminen volkswagen.de-palveluun pysähtyi Volkswagen-tilisi suostumuskysymykseen. Sähköpostiosoitteesi ja salasanasi eivät ole ongelma. Kirjaudu kerran volkswagen.de-sivustolle tavallisella selaimella, vastaa siellä näkyvään kysymykseen ja yritä sitten uudelleen täällä.",
-      "upstream_unavailable": "VW-taustajärjestelmä tilapäisesti tavoittamattomissa. Tämä on palvelinpuolen ongelma VW:llä, EI kirjautumistieto-ongelma. Odota 5–15 minuuttia ja yritä uudelleen. ÄLÄ määritä integraatiota uudelleen.",
-      "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
-      "na_signin_attestation": "Sähköpostiosoitteesi ja salasanasi ovat kunnossa — Volkswagen North America estää nyt tämän kirjautumisen Googlen laitevahvistustarkistuksen (Play Integrity) taakse, jonka vain virallinen sovellus aidossa puhelimessa pystyy läpäisemään. Salasanan syöttäminen uudelleen ei auta; kyseessä on VW:n palvelinpuolen lukitus, ei kirjautumistieto-ongelma. (Seuranta: #1165.)",
-      "porsche_login_wall": "Sähköpostisi ja salasanasi ovat kunnossa — kirjautuminen pääsi salasanavaiheen ohi, mutta päätyi sitten Porschen captcha-/suostumusnäyttöön (havaittu joillakin tileillä osoitteessa my.porsche.com), jota headless-kirjautuminen ei pysty ohittamaan. Salasanan syöttäminen uudelleen ei auta; kyseessä on Porschen puolen este, ei tunnistetieto-ongelma. Yritä enintään kerran — toistuvat yritykset ovat johtaneet Porsche-tilien lukitukseen. (Seuranta: #1337.)",
-      "brand_not_dag_eligible": "Valittu merkki ei tue selainkirjautumista. Käytä sen sijaan sähköposti + salasana -kirjautumista.",
-      "skoda_qr_retired": "Volkswagen sammutti Škodan salasanattoman (QR) kirjautumisen, eikä se toimi enää. Palaa takaisin ja valitse ”Sähköposti + salasana (vanha tapa)”, valitse siellä Škoda ja kirjaudu MyŠkoda-sähköpostillasi ja -salasanallasi.",
-      "device_grant_retired": "Tämän merkin sovelluksen laitekirjautumisen valmistaja poisti käytöstä, eikä sitä voi enää suorittaa automaattisesti — se vaatii nyt sovelluksen laitepohjaisen vahvistuksen. Audi: palaa takaisin ja valitse ”Sähköposti + salasana”, ja määritä sitten vain luku -tilassa oleva EU Data Act -portaali, joka toimii edelleen. Porsche: vain luku -varajärjestelmää ei vielä ole (seurataan kohdassa #1337).",
-      "portal_interaction_required": "EU Data Act -portaali vaatii kertaluonteisen toimenpiteen selaimessasi tai merkin sovelluksessa (esim. käyttöehtojen hyväksyminen, suostumuksen vahvistaminen, käyttöönoton/alueen valinnan viimeistely) ennen kuin selaimeton pääsy toimii. Tämä EI ole väärän salasanan ongelma — avaa portaali kerran selaimessa, suorita kehote loppuun ja yritä sitten uudelleen.",
-      "still_waiting_browser": "Odotetaan yhä selaimen hyväksyntää. Avaa yllä oleva URL-osoite, kirjaudu sisään, vahvista koodi ja napsauta sitten Lähetä uudelleen.",
       "companion_cannot_connect": "Puhelimeen ei saatu yhteyttä ADB:n kautta. Tarkista, että se on verkossa, että ADB Wi-Fin yli on käytössä ja että hyväksyit virheenkorjauskehotteen.",
       "companion_needs_addon": "Tämä näyttää Android 11 -puhelimelta tai uudemmalta, joka käyttää langatonta virheenkorjausta. Suora yhteys tästä ei toimi sen kanssa (se vaatii TLS:n ja parituksen). Asenna 'VW Group App ADB Bridge' -lisäosa (github.com/its-me-prash/vwgroup-app-adb-bridge) ja anna sen osoite tähän. Vanhemmat puhelimet (Android 10 tai vanhempi) yhdistyvät suoraan.",
       "companion_app_not_found": "Yhteys puhelimeen muodostettiin, mutta merkin sovellusta ei ole asennettu siihen.",
-      "companion_unknown_brand": "Kyseiselle merkille ei ole vielä apupuhelimen esiasetusta.",
       "companion_agent_token_too_short": "The agent token is too short. Use a random token with at least 32 characters, such as the generated token.",
       "companion_host_required": "Anna puhelimen IP-osoite — tai valitse agenttivaihtoehto, jos puhelin soittaa Home Assistantille.",
-      "missing_captcha": "Kirjoita yllä olevassa kuvassa näkyvät merkit.",
-      "captcha_retry": "Ratkaise yllä näkyvä captcha jatkaaksesi.",
       "companion_addon_token_required": "An add-on token is required for new connections. Set api_token in the ADB Bridge add-on and enter the same token here.",
-      "companion_agent_token_weak": "The agent token is too predictable. Use the generated random token or a random token with at least 32 characters and 16 distinct characters, with no character making up more than half.",
-      "eu_signin_attestation": "Sähköpostiosoitteesi ja salasanasi ovat kunnossa — kirjautuminen onnistui ja valtuutuskoodi palautui. Volkswagen hylkää nyt viimeisen vaiheen, kyseisen koodin vaihtamisen tunnisteeseen, koska se vaatii Googlen allekirjoittaman laitetodistuksen (Play Integrity), jonka voi tuottaa vain virallinen sovellus aidossa puhelimessa. Salasanan syöttäminen uudelleen ei auta, eikä uusi yritys myöskään. Vain luku -tilassa oleva EU Data Act -portaali, joka tässä tilanteessa yleensä ottaa tehtävän hoitaakseen, ei toimittanut mitään — eikä tämä ilmoitus osaa kertoa syytä. Avaa portaali selaimessa: jos se latautuu, tarkista, että tietojen jakaminen on käytössä autollesi. Jos se ei lataudu, portaali itse on alhaalla eikä omalla puolellasi tarvitse muuttaa mitään. (Seurataan: #1712.) Audi: valitse Korjaa ja sitten selainkirjautuminen myAudilla — se ohittaa tämän esteen.",
-      "invalid_auth0_callback": "Tämä ei ole tämän kirjautumisyrityksen osoite. Liitä koko localhost:8080/myaudi-callback-osoite osoiteriviltä kirjauduttuasi yllä olevan linkin kautta.",
-      "auth0_denied": "Kirjautuminen peruttiin tai hylättiin Audin sivulla. Avaa linkki uudelleen ja kirjaudu.",
-      "auth0_auth_failed": "Audi hylkäsi kirjautumiskoodin — koodia voi käyttää vain kerran. Avaa yllä oleva uusi linkki ja kirjaudu uudelleen."
+      "companion_agent_token_weak": "The agent token is too predictable. Use the generated random token or a random token with at least 32 characters and 16 distinct characters, with no character making up more than half."
     },
     "abort": {
-      "already_configured": "Tämä tili on jo määritetty.",
-      "reauth_successful": "Uudelleenkirjautuminen onnistui.",
+      "already_configured": "Tämä auto on jo määritetty.",
       "reconfigure_successful": "Määritys päivitetty onnistuneesti.",
-      "mbb_not_eligible": "Ajoneuvosi ei sovellu pysyvään MBB-kirjautumiseen: taustajärjestelmä palautti ”Unknown user”, eli autoa ei ole rekisteröity vanhaan Car-Net/MBB-järjestelmään. Se on odotettu vastaus ID- ja MEB-malleille, ja sen vastaa myös vanhempi auto heti kun merkki on siirtänyt sen pois kyseisestä järjestelmästä — vastaus ei siis kerro mallin luokkaa. Käytä näille ajoneuvoille EU Data Act -portaalikanavaa (tai sähköposti + salasana -kirjautumista).",
-      "mbb_fallback_armed": "Varayhteys otettu käyttöön. Jos Audisi tavallinen yhteys joskus lakkaa hyväksymästä etäkomentoja, lukitus/avaus, ilmastointi ja lataus siirtyvät automaattisesti varayhteyteen. Arjessa mikään ei muutu.",
-      "no_devicegrant_audi": "Sopivaa Audia ei löytynyt. Tämä varayhteys koskee vain Audia, jonka lisäsit QR-/sovelluskirjautumisella ja jolla sitä ei vielä ole. Lisää Audisi ensin siten ja palaa sitten tänne.",
-      "porsche_login_wall": "Tunnistetietosi ovat kunnossa — kirjautuminen pääsi salasanavaiheen ohi, mutta pysähtyi Porschen captcha-/suostumusnäyttöön, jota se ei voi suorittaa automaattisesti (havaittu osoitteessa my.porsche.com). Kyseessä on Porschen puolen este, seurattu kohdassa #1337, ei väärä salasana. Älä yritä uudelleen silmukassa — toistuvat yritykset ovat lukinneet Porsche-tilejä. Jos voit, ilmoita siitä, jotta voimme korjata sen (liitä diagnostiikka): {report_url}",
-      "porsche_portal_step": "Porsche ohjasi tämän kirjautumisen verkkoportaaliinsa (my.porsche.com) kertaluonteista vaihetta varten, jota integraatio ei voi suorittaa itse. Avaa {portal_url} tavallisessa selaimessa — mieluiten samassa verkossa kuin Home Assistant — kirjaudu sisään samalla tilillä, suorita se, mitä näytöllä näkyy (suostumus, ehdot, evästeilmoitus), ja palaa sitten tänne ja yritä uudelleen. Älä yritä uudelleen silmukassa: toistuvat epäonnistuneet yritykset ovat lukinneet Porsche-tilejä. Juuttuiko silti? Ilmoita siitä täällä: {report_url}",
-      "porsche_captcha_failed": "Captchaa ei voitu vahvistaa, ja se on nyt käytetty. Sulje tämä ikkuna ja aloita Porsche-kirjautuminen uudelleen saadaksesi uuden. Jos voit, ilmoita siitä, jotta voimme korjata sen (liitä diagnostiikka): {report_url}",
-      "porsche_captcha_credentials": "Porsche hylkäsi kirjautumisen tässä vaiheessa, joten captcha on nyt käytetty — captcha ei kuitenkaan ollut ongelma: sähköpostia tai salasanaa ei hyväksytty. Tarkista ne ja aloita Porsche-kirjautuminen uudelleen. Älä yritä uudelleen toistuvasti: toistuvat epäonnistuneet yritykset ovat johtaneet Porsche-tilien lukitsemiseen. Jos tunnukset ovat varmasti oikein, ilmoita siitä, jotta voimme korjata sen (liitä diagnostiikka): {report_url}",
-      "porsche_captcha_cooldown": "Liian monta captcha-yritystä. Toistuvat yritykset voivat saada Porschen lukitsemaan tilin väliaikaisesti tai merkitsemään verkkosi, joten toiminto pysäytettiin tilisi suojaamiseksi. Odota muutama minuutti ennen kuin yrität uudelleen. Jos voit, ilmoita siitä, jotta voimme korjata sen (liitä diagnostiikka): {report_url}",
-      "reconfigure_failed": "Uudelleenmääritys epäonnistui: määritysmerkintää ei löytynyt. Yritä uudelleen.",
-      "reauth_failed": "Uudelleentodennus epäonnistui: määritysmerkintää ei löytynyt. Yritä uudelleen.",
       "companion_agent_no_address": "Tämä merkintä käyttää companion-agenttisovellusta. Puhelin ottaa yhteyden Home Assistantiin, joten muutettavaa puhelimen osoitetta ei ole."
-    },
-    "progress": {
-      "awaiting_browser_login": "Avaa {verification_uri} millä tahansa selaimella, kirjaudu Brand ID -tiliisi ja vahvista koodi {user_code}.",
-      "requesting_device_code": "Pyydetään IDP:ltä kertakäyttöistä kirjautumiskoodia…"
     }
   },
   "options": {
@@ -305,123 +61,34 @@
         "title": "MyCupra Connect — asetukset",
         "data": {
           "scan_interval": "Päivitysväli",
-          "spin": "S-PIN",
           "battery_nominal_kwh": "Akun nimelliskapasiteetti (kWh, SoH-laskentaan)",
-          "fuel_tank_capacity": "Polttoainesäiliön tilavuus (litraa, polttoaine-%)",
           "stale_threshold_hours": "Tiedot vanhentuneet (tuntia)",
-          "confirm_timeout_s": "Komennon vahvistuksen aikakatkaisu (sekuntia)",
           "enable_reverse_geocoding": "Käänteinen geokoodaus (pysäköintiosoite)",
           "read_only_mode": "Vain luku -tila",
           "companion_wake_sleep": "Companion: herätä näyttö kyselyn ajaksi, nukuta sen jälkeen",
           "companion_close_app": "Companion: sulje auton sovellus jokaisen luennan jälkeen",
-          "companion_allow_lock": "Companion: salli lukitus ja avaus (KOKEELLINEN)",
-          "force_ppe_climate": "Audi PPE/PPC -ilmastoinnin runko (Q6/A6 e-tron, RS e-tron GT Facelift, A3 2024+ PHEV)",
-          "enable_push_mqtt": "Skoda push-päivitykset (MQTT, KOKEELLINEN)",
-          "enable_push_fcm": "CUPRA/SEAT push-päivitykset (FCM, KOKEELLINEN)",
-          "enable_push_audi_vw": "Audi/VW push-päivitykset (Cariad FCM, live (beta))",
-          "client_id_override": "OAuth client_id -ohitus (tehokäyttäjät)",
-          "eu_data_act_auto_kickoff": "EU Data Act: luo mukautettu datapyyntö automaattisesti",
-          "supplementary_authproxy": "Lisää tai päivitä Volkswagen.de-lukukanava (yhdistä lisätietoja)",
           "hide_empty_entities": "Piilota entiteetit ilman tietoja",
-          "supplementary_eu_portal": "Lisää tai päivitä EU Data Act -portaalin lukukanava",
-          "remove_supplementary_authproxy": "Poista vw.de-lukukanava",
-          "remove_supplementary_eu_portal": "Poista EU Data Act -portaalin lukukanava",
-          "supplementary_tibber": "Lisää tai päivitä Tibber-lukukanava (sähköauton lataustiedot)",
-          "remove_supplementary_tibber": "Poista Tibber-lukukanava",
           "link_obd_source": "Yhdistä auto paikalliseen OBD-lähteeseen (DrivePulse)",
           "remove_obd_source": "Poista kaikki paikallisten OBD-lähteiden yhteydet",
           "abrp_enable": "Ota käyttöön ABRP-telemetrian lähetys",
           "abrp_api_key": "ABRP api_key (kehittäjäavain)",
           "abrp_user_token": "ABRP-tunniste (ajoneuvokohtainen)",
-          "keep_raw_datasets": "Säilytä EU Data Act -raakadatajoukot (diagnostiikka)",
-          "cache_render_images": "Tallenna kopiot auton kuvista kojelautakortteja varten (/local/vehicles)",
           "auto_utility_meters": "Luo kuukausimittarit automaattisesti (ladattu energia, kilometrit)",
-          "test_cohort": "Auta parantamaan MyCupra Connectia (vapaaehtoinen testiryhmä)",
-          "vwde_cred_relogin": "Volkswagen.de: kirjaudu uudelleen tallennetulla salasanalla, kun verkkoistunto vanhenee",
-          "vweu_device_grant": "Lisää VW EU Two-Way — komennot + live-lukemat (BETA)",
-          "mbb_eudp_command_optin_vins": "Salli VIN MBB-etäkomennoille (KOKEELLINEN)",
-          "remove_vweu_twoway": "Poista VW EU Two-Way (palaa edelliseen kanavaan)",
-          "skoda_official_api_key": "Virallinen Škoda-API-avain — lisää valmistajan virallisen API:n live-tietolähteeksi (ja vikasietona)",
-          "clear_skoda_official_key": "Tyhjennä tallennettu virallinen Škoda-API-avain (uusi luodaan automaattisesti, jos kirjautumisesi tukee sitä)",
-          "skoda_official_mode": "Škodan virallisen API:n lähdetila",
-          "switch_vwde_only": "Vaihda tämä merkintä vain Volkswagen.de:hen (ei peruttavissa, vain luku)",
           "spritmonitor_setup": "Ota Spritmonitor.de-latausloki käyttöön",
           "companion_pair": "Parita apupuhelin lisäosan kanssa"
         },
         "data_description": {
           "stale_threshold_hours": "Kuinka vanha auton oma tallennusaika saa olla, ennen kuin \"Tiedot vanhentuneet\" ja portaalin tila \"Vanhentunut\" kytkeytyvät päälle. Oletus on 24 tuntia, vaihteluväli 1–168. Ei koskaan alle 8 päivitysvälin. Vanhentuneiden tietojen korjausilmoitus säilyttää oman 72 tunnin alarajansa, joten pienempi arvo ei laukaise sitä aiemmin.",
-          "confirm_timeout_s": "Kuinka kauan odotetaan, että auto vahvistaa lukitus-, avaus-, ilmastointi- tai latauskomennon, ennen kuin se ilmoitetaan vahvistamattomaksi. Oletus on 30 sekuntia, vaihteluväli 15–300. Komento palaa edelleen heti, kun auto vahvistaa tai hylkää sen, eikä sitä lähetetä koskaan uudelleen. Suurempi arvo vain pidentää odotusta autolla, joka herää hitaasti.",
-          "scan_interval": "Kuinka usein tietoja haetaan (minuutteja). Vähintään: 3.",
-          "spin": "S-PIN ovien lukitsemiseen. Sovellus → Turvallisuus → S-PIN.",
+          "scan_interval": "Kuinka usein sovellus luetaan (minuuttia, 5–60).",
           "enable_reverse_geocoding": "Lähettää pysäköinnin GPS-sijainnin OpenStreetMap Nominatimille kadun/kaupungin selvittämiseksi. Oletuksena pois päältä yksityisyyden vuoksi.",
           "read_only_mode": "Käytössä ollessaan vain tilanantureita luodaan — ei kytkimiä, painikkeita, lukkoja, ilmastointia tai liukusäätimiä, jotka lähettävät komentoja. Hyödyllinen, jos haluat ajoneuvon telemetrian ilman tahattoman toiminnan riskiä. Lataa integraatio uudelleen vaihdon jälkeen.",
           "companion_wake_sleep": "Vain Companion (ADB). Herättää puhelimen näytön ennen jokaista kyselyä ja nukuttaa sen jälkeen, jotta lukittu tai nukkuva puhelin näyttää sovelluksen luvun ajan ilman, että näyttö jää pysyvästi päälle. Oletuksena pois päältä. Lataa uudelleen vaihdon jälkeen.",
           "companion_close_app": "Vain Companion (ADB). Pysäyttää (sulkee) auton sovelluksen pakotetusti jokaisen kyselyn jälkeen, jotta seuraava luenta käynnistää sen uudelleen puhtaalta pöydältä eikä lue välimuistiin jäänyttä näyttöä. Auttaa laitteissa, joissa sovellus jäädyttää arvonsa luentojen välillä. Oletuksena pois — kylmäkäynnistys on hitaampi. Lataa uudelleen muutoksen jälkeen.",
-          "companion_allow_lock": "Vain Companion (ADB), VW-sovellus 4.12.3 englanniksi. Oletuksena pois päältä. Lisää lukon, joka kirjoittaa S-PIN-koodisi sovellukseen. ⚠️ Jos yllä olevaan kenttään on tallennettu S-PIN, kaikki, joilla on pääsy Home Assistantiin (ihmiset, automaatiot, puheavustajat), voivat avata auton lukituksen ilman koodia, ja S-PIN on selväkielisenä Home Assistantin asetuksissa ja varmuuskopioissa. Jätä kenttä tyhjäksi, jos haluat, että koodi kysytään joka kerta; Home Assistantin tietokanta tallentaa silti kirjoittamasi koodin. Hylättyä S-PIN-koodia ei koskaan kirjoiteta uudelleen, koska Volkswagen lukitsee sen usean väärän yrityksen jälkeen. Lataa uudelleen käyttöönoton jälkeen. Poistaminen käytöstä vaikuttaa heti.",
-          "force_ppe_climate": "Vain Audi. Pakottaa uuden PPE/PPC-rungon muodon ilmastoinnin käynnistyksessä. Ota käyttöön vain, jos omistat Q6 e-tronin, A6 e-tronin, RS e-tron GT Faceliftin tai A3 2024+ PHEV:n — muutoin ilmastoinnin käynnistys palauttaa 400. Lataa integraatio uudelleen vaihdon jälkeen.",
-          "enable_push_mqtt": "KOKEELLINEN: vain Skoda. Ottaa käyttöön reaaliaikaiset MQTT-push-päivitykset Skodan mysmob-taustajärjestelmästä (vaatii aiomqtt + firebase-messaging Python-paketit — tällä hetkellä lazy-imported, ei esiasennettu). Perustusvaihe versiossa v1.18.0; live-aktivointi odottaa yhteisötestaajien validointia. Jos push ei ole saatavilla, integraatio palautuu hiljaisesti kyselyyn. Lataa integraatio uudelleen vaihdon jälkeen.",
-          "enable_push_fcm": "KOKEELLINEN: vain CUPRA/SEAT. Ottaa käyttöön reaaliaikaisen Firebase Cloud Messaging -pushin OLA-taustajärjestelmästä (vaatii firebase-messaging Python-paketin — sama lazy-import kuin v1.18.0 Skoda MQTT -kytkimessä). Perustusvaihe versiossa v1.19.0; live-aktivointi odottaa yhteisötestaajien validointia. Jos push ei ole saatavilla, integraatio palautuu hiljaisesti kyselyyn. Lataa integraatio uudelleen vaihdon jälkeen.",
-          "enable_push_audi_vw": "Live (beta): vain Audi/VW. Ottaa käyttöön reaaliaikaiset push-ilmoitukset Cariad FCM -kanavasta (sama, jota myAudi/WeConnect-mobiilisovellukset käyttävät, kattaa lukituksen/avauksen tulokset, latauksen tilan, ilmastoinnin, hälytyksen). Puretut tapahtumat lähetetään Home Assistantin tapahtumaväylälle nimellä ``mycupra_connect_push_event`` ja ne käynnistävät koordinaattorin päivityksen. Vaatii firebase-messaging Python-paketin (sama lazy-import kuin Skoda MQTT + CUPRA/SEAT FCM). Live-aktivointi versiosta v2.8.0 alkaen (toimenpide #4); tunnisteiden selvitin on yhä testaajarajattu, kunnes tehtävän #40 jatkotoimi tuo Cariad Firebase sender_id:n. Jos push ei ole saatavilla, integraatio palautuu hiljaisesti kyselyyn. Lataa integraatio uudelleen vaihdon jälkeen.",
-          "client_id_override": "Tehokäyttäjän varauloskäynti, kun yhteisö havaitsee tuoreen OAuth client_id:n uudessa VW Group -APK:ssa ennen kuin päivittäinen atlas-rakentajamme sen huomaa. Liitä tähän täysi UUID@apps_vw-dilab_com -merkkijono, niin selvitin kokeilee sitä ENSIN jokaisessa todennuksessa, kaikki olemassa olevat client_id:t yhä varajärjestelmänä ketjussa. Jätä tyhjäksi oletuskäytökselle. Muoto: 8-4-4-4-12 heksadesimaalimerkkiä, joita seuraa @apps_vw-dilab_com. Virheelliset arvot ohitetaan hiljaisesti.",
-          "eu_data_act_auto_kickoff": "Merkityksellinen vain, kun integraatio toimii vain lukemiseen tarkoitetussa EU Data Act -portaalitilassa (live-BFF-strategiat ovat epäonnistuneet). Käytössä ollessaan koordinaattori tarkistaa käynnistyksessä, onko VIN-kohtaisesti aktiivinen 15 minuutin mukautettu datapyyntö, ja luo sellaisen jos yhtään ei ole. Aloitus tarkoittaa 1 kuukauden datatilausta tilillesi portaalissa, joten sen voi kytkeä pois tästä. Portaali hyväksyy KORKEINTAAN YHDEN aktiivisen mukautetun pyynnön VIN-numeroa kohti kerrallaan. Oletuksena päällä — kytke pois vain, jos haluat hallita pyyntöä itse portaalissa.",
           "abrp_enable": "Lähetä live-telemetriaa A Better Routeplannerille. Tarvitsee sekä api_keyn että ajoneuvokohtaisen tunnisteen alla. Pois = ei lähteviä kutsuja.",
           "abrp_api_key": "Kehittäjä-/kumppaniavain, jonka rekisteröit iterniolla (emme toimita sellaista). Tunnistaa integraation. Ei koskaan lokiin.",
           "abrp_user_token": "'Generic'-tunniste ABRP-sovelluksesta: Asetukset -> autosi -> Live Data. Ei koskaan lokiin.",
-          "keep_raw_datasets": "Hyödyllinen vain EU Data Act -portaalikanavalla. Kun käytössä, portaalin toimittamat viimeisimmät raa'at datajoukko-ZIP-tiedostot säilytetään levyllä (.storage-kansiossa, ajoneuvokohtaisesti ja kokorajoitettuna), jotta väärä tai puuttuva arvo voidaan toistaa juuri niistä tavuista, jotka autosi lähetti. Nämä tiedostot sisältävät GPS-sijaintisi, VIN-numerosi ja telemetriasi, joten oletuksena se on pois päältä – ota se käyttöön vain vianmäärityksen ajaksi.",
-          "cache_render_images": "Oletuksena pois päältä. Kun käytössä, auton kuvista tallennetaan kopiot Home Assistantisi kansioon www/vehicles, jotta omat kojelautakorttisi voivat näyttää ne osoitteessa /local/vehicles/. Home Assistant tarjoaa kyseisen kansion ilman kirjautumista, joten kuka tahansa, joka pääsee Home Assistantiisi, voi avata nämä tiedostot. Kuvaentiteetit eivät tarvitse kopioita ja toimivat kummassakin tapauksessa. Kun pois päältä, mitään ei tallenneta ja tämän integraation aiemmin tallentamat kopiot poistetaan. Muutos tulee voimaan, kun integraatio ladataan uudelleen tai Home Assistant käynnistetään uudelleen.",
           "auto_utility_meters": "Oletuksena pois päältä. Kun tämä on käytössä, integraatio luo Home Assistant utility_meter -avustajat, jotka laskevat ladatun energian ja kilometrit kalenterikuukautta kohden, yhden ajoneuvoa kohti. Valitsin näkyy vain, kun vastaava lähdesensori on jo olemassa. Nämä ovat pysyviä avustajia: tämän poistaminen käytöstä estää uusien luomisen, mutta ei poista jo luotuja – poista ne kohdasta Asetukset → Laitteet ja palvelut → Avustajat.",
-          "test_cohort": "Oletuksena pois päältä. Kun otat tämän käyttöön, integraatio saa tehdä autoosi kokeellisia lukupyyntöjä — kuten parhaillaan käynnissä olevaa yritystä hakea GPS-sijainti Volkswagenin EU-autoille — ja näyttää silloin tällöin suljettavan ilmoituksen, jossa sinua pyydetään jakamaan diagnostiikkatiedosto, jotta uusi ominaisuus voidaan varmistaa juuri sinun automallillesi. 5.2.1+: mukana ei koskaan ole VIN-tunnusta, GPS-sijaintia, tokeneita eikä sähköpostia. Juuri näin uudet ominaisuudet avautuvat sekä sinun autoosi että kaikille muille samaa mallia ajaville, ja voit halutessasi kytkeä sen milloin tahansa takaisin pois päältä.",
-          "vwde_cred_relogin": "Oletuksena pois päältä. Vaikuttaa vain Volkswagen.de-lukukanavaan. Kun istunnon hiljainen jatkaminen epäonnistuu, integraatio kirjautuu uudelleen jo tallentamallasi salasanalla sen sijaan, että pyytäisi lisäämään kanavan uudelleen. Tämä voi saada Volkswagenin lähettämään enintään yhden sähköpostikoodin 15 minuutin välein; jos koodia vaaditaan, sitä ei voi syöttää automaattisesti, ja sinua pyydetään lisäämään kanava uudelleen.",
-          "vweu_device_grant": "Vain Volkswagen, BETA. Lisää kaksisuuntaisen ohjauksen (lukitus/avaus, ilmastointi, lataus) ja live-CARIAD-lukemat kirjautumalla Volkswagen ID -tunnuksellasi. Volkswagen myöntää tätä kautta vain 1 tunnin tunnisteen, joten salasanasi tallennetaan sen automaattista uusimista varten — se lähetetään vain Volkswagenin omalle kirjautumispalvelimelle eikä sitä koskaan kirjata lokeihin tai diagnostiikkaan. Jos et halua tallentaa salasanaa, käytä sen sijaan vain luku -kanavia. Tämän rastittaminen avaa kirjautumisvaiheen.",
-          "mbb_eudp_command_optin_vins": "Vain Volkswagen/Car-Net, KOKEELLINEN. Autolla, jonka palveluluettelo tulee EU Data Act -palvelimelta, S-PIN:iä vaativat etäkomennot pysyvät oletuksena estettyinä — väärä S-PIN tällä palvelimella voi lukita ajoneuvon PIN-koodin. Syötä tähän oman autosi VIN (erota useampi välilyönnein tai pilkuin), jotta sallit sille S-PIN-komennot, ja vain autolle, jonka voit itse vahvistaa. Pysäytyskomento, joka ei vaadi S-PIN:iä, ei koskaan esty ja jättää tämän huomiotta. Jätä tyhjäksi pitääksesi S-PIN-komennot estettyinä.",
           "spritmonitor_setup": "Kirjaa jokaisen päättyneen latauksen merkinnäksi ajoneuvosi lokiin Spritmonitor.de-palvelussa. Mitään ei lähetetä, ennen kuin valitset seuraavissa vaiheissa autolle Spritmonitor-ajoneuvon."
-        }
-      },
-      "add_vwde": {
-        "title": "Volkswagen.de-verkkosivusto (BETA, vain luku)",
-        "description": "**Kokeellinen, valinnainen.** Lukee Volkswageniasi volkswagen.de-verkkosivuston kirjautumisen kautta sovelluksen taustajärjestelmän sijaan. Vain Volkswagen, vain luku (ei etäkomentoja). Kirjaudu Volkswagen ID -sähköpostillasi ja salasanallasi. Jos tilisi käyttää sähköpostivahvistusta, sinulta kysytään koodi seuraavaksi. **Edellytys:** Volkswagen ID:si on oltava ajoneuvon ensisijainen käyttäjä — vahvista henkilöllisyytesi kerran osoitteessa volkswagen.de (myVolkswagen → ajoneuvosi → ”Vahvista henkilöllisyys”). Ilman tätä verkkosivusto ei palauta ajoneuvon tietoja.",
-        "data": {
-          "username": "Sähköpostiosoite",
-          "password": "Salasana",
-          "scan_interval": "Päivitysväli"
-        },
-        "data_description": {
-          "username": "Volkswagen ID- / myVolkswagen-tilisi sähköposti.",
-          "password": "Volkswagen ID -salasanasi.",
-          "scan_interval": "Kuinka usein tietoja haetaan (minuutteja). Vähintään: 5."
-        }
-      },
-      "add_vwde_otp": {
-        "title": "Sähköpostin vahvistuskoodi",
-        "description": "Vahvistuskoodi lähetettiin käyttäjän **{username}** sähköpostiin.\n\nSyötä koodi viimeistelläksesi kirjautumisen Volkswagen.de-verkkosivustokanavaan (beta).",
-        "data": {
-          "mfa_code": "Vahvistuskoodi"
-        },
-        "data_description": {
-          "mfa_code": "Koodi sähköpostilaatikostasi — voimassa muutaman minuutin."
-        }
-      },
-      "add_portal": {
-        "title": "EU Data Act -portaali — lukukanava",
-        "description": "Kirjaudu EU Data Act -portaaliin (sähköposti + salasana) lisätäksesi SoC-, lataus-, matkamittari- ja huoltolukemat, jotka yhdistetään ensisijaiseen kanavaasi.",
-        "data": {
-          "username": "Sähköposti",
-          "password": "Salasana"
-        }
-      },
-      "add_tibber": {
-        "title": "Tibber — sähköauton lukukanava (OAuth2)",
-        "description": "Lisää sähköautosi lataustiedot Tibberin virallisesta Data API:sta vain luku -lähteenä, jolla on matalin prioriteetti — se täyttää vain aukot, jotka auton omat kanavat jättävät tyhjiksi, eikä koskaan korvaa tuoreempaa dataa. Kertaluonteinen käyttöönotto:\n\n1. Avaa {manage_url} ja luo OAuth2-asiakas.\n2. Aseta sen uudelleenohjaus-URI:ksi täsmälleen `{redirect_uri}`.\n3. Myönnä lukuoikeudet (user, homes, vehicles).\n4. Liitä asiakastunnus (client ID) ja asiakassalaisuus (client secret) alle.\n\nVain luku — Tibber ei voi ohjata autoasi. Autosi on jo oltava paritettuna Tibber-sovelluksessa.",
-        "data": {
-          "tibber_client_id": "Tibberin asiakastunnus (client ID)",
-          "tibber_client_secret": "Tibberin asiakassalaisuus (client secret)"
-        }
-      },
-      "tibber_authorize": {
-        "title": "Tibber — valtuuta pääsy",
-        "description": "Avaa tämä URL-osoite selaimessa, kirjaudu Tibberiin ja salli pääsy:\n\n{authorize_url}\n\nKun sallit pääsyn, selaimesi ohjataan my.home-assistant.io-sivulle. Kopioi KOKO osoite osoiterivistä (se sisältää ?code=…) ja liitä se alle.",
-        "data": {
-          "tibber_auth_response": "Uudelleenohjattu URL-osoite (tai koodi)"
         }
       },
       "link_obd_source": {
@@ -431,22 +98,6 @@
           "vehicle": "Auto",
           "obd_device": "OBD-laite"
         }
-      },
-      "add_vweu_twoway": {
-        "title": "VW EU Two-Way (komennot + live-lukemat, BETA)",
-        "description": "**Kokeellinen, valinnainen — vain Volkswagen.** Lisää kaksisuuntaisen ohjauksen (lukitus/avaus, ilmastointi, lataus) ja live-CARIAD-lukemat kirjautumalla Volkswagen ID -tunnuksellasi. Koska Volkswagen myöntää tätä kautta vain 1 tunnin tunnisteen, salasanasi **tallennetaan**, jotta integraatio voi uusia sen automaattisesti. Se lähetetään vain Volkswagenin omalle kirjautumispalvelimelle eikä sitä koskaan kirjata lokeihin tai diagnostiikkaan. Etkö halua tallentaa salasanaa? Käytä sen sijaan vain luku -kanavia. **Edellytys:** Volkswagen ID:si on oltava ajoneuvon ensisijainen käyttäjä.",
-        "data": {
-          "username": "Sähköpostiosoite",
-          "password": "Salasana"
-        },
-        "data_description": {
-          "username": "Volkswagen ID- / myVolkswagen-tilisi sähköposti.",
-          "password": "Volkswagen ID -salasanasi. Käytetään vain 1 tunnin tunnisteen uusimiseen Volkswagenin kirjautumispalvelinta vasten; ei koskaan lokiin ja peitetään diagnostiikassa."
-        }
-      },
-      "switch_vwde_only": {
-        "title": "Vaihda vain Volkswagen.de:hen",
-        "description": "Tämä merkintä lukee jatkossa vain volkswagen.de:stä tallennetulla volkswagen.de-kirjautumisella. Muut kanavat, kuten EU Data Act -portaali, kytketään pois. Merkintä muuttuu vain luku -tilaan: etäkomennot eivät ole enää käytettävissä. Autot ja entiteetit pysyvät ennallaan.\n\nTätä ei voi perua täällä. Palataksesi lisää portaalikanava uudelleen tai ota merkintä uudelleen käyttöön. Tätä ei voi perua täällä: jos haluat palata EU Data Act -portaaliin pääkanavana, merkintä on lisättävä uudelleen."
       },
       "spritmonitor": {
         "title": "Spritmonitor.de-latausloki",
@@ -480,25 +131,6 @@
       "no_obd_source": "DrivePulse-integraatiosta ei löytynyt laitetta. Ota DrivePulse ensin käyttöön ja yritä sitten uudelleen.",
       "obd_device_in_use": "Tämä laite on jo yhdistetty toiseen autoon. Poista ensin kyseinen yhteys tai valitse toinen laite.",
       "abrp_credentials_required": "ABRP:n käyttöönotto edellyttää sekä api_keyn että ajoneuvokohtaisen tunnisteen syöttämistä.",
-      "invalid_auth": "Kirjautuminen epäonnistui. Tarkista Volkswagen ID -sähköpostisi ja -salasanasi.",
-      "cannot_connect": "Volkswageniin ei saatu yhteyttä. Yritä uudelleen.",
-      "invalid_credentials": "Sähköpostiosoite tai salasana väärin.",
-      "vweu_mfa_unsupported": "Tämä tili vaatii sähköposti- tai todennussovelluskoodin, jota VW EU Two-Way ei vielä osaa käsitellä. Käytä sen sijaan vain luku -kanavia.",
-      "vweu_no_bff_data": "Kirjautuminen onnistui, mutta Volkswagen ei vielä palauttanut tälle autolle live-tietoja modernissa taustajärjestelmässä, joten VW EU Two-Way ei aktivoitunut ja nykyinen kanavasi säilyy ennallaan. Yritä myöhemmin uudelleen tai jaa diagnostiikkatiedosto, jotta voimme selvittää asiaa.",
-      "terms_and_conditions": "Käyttöehdot on hyväksyttävä. Kirjaudu sovellukseen kerran ja vahvista.",
-      "website_login_failed": "Sähköpostiosoitteesi ja salasanasi eivät ole ongelma — volkswagen.de-kirjautuminen pääsi niistä ohi ja kaatui vasta myöhemmässä vaiheessa (esimerkiksi vanhentunut istunto, uudelleenohjaussilmukka tai sivu jota ei tunnistettu). Syy löytyy Home Assistantin lokista. Salasanan vaihtaminen ei auta; jos tämä jatkuu, avaa issue ja liitä kyseinen lokirivi.",
-      "website_consent_required": "Kirjautuminen volkswagen.de-palveluun pysähtyi Volkswagen-tilisi suostumuskysymykseen. Sähköpostiosoitteesi ja salasanasi eivät ole ongelma. Kirjaudu kerran volkswagen.de-sivustolle tavallisella selaimella, vastaa siellä näkyvään kysymykseen ja yritä sitten uudelleen täällä.",
-      "authproxy_refused": "volkswagen.de refused the e-mail-code step. This is not your code and not your password — the code is only sent after the password has been accepted, and unlike a server outage this will not necessarily clear on its own. Try this first: sign in at volkswagen.de in a browser from the same machine and clear whatever the site puts in front of you — a consent or advertising prompt counts, and declining it is enough. A reporter found that this lets the integration sign in again, and the site does not tell us when it is waiting for that. If it still fails afterwards, the useful report is the status from the log line next to this message and whether the browser sign-in worked.",
-      "brand_not_dag_eligible": "Valittu merkki ei tue selainkirjautumista. Käytä sen sijaan sähköposti + salasana -kirjautumista.",
-      "eu_signin_attestation": "Sähköpostiosoitteesi ja salasanasi ovat kunnossa — kirjautuminen onnistui ja valtuutuskoodi palautui. Volkswagen hylkää nyt viimeisen vaiheen, kyseisen koodin vaihtamisen tunnisteeseen, koska se vaatii Googlen allekirjoittaman laitetodistuksen (Play Integrity), jonka voi tuottaa vain virallinen sovellus aidossa puhelimessa. Salasanan syöttäminen uudelleen ei auta, eikä uusi yritys myöskään. Vain luku -tilassa oleva EU Data Act -portaali, joka tässä tilanteessa yleensä ottaa tehtävän hoitaakseen, ei toimittanut mitään — eikä tämä ilmoitus osaa kertoa syytä. Avaa portaali selaimessa: jos se latautuu, tarkista, että tietojen jakaminen on käytössä autollesi. Jos se ei lataudu, portaali itse on alhaalla eikä omalla puolellasi tarvitse muuttaa mitään. (Seurataan: #1712.) Audi: valitse Korjaa ja sitten selainkirjautuminen myAudilla — se ohittaa tämän esteen.",
-      "invalid_otp": "Tätä sähköpostikoodia ei hyväksytty. Salasanasta ei ole kyse — se on jo tarkistettu, ja juuri siksi koodi yleensäkään lähetettiin. Pyydä uusi koodi ja yritä uudelleen; jos se epäonnistuu yhä, kirjaudu kerran volkswagen.de-sivustolle selaimessa ja lisää kanava sen jälkeen uudelleen.",
-      "marketing_consent": "Uusi tietosuojasuostumus vaaditaan. Avaa sovellus: Profiili → Suostumukset.",
-      "na_signin_attestation": "Sähköpostiosoitteesi ja salasanasi ovat kunnossa — Volkswagen North America estää nyt tämän kirjautumisen Googlen laitevahvistustarkistuksen (Play Integrity) taakse, jonka vain virallinen sovellus aidossa puhelimessa pystyy läpäisemään. Salasanan syöttäminen uudelleen ei auta; kyseessä on VW:n palvelinpuolen lukitus, ei kirjautumistieto-ongelma. (Seuranta: #1165.)",
-      "porsche_login_wall": "Sähköpostisi ja salasanasi ovat kunnossa — kirjautuminen pääsi salasanavaiheen ohi, mutta päätyi sitten Porschen captcha-/suostumusnäyttöön (havaittu joillakin tileillä osoitteessa my.porsche.com), jota headless-kirjautuminen ei pysty ohittamaan. Salasanan syöttäminen uudelleen ei auta; kyseessä on Porschen puolen este, ei tunnistetieto-ongelma. Yritä enintään kerran — toistuvat yritykset ovat johtaneet Porsche-tilien lukitukseen. (Seuranta: #1337.)",
-      "portal_interaction_required": "EU Data Act -portaali vaatii kertaluonteisen toimenpiteen selaimessasi tai merkin sovelluksessa (esim. käyttöehtojen hyväksyminen, suostumuksen vahvistaminen, käyttöönoton/alueen valinnan viimeistely) ennen kuin selaimeton pääsy toimii. Tämä EI ole väärän salasanan ongelma — avaa portaali kerran selaimessa, suorita kehote loppuun ja yritä sitten uudelleen.",
-      "too_many_requests": "Tili tilapäisesti jäädytetty (liikaa kirjautumisyrityksiä). Odota 15 minuuttia.",
-      "two_factor_required": "Kaksivaiheinen todennus vaaditaan. Kirjaudu manuaalisesti sovellukseen ja vahvista sähköpostikoodi.",
-      "upstream_unavailable": "VW-taustajärjestelmä tilapäisesti tavoittamattomissa. Tämä on palvelinpuolen ongelma VW:llä, EI kirjautumistieto-ongelma. Odota 5–15 minuuttia ja yritä uudelleen. ÄLÄ määritä integraatiota uudelleen.",
       "spritmonitor_token_refused": "Spritmonitor.de ei hyväksynyt tätä API-tunnistetta.",
       "spritmonitor_app_refused": "Spritmonitor.de hylkäsi tämän MyCupra Connect -version. Päivitä integraatio.",
       "spritmonitor_no_tank": "Spritmonitor.de-tililläsi ei ole ajoneuvoa, jolla on sähkösäiliö. Lisää ajoneuvo ensin polttoaineella Electricity.",
@@ -506,11 +138,6 @@
       "companion_pair_code_invalid": "Parituskoodissa on oltava täsmälleen kuusi numeroa.",
       "companion_pair_address_invalid": "Paritusosoitteen on oltava IPv4-osoite ja portti, esimerkiksi 192.168.1.9:37215.",
       "companion_pair_failed": "Paritus epäonnistui. Varmista, että puhelimen paritusnäyttö on auki uudella koodilla, ettei puhelinta ole jo yhdistetty ja että ADB Bridge -lisäosa on ajan tasalla. Lisäosan tila-anturi näyttää lisätietoja."
-    },
-    "abort": {
-      "not_volkswagen": "Tämä kanava on käytettävissä vain Volkswagenille.",
-      "vweu_twoway_vw_disabled": "Volkswagen poisti käytöstä tämän kanavan käyttämän kirjautumisen 18.8.2026, joten sitä ei voi enää määrittää. Live-lukemat toimivat edelleen EU Data Act -portaalin kautta, ja pysyvä komentokanava klassisen Car-Net-taustajärjestelmän kautta on betavaiheessa — katso issue #584.",
-      "vwde_only_switch_unavailable": "Tätä merkintää ei voi vaihtaa: se tarvitsee tallennetun Volkswagen.de-lukukanavan."
     }
   },
   "entity": {
@@ -3270,21 +2897,6 @@
         "stop_aux_heating": "Pysäytä lisälämmitin",
         "start_ventilation": "Käynnistä tuuletus",
         "stop_ventilation": "Pysäytä tuuletus"
-      }
-    },
-    "skoda_official_mode": {
-      "options": {
-        "auto": "Automaattinen (molemmat, virallista suositaan)",
-        "prefer_official": "Suosi virallista API:a",
-        "failover": "Virallinen API vain varajärjestelmänä",
-        "official_only": "Vain virallinen API",
-        "mysmob_only": "Vain vakiokanava"
-      }
-    },
-    "read_priority": {
-      "options": {
-        "auto": "Automaattinen (suositus)",
-        "prefer_website_authproxy": "Suosi vw.de-livedataa"
       }
     }
   },

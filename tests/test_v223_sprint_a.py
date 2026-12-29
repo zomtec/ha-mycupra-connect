@@ -50,7 +50,6 @@ _SENSOR_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "sensor.py"
 _UNEXPECTED_KEYS_PY = (
     _REPO_ROOT / "custom_components" / "mycupra_connect" / "cariad" / "_unexpected_keys.py"
 )
-_CONFIG_FLOW_PY = _REPO_ROOT / "custom_components" / "mycupra_connect" / "config_flow.py"
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -256,50 +255,6 @@ class TestScout273ReadinessErrorEnvelope:
         src = _UNEXPECTED_KEYS_PY.read_text(encoding="utf-8")
         assert '"readiness.readinessStatus.error"' in src
         assert '"readiness.readinessStatus.error.*"' in src
-
-
-class TestIssue270BrandPreservedOnError:
-    """#270 (roberttco VW NA 2026-05-21): brand reset after login error."""
-
-    def test_credentials_schema_invoked_with_suggested(self) -> None:
-        """Re-rendering the user form must pass user_input back as defaults.
-
-        Previously ``_credentials_schema()`` was called with NO args after
-        an error, resetting brand/username/spin/scan_interval/force_access
-        to their defaults. The fix threads ``user_input or {}`` back via
-        ``suggested = user_input or {}`` and forwards the values.
-        """
-        src = _CONFIG_FLOW_PY.read_text(encoding="utf-8")
-        # The fix introduces a ``suggested = user_input or {}`` line.
-        assert "suggested = user_input or {}" in src, (
-            "#270 fix missing — config_flow must capture user_input before "
-            "re-rendering the form so brand/username/spin/etc. are preserved"
-        )
-
-    def test_credentials_schema_forwards_brand(self) -> None:
-        """The schema-rebuild forwards brand from suggested."""
-        src = _CONFIG_FLOW_PY.read_text(encoding="utf-8")
-        # Brand must be the first arg passed to _credentials_schema in the
-        # re-render path (see the ``suggested.get(CONF_BRAND, "")`` call).
-        assert "brand=suggested.get(CONF_BRAND" in src
-
-    def test_credentials_schema_forwards_username(self) -> None:
-        src = _CONFIG_FLOW_PY.read_text(encoding="utf-8")
-        assert "username=suggested.get(CONF_USERNAME" in src
-
-    def test_password_not_preserved(self) -> None:
-        """Security: passwords must NEVER be echoed back to the schema."""
-        src = _CONFIG_FLOW_PY.read_text(encoding="utf-8")
-        # Find the suggested-block area and assert password is NOT in it.
-        idx = src.find("suggested = user_input or {}")
-        assert idx > 0
-        # Within ~600 chars of the suggested-block, password must not be
-        # forwarded as a default value.
-        block = src[idx : idx + 600]
-        assert "password=suggested" not in block, (
-            "HA convention forbids echoing passwords back to the client "
-            "even via schema-default — must require re-entry"
-        )
 
 
 if __name__ == "__main__":

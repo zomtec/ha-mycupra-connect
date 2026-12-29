@@ -161,21 +161,6 @@ class TestTranslationCoverage:
     @pytest.mark.parametrize(
         "lang", ["en", "de", "cs", "sv", "fr", "nl", "es", "pl"]
     )
-    def test_lang_has_email_2fa_error(self, lang: str) -> None:
-        import json
-        from pathlib import Path
-
-        path = Path(
-            f"custom_components/mycupra_connect/translations/{lang}.json"
-        )
-        data = json.loads(path.read_text(encoding="utf-8"))
-        assert "email_two_factor_required" in data["config"]["error"], (
-            f"{lang}: missing config.error.email_two_factor_required"
-        )
-
-    @pytest.mark.parametrize(
-        "lang", ["en", "de", "cs", "sv", "fr", "nl", "es", "pl"]
-    )
     def test_lang_has_email_2fa_issue(self, lang: str) -> None:
         import json
         from pathlib import Path
@@ -195,19 +180,6 @@ class TestTranslationCoverage:
         # without translation_placeholders. No {brand} dependency in the title.
         assert issue["title"]
         assert "{brand}" not in issue["title"]
-
-    def test_strings_json_has_both(self) -> None:
-        import json
-        from pathlib import Path
-
-        data = json.loads(
-            Path("custom_components/mycupra_connect/strings.json").read_text(
-                encoding="utf-8"
-            )
-        )
-        assert "email_two_factor_required" in data["config"]["error"]
-        assert "email_two_factor_required" in data["issues"]
-
 
 class TestExceptionHandlerOrder:
     """The coordinator's exception-handler chain must catch

@@ -1000,63 +1000,6 @@ class TestConfigFlowExtended:
         from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
         return VagConnectConfigFlow
 
-    def test_reauth_step_shows_form(self):
-        import asyncio
-        flow = self._get_flow_class()()
-        flow.context = {"entry_id": "test_entry"}
-        flow.hass = MagicMock()
-        flow.hass.config_entries.async_get_entry = MagicMock(return_value=None)
-        result = asyncio.run(
-            flow.async_step_reauth({})
-        )
-        assert result["type"] == "form"
-        assert result["step_id"] == "reauth_confirm"
-
-    def test_reauth_confirm_with_bad_password(self):
-        import asyncio
-        flow = self._get_flow_class()()
-        flow.context = {"entry_id": "test_entry"}
-        entry_mock = MagicMock()
-        entry_mock.data = {
-            "brand": "audi", "username": "u@a.de",
-            "password": "old", "spin": "",
-        }
-        flow.hass = MagicMock()
-        flow.hass.config_entries.async_get_entry = MagicMock(return_value=entry_mock)
-        with patch(
-            "custom_components.mycupra_connect.config_flow._validate_credentials",
-            side_effect=ValueError("invalid_credentials"),
-        ):
-            result = asyncio.run(
-                flow.async_step_reauth_confirm({"password": "wrong", "spin": ""})
-            )
-        assert result["type"] == "form"
-        assert result["errors"]["base"] == "invalid_credentials"
-
-    def test_reconfigure_shows_form(self):
-        import asyncio
-        flow = self._get_flow_class()()
-        flow.context = {"entry_id": "test_entry"}
-        entry_mock = MagicMock()
-        entry_mock.data = {
-            "brand": "audi", "username": "u@a.de",
-            "password": "pw", "spin": "",
-            "scan_interval": 5, "force_enable_access": False,
-        }
-        flow.hass = MagicMock()
-        flow.hass.config_entries.async_get_entry = MagicMock(return_value=entry_mock)
-        result = asyncio.run(
-            flow.async_step_reconfigure(None)
-        )
-        assert result["type"] == "form"
-        assert result["step_id"] == "reconfigure"
-
-    def test_user_schema_prefilled(self):
-        from custom_components.mycupra_connect.config_flow import _credentials_schema
-        schema = _credentials_schema(brand="skoda", username="u@s.cz", scan_interval=10)
-        assert schema is not None
-
-
 # ── Coordinator Action Method Tests ───────────────────────────────────────────
 
 class TestCoordinatorActions:
@@ -1429,68 +1372,6 @@ class TestInitHelpers:
         assert _get_coordinator(hass, "VIN_A") is coord1
         assert _get_coordinator(hass, "VIN_B") is coord2
         assert _get_coordinator(hass, "VIN_C") is None
-
-
-# ── Config flow success paths ─────────────────────────────────────────────────
-
-class TestConfigFlowSuccessPaths:
-    def test_reauth_success_reloads_entry(self):
-        import asyncio
-        from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
-        flow = VagConnectConfigFlow()
-        flow.context = {"entry_id": "entry_test"}
-        entry_mock = MagicMock()
-        entry_mock.data = {
-            "brand": "audi", "username": "u@a.de",
-            "password": "old", "spin": "1234",
-        }
-        flow.hass = MagicMock()
-        flow.hass.config_entries.async_get_entry = MagicMock(return_value=entry_mock)
-        flow.hass.config_entries.async_update_entry = MagicMock()
-        flow.hass.config_entries.async_reload = AsyncMock()
-
-        with patch(
-            "custom_components.mycupra_connect.config_flow._validate_credentials",
-            return_value=None,
-        ):
-            with patch.object(flow, "async_abort", return_value={"type": "abort"}) as mock_abort:
-                asyncio.run(
-                    flow.async_step_reauth_confirm({"password": "new_pw", "spin": "5678"})
-                )
-        flow.hass.config_entries.async_update_entry.assert_called_once()
-        mock_abort.assert_called_with(reason="reauth_successful")
-
-    def test_reconfigure_success(self):
-        import asyncio
-        from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
-        flow = VagConnectConfigFlow()
-        flow.context = {"entry_id": "entry_test"}
-        entry_mock = MagicMock()
-        entry_mock.data = {
-            "brand": "audi", "username": "u@a.de",
-            "password": "old", "spin": "",
-            "scan_interval": 5, "force_enable_access": False,
-        }
-        flow.hass = MagicMock()
-        flow.hass.config_entries.async_get_entry = MagicMock(return_value=entry_mock)
-        flow.hass.config_entries.async_update_entry = MagicMock()
-        flow.hass.config_entries.async_reload = AsyncMock()
-        flow.async_set_unique_id = AsyncMock()
-        flow._abort_if_unique_id_configured = MagicMock()
-
-        with patch(
-            "custom_components.mycupra_connect.config_flow._validate_credentials",
-            return_value=None,
-        ):
-            with patch.object(flow, "async_abort", return_value={"type": "abort"}) as mock_abort:
-                asyncio.run(
-                    flow.async_step_reconfigure({
-                        "brand": "audi", "username": "u@a.de",
-                        "password": "new_pw", "spin": "",
-                        "scan_interval": 10, "force_enable_access": False,
-                    })
-                )
-        mock_abort.assert_called_with(reason="reconfigure_successful")
 
 
 # ── Switch exception paths + write-through ───────────────────────────────────

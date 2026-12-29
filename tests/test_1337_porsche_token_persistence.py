@@ -11,16 +11,12 @@ persistence hooks (save/restore/emit) and the config-flow token bridge.
 """
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from custom_components.mycupra_connect.cariad.api.porsche import PorscheClient
 from custom_components.mycupra_connect.cariad.models import TokenSet
-from custom_components.mycupra_connect.config_flow import _validate_credentials
-
-_CREATE = "custom_components.mycupra_connect.cariad.CariadClientFactory.create"
-
 
 def _bare_client() -> PorscheClient:
     c = PorscheClient.__new__(PorscheClient)  # skip __init__/network
@@ -94,81 +90,3 @@ async def test_authenticate_emits_for_persistence() -> None:
     await c.authenticate()
     assert c._tokens is not None and c._tokens.refresh_token == "RR"
     assert seen and seen[-1].refresh_token == "RR" and seen[-1].strategy == "porsche"
-
-
-# ── _validate_credentials bridges the Porsche token to the config flow ─────────
-@pytest.mark.asyncio
-async def test_validate_returns_porsche_token_dict() -> None:
-    client = _bare_client()
-    client.authenticate = AsyncMock()  # type: ignore[method-assign]
-    client._tokens = TokenSet(
-        access_token="AAA", refresh_token="RRR", id_token="III",
-        expires_at=888.0, strategy="porsche")
-    with patch(_CREATE, return_value=client):
-        out = await _validate_credentials(None, "porsche", "e@x.com", "pw")
-    assert out == {
-        "access_token": "AAA", "refresh_token": "RRR", "id_token": "III",
-        "expires_at": 888.0, "strategy": "porsche",
-    }
-
-
-# ── reauth/reconfigure must OVERWRITE the token store (not just entry.data) ─────
-@pytest.mark.asyncio
-async def test_reauth_overwrites_token_store_with_fresh_token() -> None:
-    # The coordinator prefers the persisted store; on reauth it still holds the
-    # DEAD token. The entry.data bridge is only promoted when the store is empty,
-    # so a reauth MUST overwrite the store or it loops. This covers that fix.
-    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
-    flow = VagConnectConfigFlow()
-    flow.hass = MagicMock()
-    saved: list[TokenSet] = []
-
-    class _FakeTS:
-        def __init__(self, _store: object) -> None:
-            pass
-        async def save(self, ts: TokenSet) -> None:
-            saved.append(ts)
-
-    with patch(
-        "custom_components.mycupra_connect.cariad.auth._token_storage.TokenStorage",
-        _FakeTS,
-    ), patch(
-        "custom_components.mycupra_connect.cariad.auth._token_storage.storage_key_for_entry",
-        return_value="k",
-    ), patch("homeassistant.helpers.storage.Store", MagicMock()):
-        await flow._persist_porsche_token_store("e1", {
-            "access_token": "A", "refresh_token": "R", "id_token": "I",
-            "expires_at": 5.0, "strategy": "porsche",
-        })
-    assert len(saved) == 1
-    assert saved[0].refresh_token == "R"
-    assert saved[0].strategy == "porsche"
-
-
-@pytest.mark.asyncio
-async def test_reauth_store_overwrite_is_noop_without_token() -> None:
-    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
-    flow = VagConnectConfigFlow()
-    flow.hass = MagicMock()
-    # tok=None → no save, no crash (fail-soft)
-    await flow._persist_porsche_token_store("e1", None)
-
-
-@pytest.mark.asyncio
-async def test_validate_returns_none_for_non_porsche() -> None:
-    client = MagicMock()
-    client.authenticate = AsyncMock()
-    with patch(_CREATE, return_value=client):
-        out = await _validate_credentials(None, "volkswagen", "e@x.com", "pw")
-    assert out is None
-
-
-@pytest.mark.asyncio
-async def test_validate_returns_none_when_porsche_has_no_tokens() -> None:
-    # A PorscheClient mock with no _tokens (e.g. __new__ without a login) must
-    # not crash — the bridge just yields None.
-    client = PorscheClient.__new__(PorscheClient)
-    client.authenticate = AsyncMock()  # type: ignore[method-assign]
-    with patch(_CREATE, return_value=client):
-        out = await _validate_credentials(None, "porsche", "e@x.com", "pw")
-    assert out is None

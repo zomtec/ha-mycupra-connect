@@ -229,23 +229,6 @@ def test_a_deleted_entry_aborts_instead_of_crashing() -> None:
     hass.config_entries.async_update_entry.assert_not_called()
 
 
-def test_the_login_is_shared_with_the_options_flow_not_copied() -> None:
-    """One implementation. A second copy would drift from the error
-    classification that several reports hardened."""
-    from custom_components.mycupra_connect._vwde_reauth import VwDeReauthMixin
-    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
-    from custom_components.mycupra_connect.repairs import (
-        _SupplementaryReauthRepairFlow,
-    )
-
-    assert issubclass(_SupplementaryReauthRepairFlow, VwDeReauthMixin)
-    assert issubclass(VagConnectOptionsFlow, VwDeReauthMixin)
-    # Neither may define its own copy of the mechanics.
-    for cls in (_SupplementaryReauthRepairFlow, VagConnectOptionsFlow):
-        for name in ("_ovw_begin_login", "_ovw_submit_otp", "_ovw_close_session"):
-            assert name not in vars(cls), f"{cls.__name__} re-defines {name}"
-
-
 def test_every_step_the_flow_can_show_has_strings_in_all_languages() -> None:
     """A form whose step_id has no strings renders as a raw key to the user."""
     import json
@@ -262,61 +245,6 @@ def test_every_step_the_flow_can_show_has_strings_in_all_languages() -> None:
         assert not missing, f"{path.name} is missing {sorted(missing)}"
         assert "invalid_credentials" in fix["error"], path.name
         assert fix["abort"].get("entry_gone"), path.name
-
-
-def test_the_options_flow_jumps_straight_to_the_vwde_step() -> None:
-    """Without this the user lands on the full settings form and still has to
-    find the tick box — the six steps would become five, not one."""
-    import asyncio
-
-    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
-
-    entry = MagicMock()
-    entry.data = {}
-    entry.options = {}
-    flow = VagConnectOptionsFlow(entry)
-    flow.hass = MagicMock()
-    flow.init_data = {"goto": "add_vwde"}
-    called: list[str] = []
-
-    async def _fake_add_vwde(*_a: object, **_k: object) -> dict[str, Any]:
-        called.append("add_vwde")
-        return {"type": "form", "step_id": "add_vwde"}
-
-    flow.async_step_add_vwde = _fake_add_vwde  # type: ignore[method-assign]
-    res = asyncio.new_event_loop().run_until_complete(flow.async_step_init())
-    assert called == ["add_vwde"], "did not jump to the volkswagen.de step"
-    assert res["step_id"] == "add_vwde"
-
-
-def test_without_the_marker_the_options_form_is_unchanged() -> None:
-    """Opening options normally must still show the settings form. This is the
-    regression that would annoy every user, not just the one with a dead
-    session."""
-    import asyncio
-
-    from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
-
-    entry = MagicMock()
-    entry.data = {}
-    entry.options = {}
-    flow = VagConnectOptionsFlow(entry)
-    flow.hass = MagicMock()
-    flow.init_data = None
-    jumped: list[str] = []
-
-    async def _fake_add_vwde(*_a: object, **_k: object) -> dict[str, Any]:
-        jumped.append("add_vwde")
-        return {"type": "form", "step_id": "add_vwde"}
-
-    flow.async_step_add_vwde = _fake_add_vwde  # type: ignore[method-assign]
-    try:
-        asyncio.new_event_loop().run_until_complete(flow.async_step_init())
-    except Exception:  # noqa: BLE001
-        # The real settings form needs far more of Home Assistant than this
-        # stub provides; what matters is that it did NOT take the shortcut.
-        pass
-    assert jumped == [], "a normal options open was hijacked to the vw.de step"
 
 
 @pytest.mark.parametrize("marker", [None, {}, {"goto": "something_else"}])

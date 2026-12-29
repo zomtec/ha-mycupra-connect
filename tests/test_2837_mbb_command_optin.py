@@ -24,14 +24,12 @@ from __future__ import annotations
 
 import asyncio
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 from custom_components.mycupra_connect.cariad._mbb import MBB_COMMANDS
 from custom_components.mycupra_connect.cariad.api.vw_eu import VWEUClient
-from custom_components.mycupra_connect.config_flow import VagConnectOptionsFlow
 from custom_components.mycupra_connect.const import (
     CONF_BRAND,
-    CONF_MBB_COMMAND_CHANNEL,
     CONF_MBB_EUDP_COMMAND_OPTIN_VINS,
     CONF_SCAN_INTERVAL,
 )
@@ -176,44 +174,3 @@ def _entry(data=None, options=None):
     entry.runtime_data = MagicMock()
     entry.runtime_data.vehicles = {VIN: {"vin": VIN}}
     return entry
-
-
-def _schema_keys(result) -> set[str]:
-    return {str(k) for k in result["data_schema"].schema}
-
-
-def test_optin_field_shown_only_when_command_channel_armed():
-    armed = _entry(data={CONF_MBB_COMMAND_CHANNEL: True})
-    res = asyncio.run(VagConnectOptionsFlow(armed).async_step_init(None))
-    assert CONF_MBB_EUDP_COMMAND_OPTIN_VINS in _schema_keys(res)
-
-    off = _entry()  # no command channel → no S-PIN-command opt-in field
-    res2 = asyncio.run(VagConnectOptionsFlow(off).async_step_init(None))
-    assert CONF_MBB_EUDP_COMMAND_OPTIN_VINS not in _schema_keys(res2)
-
-
-def test_optin_field_prefilled_options_then_data():
-    armed = _entry(
-        data={CONF_MBB_COMMAND_CHANNEL: True,
-              CONF_MBB_EUDP_COMMAND_OPTIN_VINS: "DATAVIN"},
-        options={CONF_MBB_EUDP_COMMAND_OPTIN_VINS: VIN},
-    )
-    res = asyncio.run(VagConnectOptionsFlow(armed).async_step_init(None))
-    default = next(
-        (k.default() if callable(getattr(k, "default", None)) else None)
-        for k in res["data_schema"].schema
-        if str(k) == CONF_MBB_EUDP_COMMAND_OPTIN_VINS
-    )
-    assert default == VIN  # options win over data
-
-
-def test_optin_field_persists_on_submit():
-    armed = _entry(data={CONF_MBB_COMMAND_CHANNEL: True})
-    flow = VagConnectOptionsFlow(armed)
-    with patch.object(
-        flow, "async_create_entry", return_value={"type": "create_entry"}
-    ) as save:
-        asyncio.run(flow.async_step_init(
-            {CONF_SCAN_INTERVAL: 5, CONF_MBB_EUDP_COMMAND_OPTIN_VINS: VIN}
-        ))
-    assert save.call_args.kwargs["data"][CONF_MBB_EUDP_COMMAND_OPTIN_VINS] == VIN

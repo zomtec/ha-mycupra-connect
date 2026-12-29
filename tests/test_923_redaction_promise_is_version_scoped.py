@@ -13,7 +13,7 @@ the identifiers spelled the same in every language (VIN, GPS, token), and
 demands that the clause in front of that colon names a version rather than
 making an unconditional claim.
 
-A positive control asserts the anchor really found both sentences in every
+A positive control asserts the anchor really found every sentence in every
 file; without it a broken anchor would make the whole module pass while
 checking nothing, which is the failure mode that let the original defect
 through review.
@@ -32,8 +32,7 @@ _FILES = [_PKG / "strings.json"] + sorted((_PKG / "translations").glob("*.json")
 
 # where the two assurances live
 _SCOUT = ("issues", "vehicle_data_scout_findings", "description")
-_COHORT = ("options", "step", "init", "data_description", "test_cohort")
-_KEYS = {"scout": _SCOUT, "cohort": _COHORT}
+_KEYS = {"scout": _SCOUT}
 
 # the clause before the colon must name a version, e.g. "5.2.1+"
 _VERSIONED = re.compile(r"\d+\.\d+\.\d+")
@@ -108,7 +107,7 @@ def test_the_promise_names_a_version(path: Path, label: str, text: str) -> None:
     )
 
 
-def test_positive_control_both_sentences_were_found_everywhere() -> None:
+def test_positive_control_every_sentence_was_found_everywhere() -> None:
     """Without this, a broken anchor would make the module vacuous."""
     assert len(_FILES) >= 13, f"only {len(_FILES)} language file(s) found"
     found = {(p.stem, lab) for p, lab, _ in _CASES}
@@ -123,7 +122,7 @@ def test_positive_control_both_sentences_were_found_everywhere() -> None:
         "key falls back to English, which is acceptable — but confirm that is "
         "what was intended rather than letting it pass silently."
     )
-    assert len(_CASES) == 2 * len(_FILES)
+    assert len(_CASES) == len(_KEYS) * len(_FILES)
 
 
 # "what an older version did not do" - matched on the idea, not on one wording,

@@ -59,6 +59,9 @@ vehicle data (for example `electric_range_km`); an **entity** is what Home Assis
 
 ---
 
+> [!NOTE]
+> This document describes the companion with the Volkswagen app, for which it was built. This project only offers **CUPRA** in the setup. The Volkswagen profile stays in the code as a reference until the My CUPRA app is mapped, and most reads and all controls below do not exist for CUPRA yet.
+
 ## 1. Overview
 
 <sup>[↑ Contents](#contents)</sup>
@@ -83,7 +86,7 @@ controls. The whole contract is **screen in, taps out**.
 
 - **No root, no tokens, no traffic.** The Companion does not read the app's storage or
   credentials, does not intercept network traffic and stores no VW login. The phone is
-  already signed in. The entry stores the ADB key (`<config>/.storage/mycupra_connect_adbkey`), any add-on or agent token, and any S-PIN typed into the setup form or the options (used only for lock and unlock, see [2.6](#26-commands)).
+  already signed in. The entry stores the ADB key (`<config>/.storage/mycupra_connect_adbkey`), and any add-on or agent token.
 - **Why it exists.** Volkswagen's backends are increasingly closed to third parties, and the EU Data Act portal delivers a thin slice of data (no GPS and no commands on VW EU cars). On the cars this fork targets, the app shows more than those channels and accepts commands they do not. The Companion is a last-resort channel for that.
 - **Trade-offs.** It is slow (a walk takes seconds to tens of seconds), fragile against
   app updates (hence the version gates in [3.6](#36-the-command-pipeline)), it needs a
@@ -120,7 +123,7 @@ These are the rules the code is held to. They explain most of the behaviour belo
 | **volkswagen** | Verified on a real device. Reads, nav reads and controls. This document is about this preset. |
 | audi, skoda, seat, cupra | Unverified (`verified=False`), no nav reads and no actions. They read what the overview narrates and **refuse every tap and every control** until a confirmed screen map from a real device exists. CUPRA's overview selectors already come from a real-device dump. |
 
-**Lock and unlock** are switched off until the owner allows them in the options. See [2.6](#26-commands).
+**Lock and unlock** stay off, because the options do not offer them. See [2.6](#26-commands).
 
 ### 1.4 Document map
 
@@ -183,10 +186,9 @@ switches, departure timers (switch, time, days, Repeat), *Refresh vehicle data*,
 | **ADB Bridge add-on** ([vwgroup-app-adb-bridge](https://github.com/its-me-prash/vwgroup-app-adb-bridge)) | The add-on holds the connection (including Android 11+ wireless debugging, which needs pairing the built-in transport cannot do) and Home Assistant talks to it over HTTP (default port 8129, with a token). | Modern phones. Tick *use add-on* and give the add-on's address. |
 | **Agent relay** | A phone app would call Home Assistant. **Specification only, no agent app exists.** | Not usable yet. See [COMPANION_AGENT.md](COMPANION_AGENT.md). |
 
-**Adding the entry.** Add the integration, choose *Companion phone (ADB)* in the hub menu, and enter
-the brand (default *volkswagen*), the phone's address and port (or the add-on's), and the VIN as the
-app shows it. The setup form also has an S-PIN field and the add-on and agent options; leave the
-S-PIN empty unless you have read [Lock and unlock](#26-commands). ADB and add-on setup connects to the phone, reads the selected brand's app version and checks that the app is installed; relay setup only validates its token. New add-on setups need a token, and an agent token must be at least 32 characters with enough variety (a generated one is offered). The entry stores any S-PIN entered.
+**Adding the entry.** Add the integration, and enter
+the phone's address and port (or the add-on's) and the VIN as the app shows it. The setup form also
+has the add-on and agent options. ADB and add-on setup connects to the phone, reads the version of the My CUPRA app and checks that the app is installed; relay setup only validates its token. New add-on setups need a token, and an agent token must be at least 32 characters with enough variety (a generated one is offered).
 
 **Changing the connection.** *Reconfigure* in the menu of the entry changes the address, the port and the add-on token, and switches between ADB and the add-on. The new connection is checked the same way before it is saved; an empty token field keeps the stored token. Brand and VIN cannot be changed, and entries that use the agent app have no address to change.
 
@@ -495,7 +497,7 @@ A page is only read if its switch is on. All other pages are read on the next po
 **What "accepted" means.** A tap is not a confirmed vehicle result. Climate Start/Stop count as accepted when the sheet closes or the button flips; charging Start/Stop count as delivered when no request-limit alert is detected. The real state comes from the next poll. A command that meets the app's
 request-limit alert trips the pause and fails with a reason that says to start the car.
 
-**Lock and unlock (off by default).** Without the option *Companion: allow locking and unlocking*, there is
+**Lock and unlock (not offered).** The options of this project do not offer lock and unlock or an S-PIN, so they stay off. The text below describes the code for the Volkswagen app. Without the option *Companion: allow locking and unlocking*, there is
 no lock entity, `mycupra_connect.lock` and `mycupra_connect.unlock` are refused, and the lock state is a read-only
 sensor. Turning the option on creates the lock entity after a reload; turning it off refuses commands at
 once. It works on VW app 4.12.3 in English. If your brand's backend supports remote lock, use that channel.

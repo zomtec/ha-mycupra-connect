@@ -305,23 +305,6 @@ class TestConfigFlowOption:
         from custom_components.mycupra_connect.const import CONF_ENABLE_PUSH_FCM
         assert CONF_ENABLE_PUSH_FCM == "enable_push_fcm"
 
-    def test_options_flow_includes_fcm_toggle(self):
-        from custom_components.mycupra_connect import config_flow
-        from custom_components.mycupra_connect.const import CONF_ENABLE_PUSH_FCM
-        assert hasattr(config_flow, "CONF_ENABLE_PUSH_FCM")
-        assert config_flow.CONF_ENABLE_PUSH_FCM == CONF_ENABLE_PUSH_FCM
-
-    def test_two_push_toggles_coexist(self):
-        """Both v1.18.0 MQTT toggle and v1.19.0 FCM toggle should
-        exist independently in OptionsFlow — user can opt into one,
-        the other, both, or neither depending on their fleet."""
-        from custom_components.mycupra_connect import config_flow
-        assert hasattr(config_flow, "CONF_ENABLE_PUSH_MQTT")
-        assert hasattr(config_flow, "CONF_ENABLE_PUSH_FCM")
-        # Two distinct option names
-        assert config_flow.CONF_ENABLE_PUSH_MQTT != config_flow.CONF_ENABLE_PUSH_FCM
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # F) Module exports
 # ─────────────────────────────────────────────────────────────────────────────

@@ -20,8 +20,8 @@ from custom_components.mycupra_connect.const import (
 
 VIN = "WVWZZZTESTVIN0001"
 _UIDS = {
-    f"{VIN}_total_charged_energy_kwh": "sensor.a_charged",
-    f"{VIN}_odometer_km": "sensor.a_odo",
+    f"{VIN}_companion_total_charged_energy_kwh": "sensor.a_charged",
+    f"{VIN}_companion_odometer_km": "sensor.a_odo",
 }
 
 

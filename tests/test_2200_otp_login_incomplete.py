@@ -22,7 +22,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from typing import Any
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -164,46 +164,6 @@ def test_options_dialog_keeps_invalid_otp_for_a_refused_code() -> None:
 
 
 # ── the setup dialog ─────────────────────────────────────────────────────────
-
-
-def _setup_submit(landed: str) -> Exception | bool:
-    from custom_components.mycupra_connect.config_flow import VagConnectConfigFlow
-
-    stub = MagicMock()
-    stub._wap_connector = _connector(landed)
-    stub._wap_capture_cookies = MagicMock(return_value=[{"name": "sso"}])
-    stub._wap_close_session = AsyncMock()
-    bound = VagConnectConfigFlow._wap_submit_otp.__get__(stub)
-    try:
-        return bool(_run(bound("123456")))
-    except ValueError as raised:
-        return raised
-
-
-def test_setup_dialog_says_the_sign_in_failed_and_logs_where(
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    caplog.set_level(logging.DEBUG)
-    got = _setup_submit(STOPPED)
-    assert isinstance(got, ValueError)
-    assert str(got) == "website_login_failed"
-    assert any(
-        r.levelno == logging.WARNING
-        and "identity.vwgroup.io/u/login/identifier" in r.getMessage()
-        for r in caplog.records
-    )
-
-
-def test_setup_dialog_keeps_invalid_otp_for_a_refused_code() -> None:
-    got = _setup_submit(CHALLENGE)
-    assert isinstance(got, ValueError)
-    assert str(got) == "invalid_otp"
-
-
-def test_the_error_key_passes_the_setup_mapping() -> None:
-    from custom_components.mycupra_connect.config_flow import _map_error
-
-    assert _map_error("website_login_failed") == "website_login_failed"
 
 
 # ── the repair notice's code step ────────────────────────────────────────────

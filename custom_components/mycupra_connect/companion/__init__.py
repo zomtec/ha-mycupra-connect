@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Companion-phone (ADB) channel — v3.0.0-alpha, EXPERIMENTAL.
 
-An optional fourth source, picked in the hub menu at the start of setup. It
-drives the official manufacturer Android app on a spare, signed-in phone over
+The source that the setup offers. It drives the official manufacturer Android app on a spare, signed-in phone over
 ADB and reads the displayed values off the screen. Because it is the real app
 on a real device, it needs no separate login, stores no credentials, and is a
 last-resort two-way path on cars where every network channel is read-only.
