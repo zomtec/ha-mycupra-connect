@@ -79,7 +79,7 @@
         },
         "data_description": {
           "stale_threshold_hours": "How old the car's own capture time may get before \"Data stale\" and the portal health state \"Stale\" switch on. Default 24 hours, range 1 to 168. It never drops below 8 update intervals. The stale-data repair keeps its own 72-hour floor, so a lower value does not raise it earlier.",
-          "scan_interval": "How often the app is read (minutes, 5–60).",
+          "scan_interval": "How often the app is read (minutes, 5–240).",
           "enable_reverse_geocoding": "Sends parking GPS to OpenStreetMap Nominatim to resolve street/city. Off by default for privacy.",
           "read_only_mode": "When enabled, only status sensors are created — no switches, buttons, locks, climate or sliders that send commands. Useful if you want vehicle telemetry without any risk of accidental actuation. Reload the integration after toggling.",
           "companion_wake_sleep": "Companion (ADB) only. Wakes the phone display before each poll and puts it back to sleep afterwards, so a locked or sleeping phone shows the app during the read without keeping the screen on permanently. Off by default. Reload after toggling.",

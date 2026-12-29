@@ -605,7 +605,8 @@ CONF_CONFIRM_TIMEOUT_S        = "confirm_timeout_s"
 DEFAULT_CONFIRM_TIMEOUT_S     = 30
 MIN_CONFIRM_TIMEOUT_S         = 15
 MAX_CONFIRM_TIMEOUT_S         = 300
-MAX_SCAN_INTERVAL     = 60   # minutes — the config-flow selectable ceiling (#1115)
+MAX_SCAN_INTERVAL     = 60   # minutes — the highest interval we ever advise (#1115)
+SCAN_INTERVAL_LIMIT   = 240  # minutes — the highest interval the options and the slider accept
 
 # #1078 — some brands hand out short-lived access tokens, so at the default
 # 10-min poll almost every cycle triggers a token refresh. The refresh-storm
@@ -666,9 +667,7 @@ def advised_scan_interval(brand: str | None, current: int) -> int:
     beat what they already run: once the configured interval meets or exceeds the
     brand recommendation, step up from THEIR value instead of repeating ours.
 
-    ALWAYS clamped to ``MAX_SCAN_INTERVAL`` — the config-flow selectable ceiling.
-    The first pass stepped up unclamped and advised 61/75 minutes when the picker
-    caps at 60, i.e. an interval the user physically cannot select. When the
+    ALWAYS clamped to ``MAX_SCAN_INTERVAL``, the highest interval we advise. When the
     result equals ``current`` the caller sees there is no headroom left to advise
     and suppresses the "raise it" repair instead of asking the impossible.
     """

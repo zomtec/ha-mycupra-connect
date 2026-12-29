@@ -79,7 +79,7 @@
         },
         "data_description": {
           "stale_threshold_hours": "Âge maximal de l'horodatage de saisie du véhicule avant que « Données périmées » et l'état du portail « Périmé » ne s'activent. Par défaut 24 heures, de 1 à 168. Jamais moins de 8 intervalles de mise à jour. La réparation pour données périmées garde son propre seuil minimal de 72 heures : une valeur plus basse ne la déclenche donc pas plus tôt.",
-          "scan_interval": "Fréquence de lecture de l'application (minutes, 5–60).",
+          "scan_interval": "Fréquence de lecture de l'application (minutes, 5–240).",
           "enable_reverse_geocoding": "Envoie le GPS de stationnement à OpenStreetMap Nominatim pour obtenir rue/ville. Désactivé par défaut (confidentialité).",
           "read_only_mode": "Lorsqu'activé, seuls les capteurs d'état sont créés — pas d'interrupteurs, boutons, verrous, climat ou curseurs qui envoient des commandes. Utile si vous voulez la télémétrie véhicule sans risque d'actionnement accidentel. Rechargez l'intégration après activation.",
           "companion_wake_sleep": "Companion (ADB) uniquement. Réveille l'écran du téléphone avant chaque interrogation et le rendort ensuite, pour qu'un téléphone verrouillé ou en veille affiche l'application pendant la lecture sans rester allumé en permanence. Désactivé par défaut. Rechargez l'intégration après activation.",

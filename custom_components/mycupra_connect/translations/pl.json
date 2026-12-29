@@ -79,7 +79,7 @@
         },
         "data_description": {
           "stale_threshold_hours": "Jak stary może być własny czas zapisu danych pojazdu, zanim włączą się \"Dane nieaktualne\" i stan portalu \"Nieaktualne\". Domyślnie 24 godziny, zakres od 1 do 168. Nigdy mniej niż 8 interwałów aktualizacji. Naprawa dotycząca nieaktualnych danych zachowuje własny dolny próg 72 godzin, więc niższa wartość nie uruchomi jej wcześniej.",
-          "scan_interval": "Jak często odczytywana jest aplikacja (minuty, 5–60).",
+          "scan_interval": "Jak często odczytywana jest aplikacja (minuty, 5–240).",
           "enable_reverse_geocoding": "Wysyła GPS parkowania do OpenStreetMap Nominatim, aby uzyskać ulicę/miasto. Domyślnie wyłączone (prywatność).",
           "read_only_mode": "Po włączeniu tworzone są tylko czujniki statusu — bez przełączników, przycisków, blokad, klimatu czy suwaków wysyłających polecenia. Przydatne gdy chcesz telemetrię pojazdu bez ryzyka przypadkowego uruchomienia. Przeładuj integrację po włączeniu.",
           "companion_wake_sleep": "Tylko Companion (ADB). Wybudza ekran telefonu przed każdym odpytaniem i usypia go po nim, dzięki czemu zablokowany lub uśpiony telefon pokazuje aplikację podczas odczytu bez trzymania ekranu włączonego na stałe. Domyślnie wyłączone. Po zmianie przeładuj integrację.",

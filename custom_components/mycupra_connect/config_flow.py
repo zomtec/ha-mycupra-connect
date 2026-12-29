@@ -70,6 +70,7 @@ from .const import (
     MAX_STALE_THRESHOLD_HOURS,
     MIN_SCAN_INTERVAL,
     MIN_STALE_THRESHOLD_HOURS,
+    SCAN_INTERVAL_LIMIT,
     SPRITMONITOR_BRANDS,
     STRATEGY_COMPANION_ADB,
     is_companion_entry_data,
@@ -84,7 +85,7 @@ BRAND = "cupra"
 _INTERVAL_SELECTOR = NumberSelector(
     NumberSelectorConfig(
         min=MIN_SCAN_INTERVAL,
-        max=60,
+        max=SCAN_INTERVAL_LIMIT,
         step=1,
         mode=NumberSelectorMode.SLIDER,
         unit_of_measurement="min",
@@ -400,6 +401,10 @@ class VagConnectOptionsFlow(config_entries.OptionsFlow):
         """Show the settings and branch into the sub-step that was ticked."""
         errors: dict[str, str] = {}
         if user_input is not None:
+            # An emptied text field is missing from the input. Store it as empty,
+            # otherwise the old value stays in the entry.
+            for key in (CONF_ABRP_API_KEY, CONF_ABRP_USER_TOKEN):
+                user_input.setdefault(key, "")
             # ABRP: with the master switch on, both keys must be set, else the
             # sender can't authenticate and would stay silently dormant.
             if user_input.get(CONF_ABRP_ENABLE) and not (
@@ -486,10 +491,12 @@ class VagConnectOptionsFlow(config_entries.OptionsFlow):
                 CONF_ABRP_ENABLE, default=current(CONF_ABRP_ENABLE, False)
             ): _BOOL_SELECTOR,
             vol.Optional(
-                CONF_ABRP_API_KEY, default=current_text(CONF_ABRP_API_KEY)
+                CONF_ABRP_API_KEY,
+                description={"suggested_value": current_text(CONF_ABRP_API_KEY)},
             ): _SECRET_SELECTOR,
             vol.Optional(
-                CONF_ABRP_USER_TOKEN, default=current_text(CONF_ABRP_USER_TOKEN)
+                CONF_ABRP_USER_TOKEN,
+                description={"suggested_value": current_text(CONF_ABRP_USER_TOKEN)},
             ): _SECRET_SELECTOR,
             vol.Optional(
                 CONF_COMPANION_WAKE_SLEEP,
@@ -682,7 +689,7 @@ class VagConnectOptionsFlow(config_entries.OptionsFlow):
                 {
                     vol.Optional(
                         "spritmonitor_token",
-                        default=str(stored.get("token") or ""),
+                        description={"suggested_value": str(stored.get("token") or "")},
                     ): _SECRET_SELECTOR,
                 }
             ),
