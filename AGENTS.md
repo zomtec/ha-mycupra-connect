@@ -47,6 +47,8 @@ the actual car or phone.
   review findings and CI fixes. Once it is merged, the thread reports the result and any
   open items and is closed. The next pull request starts in a new thread, even if it
   belongs to the same plan.
+- A plan for larger changes may have its own thread that manages the plan. That thread does
+  not implement any pull requests itself.
 - `main` is the main line. Pull requests come from short-lived feature branches.
 - The original repository is the remote `upstream`. Take over its updates selectively.
 - **Ask the user before** changing the architecture, dependencies, the minimum Home
